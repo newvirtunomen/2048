@@ -310,7 +310,9 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('id="playerSearchInput"'), "v6.0 global player search input must exist");
   assert.ok(html.includes('id="dailyTrendBars"'), "v6.0 7-day daily challenge trend chart must exist");
   assert.ok(html.includes('COMBO ×'), "v6.0 combo floating badge must exist");
-  console.log("[PASS] 20. v5.9/v6.0 Fun-mode AI anti-stall, cache-bust, player search, daily trend & combo verified");
+  assert.ok(html.includes('id: "phoenix_shield"') && html.includes('id: "combo_frenzy"'), "v6.1 new roguelike relics must exist");
+  assert.ok(html.includes('function maybeAutoUseAiItem()') && html.includes('data-arm="bomb"') && html.includes('data-arm="upgrade_all"'), "v6.1 8-item HUD & AI auto-item engine must exist");
+  console.log("[PASS] 20. v5.9-v6.1 Fun-mode AI anti-stall, 15 relics, 8 items + AI auto-item & social features verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
