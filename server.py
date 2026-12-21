@@ -1,0 +1,2283 @@
+#!/usr/bin/env python3
+"""Lightweight static + JSON leaderboard & PIN-sync server for 2048 (Python stdlib only)."""
+
+import datetime
+import gzip
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import socket
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+import uuid
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from db import GameDatabase
+import moderation
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB = GameDatabase(os.path.join(BASE_DIR, "game2048.db"))
+LB_FILE = os.path.join(BASE_DIR, "leaderboard.json")
+LB_SPEEDDEATH_FILE = os.path.join(BASE_DIR, "leaderboard_speeddeath.json")
+LB_DAILY_FILE = os.path.join(BASE_DIR, "leaderboard_daily.json")
+PROFILE_FILE = os.path.join(BASE_DIR, "profiles.json")
+FEEDBACK_FILE = os.path.join(BASE_DIR, "feedback.json")
+FRIEND_MSG_FILE = os.path.join(BASE_DIR, "friend_messages.json")
+SUPPORT_FILE = os.path.join(BASE_DIR, "support_sessions.json")
+ENV_FILE = os.path.join(BASE_DIR, ".env")
+LOG_FILE = os.path.join(BASE_DIR, "server.log")
+MAX_LOG_BYTES = 2 * 1024 * 1024
+MAX_ENTRIES = 50
+MILESTONE_KEYS = ["256", "512", "1024", "2048", "4096", "8192"]
+LOCK = threading.Lock()
+LOG_LOCK = threading.Lock()
+CHAT_RATE = {}
+API_RATE = {}
+CACHED_TG_CHAT_ID = ""
+LIVE_GAMES = {}
+LIVE_ROOM_TTL = 40.0
+LIVE_VIEWER_TTL = 12.0
+MAX_LIVE_ROOMS = 120
+PVP_ROOMS = {}
+PVP_ROOM_TTL = 120.0
+MAX_PVP_ROOMS = 80
+STARTED_AT = time.time()
+
+BLOCKED_HTTP_FILES = {
+    "server.py", "db.py", "moderation.py", "sensitive_words.txt",
+    "watchdog.pyw", "watchdog.py", "test_telegram.py",
+    "start_server.bat", "stop_server.bat",
+    ".env", ".env.example", "profiles.json", "feedback.json",
+    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "friend_messages.json",
+    "support_sessions.json", "game2048.db", "game2048.db-wal", "game2048.db-shm",
+    "server.log", "server.log.1", "watchdog.log", "watchdog.lock", "watchdog.stop",
+}
+
+GLM_ENDPOINT = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
+SUPPORT_SYSTEM_PROMPT = (
+    "你是「经典 2048」网页游戏的官方智能客服，语气友好简洁、回答准确（尽量控制在 150 字以内）。"
+    "你熟悉本游戏的全部功能：\n"
+    "1. 模式：经典模式（4×4，开局可选关闭辅助纯手打冲榜，或开启辅助自由畅玩）、极速死局（最少步数填满死局，开局同样可选是否开启辅助）、大师模式（3×3/5×5/6×6）、障碍模式、残局模式（6 大关卡）、自定义模式（调尺寸/出 4 概率/障碍），以及创意工坊 8 大扩展玩法（Roguelike、道具、双棋盘、重力、目标、对战、Fibonacci、三维立体）。\n"
+    "2. 账号与同步：支持「游客直接开始」或用「昵称 + 4 位数字口令」登录/注册，自动跨设备双向同步最高分、最高方块与统计数据。\n"
+    "3. 排行榜规则：常规高分榜按分数降序（纯手动常规/竞技局），极速死局榜按步数升序（需真正死局且至少 14 步），每局最多提交 1 次。\n"
+    "4. 存档与皮肤：每步自动存档 + 3 个手动存档槽位；内置 9 套皮肤（暖纸、素白、豆沙绿、静谧黑、赛博霓虹、极光幻境、落日熔金、樱花初雪、黑金奢华）并支持上传自定义背景图片与导入导出 JSON。\n"
+    "5. 分享、观战与真人客服：支持一键生成高清战绩 PNG 图片、实时观战其他玩家对局与喝彩；如需联系作者本人、反馈 Bug 或提建议，请引导玩家切换到顶部「真人客服 / 反馈」标签直接发消息（作者会在 Telegram 实时收到并回复），或联系 @newvirtunom / newvirtunomen@gmail.com。\n"
+    "注意：如果玩家问起彩蛋，保持神秘微笑即可，绝不要透露任何隐藏彩蛋触发方式。"
+)
+
+
+def load_env_config():
+    cfg = {}
+    if os.path.exists(ENV_FILE):
+        try:
+            with open(ENV_FILE, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    cfg[k.strip()] = v.strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return cfg
+
+
+def get_glm_config():
+    file_cfg = load_env_config()
+    api_key = os.environ.get("GLM_API_KEY") or file_cfg.get("GLM_API_KEY") or ""
+    model = os.environ.get("GLM_MODEL") or file_cfg.get("GLM_MODEL") or "glm-4-flash"
+    return api_key.strip(), model.strip()
+
+
+def get_telegram_config():
+    file_cfg = load_env_config()
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN") or file_cfg.get("TELEGRAM_BOT_TOKEN") or ""
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or file_cfg.get("TELEGRAM_CHAT_ID") or ""
+    proxy = os.environ.get("TELEGRAM_PROXY") or file_cfg.get("TELEGRAM_PROXY") or ""
+    return bot_token.strip(), chat_id.strip(), proxy.strip()
+
+
+def get_support_upstream_url():
+    file_cfg = load_env_config()
+    url = (os.environ.get("SUPPORT_UPSTREAM_URL") or file_cfg.get("SUPPORT_UPSTREAM_URL") or "").strip().rstrip("/")
+    return url
+
+
+def proxy_support_upstream(method, path_with_query, body_obj=None):
+    upstream = get_support_upstream_url()
+    if not upstream:
+        return None
+    target_url = f"{upstream}{path_with_query}"
+    data = json.dumps(body_obj, ensure_ascii=False).encode("utf-8") if body_obj is not None else None
+    headers = {"Accept": "application/json", "Origin": upstream}
+    if data is not None:
+        headers["Content-Type"] = "application/json; charset=utf-8"
+    req = urllib.request.Request(target_url, data=data, headers=headers, method=method)
+    opener = urllib.request.build_opener()
+    with opener.open(req, timeout=10) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+        return resp.status, json.loads(raw)
+
+
+def get_telegram_poll_enabled():
+    file_cfg = load_env_config()
+    raw = os.environ.get("TELEGRAM_POLL_REPLIES")
+    if raw is None:
+        raw = file_cfg.get("TELEGRAM_POLL_REPLIES", "1")
+    return str(raw).strip().lower() not in ("0", "false", "no", "off")
+
+
+def get_or_init_admin_token():
+    file_cfg = load_env_config()
+    tok = (os.environ.get("ADMIN_TOKEN") or file_cfg.get("ADMIN_TOKEN") or "").strip()
+    if tok:
+        return tok
+    tok = secrets.token_hex(16)
+    try:
+        with open(ENV_FILE, "a", encoding="utf-8") as f:
+            f.write(f"\n# 管理后台鉴权令牌（仅限服务端保存，切勿泄露给客户端）\nADMIN_TOKEN={tok}\n")
+    except OSError:
+        pass
+    return tok
+
+
+def load_support_store_locked():
+    raw = load_json(SUPPORT_FILE, {})
+    if not isinstance(raw, dict):
+        raw = {}
+    return {
+        "sessions": raw.get("sessions") if isinstance(raw.get("sessions"), dict) else {},
+        "tgMsgMap": raw.get("tgMsgMap") if isinstance(raw.get("tgMsgMap"), dict) else {},
+        "lastSessionId": str(raw.get("lastSessionId") or ""),
+        "tgUpdateOffset": int(raw.get("tgUpdateOffset") or 0),
+    }
+
+
+def save_support_store_locked(store):
+    # Cap sessions & tgMsgMap so file stays compact
+    sessions = store.get("sessions") or {}
+    if len(sessions) > 80:
+        ordered = sorted(sessions.items(), key=lambda kv: kv[1].get("updatedTs", 0))
+        for sid, _ in ordered[:len(sessions) - 80]:
+            sessions.pop(sid, None)
+    tg_map = store.get("tgMsgMap") or {}
+    if len(tg_map) > 200:
+        keys = list(tg_map.keys())
+        for k in keys[:len(keys) - 200]:
+            tg_map.pop(k, None)
+    save_json(SUPPORT_FILE, store)
+
+
+def tg_send_message(bot_token, opener, chat_id, text, reply_to_message_id=None):
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+        "disable_web_page_preview": True,
+    }
+    if reply_to_message_id:
+        payload["reply_to_message_id"] = reply_to_message_id
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{bot_token}/sendMessage",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with opener.open(req, timeout=12) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def push_support_to_telegram(session_id, name, category, text, msg_time):
+    bot_token, chat_id, proxy_url = get_telegram_config()
+    if not bot_token or bot_token.startswith("你的"):
+        return
+    opener = build_tg_opener(proxy_url)
+    try:
+        target_chat_id = chat_id if (chat_id and not chat_id.startswith("你的")) else discover_telegram_chat_id(bot_token, opener)
+        if not target_chat_id:
+            write_log("[Telegram] Missing TELEGRAM_CHAT_ID for human support message.")
+            return
+        body_text = (
+            f"💬 2048 真人客服 / 反馈 [#{session_id}]\n"
+            f"━━━━━━━━━━━━━━\n"
+            f"• 玩家：{name}\n"
+            f"• 类型：{category}\n"
+            f"• 时间：{msg_time}\n\n"
+            f"{text}\n\n"
+            f"↩️ 在 Telegram 直接「回复」本条消息即可实时发给该玩家"
+        )
+        res_data = tg_send_message(bot_token, opener, target_chat_id, body_text)
+        if res_data.get("ok"):
+            tg_mid = (res_data.get("result") or {}).get("message_id")
+            if tg_mid is not None:
+                with LOCK:
+                    store = load_support_store_locked()
+                    store["tgMsgMap"][str(tg_mid)] = session_id
+                    store["lastSessionId"] = session_id
+                    save_support_store_locked(store)
+            write_log(f"[Telegram] Forwarded support #{session_id} (tg_mid={tg_mid})")
+    except Exception as exc:
+        safe_err = str(exc).replace(bot_token, "***")
+        write_log(f"[Telegram] Failed to forward support #{session_id}: {safe_err}")
+
+
+def telegram_reply_poller():
+    write_log("[Telegram] Human support reply poller thread started.")
+    while True:
+        try:
+            if not get_telegram_poll_enabled():
+                time.sleep(10.0)
+                continue
+            bot_token, chat_id, proxy_url = get_telegram_config()
+            if not bot_token or bot_token.startswith("你的") or not chat_id or chat_id.startswith("你的"):
+                time.sleep(10.0)
+                continue
+            opener = build_tg_opener(proxy_url)
+            with LOCK:
+                store = load_support_store_locked()
+                offset = store["tgUpdateOffset"]
+            url = f"https://api.telegram.org/bot{bot_token}/getUpdates?timeout=5&offset={offset}&allowed_updates=%5B%22message%22%5D"
+            req = urllib.request.Request(url, method="GET")
+            with opener.open(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            if not data.get("ok"):
+                time.sleep(5.0)
+                continue
+            updates = data.get("result") or []
+            if not updates:
+                time.sleep(1.5)
+                continue
+
+            max_uid = offset
+            for upd in updates:
+                uid = int(upd.get("update_id", 0))
+                if uid + 1 > max_uid:
+                    max_uid = uid + 1
+                msg = upd.get("message")
+                if not isinstance(msg, dict):
+                    continue
+                sender_chat_id = str((msg.get("chat") or {}).get("id") or "")
+                if sender_chat_id != str(chat_id):
+                    continue
+                reply_text = str(msg.get("text") or msg.get("caption") or "").strip()
+                if not reply_text or reply_text.startswith("/"):
+                    continue
+
+                target_sid = ""
+                replied = msg.get("reply_to_message")
+                with LOCK:
+                    store = load_support_store_locked()
+                    if isinstance(replied, dict):
+                        rmid = str(replied.get("message_id") or "")
+                        target_sid = store["tgMsgMap"].get(rmid, "")
+                        if not target_sid:
+                            rtxt = str(replied.get("text") or replied.get("caption") or "")
+                            if "[#" in rtxt and "]" in rtxt:
+                                cand = rtxt.split("[#", 1)[1].split("]", 1)[0].strip()[:24]
+                                if cand:
+                                    target_sid = cand
+                                    if cand not in store["sessions"]:
+                                        store["sessions"][cand] = {
+                                            "name": "玩家",
+                                            "messages": [],
+                                            "updatedTs": time.time(),
+                                        }
+                    if not target_sid:
+                        target_sid = store.get("lastSessionId", "")
+
+                    if target_sid and target_sid in store["sessions"]:
+                        sess = store["sessions"][target_sid]
+                        now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
+                        sess.setdefault("messages", []).append({
+                            "id": uuid.uuid4().hex[:10],
+                            "from": "agent",
+                            "senderName": "作者（真人客服）",
+                            "text": reply_text[:600],
+                            "time": now_str,
+                        })
+                        sess["messages"] = sess["messages"][-50:]
+                        sess["updatedTs"] = time.time()
+                        store["tgUpdateOffset"] = max_uid
+                        save_support_store_locked(store)
+                        player_name = sess.get("name", "玩家")
+                    else:
+                        store["tgUpdateOffset"] = max_uid
+                        save_support_store_locked(store)
+                        player_name = ""
+
+                if target_sid and player_name:
+                    try:
+                        tg_send_message(
+                            bot_token,
+                            opener,
+                            chat_id,
+                            f"✅ 已回复给玩家「{player_name}」[#{target_sid}]",
+                            reply_to_message_id=msg.get("message_id"),
+                        )
+                    except Exception:
+                        pass
+                else:
+                    try:
+                        tg_send_message(
+                            bot_token,
+                            opener,
+                            chat_id,
+                            "ℹ️ 当前暂无待回复的玩家客服会话，等玩家在游戏内发来消息后直接回复即可。",
+                            reply_to_message_id=msg.get("message_id"),
+                        )
+                    except Exception:
+                        pass
+
+            with LOCK:
+                store = load_support_store_locked()
+                if max_uid > store["tgUpdateOffset"]:
+                    store["tgUpdateOffset"] = max_uid
+                    save_support_store_locked(store)
+        except Exception as exc:
+            tok = get_telegram_config()[0]
+            safe_err = str(exc).replace(tok, "***") if tok else str(exc)
+            write_log(f"[Telegram] Reply poller error: {safe_err}")
+            time.sleep(6.0)
+
+
+def build_tg_opener(proxy_url):
+    if proxy_url:
+        return urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+        )
+    # Default opener respects system/OS proxy settings automatically on Windows
+    return urllib.request.build_opener()
+
+
+def discover_telegram_chat_id(bot_token, opener):
+    global CACHED_TG_CHAT_ID
+    if CACHED_TG_CHAT_ID:
+        return CACHED_TG_CHAT_ID
+    url = f"https://api.telegram.org/bot{bot_token}/getUpdates?limit=10"
+    req = urllib.request.Request(url, method="GET")
+    with opener.open(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    results = data.get("result") or []
+    for upd in reversed(results):
+        for key in ("message", "edited_message", "channel_post", "my_chat_member"):
+            obj = upd.get(key)
+            if isinstance(obj, dict) and isinstance(obj.get("chat"), dict):
+                cid = obj["chat"].get("id")
+                if cid is not None:
+                    CACHED_TG_CHAT_ID = str(cid)
+                    write_log(f"[Telegram] Auto-discovered TELEGRAM_CHAT_ID={CACHED_TG_CHAT_ID}")
+                    return CACHED_TG_CHAT_ID
+    return ""
+
+
+def push_feedback_to_telegram(item):
+    bot_token, chat_id, proxy_url = get_telegram_config()
+    if not bot_token or bot_token.startswith("你的"):
+        return
+    opener = build_tg_opener(proxy_url)
+    try:
+        target_chat_id = chat_id if (chat_id and not chat_id.startswith("你的")) else discover_telegram_chat_id(bot_token, opener)
+        if not target_chat_id:
+            write_log("[Telegram] TELEGRAM_CHAT_ID is empty and no recent /start message found in getUpdates.")
+            return
+
+        contact_str = item.get("contact") or "未填写"
+        text = (
+            f"📩 2048 收到新玩家反馈\n"
+            f"━━━━━━━━━━━━━━\n"
+            f"• 类型：{item.get('category', '建议')}\n"
+            f"• 称呼/联系：{contact_str}\n"
+            f"• 时间：{item.get('date', '')}\n"
+            f"• 编号：#{item.get('id', '')}\n\n"
+            f"💬 内容：\n{item.get('message', '')}"
+        )
+        body = json.dumps({
+            "chat_id": target_chat_id,
+            "text": text,
+            "disable_web_page_preview": True,
+        }, ensure_ascii=False).encode("utf-8")
+        send_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        req = urllib.request.Request(
+            send_url,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with opener.open(req, timeout=12) as resp:
+            res_data = json.loads(resp.read().decode("utf-8"))
+        if res_data.get("ok"):
+            write_log(f"[Telegram] Pushed feedback #{item.get('id')} to chat {target_chat_id}")
+        else:
+            write_log(f"[Telegram] API returned ok=false for feedback #{item.get('id')}")
+    except Exception as exc:
+        safe_err = str(exc).replace(bot_token, "***")
+        write_log(f"[Telegram] Failed to push feedback #{item.get('id')}: {safe_err}")
+
+
+def load_json(path, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def write_log(line):
+    msg = f"{line}\n"
+    with LOG_LOCK:
+        try:
+            if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > MAX_LOG_BYTES:
+                bak = LOG_FILE + ".1"
+                try:
+                    os.replace(LOG_FILE, bak)
+                except OSError:
+                    pass
+            with open(LOG_FILE, "a", encoding="utf-8") as lf:
+                lf.write(msg)
+        except OSError:
+            pass
+        try:
+            if sys.stdout is not None:
+                sys.stdout.write(msg)
+                sys.stdout.flush()
+        except OSError:
+            pass
+
+
+def save_json(path, data):
+    tmp = f"{path}.{uuid.uuid4().hex[:6]}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            try:
+                os.fsync(f.fileno())
+            except OSError:
+                pass
+        last_err = None
+        for attempt in range(4):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError as e:
+                last_err = e
+                time.sleep(0.03 * (attempt + 1))
+        if last_err:
+            raise last_err
+    finally:
+        if os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
+def hash_pin(pin, salt):
+    return hashlib.sha256(f"{salt}:{pin}".encode("utf-8")).hexdigest()
+
+
+def normalize_analytics(raw):
+    raw = raw if isinstance(raw, dict) else {}
+    ms_raw = raw.get("milestones") if isinstance(raw.get("milestones"), dict) else {}
+    milestones = {}
+    for k in MILESTONE_KEYS:
+        try:
+            milestones[k] = max(0, int(ms_raw.get(k, 0)))
+        except (TypeError, ValueError):
+            milestones[k] = 0
+    def safe_int(v):
+        try:
+            return max(0, int(v))
+        except (TypeError, ValueError):
+            return 0
+    return {
+        "games": safe_int(raw.get("games", 0)),
+        "totalScore": safe_int(raw.get("totalScore", 0)),
+        "totalMoves": safe_int(raw.get("totalMoves", 0)),
+        "milestones": milestones,
+    }
+
+
+def merge_profile_data(cloud, incoming):
+    c_an = normalize_analytics(cloud.get("analytics"))
+    i_an = normalize_analytics(incoming.get("analytics"))
+    merged_ms = {k: max(c_an["milestones"][k], i_an["milestones"][k]) for k in MILESTONE_KEYS}
+    return {
+        "bestScore": max(int(cloud.get("bestScore", 0)), int(incoming.get("bestScore", 0))),
+        "bestTile": max(int(cloud.get("bestTile", 2)), int(incoming.get("bestTile", 2))),
+        "analytics": {
+            "games": max(c_an["games"], i_an["games"]),
+            "totalScore": max(c_an["totalScore"], i_an["totalScore"]),
+            "totalMoves": max(c_an["totalMoves"], i_an["totalMoves"]),
+            "milestones": merged_ms,
+        },
+        "updatedAt": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
+
+
+class GameHandler(SimpleHTTPRequestHandler):
+    timeout = 15
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=BASE_DIR, **kwargs)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        super().end_headers()
+
+    def get_client_ip(self):
+        return self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
+
+    def check_rate_limit(self, bucket, limit_per_min):
+        ip = self.get_client_ip()
+        key = f"{bucket}:{ip}"
+        now = time.time()
+        with LOCK:
+            if len(API_RATE) > 500:
+                stale = [k for k, arr in API_RATE.items() if not arr or now - arr[-1] >= 60]
+                for k in stale:
+                    API_RATE.pop(k, None)
+            recent = [t for t in API_RATE.get(key, []) if now - t < 60]
+            if len(recent) >= limit_per_min:
+                return False
+            recent.append(now)
+            API_RATE[key] = recent
+            return True
+
+    def is_csrf_origin_valid(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin or origin == "null":
+            return True
+        try:
+            o_host = (urlparse(origin).netloc or "").lower()
+            req_host = (self.headers.get("Host") or "").lower()
+            if not o_host or not req_host:
+                return True
+            if o_host == req_host:
+                return True
+            # Allow localhost/127.0.0.1 equivalence in local development
+            o_name = o_host.split(":")[0]
+            r_name = req_host.split(":")[0]
+            if o_name in ("127.0.0.1", "localhost") and r_name in ("127.0.0.1", "localhost"):
+                return True
+            return False
+        except Exception:
+            return False
+
+    def send_json(self, code, payload):
+        try:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            ae = (self.headers.get("Accept-Encoding") or "").lower()
+            use_gz = "gzip" in ae and len(body) > 1024
+            if use_gz:
+                body = gzip.compress(body, compresslevel=5)
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            if use_gz:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
+            pass
+
+    def send_gzip_html(self, file_path):
+        try:
+            with open(file_path, "rb") as f:
+                raw = f.read()
+            ae = (self.headers.get("Accept-Encoding") or "").lower()
+            use_gz = "gzip" in ae and len(raw) > 1024
+            body = gzip.compress(raw, compresslevel=5) if use_gz else raw
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            if use_gz:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
+            pass
+
+    def read_json_body(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > 16384:
+            return None
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/health":
+            self.send_json(200, {
+                "ok": True,
+                "uptimeSec": int(time.time() - STARTED_AT),
+            })
+            return
+
+        if parsed.path == "/api/leaderboard":
+            qs = parse_qs(parsed.query)
+            board = (qs.get("board", ["normal"])[0] or "normal").strip()
+            if board == "daily":
+                today_key = datetime.datetime.now().strftime("%Y-%m-%d")
+                req_day = (qs.get("day", [""])[0] or "").strip()
+                day_key = req_day if re.fullmatch(r"\d{4}-\d{2}-\d{2}", req_day) else today_key
+                with LOCK:
+                    daily_map = load_json(LB_DAILY_FILE, {})
+                    if not isinstance(daily_map, dict):
+                        daily_map = {}
+                    entries = daily_map.get(day_key, [])
+                    if not isinstance(entries, list):
+                        entries = []
+                    avail = sorted(set(list(daily_map.keys()) + [today_key]), reverse=True)[:30]
+                self.send_json(200, {
+                    "ok": True,
+                    "mode": "online",
+                    "board": "daily",
+                    "dayKey": day_key,
+                    "todayKey": today_key,
+                    "availableDays": avail,
+                    "entries": entries,
+                })
+                return
+            target_file = LB_SPEEDDEATH_FILE if board == "speeddeath" else LB_FILE
+            with LOCK:
+                entries = load_json(target_file, [])
+                if not isinstance(entries, list):
+                    entries = []
+            self.send_json(200, {"ok": True, "mode": "online", "board": board, "entries": entries})
+            return
+
+        if parsed.path == "/api/live/rooms":
+            self.handle_live_rooms_get()
+            return
+
+        if parsed.path == "/api/live/room":
+            qs = parse_qs(parsed.query)
+            room_id = (qs.get("roomId", [""])[0] or "").strip()[:32]
+            viewer_id = (qs.get("viewerId", [""])[0] or "").strip()[:32]
+            self.handle_live_room_get(room_id, viewer_id)
+            return
+
+        if parsed.path == "/api/support/messages":
+            qs = parse_qs(parsed.query)
+            sid = (qs.get("sessionId", [""])[0] or "").strip()[:24]
+            self.handle_support_messages_get(sid)
+            return
+
+        if parsed.path == "/api/avatars":
+            self.handle_avatars_get()
+            return
+
+        if parsed.path == "/api/profile/public":
+            qs = parse_qs(parsed.query)
+            req_name = (qs.get("name", [""])[0] or "").strip()[:16]
+            self.handle_profile_public_get(req_name)
+            return
+
+        if parsed.path == "/api/workshop":
+            self.send_json(200, {"ok": True, "levels": DB.list_workshop_levels(40)})
+            return
+
+        if parsed.path == "/api/admin/analytics":
+            self.handle_admin_analytics_get(parsed)
+            return
+
+        if parsed.path in ("/", "/index.html"):
+            self.send_gzip_html(os.path.join(BASE_DIR, "index.html"))
+            return
+
+        if parsed.path in ("/admin", "/admin.html"):
+            admin_path = os.path.join(BASE_DIR, "admin.html")
+            if os.path.exists(admin_path):
+                self.send_gzip_html(admin_path)
+            else:
+                self.send_error(404, "Admin dashboard not found")
+            return
+
+        # Block direct download of sensitive server/data/test files
+        clean_path = parsed.path.lstrip("/")
+        basename = os.path.basename(parsed.path.rstrip("/"))
+        if (
+            basename in BLOCKED_HTTP_FILES
+            or basename.startswith(".")
+            or basename.endswith(".tmp")
+            or basename.endswith(".py")
+            or basename.endswith(".pyw")
+            or basename.endswith(".db")
+            or clean_path.startswith("tests/")
+            or clean_path.startswith("__pycache__/")
+        ):
+            self.send_error(403, "Forbidden")
+            return
+        try:
+            super().do_GET()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
+            pass
+
+    def do_POST(self):
+        if not self.is_csrf_origin_valid():
+            self.send_json(403, {"ok": False, "error": "Invalid Origin"})
+            return
+        path = self.path.split("?", 1)[0]
+        if path == "/api/leaderboard":
+            if not self.check_rate_limit("lb", 20):
+                self.send_json(429, {"ok": False, "error": "请求过于频繁，请稍后再试"})
+                return
+            self.handle_leaderboard_post()
+        elif path == "/api/sync":
+            if not self.check_rate_limit("sync", 40):
+                self.send_json(429, {"ok": False, "error": "同步过于频繁，请稍后再试"})
+                return
+            self.handle_sync_post()
+        elif path == "/api/profile/rename":
+            if not self.check_rate_limit("rename", 10):
+                self.send_json(429, {"ok": False, "error": "改名过于频繁，请稍后再试"})
+                return
+            self.handle_profile_rename_post()
+        elif path == "/api/profile/avatar":
+            if not self.check_rate_limit("avatar", 20):
+                self.send_json(429, {"ok": False, "error": "更换头像过于频繁，请稍后再试"})
+                return
+            self.handle_profile_avatar_post()
+        elif path == "/api/profile/delete":
+            if not self.check_rate_limit("delete_acct", 6):
+                self.send_json(429, {"ok": False, "error": "操作过于频繁，请稍后再试"})
+                return
+            self.handle_profile_delete_post()
+        elif path == "/api/feedback":
+            if not self.check_rate_limit("fb", 12):
+                self.send_json(429, {"ok": False, "error": "提交过于频繁，请稍后再试"})
+                return
+            self.handle_feedback_post()
+        elif path == "/api/chat":
+            self.handle_chat_post()
+        elif path == "/api/friends":
+            if not self.check_rate_limit("friends", 60):
+                self.send_json(429, {"ok": False, "error": "操作过于频繁，请稍后再试"})
+                return
+            self.handle_friends_post()
+        elif path == "/api/friend_chat":
+            if not self.check_rate_limit("fchat", 80):
+                self.send_json(429, {"ok": False, "error": "消息太快啦，请稍后再试"})
+                return
+            self.handle_friend_chat_post()
+        elif path == "/api/live/push":
+            self.handle_live_push_post()
+        elif path == "/api/live/cheer":
+            if not self.check_rate_limit("cheer", 40):
+                self.send_json(429, {"ok": False, "error": "喝彩太快啦，请稍后再试"})
+                return
+            self.handle_live_cheer_post()
+        elif path == "/api/support/send":
+            if not self.check_rate_limit("support", 20):
+                self.send_json(429, {"ok": False, "error": "发送太快啦，请稍后再试"})
+                return
+            self.handle_support_send_post()
+        elif path == "/api/telemetry/event":
+            if not self.check_rate_limit("telemetry", 180):
+                self.send_json(429, {"ok": False, "error": "Rate limited"})
+                return
+            self.handle_telemetry_event_post()
+        elif path == "/api/telemetry/error":
+            if not self.check_rate_limit("errlog", 30):
+                self.send_json(429, {"ok": False, "error": "Rate limited"})
+                return
+            self.handle_telemetry_error_post()
+        elif path == "/api/workshop":
+            if not self.check_rate_limit("workshop", 10):
+                self.send_json(429, {"ok": False, "error": "发布过于频繁，请稍后再试"})
+                return
+            self.handle_workshop_create_post()
+        elif path == "/api/workshop/stat":
+            if not self.check_rate_limit("ws_stat", 60):
+                self.send_json(429, {"ok": False, "error": "Rate limited"})
+                return
+            self.handle_workshop_stat_post()
+        elif path == "/api/pvp/create":
+            if not self.check_rate_limit("pvp_create", 25):
+                self.send_json(429, {"ok": False, "error": "创建房间太频繁，请稍后再试"})
+                return
+            self.handle_pvp_create_post()
+        elif path == "/api/pvp/join":
+            if not self.check_rate_limit("pvp_join", 30):
+                self.send_json(429, {"ok": False, "error": "加入太频繁，请稍后再试"})
+                return
+            self.handle_pvp_join_post()
+        elif path == "/api/pvp/sync":
+            self.handle_pvp_sync_post()
+        else:
+            self.send_json(404, {"ok": False, "error": "Not found"})
+
+    def handle_leaderboard_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        if payload.get("manual") is not True:
+            self.send_json(403, {"ok": False, "error": "仅限纯手动对局可上榜"})
+            return
+
+        board = str(payload.get("board", "normal")).strip()
+        is_speeddeath = board == "speeddeath"
+        is_daily = board == "daily"
+        raw_name = str(payload.get("name", "")).strip() or "匿名玩家"
+        ok_name, name, err_name = moderation.validate_nickname(raw_name)
+        if not ok_name:
+            self.send_json(400, {"ok": False, "error": err_name})
+            return
+        raw_avatar = str(payload.get("avatar", "")).strip()
+        ok_av, avatar_val, _ = moderation.validate_avatar(raw_avatar)
+        if not ok_av:
+            avatar_val = "tile2048"
+        try:
+            score = int(payload.get("score", 0))
+            max_tile = int(payload.get("maxTile", 2))
+            moves = int(payload.get("moves", 0))
+        except (TypeError, ValueError):
+            self.send_json(400, {"ok": False, "error": "Invalid numeric fields"})
+            return
+
+        if is_speeddeath:
+            if payload.get("gameOver") is not True:
+                self.send_json(400, {"ok": False, "error": "极速死局需真正走入死局后方可提交"})
+                return
+            if moves < 14 or score < 0 or max_tile < 2:
+                self.send_json(400, {"ok": False, "error": "步数数据异常（4x4 棋盘死局至少 14 步）"})
+                return
+        else:
+            if score <= 0 or max_tile < 2 or moves < 0:
+                self.send_json(400, {"ok": False, "error": "Score must be positive"})
+                return
+
+        entry = {
+            "id": uuid.uuid4().hex[:10],
+            "name": name,
+            "avatar": avatar_val,
+            "score": score,
+            "maxTile": max_tile,
+            "moves": moves,
+            "date": datetime.datetime.now().strftime("%m-%d %H:%M"),
+        }
+
+        def _upsert_daily_locked(day_key, item):
+            daily_map = load_json(LB_DAILY_FILE, {})
+            if not isinstance(daily_map, dict):
+                daily_map = {}
+            d_entries = daily_map.get(day_key, [])
+            if not isinstance(d_entries, list):
+                d_entries = []
+            nm_lower = str(item.get("name", "")).strip().lower()
+            replaced = False
+            kept = []
+            best_item = item
+            for old in d_entries:
+                if isinstance(old, dict) and str(old.get("name", "")).strip().lower() == nm_lower:
+                    old_key = (int(old.get("score", 0)), int(old.get("maxTile", 0)))
+                    new_key = (int(item.get("score", 0)), int(item.get("maxTile", 0)))
+                    if old_key >= new_key:
+                        best_item = old
+                    replaced = True
+                else:
+                    kept.append(old)
+            kept.append(best_item)
+            kept.sort(key=lambda e: (-int(e.get("score", 0)), -int(e.get("maxTile", 0))))
+            kept = kept[:MAX_ENTRIES]
+            daily_map[day_key] = kept
+            for old_k in sorted(daily_map.keys())[:-30]:
+                daily_map.pop(old_k, None)
+            save_json(LB_DAILY_FILE, daily_map)
+            d_rank = next((i + 1 for i, e in enumerate(kept) if str(e.get("name", "")).strip().lower() == nm_lower), None)
+            return kept, d_rank, best_item
+
+        today_key = datetime.datetime.now().strftime("%Y-%m-%d")
+
+        if is_daily:
+            with LOCK:
+                entries, rank, saved_entry = _upsert_daily_locked(today_key, entry)
+            self.send_json(200, {"ok": True, "mode": "online", "board": "daily", "dayKey": today_key, "rank": rank, "entry": saved_entry, "entries": entries})
+            return
+
+        target_file = LB_SPEEDDEATH_FILE if is_speeddeath else LB_FILE
+        with LOCK:
+            entries = load_json(target_file, [])
+            if not isinstance(entries, list):
+                entries = []
+            entries.append(entry)
+            if is_speeddeath:
+                entries.sort(key=lambda e: (int(e.get("moves", 999999)), int(e.get("score", 999999))))
+            else:
+                entries.sort(key=lambda e: (-int(e.get("score", 0)), -int(e.get("maxTile", 0))))
+            entries = entries[:MAX_ENTRIES]
+            save_json(target_file, entries)
+            rank = next((i + 1 for i, e in enumerate(entries) if e["id"] == entry["id"]), None)
+            # Also auto-sync today's classic/normal match into today's daily board!
+            if not is_speeddeath:
+                _upsert_daily_locked(today_key, dict(entry))
+
+        self.send_json(200, {"ok": True, "mode": "online", "board": board, "rank": rank, "entry": entry, "entries": entries})
+
+    def handle_sync_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        raw_name = str(payload.get("name", "")).strip()
+        pin = str(payload.get("pin", "")).strip()
+        ok_name, name, err_name = moderation.validate_nickname(raw_name)
+        if not ok_name:
+            self.send_json(400, {"ok": False, "error": err_name})
+            return
+        if len(pin) != 4:
+            self.send_json(400, {"ok": False, "error": "请输入 4 位口令"})
+            return
+        req_avatar = payload.get("avatar")
+        avatar_to_set = None
+        if req_avatar is not None and str(req_avatar).strip():
+            ok_av, clean_av, err_av = moderation.validate_avatar(str(req_avatar))
+            if not ok_av:
+                self.send_json(400, {"ok": False, "error": err_av})
+                return
+            avatar_to_set = clean_av
+
+        key = name.lower()
+        try:
+            incoming = {
+                "bestScore": max(0, int(payload.get("bestScore", 0))),
+                "bestTile": max(2, int(payload.get("bestTile", 2))),
+                "analytics": normalize_analytics(payload.get("analytics")),
+            }
+        except (TypeError, ValueError):
+            self.send_json(400, {"ok": False, "error": "数据格式无效"})
+            return
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+
+            existing = profiles.get(key)
+            if existing is None:
+                salt = secrets.token_hex(8)
+                merged = merge_profile_data({}, incoming)
+                profiles[key] = {
+                    "name": name,
+                    "avatar": avatar_to_set or "tile2048",
+                    "salt": salt,
+                    "pinHash": hash_pin(pin, salt),
+                    "data": merged,
+                }
+                save_json(PROFILE_FILE, profiles)
+                self.send_json(200, {"ok": True, "created": True, "name": name, "avatar": profiles[key]["avatar"], "data": merged})
+                return
+
+            if hash_pin(pin, existing.get("salt", "")) != existing.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "该昵称已存在且 4 位口令不匹配"})
+                return
+
+            merged = merge_profile_data(existing.get("data", {}), incoming)
+            existing["data"] = merged
+            # Never overwrite an already-customized cloud avatar with default "tile2048" during sync
+            if not existing.get("avatar"):
+                existing["avatar"] = avatar_to_set or "tile2048"
+            elif avatar_to_set and avatar_to_set != "tile2048" and existing.get("avatar") == "tile2048":
+                existing["avatar"] = avatar_to_set
+            profiles[key] = existing
+            save_json(PROFILE_FILE, profiles)
+            self.send_json(200, {
+                "ok": True,
+                "created": False,
+                "name": existing.get("name", name),
+                "avatar": existing.get("avatar", "tile2048"),
+                "data": merged,
+            })
+
+    def handle_avatars_get(self):
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            avatar_map = {}
+            for k, prof in profiles.items():
+                if isinstance(prof, dict) and prof.get("avatar"):
+                    avatar_map[k] = prof["avatar"]
+        self.send_json(200, {"ok": True, "avatars": avatar_map})
+
+    def handle_profile_public_get(self, req_name):
+        if not req_name:
+            self.send_json(400, {"ok": False, "error": "缺少玩家昵称"})
+            return
+        key = req_name.lower()
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(key)
+            lb_norm = load_json(LB_FILE, [])
+            lb_spd = load_json(LB_SPEEDDEATH_FILE, [])
+
+            best_score = 0
+            best_tile = 2
+            games = 0
+            total_moves = 0
+            daily_days = 0
+            avatar = "tile2048"
+            display_name = req_name
+            has_account = False
+
+            if isinstance(prof, dict):
+                has_account = True
+                display_name = prof.get("name") or req_name
+                avatar = prof.get("avatar") or "tile2048"
+                pdata = prof.get("data") or {}
+                best_score = max(best_score, int(pdata.get("bestScore", 0)))
+                best_tile = max(best_tile, int(pdata.get("bestTile", 2)))
+                an = pdata.get("analytics") or {}
+                games = int(an.get("games", 0))
+                total_moves = int(an.get("totalMoves", 0))
+                dh = an.get("dailyHistory")
+                if isinstance(dh, dict):
+                    daily_days = len(dh)
+
+            found_lb = False
+            if isinstance(lb_norm, list):
+                for e in lb_norm:
+                    if isinstance(e, dict) and str(e.get("name", "")).strip().lower() == key:
+                        found_lb = True
+                        if not has_account:
+                            display_name = e.get("name") or display_name
+                            if e.get("avatar"):
+                                avatar = e["avatar"]
+                        best_score = max(best_score, int(e.get("score", 0)))
+                        best_tile = max(best_tile, int(e.get("maxTile", 2)))
+
+            best_speed_moves = None
+            if isinstance(lb_spd, list):
+                for e in lb_spd:
+                    if isinstance(e, dict) and str(e.get("name", "")).strip().lower() == key:
+                        found_lb = True
+                        mv = int(e.get("moves", 999999))
+                        if best_speed_moves is None or mv < best_speed_moves:
+                            best_speed_moves = mv
+
+        if not has_account and not found_lb:
+            self.send_json(404, {"ok": False, "error": "未找到该玩家档案"})
+            return
+
+        self.send_json(200, {
+            "ok": True,
+            "profile": {
+                "name": display_name,
+                "avatar": avatar,
+                "bestScore": best_score,
+                "bestTile": best_tile,
+                "games": games,
+                "totalMoves": total_moves,
+                "bestSpeedMoves": best_speed_moves,
+                "dailyDays": daily_days,
+                "hasAccount": has_account,
+            },
+        })
+
+    def handle_profile_avatar_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        raw_avatar = str(payload.get("avatar", "")).strip()
+        ok_av, clean_av, err_av = moderation.validate_avatar(raw_avatar)
+        if not ok_av:
+            self.send_json(400, {"ok": False, "error": err_av})
+            return
+        if not name or len(pin) != 4:
+            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位口令」登录后再保存云端头像"})
+            return
+
+        key = name.lower()
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+                return
+            prof["avatar"] = clean_av
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
+                entries = load_json(lb_file, [])
+                if isinstance(entries, list):
+                    changed = False
+                    for e in entries:
+                        if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
+                            e["avatar"] = clean_av
+                            changed = True
+                    if changed:
+                        save_json(lb_file, entries)
+            daily_map = load_json(LB_DAILY_FILE, {})
+            if isinstance(daily_map, dict):
+                d_changed = False
+                for dk, d_entries in daily_map.items():
+                    if isinstance(d_entries, list):
+                        for e in d_entries:
+                            if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
+                                e["avatar"] = clean_av
+                                d_changed = True
+                if d_changed:
+                    save_json(LB_DAILY_FILE, daily_map)
+        self.send_json(200, {"ok": True, "name": prof.get("name", name), "avatar": clean_av})
+
+    def handle_profile_rename_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        old_name = str(payload.get("oldName", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        raw_new = str(payload.get("newName", "")).strip()
+        if not old_name or len(pin) != 4:
+            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位口令」登录后再修改昵称"})
+            return
+
+        ok_name, new_name, err_name = moderation.validate_nickname(raw_new)
+        if not ok_name:
+            self.send_json(400, {"ok": False, "error": err_name})
+            return
+
+        old_key = old_name.lower()
+        new_key = new_name.lower()
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(old_key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败，无法改名"})
+                return
+
+            if new_key != old_key and new_key in profiles:
+                self.send_json(409, {"ok": False, "error": "该昵称已被其他玩家使用，请换一个"})
+                return
+
+            actual_old = prof.get("name", old_name)
+            prof["name"] = new_name
+            prof["renamedAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+            if new_key != old_key:
+                profiles.pop(old_key, None)
+            profiles[new_key] = prof
+
+            for pk, pdata in profiles.items():
+                if not isinstance(pdata, dict):
+                    continue
+                fl = pdata.get("friends")
+                if isinstance(fl, list):
+                    updated_fl = []
+                    seen_fl = set()
+                    for fn in fl:
+                        mapped = new_name if str(fn).lower() == old_key else fn
+                        if str(mapped).lower() not in seen_fl:
+                            seen_fl.add(str(mapped).lower())
+                            updated_fl.append(mapped)
+                    pdata["friends"] = updated_fl
+            save_json(PROFILE_FILE, profiles)
+
+            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
+                entries = load_json(lb_file, [])
+                if isinstance(entries, list):
+                    changed = False
+                    for e in entries:
+                        if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
+                            e["name"] = new_name
+                            changed = True
+                    if changed:
+                        save_json(lb_file, entries)
+
+            daily_map = load_json(LB_DAILY_FILE, {})
+            if isinstance(daily_map, dict):
+                d_changed = False
+                for dk, d_entries in daily_map.items():
+                    if isinstance(d_entries, list):
+                        for e in d_entries:
+                            if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
+                                e["name"] = new_name
+                                d_changed = True
+                if d_changed:
+                    save_json(LB_DAILY_FILE, daily_map)
+
+            # Migrate friend chat threads & sender names
+            all_threads = load_json(FRIEND_MSG_FILE, {})
+            if isinstance(all_threads, dict) and old_key != new_key:
+                new_threads = {}
+                t_changed = False
+                for tk, msgs in all_threads.items():
+                    parts = str(tk).split("::")
+                    if len(parts) == 2 and old_key in parts:
+                        other = parts[1] if parts[0] == old_key else parts[0]
+                        ntk = "::".join(sorted([new_key, other]))
+                        t_changed = True
+                    else:
+                        ntk = tk
+                    if isinstance(msgs, list):
+                        for m in msgs:
+                            if isinstance(m, dict) and str(m.get("from", "")).lower() == old_key:
+                                m["from"] = new_name
+                                t_changed = True
+                        existing_msgs = new_threads.get(ntk, [])
+                        new_threads[ntk] = (existing_msgs + msgs)[-80:]
+                if t_changed:
+                    save_json(FRIEND_MSG_FILE, new_threads)
+
+        self.send_json(200, {
+            "ok": True,
+            "oldName": actual_old,
+            "newName": new_name,
+            "avatar": prof.get("avatar", "tile2048"),
+        })
+
+    def handle_profile_delete_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        confirm = str(payload.get("confirm", "")).strip().upper()
+        if not name or len(pin) != 4:
+            self.send_json(401, {"ok": False, "error": "需要提供当前昵称与 4 位口令以验证身份"})
+            return
+        if confirm != "DELETE":
+            self.send_json(400, {"ok": False, "error": "缺少注销确认标记"})
+            return
+
+        key = name.lower()
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败，无法注销"})
+                return
+
+            deleted_name = prof.get("name", name)
+            profiles.pop(key, None)
+            for pk, pdata in profiles.items():
+                if isinstance(pdata, dict) and isinstance(pdata.get("friends"), list):
+                    pdata["friends"] = [fn for fn in pdata["friends"] if str(fn).lower() != key]
+            save_json(PROFILE_FILE, profiles)
+
+            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
+                entries = load_json(lb_file, [])
+                if isinstance(entries, list):
+                    kept = [e for e in entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == key)]
+                    if len(kept) != len(entries):
+                        save_json(lb_file, kept)
+
+            daily_map = load_json(LB_DAILY_FILE, {})
+            if isinstance(daily_map, dict):
+                d_changed = False
+                for dk, d_entries in list(daily_map.items()):
+                    if isinstance(d_entries, list):
+                        kept = [e for e in d_entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == key)]
+                        if len(kept) != len(d_entries):
+                            daily_map[dk] = kept
+                            d_changed = True
+                if d_changed:
+                    save_json(LB_DAILY_FILE, daily_map)
+
+            all_threads = load_json(FRIEND_MSG_FILE, {})
+            if isinstance(all_threads, dict):
+                kept_threads = {
+                    tk: msgs for tk, msgs in all_threads.items()
+                    if key not in str(tk).split("::")
+                }
+                if len(kept_threads) != len(all_threads):
+                    save_json(FRIEND_MSG_FILE, kept_threads)
+
+        self.send_json(200, {"ok": True, "deletedName": deleted_name})
+
+    def handle_feedback_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        category = str(payload.get("category", "建议")).strip()[:16] or "建议"
+        message = str(payload.get("message", "")).strip()[:600]
+        contact = str(payload.get("contact", "")).strip()[:80]
+        if not message:
+            self.send_json(400, {"ok": False, "error": "请填写反馈内容"})
+            return
+        ok_m, err_m = moderation.check_text(message + " " + contact)
+        if not ok_m:
+            self.send_json(400, {"ok": False, "error": "反馈内容" + err_m})
+            return
+
+        item = {
+            "id": uuid.uuid4().hex[:10],
+            "category": category,
+            "message": message,
+            "contact": contact,
+            "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        }
+
+        with LOCK:
+            items = load_json(FEEDBACK_FILE, [])
+            if not isinstance(items, list):
+                items = []
+            items.insert(0, item)
+            save_json(FEEDBACK_FILE, items[:200])
+
+        threading.Thread(target=push_feedback_to_telegram, args=(item,), daemon=True).start()
+        self.send_json(200, {"ok": True, "id": item["id"]})
+
+    def handle_chat_post(self):
+        client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
+        now = time.time()
+        with LOCK:
+            if len(CHAT_RATE) > 200:
+                stale_ips = [ip for ip, ts_list in CHAT_RATE.items() if not ts_list or now - ts_list[-1] >= 60]
+                for ip in stale_ips:
+                    CHAT_RATE.pop(ip, None)
+            recent = [t for t in CHAT_RATE.get(client_ip, []) if now - t < 60]
+            if len(recent) >= 15:
+                self.send_json(429, {"ok": False, "error": "提问太快啦，请稍等一分钟再试~"})
+                return
+            recent.append(now)
+            CHAT_RATE[client_ip] = recent
+
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        raw_msgs = payload.get("messages")
+        if not isinstance(raw_msgs, list) or not raw_msgs:
+            self.send_json(400, {"ok": False, "error": "消息不能为空"})
+            return
+
+        cleaned = [{"role": "system", "content": SUPPORT_SYSTEM_PROMPT}]
+        for m in raw_msgs[-8:]:
+            if not isinstance(m, dict):
+                continue
+            role = m.get("role")
+            if role not in ("user", "assistant"):
+                continue
+            content = str(m.get("content", "")).strip()[:500]
+            if content:
+                cleaned.append({"role": role, "content": content})
+
+        if len(cleaned) <= 1:
+            self.send_json(400, {"ok": False, "error": "消息不能为空"})
+            return
+
+        api_key, model = get_glm_config()
+        if not api_key:
+            self.send_json(200, {
+                "ok": True,
+                "configured": False,
+                "reply": "AI 客服尚未配置 GLM_API_KEY（请作者在服务器 .env 中填入智谱 API Key）。你也可以直接点击「意见反馈」或发邮件至 newvirtunomen@gmail.com 联系作者！"
+            })
+            return
+
+        req_body = json.dumps({
+            "model": model,
+            "messages": cleaned,
+            "temperature": 0.6,
+            "max_tokens": 350,
+        }, ensure_ascii=False).encode("utf-8")
+
+        req = urllib.request.Request(
+            GLM_ENDPOINT,
+            data=req_body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+            },
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            reply = (
+                data.get("choices", [{}])[0]
+                .get("message", {})
+                .get("content", "")
+                .strip()
+            )
+            if not reply:
+                reply = "抱歉，我暂时没组织好语言，请换个方式问我或通过意见反馈联系作者~"
+            self.send_json(200, {"ok": True, "configured": True, "reply": reply})
+        except urllib.error.HTTPError as e:
+            err_msg = f"智谱接口返回错误 ({e.code})，请稍后再试。"
+            self.send_json(502, {"ok": False, "error": err_msg})
+        except Exception:
+            self.send_json(502, {"ok": False, "error": "连接 AI 客服超时，请稍后再试或使用意见反馈。"})
+
+    def enrich_friends_list(self, friend_names, profiles, lb_entries):
+        lb_best = {}
+        for e in lb_entries:
+            k = str(e.get("name", "")).strip().lower()
+            if not k:
+                continue
+            sc = int(e.get("score", 0))
+            mt = int(e.get("maxTile", 2))
+            if k not in lb_best or sc > lb_best[k]["bestScore"]:
+                lb_best[k] = {"name": e.get("name", ""), "bestScore": sc, "bestTile": mt}
+
+        result = []
+        seen = set()
+        for raw_name in friend_names:
+            fname = str(raw_name).strip()[:16]
+            key = fname.lower()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            prof = profiles.get(key)
+            lb = lb_best.get(key)
+            best_score = 0
+            best_tile = 2
+            display_name = fname
+            games = 0
+            if prof:
+                display_name = prof.get("name", fname)
+                pdata = prof.get("data", {})
+                best_score = max(best_score, int(pdata.get("bestScore", 0)))
+                best_tile = max(best_tile, int(pdata.get("bestTile", 2)))
+                games = int(pdata.get("analytics", {}).get("games", 0))
+            if lb:
+                if not prof:
+                    display_name = lb["name"] or fname
+                best_score = max(best_score, lb["bestScore"])
+                best_tile = max(best_tile, lb["bestTile"])
+            result.append({
+                "name": display_name,
+                "bestScore": best_score,
+                "bestTile": best_tile,
+                "games": games,
+            })
+        result.sort(key=lambda x: (-x["bestScore"], -x["bestTile"]))
+        return result
+
+    def handle_friends_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        action = str(payload.get("action", "list")).strip()
+        name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        target = str(payload.get("target", "")).strip()[:16]
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            lb_entries = load_json(LB_FILE, [])
+            if not isinstance(lb_entries, list):
+                lb_entries = []
+
+            # Guest lookup mode: enrich a client-supplied local friend list
+            if not name or not pin:
+                local_list = payload.get("localFriends")
+                if not isinstance(local_list, list):
+                    local_list = []
+                enriched = self.enrich_friends_list(local_list[:50], profiles, lb_entries)
+                self.send_json(200, {"ok": True, "mode": "guest", "friends": enriched})
+                return
+
+            key = name.lower()
+            prof = profiles.get(key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+                return
+
+            friends = prof.get("friends")
+            if not isinstance(friends, list):
+                friends = []
+
+            if action == "add":
+                if not target:
+                    self.send_json(400, {"ok": False, "error": "请输入好友昵称"})
+                    return
+                if target.lower() == key:
+                    self.send_json(400, {"ok": False, "error": "不能添加自己为好友哦"})
+                    return
+                if all(str(f).lower() != target.lower() for f in friends):
+                    friends.append(target)
+                    prof["friends"] = friends[:50]
+                    profiles[key] = prof
+                    save_json(PROFILE_FILE, profiles)
+            elif action == "remove":
+                friends = [f for f in friends if str(f).lower() != target.lower()]
+                prof["friends"] = friends
+                profiles[key] = prof
+                save_json(PROFILE_FILE, profiles)
+
+            enriched = self.enrich_friends_list(friends, profiles, lb_entries)
+            self.send_json(200, {"ok": True, "mode": "account", "friends": enriched})
+
+    def handle_friend_chat_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        action = str(payload.get("action", "fetch")).strip()
+        name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        peer = str(payload.get("peer", "")).strip()[:16]
+
+        if not name or not pin:
+            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位数字」登录后再与好友聊天"})
+            return
+        if not peer:
+            self.send_json(400, {"ok": False, "error": "缺少好友昵称"})
+            return
+
+        key = name.lower()
+        peer_key = peer.lower()
+        thread_key = "::".join(sorted([key, peer_key]))
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+                return
+
+            all_threads = load_json(FRIEND_MSG_FILE, {})
+            if not isinstance(all_threads, dict):
+                all_threads = {}
+            msgs = all_threads.get(thread_key, [])
+            if not isinstance(msgs, list):
+                msgs = []
+
+            if action == "send":
+                text = str(payload.get("text", "")).strip()[:300]
+                if not text:
+                    self.send_json(400, {"ok": False, "error": "消息不能为空"})
+                    return
+                ok_t, err_t = moderation.check_text(text)
+                if not ok_t:
+                    self.send_json(400, {"ok": False, "error": "消息" + err_t})
+                    return
+                msg = {
+                    "id": uuid.uuid4().hex[:10],
+                    "from": prof.get("name", name),
+                    "text": text,
+                    "time": datetime.datetime.now().strftime("%m-%d %H:%M"),
+                }
+                msgs.append(msg)
+                msgs = msgs[-100:]
+                all_threads[thread_key] = msgs
+                save_json(FRIEND_MSG_FILE, all_threads)
+
+            self.send_json(200, {"ok": True, "peer": peer, "messages": msgs[-80:]})
+
+    def prune_live_games_locked(self, now):
+        expired = [rid for rid, r in LIVE_GAMES.items() if now - r["updatedAt"] > LIVE_ROOM_TTL]
+        for rid in expired:
+            LIVE_GAMES.pop(rid, None)
+        for room in LIVE_GAMES.values():
+            viewers = room.get("viewers") or {}
+            stale_v = [vid for vid, ts in viewers.items() if now - ts > LIVE_VIEWER_TTL]
+            for vid in stale_v:
+                viewers.pop(vid, None)
+        if len(LIVE_GAMES) > MAX_LIVE_ROOMS:
+            oldest = sorted(LIVE_GAMES.items(), key=lambda kv: kv[1]["updatedAt"])
+            for rid, _ in oldest[:len(LIVE_GAMES) - MAX_LIVE_ROOMS]:
+                LIVE_GAMES.pop(rid, None)
+
+    def handle_live_rooms_get(self):
+        now = time.time()
+        with LOCK:
+            self.prune_live_games_locked(now)
+            rooms = []
+            for r in LIVE_GAMES.values():
+                rooms.append({
+                    "roomId": r["roomId"],
+                    "name": r["name"],
+                    "mode": r["mode"],
+                    "isEndgame": r["isEndgame"],
+                    "score": r["score"],
+                    "maxTile": r["maxTile"],
+                    "moves": r["moves"],
+                    "gameOver": r["gameOver"],
+                    "viewersCount": len(r["viewers"]),
+                    "agoSec": max(0, int(now - r["updatedAt"])),
+                })
+        rooms.sort(key=lambda x: (-x["viewersCount"], -x["score"], x["agoSec"]))
+        self.send_json(200, {"ok": True, "rooms": rooms})
+
+    def handle_live_room_get(self, room_id, viewer_id):
+        if not room_id:
+            self.send_json(400, {"ok": False, "error": "缺少房间号"})
+            return
+        now = time.time()
+        with LOCK:
+            self.prune_live_games_locked(now)
+            room = LIVE_GAMES.get(room_id)
+            if not room:
+                self.send_json(404, {"ok": False, "error": "该对局已结束或主播已关闭观战"})
+                return
+            if viewer_id and viewer_id != room_id:
+                room["viewers"][viewer_id] = now
+            snapshot = {
+                "roomId": room["roomId"],
+                "name": room["name"],
+                "mode": room["mode"],
+                "isEndgame": room["isEndgame"],
+                "score": room["score"],
+                "maxTile": room["maxTile"],
+                "moves": room["moves"],
+                "grid": room["grid"],
+                "gameOver": room["gameOver"],
+                "viewersCount": len(room["viewers"]),
+                "cheers": room["cheers"][-10:],
+                "agoSec": max(0, int(now - room["updatedAt"])),
+            }
+        self.send_json(200, {"ok": True, "room": snapshot})
+
+    def handle_live_push_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        room_id = str(payload.get("roomId", "")).strip()[:32]
+        if not room_id:
+            self.send_json(400, {"ok": False, "error": "Missing roomId"})
+            return
+
+        allow = payload.get("allowSpectate", True)
+        now = time.time()
+        with LOCK:
+            self.prune_live_games_locked(now)
+            if not allow:
+                LIVE_GAMES.pop(room_id, None)
+                self.send_json(200, {"ok": True, "live": False, "viewersCount": 0, "cheers": []})
+                return
+
+            raw_grid = payload.get("grid")
+            if not isinstance(raw_grid, list) or not (3 <= len(raw_grid) <= 6):
+                self.send_json(400, {"ok": False, "error": "Invalid grid"})
+                return
+            gsize = len(raw_grid)
+            clean_grid = []
+            for row in raw_grid:
+                if not isinstance(row, list) or len(row) != gsize:
+                    self.send_json(400, {"ok": False, "error": "Invalid grid row"})
+                    return
+                clean_row = []
+                for v in row:
+                    try:
+                        iv = max(-1, int(v))
+                    except (TypeError, ValueError):
+                        iv = 0
+                    clean_row.append(iv)
+                clean_grid.append(clean_row)
+
+            name = str(payload.get("name", "")).strip()[:16] or "匿名玩家"
+            mode = str(payload.get("mode", "normal")).strip()[:16]
+            if mode not in ("normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom", "daily"):
+                mode = "normal"
+            try:
+                score = max(0, int(payload.get("score", 0)))
+                max_tile = max(2, int(payload.get("maxTile", 2)))
+                moves = max(0, int(payload.get("moves", 0)))
+            except (TypeError, ValueError):
+                score, max_tile, moves = 0, 2, 0
+
+            existing = LIVE_GAMES.get(room_id)
+            viewers = existing["viewers"] if existing else {}
+            cheers = existing["cheers"] if existing else []
+
+            LIVE_GAMES[room_id] = {
+                "roomId": room_id,
+                "name": name,
+                "mode": mode,
+                "isEndgame": bool(payload.get("isEndgame", False)),
+                "score": score,
+                "maxTile": max_tile,
+                "moves": moves,
+                "grid": clean_grid,
+                "gameOver": bool(payload.get("gameOver", False)),
+                "updatedAt": now,
+                "viewers": viewers,
+                "cheers": cheers,
+            }
+            v_count = len(viewers)
+            recent_cheers = cheers[-5:]
+
+        self.send_json(200, {"ok": True, "live": True, "viewersCount": v_count, "cheers": recent_cheers})
+
+    def handle_live_cheer_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        room_id = str(payload.get("roomId", "")).strip()[:32]
+        sender = str(payload.get("from", "")).strip()[:16] or "观战观众"
+        text = str(payload.get("text", "")).strip()[:24]
+        if not room_id or not text:
+            self.send_json(400, {"ok": False, "error": "内容不能为空"})
+            return
+        ok_c, err_c = moderation.check_text(sender + " " + text)
+        if not ok_c:
+            self.send_json(400, {"ok": False, "error": err_c})
+            return
+
+        now = time.time()
+        with LOCK:
+            self.prune_live_games_locked(now)
+            room = LIVE_GAMES.get(room_id)
+            if not room:
+                self.send_json(404, {"ok": False, "error": "该对局已结束"})
+                return
+            room["cheers"].append({
+                "id": uuid.uuid4().hex[:8],
+                "from": sender,
+                "text": text,
+                "time": datetime.datetime.now().strftime("%H:%M:%S"),
+            })
+            room["cheers"] = room["cheers"][-12:]
+            cheers = list(room["cheers"][-10:])
+
+        self.send_json(200, {"ok": True, "cheers": cheers})
+
+    def handle_support_messages_get(self, session_id):
+        if not session_id:
+            self.send_json(200, {"ok": True, "sessionId": "", "messages": []})
+            return
+        if get_support_upstream_url() and not get_telegram_poll_enabled():
+            try:
+                st, data = proxy_support_upstream("GET", f"/api/support/messages?sessionId={urllib.request.quote(session_id)}")
+                self.send_json(st, data)
+                return
+            except Exception as exc:
+                write_log(f"[Support] Upstream GET fallback: {exc}")
+        with LOCK:
+            store = load_support_store_locked()
+            sess = store["sessions"].get(session_id)
+            msgs = list(sess.get("messages", [])) if isinstance(sess, dict) else []
+        self.send_json(200, {"ok": True, "sessionId": session_id, "messages": msgs[-50:]})
+
+    def handle_support_send_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        if get_support_upstream_url() and not get_telegram_poll_enabled():
+            try:
+                st, data = proxy_support_upstream("POST", "/api/support/send", payload)
+                self.send_json(st, data)
+                return
+            except Exception as exc:
+                write_log(f"[Support] Upstream POST fallback: {exc}")
+
+        session_id = str(payload.get("sessionId", "")).strip()[:24]
+        if not session_id:
+            session_id = uuid.uuid4().hex[:8]
+        name = str(payload.get("name", "")).strip()[:24] or "匿名玩家"
+        category = str(payload.get("category", "在线咨询")).strip()[:16] or "在线咨询"
+        text = str(payload.get("text", "")).strip()[:600]
+        if not text:
+            self.send_json(400, {"ok": False, "error": "请输入消息或反馈内容"})
+            return
+        ok_s, err_s = moderation.check_text(name + " " + text)
+        if not ok_s:
+            self.send_json(400, {"ok": False, "error": err_s})
+            return
+
+        now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
+        msg = {
+            "id": uuid.uuid4().hex[:10],
+            "from": "user",
+            "senderName": name,
+            "category": category,
+            "text": text,
+            "time": now_str,
+        }
+
+        with LOCK:
+            store = load_support_store_locked()
+            sess = store["sessions"].get(session_id)
+            if not isinstance(sess, dict):
+                sess = {"name": name, "category": category, "messages": [], "updatedTs": time.time()}
+            sess["name"] = name
+            sess["category"] = category
+            sess["updatedTs"] = time.time()
+            sess.setdefault("messages", []).append(msg)
+            sess["messages"] = sess["messages"][-50:]
+            store["sessions"][session_id] = sess
+            store["lastSessionId"] = session_id
+            save_support_store_locked(store)
+
+            # Also mirror into feedback.json so all player reports stay archived together
+            fb_items = load_json(FEEDBACK_FILE, [])
+            if not isinstance(fb_items, list):
+                fb_items = []
+            fb_items.insert(0, {
+                "id": msg["id"],
+                "sessionId": session_id,
+                "category": category,
+                "message": text,
+                "contact": name,
+                "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+            save_json(FEEDBACK_FILE, fb_items[:200])
+            msgs_out = list(sess["messages"])
+
+        threading.Thread(
+            target=push_support_to_telegram,
+            args=(session_id, name, category, text, now_str),
+            daemon=True,
+        ).start()
+        self.send_json(200, {"ok": True, "sessionId": session_id, "messages": msgs_out})
+
+    def handle_telemetry_event_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        ok = DB.record_telemetry(
+            payload.get("eventType", ""),
+            payload.get("category", ""),
+            payload.get("label", ""),
+            payload.get("value", 0),
+            payload.get("sessionId", ""),
+        )
+        self.send_json(200 if ok else 400, {"ok": ok})
+
+    def handle_telemetry_error_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        ua = self.headers.get("User-Agent", "")
+        ok = DB.record_client_error(
+            payload.get("message", ""),
+            payload.get("source", ""),
+            payload.get("line", 0),
+            payload.get("col", 0),
+            ua,
+        )
+        self.send_json(200 if ok else 400, {"ok": ok})
+
+    def handle_workshop_create_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        raw_grid = payload.get("matrix")
+        if not isinstance(raw_grid, list) or not (3 <= len(raw_grid) <= 6):
+            self.send_json(400, {"ok": False, "error": "棋盘尺寸需在 3x3 至 6x6 之间"})
+            return
+        n = len(raw_grid)
+        clean_mat = []
+        for row in raw_grid:
+            if not isinstance(row, list) or len(row) != n:
+                self.send_json(400, {"ok": False, "error": "棋盘行数据格式无效"})
+                return
+            clean_row = []
+            for v in row:
+                try:
+                    iv = int(v)
+                except (TypeError, ValueError):
+                    iv = 0
+                if iv < -1 or iv > 131072:
+                    iv = 0
+                clean_row.append(iv)
+            clean_mat.append(clean_row)
+        ws_author = str(payload.get("author", "")).strip() or "匿名创作者"
+        ws_title = str(payload.get("title", "")).strip() or "自定义残局"
+        ok_w, err_w = moderation.check_text(ws_author + " " + ws_title)
+        if not ok_w:
+            self.send_json(400, {"ok": False, "error": "关卡标题或作者名" + err_w})
+            return
+        lvl = DB.create_workshop_level(
+            ws_author,
+            ws_title,
+            n,
+            payload.get("spawn4Prob", 0.1),
+            payload.get("goalTile", 2048),
+            clean_mat,
+        )
+        self.send_json(200, {"ok": True, "level": lvl})
+
+    def handle_workshop_stat_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        ok = DB.increment_workshop_stat(payload.get("id", ""), bool(payload.get("cleared", False)))
+        self.send_json(200, {"ok": ok})
+
+    def prune_pvp_rooms_locked(self, now):
+        expired = [code for code, rm in PVP_ROOMS.items() if now - rm["updatedAt"] > PVP_ROOM_TTL]
+        for code in expired:
+            PVP_ROOMS.pop(code, None)
+        if len(PVP_ROOMS) > MAX_PVP_ROOMS:
+            oldest = sorted(PVP_ROOMS.items(), key=lambda kv: kv[1]["updatedAt"])
+            for code, _ in oldest[:len(PVP_ROOMS) - MAX_PVP_ROOMS]:
+                PVP_ROOMS.pop(code, None)
+
+    def _clean_4x4_grid(self, raw_grid):
+        if not isinstance(raw_grid, list) or len(raw_grid) != 4:
+            return [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+        out = []
+        for row in raw_grid:
+            if not isinstance(row, list) or len(row) != 4:
+                return [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+            clean_row = []
+            for v in row:
+                try:
+                    clean_row.append(max(-1, min(131072, int(v))))
+                except (TypeError, ValueError):
+                    clean_row.append(0)
+            out.append(clean_row)
+        return out
+
+    def _make_pvp_player(self, pid, name, grid=None):
+        return {
+            "playerId": pid,
+            "name": name,
+            "grid": self._clean_4x4_grid(grid),
+            "score": 0,
+            "maxTile": 2,
+            "moves": 0,
+            "gameOver": False,
+            "pendingObstacles": [],
+            "updatedAt": time.time(),
+        }
+
+    def _pvp_public_view(self, rm, my_slot):
+        opp_slot = "p2" if my_slot == "p1" else "p1"
+        opp = rm.get(opp_slot)
+        return {
+            "code": rm["code"],
+            "status": rm["status"],
+            "winner": rm["winner"],
+            "mySlot": my_slot,
+            "opponent": {
+                "name": opp["name"],
+                "grid": opp["grid"],
+                "score": opp["score"],
+                "maxTile": opp["maxTile"],
+                "moves": opp["moves"],
+                "gameOver": opp["gameOver"],
+            } if opp else None,
+            "events": rm["events"][-8:],
+        }
+
+    def handle_pvp_create_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        pid = str(payload.get("playerId", "")).strip()[:32] or ("p_" + uuid.uuid4().hex[:8])
+        ok_pn, name, err_pn = moderation.validate_nickname(str(payload.get("name", "")).strip() or "玩家")
+        if not ok_pn:
+            self.send_json(400, {"ok": False, "error": err_pn})
+            return
+        quick = bool(payload.get("quickMatch", False))
+        grid = payload.get("grid")
+        now = time.time()
+
+        with LOCK:
+            self.prune_pvp_rooms_locked(now)
+            if quick:
+                for rm in PVP_ROOMS.values():
+                    if rm["status"] == "waiting" and rm.get("quickMatch") and rm["p1"]["playerId"] != pid:
+                        rm["p2"] = self._make_pvp_player(pid, name, grid)
+                        rm["status"] = "playing"
+                        rm["updatedAt"] = now
+                        rm["events"].append(f"{name} 加入了快速匹配，对战开始！")
+                        self.send_json(200, {"ok": True, "room": self._pvp_public_view(rm, "p2")})
+                        return
+
+            alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+            code = ""
+            for _ in range(20):
+                cand = "".join(secrets.choice(alphabet) for _ in range(4))
+                if cand not in PVP_ROOMS:
+                    code = cand
+                    break
+            if not code:
+                self.send_json(503, {"ok": False, "error": "房间已满，请稍后再试"})
+                return
+
+            rm = {
+                "code": code,
+                "status": "waiting",
+                "winner": "",
+                "quickMatch": quick,
+                "p1": self._make_pvp_player(pid, name, grid),
+                "p2": None,
+                "events": [f"{name} 创建了对战房间 {code}，等待对手加入..."],
+                "updatedAt": now,
+            }
+            PVP_ROOMS[code] = rm
+            view = self._pvp_public_view(rm, "p1")
+
+        self.send_json(200, {"ok": True, "room": view})
+
+    def handle_pvp_join_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        code = str(payload.get("code", "")).strip().upper()[:8]
+        pid = str(payload.get("playerId", "")).strip()[:32] or ("p_" + uuid.uuid4().hex[:8])
+        ok_pn, name, err_pn = moderation.validate_nickname(str(payload.get("name", "")).strip() or "玩家")
+        if not ok_pn:
+            self.send_json(400, {"ok": False, "error": err_pn})
+            return
+        grid = payload.get("grid")
+        now = time.time()
+
+        with LOCK:
+            self.prune_pvp_rooms_locked(now)
+            rm = PVP_ROOMS.get(code)
+            if not rm:
+                self.send_json(404, {"ok": False, "error": f"房间 {code} 不存在或已过期"})
+                return
+            if rm["p1"]["playerId"] == pid:
+                self.send_json(200, {"ok": True, "room": self._pvp_public_view(rm, "p1")})
+                return
+            if rm["p2"] is not None and rm["p2"]["playerId"] != pid:
+                self.send_json(409, {"ok": False, "error": "该房间已满员（2/2）"})
+                return
+            if rm["p2"] is None:
+                rm["p2"] = self._make_pvp_player(pid, name, grid)
+                rm["status"] = "playing"
+                rm["events"].append(f"{name} 加入了房间，1v1 对战开始！")
+            rm["updatedAt"] = now
+            view = self._pvp_public_view(rm, "p2")
+
+        self.send_json(200, {"ok": True, "room": view})
+
+    def handle_pvp_sync_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        code = str(payload.get("code", "")).strip().upper()[:8]
+        pid = str(payload.get("playerId", "")).strip()[:32]
+        now = time.time()
+
+        with LOCK:
+            self.prune_pvp_rooms_locked(now)
+            rm = PVP_ROOMS.get(code)
+            if not rm:
+                self.send_json(404, {"ok": False, "error": "对战房间已过期或已关闭"})
+                return
+            if rm["p1"] and rm["p1"]["playerId"] == pid:
+                my_slot, opp_slot = "p1", "p2"
+            elif rm["p2"] and rm["p2"]["playerId"] == pid:
+                my_slot, opp_slot = "p2", "p1"
+            else:
+                self.send_json(403, {"ok": False, "error": "你不在该对战房间内"})
+                return
+
+            me = rm[my_slot]
+            opp = rm.get(opp_slot)
+            if "grid" in payload:
+                me["grid"] = self._clean_4x4_grid(payload.get("grid"))
+            try:
+                me["score"] = max(0, int(payload.get("score", me["score"])))
+                me["maxTile"] = max(2, int(payload.get("maxTile", me["maxTile"])))
+                me["moves"] = max(0, int(payload.get("moves", me["moves"])))
+            except (TypeError, ValueError):
+                pass
+            if payload.get("gameOver"):
+                me["gameOver"] = True
+            me["updatedAt"] = now
+            rm["updatedAt"] = now
+
+            # Queue obstacle attack onto opponent when merging >= 64
+            try:
+                atk = int(payload.get("attackPower", 0))
+            except (TypeError, ValueError):
+                atk = 0
+            if atk >= 64 and opp and rm["status"] == "playing":
+                perm = atk >= 256
+                opp["pendingObstacles"].append({"permanent": perm, "power": atk, "from": me["name"]})
+                rm["events"].append(f"{me['name']} 合成 {atk} → 向 {opp['name']} 发射 1 块{'永久' if perm else '临时'}障碍！")
+                rm["events"] = rm["events"][-12:]
+
+            # Check victory condition
+            if rm["status"] == "playing" and opp:
+                if me["gameOver"] and not opp["gameOver"]:
+                    rm["status"] = "finished"
+                    rm["winner"] = opp_slot
+                    rm["events"].append(f"{me['name']} 已无路可走，{opp['name']} 赢得胜利！")
+                elif opp["gameOver"] and not me["gameOver"]:
+                    rm["status"] = "finished"
+                    rm["winner"] = my_slot
+                    rm["events"].append(f"{opp['name']} 已无路可走，{me['name']} 赢得胜利！")
+
+            # Atomically drain incoming obstacles for this player
+            incoming = list(me["pendingObstacles"])
+            me["pendingObstacles"] = []
+            view = self._pvp_public_view(rm, my_slot)
+
+        self.send_json(200, {"ok": True, "room": view, "incomingObstacles": incoming})
+
+    def handle_admin_analytics_get(self, parsed):
+        expected = get_or_init_admin_token()
+        qs = parse_qs(parsed.query)
+        provided = (self.headers.get("X-Admin-Token") or (qs.get("token", [""])[0] or "")).strip()
+        if not provided or not hmac.compare_digest(provided, expected):
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        try:
+            days = max(1, min(365, int((qs.get("days", ["30"])[0] or "30"))))
+        except (TypeError, ValueError):
+            days = 30
+        summary = DB.get_admin_analytics_summary(days)
+        with LOCK:
+            lb_n = load_json(LB_FILE, [])
+            lb_s = load_json(LB_SPEEDDEATH_FILE, [])
+            profs = load_json(PROFILE_FILE, {})
+            fbs = load_json(FEEDBACK_FILE, [])
+            supp = load_support_store_locked()
+            self.prune_live_games_locked(time.time())
+            live_rooms = len(LIVE_GAMES)
+        summary["platformTotals"] = {
+            "profilesCount": len(profs) if isinstance(profs, dict) else 0,
+            "leaderboardNormalCount": len(lb_n) if isinstance(lb_n, list) else 0,
+            "leaderboardSpeedCount": len(lb_s) if isinstance(lb_s, list) else 0,
+            "feedbackCount": len(fbs) if isinstance(fbs, list) else 0,
+            "supportSessionsCount": len(supp.get("sessions") or {}),
+            "activeLiveRooms": live_rooms,
+            "uptimeSec": int(time.time() - STARTED_AT),
+        }
+        self.send_json(200, {"ok": True, "analytics": summary})
+
+    def log_message(self, fmt, *args):
+        p = getattr(self, "path", "")
+        if "/api/health" in p or "/api/live/" in p or "/api/support/messages" in p or "/api/telemetry/" in p or "/api/pvp/sync" in p:
+            return
+        write_log(f"[{self.log_date_time_string()}] {fmt % args}")
+
+
+class RobustThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 64
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, TimeoutError)):
+            return
+        write_log(f"[ERROR] client={client_address} err={exc!r}")
+
+
+def main():
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8248
+    bind = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1"
+    threading.Thread(target=telegram_reply_poller, daemon=True).start()
+    server = RobustThreadingHTTPServer((bind, port), GameHandler)
+    write_log(f"2048 server listening on http://{bind}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

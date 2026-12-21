@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#bbada0"/>
+  <rect x="14" y="14" width="46" height="46" rx="10" fill="#eee4da"/>
+  <rect x="68" y="14" width="46" height="46" rx="10" fill="#ede0c8"/>
+  <rect x="14" y="68" width="46" height="46" rx="10" fill="#f2b179"/>
+  <rect x="68" y="68" width="46" height="46" rx="10" fill="#edc22e"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" text-anchor="middle" dominant-baseline="central">
+    <text x="37" y="38" fill="#776e65">2</text>
+    <text x="91" y="38" fill="#776e65">0</text>
+    <text x="37" y="92" fill="#f9f6f2">4</text>
+    <text x="91" y="92" fill="#f9f6f2">8</text>
+  </g>
+</svg>

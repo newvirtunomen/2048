@@ -1,0 +1,198 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const core = require("../js/core.js");
+const ai = require("../js/ai.js");
+const soundMod = require("../js/sound.js");
+const i18nMod = require("../js/i18n.js");
+const avatarMod = require("../js/avatar.js");
+
+const htmlPath = path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/index.html");
+const html = fs.readFileSync(htmlPath, "utf8");
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(scriptMatch, "index.html must contain main <script>");
+
+// 1. JS Syntax Validation
+new Function(scriptMatch[1]);
+assert.ok(html.includes('<script src="/js/core.js"></script>'), "index.html must load shared /js/core.js");
+assert.ok(html.includes('<script src="/js/ai.js"></script>'), "index.html must load shared /js/ai.js");
+assert.ok(html.includes('<script src="/js/sound.js"></script>'), "index.html must load shared /js/sound.js");
+assert.ok(html.includes('<script src="/js/i18n.js"></script>'), "index.html must load shared /js/i18n.js");
+console.log("[PASS] 1. index.html JavaScript syntax & 4 modular /js/*.js links");
+
+// 2. Core 2048 Merge Rules & Double-Merge Prevention (directly testing production js/core.js!)
+{
+  const r = core.moveMatrixPure([[2, 2, 2, 2], [2, 2, 4, 0], [0, 2, 0, 2], [4, 2, 2, 0]], 2, "normal");
+  assert.deepEqual(r.grid[0], [4, 4, 0, 0]);
+  assert.deepEqual(r.grid[1], [4, 4, 0, 0]);
+  assert.deepEqual(r.grid[2], [4, 0, 0, 0]);
+  assert.deepEqual(r.grid[3], [4, 4, 0, 0]);
+  assert.equal(r.gained, 20);
+  console.log("[PASS] 2. Production js/core.js merge & double-merge prevention");
+}
+
+// 3. Obstacle (-1) blocking
+{
+  const r = core.moveMatrixPure([[2, -1, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], 2, "normal");
+  assert.deepEqual(r.grid[0], [2, -1, 4, 0]);
+  console.log("[PASS] 3. Production js/core.js obstacle (-1) blocking");
+}
+
+// 4. Fibonacci merge rules
+{
+  const r = core.moveMatrixPure([[1, 1, 2, 3], [2, 2, 3, 5], [1, 2, 5, 8], [3, 8, 0, 0]], 2, "fibonacci");
+  assert.deepEqual(r.grid[0], [2, 5, 0, 0]);
+  assert.deepEqual(r.grid[1], [2, 5, 5, 0]);
+  assert.deepEqual(r.grid[2], [3, 13, 0, 0]);
+  assert.deepEqual(r.grid[3], [3, 8, 0, 0]);
+  console.log("[PASS] 4. Production js/core.js Fibonacci adjacent-sequence merge rules");
+}
+
+// 5. Multi-size 3x3, 5x5, 6x6
+for (const N of [3, 5, 6]) {
+  const mat = Array.from({ length: N }, () => Array(N).fill(0));
+  mat[0][N - 1] = 8;
+  mat[0][N - 2] = 8;
+  const r = core.moveMatrixPure(mat, 2, "normal");
+  assert.equal(r.grid[0][0], 16);
+}
+console.log("[PASS] 5. Production js/core.js dynamic board sizes (3x3, 5x5, 6x6)");
+
+// 6. Seeded PRNG reproducibility
+{
+  const r1 = core.createSeededRng("daily-2026-12-16");
+  const r2 = core.createSeededRng("daily-2026-12-16");
+  const r3 = core.createSeededRng("daily-2026-12-17");
+  const seq1 = Array.from({ length: 50 }, () => r1());
+  const seq2 = Array.from({ length: 50 }, () => r2());
+  const seq3 = Array.from({ length: 50 }, () => r3());
+  assert.deepEqual(seq1, seq2);
+  assert.notDeepEqual(seq1, seq3);
+  console.log("[PASS] 6. Production js/core.js Mulberry32 seeded PRNG reproducibility");
+}
+
+// 7. Share URL encode/decode round-trip (5x5 with obstacles)
+{
+  const sample = {
+    z: 5, p: 25, m: "custom", sc: 4096, mv: 77,
+    g: [512, 256, -1, 0, 2, 0, 4, 8, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 32]
+  };
+  const b64 = core.encodeBoardPayload(sample);
+  const decoded = core.decodeBoardPayload(b64);
+  assert.deepEqual(decoded, sample);
+  console.log("[PASS] 7. Production js/core.js shareable board URL codec round-trip");
+}
+
+// 8. PWA, SEO, Accessibility & Secret-Leak static checks
+assert.ok(html.includes('rel="manifest"'), "Missing PWA manifest link");
+assert.ok(html.includes('name="description"'), "Missing SEO description");
+assert.ok(html.includes("serviceWorker"), "Missing Service Worker registration");
+assert.ok(html.includes("focus-visible"), "Missing keyboard focus-visible accessibility styles");
+assert.ok(!html.includes("ADMIN_TOKEN"), "Client HTML must never contain ADMIN_TOKEN");
+assert.ok(!html.includes("GLM_API_KEY"), "Client HTML must never contain GLM_API_KEY");
+assert.ok(!html.includes("TELEGRAM_BOT_TOKEN"), "Client HTML must never contain TELEGRAM_BOT_TOKEN");
+console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
+
+// 9. Production js/ai.js Expectimax, MCTS, Greedy, Random & General solvers
+{
+  const board = [
+    [1024, 512, 256, 128],
+    [16, 32, 64, 128],
+    [8, 4, 2, 0],
+    [2, 0, 0, 0]
+  ];
+  const solver = new ai.SolverEngine();
+  const rExp = solver.findBestMove(board);
+  assert.ok(rExp.bestDir >= 0 && rExp.bestDir <= 3, "Expectimax must pick a legal move");
+  assert.ok(rExp.nodes > 0, "Expectimax must expand search nodes");
+
+  const rMcts = ai.runMctsMove(board, 6, 10);
+  assert.ok(rMcts.bestDir >= 0 && rMcts.bestDir <= 3, "MCTS must pick a legal move");
+
+  const rGreedy = ai.runGreedyMove(board, solver);
+  assert.ok(rGreedy.bestDir >= 0 && rGreedy.bestDir <= 3, "Greedy must pick a legal move");
+
+  const rRand = ai.runRandomMove(board);
+  assert.ok(rRand.bestDir >= 0 && rRand.bestDir <= 3, "Random must pick a legal move");
+
+  // Terminal dead board must return -1
+  const dead = [
+    [2, 4, 8, 16],
+    [32, 64, 128, 256],
+    [512, 1024, 2048, 4096],
+    [8, 16, 32, 64]
+  ];
+  assert.equal(solver.findBestMove(dead).bestDir, -1);
+
+  // 5x5 obstacle board uses general solver
+  const obs5 = Array.from({ length: 5 }, () => Array(5).fill(0));
+  obs5[0][0] = 64; obs5[0][1] = 64; obs5[2][2] = -1;
+  const rGen = ai.runSelectedAlgo(obs5, "expectimax", false, solver);
+  assert.ok(rGen.bestDir >= 0 && rGen.bestDir <= 3);
+  console.log("[PASS] 9. Production js/ai.js Expectimax, MCTS, Greedy, Random & 5x5 obstacle solvers");
+}
+
+// 10. Production js/ai.js 4-Dimension Board Metrics Evaluator
+{
+  const neat = [
+    [2048, 1024, 512, 256],
+    [16, 32, 64, 128],
+    [8, 4, 2, 0],
+    [0, 0, 0, 0]
+  ];
+  const m = ai.analyzeBoardMetrics(neat);
+  assert.equal(m.N, 4);
+  assert.equal(m.empties, 5);
+  assert.equal(m.maxVal, 2048);
+  assert.equal(m.inCorner, true);
+  assert.ok(m.monotonicity >= 75 && m.monotonicity <= 100);
+  assert.ok(m.smoothness >= 50 && m.smoothness <= 100);
+  console.log("[PASS] 10. Production js/ai.js 4-dimension board evaluator");
+}
+
+// 11. Production js/i18n.js ZH/EN key parity & completeness
+{
+  const zhKeys = Object.keys(i18nMod.I18N_MAP.zh).sort();
+  const enKeys = Object.keys(i18nMod.I18N_MAP.en).sort();
+  assert.deepEqual(zhKeys, enKeys, "ZH and EN i18n dictionaries must have identical keys");
+  assert.ok(zhKeys.length >= 25, "Bilingual dictionary should cover core UI + modals");
+  for (const [, key] of i18nMod.ID_BINDINGS) {
+    assert.ok(key in i18nMod.I18N_MAP.zh, `Missing ZH key for binding: ${key}`);
+    assert.ok(key in i18nMod.I18N_MAP.en, `Missing EN key for binding: ${key}`);
+  }
+  console.log("[PASS] 11. Production js/i18n.js ZH/EN key parity & binding coverage");
+}
+
+// 12. Production js/sound.js headless safety & sw.js precache manifest
+{
+  const s = new soundMod.SoundEngine();
+  assert.equal(s.muted, false);
+  // Must safely no-op in headless/non-AudioContext environments without throwing
+  s.unlock();
+  s.playSlide();
+  s.playMerge(2048);
+  s.playCelebration(true);
+  const swPath = path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/sw.js");
+  const swTxt = fs.readFileSync(swPath, "utf8");
+  for (const asset of ["/js/core.js", "/js/ai.js", "/js/sound.js", "/js/i18n.js", "/js/avatar.js"]) {
+    assert.ok(swTxt.includes(asset), `sw.js must precache ${asset}`);
+  }
+  console.log("[PASS] 12. Production js/sound.js headless safety & sw.js modular precache");
+}
+
+// 13. Production js/avatar.js presets & XSS protection
+{
+  assert.equal(avatarMod.AVATAR_PRESETS.length, 12);
+  assert.equal(avatarMod.isValidAvatar("panda"), true);
+  assert.equal(avatarMod.isValidAvatar("data:image/png;base64,iVBORw0KGgo="), true);
+  assert.equal(avatarMod.isValidAvatar("data:image/svg+xml;base64,PHN2Zz4="), false, "Must reject SVG data URIs (XSS)");
+  assert.equal(avatarMod.isValidAvatar("javascript:alert(1)"), false, "Must reject javascript: URIs");
+  const safeHtml = avatarMod.renderAvatarHtml("javascript:alert(1)", 28);
+  assert.ok(!safeHtml.includes("javascript:"), "Fallback avatar must never echo unsafe URI");
+  console.log("[PASS] 13. Production js/avatar.js 12 presets & strict XSS protection");
+}
+
+console.log("ALL_ENGINE_TESTS_PASSED");

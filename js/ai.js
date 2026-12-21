@@ -1,0 +1,539 @@
+/* Decoupled pure 2048 AI Solver Engine (Expectimax, MCTS, Greedy, Random) & Board Evaluator.
+ * Shared single source of truth between browser UI (index.html) and Node.js automated tests.
+ */
+(function (root) {
+  "use strict";
+
+  const nowMs = () => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
+
+  const ROW_LEFT = new Uint16Array(65536);
+  const ROW_RIGHT = new Uint16Array(65536);
+  const ROW_EMPTY = new Uint8Array(65536);
+  const ROW_MONOTONIC = new Float32Array(65536);
+  const ROW_MERGES = new Float32Array(65536);
+  const ROW_SNAKE_0 = new Float32Array(65536);
+  const ROW_SNAKE_1 = new Float32Array(65536);
+  const ROW_SNAKE_2 = new Float32Array(65536);
+  const ROW_SNAKE_3 = new Float32Array(65536);
+
+  const SNAKE_W = [
+    [65536, 32768, 16384,  8192],
+    [  512,  1024,  2048,  4096],
+    [  256,   128,    64,    32],
+    [    2,     4,     8,    16]
+  ];
+
+  let tablesReady = false;
+  function ensureTables() {
+    if (tablesReady) return;
+    tablesReady = true;
+    const line = new Uint8Array(4), rev = new Uint8Array(4);
+    for (let row = 0; row < 65536; row++) {
+      line[0] = row & 0xf;
+      line[1] = (row >> 4) & 0xf;
+      line[2] = (row >> 8) & 0xf;
+      line[3] = (row >> 12) & 0xf;
+
+      let empty = 0, merges = 0, prev = 0, counter = 0, monoL = 0, monoR = 0;
+      for (let i = 0; i < 4; i++) {
+        const rank = line[i];
+        if (rank === 0) empty++;
+        else {
+          if (prev === rank) counter++;
+          else if (counter > 0) { merges += (1 + counter) * Math.pow(prev, 1.35); counter = 0; }
+          prev = rank;
+        }
+      }
+      if (counter > 0) merges += (1 + counter) * Math.pow(prev, 1.35);
+
+      for (let i = 1; i < 4; i++) {
+        const a = line[i - 1], b = line[i];
+        if (a > b) monoL += Math.pow(a, 3.2) - Math.pow(b, 3.2);
+        else monoR += Math.pow(b, 3.2) - Math.pow(a, 3.2);
+      }
+
+      ROW_EMPTY[row] = empty;
+      ROW_MERGES[row] = merges;
+      ROW_MONOTONIC[row] = Math.min(monoL, monoR);
+
+      let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      for (let c = 0; c < 4; c++) {
+        const r = line[c];
+        if (r > 0) {
+          const v = 1 << r;
+          s0 += v * SNAKE_W[0][c]; s1 += v * SNAKE_W[1][c];
+          s2 += v * SNAKE_W[2][c]; s3 += v * SNAKE_W[3][c];
+        }
+      }
+      ROW_SNAKE_0[row] = s0; ROW_SNAKE_1[row] = s1;
+      ROW_SNAKE_2[row] = s2; ROW_SNAKE_3[row] = s3;
+
+      const res = new Uint8Array(4);
+      let pos = 0;
+      for (let i = 0; i < 4; i++) if (line[i] !== 0) res[pos++] = line[i];
+      for (let i = 0; i < 3; i++) {
+        if (res[i] !== 0 && res[i] === res[i + 1]) {
+          if (res[i] < 15) res[i]++;
+          res[i + 1] = 0;
+          i++;
+        }
+      }
+      const finalL = new Uint8Array(4);
+      pos = 0;
+      for (let i = 0; i < 4; i++) if (res[i] !== 0) finalL[pos++] = res[i];
+      ROW_LEFT[row] = finalL[0] | (finalL[1] << 4) | (finalL[2] << 8) | (finalL[3] << 12);
+
+      rev[0] = line[3]; rev[1] = line[2]; rev[2] = line[1]; rev[3] = line[0];
+      ROW_RIGHT[row] = rev[0] | (rev[1] << 4) | (rev[2] << 8) | (rev[3] << 12);
+    }
+
+    for (let row = 0; row < 65536; row++) {
+      const revOut = ROW_LEFT[ROW_RIGHT[row]];
+      ROW_RIGHT[row] =
+        ((revOut >> 12) & 0xf) |
+        (((revOut >> 8) & 0xf) << 4) |
+        (((revOut >> 4) & 0xf) << 8) |
+        ((revOut & 0xf) << 12);
+    }
+  }
+
+  function transpose4(r0, r1, r2, r3, out) {
+    out[0] = (r0 & 0x000f) | ((r1 & 0x000f) << 4) | ((r2 & 0x000f) << 8) | ((r3 & 0x000f) << 12);
+    out[1] = ((r0 >> 4) & 0x000f) | (((r1 >> 4) & 0x000f) << 4) | (((r2 >> 4) & 0x000f) << 8) | (((r3 >> 4) & 0x000f) << 12);
+    out[2] = ((r0 >> 8) & 0x000f) | (((r1 >> 8) & 0x000f) << 4) | (((r2 >> 8) & 0x000f) << 8) | (((r3 >> 8) & 0x000f) << 12);
+    out[3] = ((r0 >> 12) & 0x000f) | (((r1 >> 12) & 0x000f) << 4) | (((r2 >> 12) & 0x000f) << 8) | (((r3 >> 12) & 0x000f) << 12);
+  }
+
+  function applyMoveRows(r0, r1, r2, r3, dir, out) {
+    if (dir === 2) {
+      out[0] = ROW_LEFT[r0]; out[1] = ROW_LEFT[r1]; out[2] = ROW_LEFT[r2]; out[3] = ROW_LEFT[r3];
+    } else if (dir === 3) {
+      out[0] = ROW_RIGHT[r0]; out[1] = ROW_RIGHT[r1]; out[2] = ROW_RIGHT[r2]; out[3] = ROW_RIGHT[r3];
+    } else if (dir === 0) {
+      const c0 = (r0 & 0x000f) | ((r1 & 0x000f) << 4) | ((r2 & 0x000f) << 8) | ((r3 & 0x000f) << 12);
+      const c1 = ((r0 >> 4) & 0x000f) | (((r1 >> 4) & 0x000f) << 4) | (((r2 >> 4) & 0x000f) << 8) | (((r3 >> 4) & 0x000f) << 12);
+      const c2 = ((r0 >> 8) & 0x000f) | (((r1 >> 8) & 0x000f) << 4) | (((r2 >> 8) & 0x000f) << 8) | (((r3 >> 8) & 0x000f) << 12);
+      const c3 = ((r0 >> 12) & 0x000f) | (((r1 >> 12) & 0x000f) << 4) | (((r2 >> 12) & 0x000f) << 8) | (((r3 >> 12) & 0x000f) << 12);
+      transpose4(ROW_LEFT[c0], ROW_LEFT[c1], ROW_LEFT[c2], ROW_LEFT[c3], out);
+    } else {
+      const c0 = (r0 & 0x000f) | ((r1 & 0x000f) << 4) | ((r2 & 0x000f) << 8) | ((r3 & 0x000f) << 12);
+      const c1 = ((r0 >> 4) & 0x000f) | (((r1 >> 4) & 0x000f) << 4) | (((r2 >> 4) & 0x000f) << 8) | (((r3 >> 4) & 0x000f) << 12);
+      const c2 = ((r0 >> 8) & 0x000f) | (((r1 >> 8) & 0x000f) << 4) | (((r2 >> 8) & 0x000f) << 8) | (((r3 >> 8) & 0x000f) << 12);
+      const c3 = ((r0 >> 12) & 0x000f) | (((r1 >> 12) & 0x000f) << 4) | (((r2 >> 12) & 0x000f) << 8) | (((r3 >> 12) & 0x000f) << 12);
+      transpose4(ROW_RIGHT[c0], ROW_RIGHT[c1], ROW_RIGHT[c2], ROW_RIGHT[c3], out);
+    }
+    return out[0] !== r0 || out[1] !== r1 || out[2] !== r2 || out[3] !== r3;
+  }
+
+  const evalColsBuf = new Uint16Array(4);
+  function evaluateBoard(r0, r1, r2, r3) {
+    const empty = ROW_EMPTY[r0] + ROW_EMPTY[r1] + ROW_EMPTY[r2] + ROW_EMPTY[r3];
+    const snakeScore = ROW_SNAKE_0[r0] + ROW_SNAKE_1[r1] + ROW_SNAKE_2[r2] + ROW_SNAKE_3[r3];
+    transpose4(r0, r1, r2, r3, evalColsBuf);
+    const c0 = evalColsBuf[0], c1 = evalColsBuf[1], c2 = evalColsBuf[2], c3 = evalColsBuf[3];
+    const mergeScore =
+      ROW_MERGES[r0] + ROW_MERGES[r1] + ROW_MERGES[r2] + ROW_MERGES[r3] +
+      ROW_MERGES[c0] + ROW_MERGES[c1] + ROW_MERGES[c2] + ROW_MERGES[c3];
+    const monoPenalty =
+      ROW_MONOTONIC[r0] + ROW_MONOTONIC[r1] + ROW_MONOTONIC[r2] + ROW_MONOTONIC[r3] +
+      ROW_MONOTONIC[c0] + ROW_MONOTONIC[c1] + ROW_MONOTONIC[c2] + ROW_MONOTONIC[c3];
+
+    const cornerRank = r0 & 0xf;
+    let maxRank = cornerRank;
+    const rows = [r0, r1, r2, r3];
+    for (let i = 0; i < 4; i++) {
+      const rw = rows[i];
+      const a = rw & 0xf, b = (rw >> 4) & 0xf, c = (rw >> 8) & 0xf, d = (rw >> 12) & 0xf;
+      if (a > maxRank) maxRank = a;
+      if (b > maxRank) maxRank = b;
+      if (c > maxRank) maxRank = c;
+      if (d > maxRank) maxRank = d;
+    }
+    const anchorBonus = (cornerRank === maxRank && maxRank >= 4)
+      ? (1 << maxRank) * 26000
+      : -(1 << maxRank) * 28000;
+    const emptyWeight = 22000 + (1 << Math.min(12, maxRank)) * 140;
+    return snakeScore + empty * emptyWeight + mergeScore * 2600 - monoPenalty * 48 + anchorBonus;
+  }
+
+  class SolverEngine {
+    constructor() { this.nodes = 0; this.deadline = 0; }
+    findBestMove(gridMatrix) {
+      const N = gridMatrix.length;
+      let hasObstacle = false;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (gridMatrix[r][c] < 0) hasObstacle = true;
+        }
+      }
+      if (N !== 4 || hasObstacle) {
+        return this.findBestMoveGeneral(gridMatrix);
+      }
+      ensureTables();
+      const t0 = nowMs();
+      this.nodes = 0;
+
+      let maxExp = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = gridMatrix[r][c];
+          if (v > 0) {
+            const exp = Math.round(Math.log2(v));
+            if (exp > maxExp) maxExp = exp;
+          }
+        }
+      }
+      const expShift = Math.max(0, maxExp - 15);
+      const rows = new Uint16Array(4);
+      let emptyCount = 0, distinctRanks = 0, seenMask = 0;
+
+      for (let r = 0; r < 4; r++) {
+        let code = 0;
+        for (let c = 0; c < 4; c++) {
+          const v = gridMatrix[r][c];
+          if (v === 0) emptyCount++;
+          else {
+            const exp = Math.round(Math.log2(v));
+            const rank = Math.max(1, Math.min(15, exp - expShift));
+            code |= (rank & 0xf) << (c * 4);
+            if (!(seenMask & (1 << rank))) { seenMask |= (1 << rank); distinctRanks++; }
+          }
+        }
+        rows[r] = code;
+      }
+
+      let depth = 2;
+      if (emptyCount <= 3) depth = 4;
+      else if (emptyCount <= 7 || distinctRanks >= 7) depth = 3;
+      this.deadline = t0 + (depth >= 4 ? 32 : 18);
+
+      const moved = new Uint16Array(4);
+      let bestDir = -1, bestScore = -Infinity;
+      for (let dir = 0; dir < 4; dir++) {
+        if (!applyMoveRows(rows[0], rows[1], rows[2], rows[3], dir, moved)) continue;
+        const score = this.chanceNode(moved[0], moved[1], moved[2], moved[3], depth - 1, 1.0);
+        if (score > bestScore) { bestScore = score; bestDir = dir; }
+      }
+      return { bestDir, depth, nodes: this.nodes, elapsedMs: nowMs() - t0 };
+    }
+
+    findBestMoveGeneral(gridMatrix) {
+      const t0 = nowMs();
+      const N = gridMatrix.length;
+      const vecs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      let bestDir = -1, bestScore = -Infinity;
+      for (let dir = 0; dir < 4; dir++) {
+        const [dr, dc] = vecs[dir];
+        const g = gridMatrix.map(row => row.slice());
+        const merged = Array.from({ length: N }, () => Array(N).fill(false));
+        const rOrd = dr === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+        const cOrd = dc === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+        let moved = false, gained = 0, merges = 0;
+        for (const r of rOrd) {
+          for (const c of cOrd) {
+            const v = g[r][c];
+            if (v <= 0) continue;
+            let nr = r, nc = c;
+            while (true) {
+              const tr = nr + dr, tc = nc + dc;
+              if (tr < 0 || tr >= N || tc < 0 || tc >= N || g[tr][tc] !== 0) break;
+              nr = tr; nc = tc;
+            }
+            const xr = nr + dr, xc = nc + dc;
+            if (xr >= 0 && xr < N && xc >= 0 && xc < N && g[xr][xc] === v && !merged[xr][xc]) {
+              g[r][c] = 0;
+              g[xr][xc] = v * 2;
+              merged[xr][xc] = true;
+              gained += v * 2;
+              merges++;
+              moved = true;
+            } else if (nr !== r || nc !== c) {
+              g[r][c] = 0;
+              g[nr][nc] = v;
+              moved = true;
+            }
+          }
+        }
+        if (!moved) continue;
+        let empties = 0, maxV = 0, cornerBonus = 0;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (g[r][c] === 0) empties++;
+            else if (g[r][c] > maxV) maxV = g[r][c];
+          }
+        }
+        if (g[0][0] === maxV || g[0][N - 1] === maxV || g[N - 1][0] === maxV || g[N - 1][N - 1] === maxV) {
+          cornerBonus = maxV * 4;
+        }
+        const sc = empties * 120 + gained * 2.5 + merges * 80 + cornerBonus;
+        if (sc > bestScore) { bestScore = sc; bestDir = dir; }
+      }
+      return { bestDir, depth: 1, nodes: 4, elapsedMs: nowMs() - t0 };
+    }
+
+    maxNode(r0, r1, r2, r3, depth, cumProb) {
+      this.nodes++;
+      if (depth <= 0 || cumProb < 0.0015 || ((this.nodes & 511) === 0 && nowMs() > this.deadline)) {
+        return evaluateBoard(r0, r1, r2, r3);
+      }
+      const moved = new Uint16Array(4);
+      let best = -Infinity, anyMoved = false;
+      for (let dir = 0; dir < 4; dir++) {
+        if (applyMoveRows(r0, r1, r2, r3, dir, moved)) {
+          anyMoved = true;
+          const val = this.chanceNode(moved[0], moved[1], moved[2], moved[3], depth - 1, cumProb);
+          if (val > best) best = val;
+        }
+      }
+      return anyMoved ? best : -1e12;
+    }
+
+    chanceNode(r0, r1, r2, r3, depth, cumProb) {
+      this.nodes++;
+      const empty = ROW_EMPTY[r0] + ROW_EMPTY[r1] + ROW_EMPTY[r2] + ROW_EMPTY[r3];
+      if (empty === 0 || depth <= 0 || cumProb < 0.0015) return evaluateBoard(r0, r1, r2, r3);
+      const rows = [r0, r1, r2, r3];
+      const probScale = cumProb / empty;
+      let expected = 0;
+      for (let r = 0; r < 4; r++) {
+        const rw = rows[r];
+        for (let c = 0; c < 4; c++) {
+          const shift = c * 4;
+          if (((rw >> shift) & 0xf) === 0) {
+            rows[r] = rw | (1 << shift);
+            expected += 0.9 * this.maxNode(rows[0], rows[1], rows[2], rows[3], depth, probScale * 0.9);
+            rows[r] = rw | (2 << shift);
+            if (probScale * 0.1 >= 0.0015) {
+              expected += 0.1 * this.maxNode(rows[0], rows[1], rows[2], rows[3], depth, probScale * 0.1);
+            } else {
+              expected += 0.1 * evaluateBoard(rows[0], rows[1], rows[2], rows[3]);
+            }
+            rows[r] = rw;
+          }
+        }
+      }
+      return expected / empty;
+    }
+  }
+
+  const defaultSolver = new SolverEngine();
+
+  function simMove4(mat, dir) {
+    const g = mat.map(r => r.slice());
+    const vecs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const [dr, dc] = vecs[dir];
+    const rOrd = dr === 1 ? [3, 2, 1, 0] : [0, 1, 2, 3];
+    const cOrd = dc === 1 ? [3, 2, 1, 0] : [0, 1, 2, 3];
+    const merged = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    let moved = false, gained = 0;
+    for (const r of rOrd) {
+      for (const c of cOrd) {
+        const v = g[r][c];
+        if (v <= 0) continue;
+        let nr = r, nc = c;
+        while (true) {
+          const tr = nr + dr, tc = nc + dc;
+          if (tr < 0 || tr >= 4 || tc < 0 || tc >= 4 || g[tr][tc] !== 0) break;
+          nr = tr; nc = tc;
+        }
+        const xr = nr + dr, xc = nc + dc;
+        if (xr >= 0 && xr < 4 && xc >= 0 && xc < 4 && g[xr][xc] === v && !merged[xr][xc]) {
+          g[r][c] = 0; g[xr][xc] = v * 2; merged[xr][xc] = 1;
+          gained += v * 2; moved = true;
+        } else if (nr !== r || nc !== c) {
+          g[r][c] = 0; g[nr][nc] = v; moved = true;
+        }
+      }
+    }
+    return { grid: g, moved, gained };
+  }
+
+  function simSpawn4(g) {
+    const emp = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g[r][c] === 0) emp.push([r, c]);
+    if (!emp.length) return false;
+    const [r, c] = emp[Math.floor(Math.random() * emp.length)];
+    g[r][c] = Math.random() < 0.9 ? 2 : 4;
+    return true;
+  }
+
+  function encodeMatrixToRows(gridMatrix) {
+    ensureTables();
+    let maxExp = 0;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const v = gridMatrix[r][c];
+      if (v > 0) { const e = Math.round(Math.log2(v)); if (e > maxExp) maxExp = e; }
+    }
+    const shift = Math.max(0, maxExp - 15);
+    const rows = new Uint16Array(4);
+    for (let r = 0; r < 4; r++) {
+      let code = 0;
+      for (let c = 0; c < 4; c++) {
+        const v = gridMatrix[r][c];
+        if (v > 0) {
+          const rank = Math.max(1, Math.min(15, Math.round(Math.log2(v)) - shift));
+          code |= (rank & 0xf) << (c * 4);
+        }
+      }
+      rows[r] = code;
+    }
+    return rows;
+  }
+
+  function evaluateDirectionsExpectimax(gridMatrix, maxDepth = 2, solverInst = defaultSolver) {
+    const t0 = nowMs();
+    const rows = encodeMatrixToRows(gridMatrix);
+    const moved = new Uint16Array(4);
+    const scores = [null, null, null, null];
+    let bestDir = -1, bestScore = -Infinity;
+    solverInst.nodes = 0;
+    solverInst.deadline = t0 + 18;
+    for (let dir = 0; dir < 4; dir++) {
+      if (!applyMoveRows(rows[0], rows[1], rows[2], rows[3], dir, moved)) continue;
+      const sc = maxDepth <= 1
+        ? evaluateBoard(moved[0], moved[1], moved[2], moved[3])
+        : solverInst.chanceNode(moved[0], moved[1], moved[2], moved[3], maxDepth - 1, 1.0);
+      scores[dir] = sc;
+      if (sc > bestScore) { bestScore = sc; bestDir = dir; }
+    }
+    return { bestDir, bestScore, scores, elapsedMs: nowMs() - t0 };
+  }
+
+  function runMctsMove(gridMatrix, rolloutsPerDir = 18, maxPlayoutSteps = 22) {
+    const t0 = nowMs();
+    const legal = [];
+    for (let d = 0; d < 4; d++) {
+      const res = simMove4(gridMatrix, d);
+      if (res.moved) legal.push({ dir: d, grid: res.grid, gained: res.gained });
+    }
+    if (!legal.length) return { bestDir: -1, depth: 0, elapsedMs: nowMs() - t0 };
+    let bestDir = legal[0].dir, bestVal = -Infinity;
+    for (const item of legal) {
+      let totalReturn = 0;
+      for (let k = 0; k < rolloutsPerDir; k++) {
+        const g = item.grid.map(r => r.slice());
+        simSpawn4(g);
+        let sc = item.gained;
+        for (let step = 0; step < maxPlayoutSteps; step++) {
+          const dirs = [0, 1, 2, 3];
+          let did = false;
+          for (let i = 3; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+          }
+          for (const d of dirs) {
+            const r2 = simMove4(g, d);
+            if (r2.moved) {
+              for (let rr = 0; rr < 4; rr++) g[rr] = r2.grid[rr];
+              simSpawn4(g);
+              sc += r2.gained;
+              did = true;
+              break;
+            }
+          }
+          if (!did) break;
+        }
+        const r4 = encodeMatrixToRows(g);
+        totalReturn += sc * 150 + evaluateBoard(r4[0], r4[1], r4[2], r4[3]) * 0.02;
+      }
+      const avg = totalReturn / rolloutsPerDir;
+      if (avg > bestVal) { bestVal = avg; bestDir = item.dir; }
+    }
+    return { bestDir, depth: maxPlayoutSteps, elapsedMs: nowMs() - t0 };
+  }
+
+  function runGreedyMove(gridMatrix, solverInst = defaultSolver) {
+    const t0 = nowMs();
+    const r = evaluateDirectionsExpectimax(gridMatrix, 1, solverInst);
+    return { bestDir: r.bestDir, depth: 1, elapsedMs: nowMs() - t0 };
+  }
+
+  function runRandomMove(gridMatrix) {
+    const t0 = nowMs();
+    const legal = [];
+    for (let d = 0; d < 4; d++) if (simMove4(gridMatrix, d).moved) legal.push(d);
+    const bestDir = legal.length ? legal[Math.floor(Math.random() * legal.length)] : -1;
+    return { bestDir, depth: 0, elapsedMs: nowMs() - t0 };
+  }
+
+  function runSelectedAlgo(gridMatrix, algo = "expectimax", fastArena = false, solverInst = defaultSolver) {
+    if (gridMatrix.length !== 4 || gridMatrix.flat().some(v => v < 0)) {
+      return solverInst.findBestMoveGeneral(gridMatrix);
+    }
+    if (algo === "mcts") return runMctsMove(gridMatrix, fastArena ? 8 : 16, fastArena ? 14 : 20);
+    if (algo === "greedy") return runGreedyMove(gridMatrix, solverInst);
+    if (algo === "random") return runRandomMove(gridMatrix);
+    if (fastArena) {
+      const r = evaluateDirectionsExpectimax(gridMatrix, 2, solverInst);
+      return { bestDir: r.bestDir, depth: 2, elapsedMs: r.elapsedMs };
+    }
+    return solverInst.findBestMove(gridMatrix);
+  }
+
+  function analyzeBoardMetrics(mat) {
+    const N = mat.length;
+    let empties = 0, maxVal = 0, maxR = 0, maxC = 0;
+    const logs = Array.from({ length: N }, (_, r) =>
+      Array.from({ length: N }, (_, c) => {
+        const v = mat[r][c];
+        if (v === 0) empties++;
+        if (v > maxVal) { maxVal = v; maxR = r; maxC = c; }
+        return v > 0 ? Math.log2(v) : 0;
+      })
+    );
+    let diffSum = 0, pairs = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (logs[r][c] <= 0) continue;
+      if (r + 1 < N && logs[r + 1][c] > 0) { diffSum += Math.abs(logs[r][c] - logs[r + 1][c]); pairs++; }
+      if (c + 1 < N && logs[r][c + 1] > 0) { diffSum += Math.abs(logs[r][c] - logs[r][c + 1]); pairs++; }
+    }
+    const smoothness = pairs > 0 ? Math.max(0, Math.min(100, Math.round(100 - (diffSum / pairs) * 20))) : 100;
+
+    let goodSteps = 0, totalSteps = 0;
+    for (let r = 0; r < N; r++) {
+      let inc = 0, dec = 0, cnt = 0;
+      for (let c = 1; c < N; c++) {
+        if (logs[r][c - 1] >= logs[r][c]) dec++;
+        if (logs[r][c - 1] <= logs[r][c]) inc++;
+        cnt++;
+      }
+      goodSteps += Math.max(inc, dec);
+      totalSteps += cnt;
+    }
+    for (let c = 0; c < N; c++) {
+      let inc = 0, dec = 0, cnt = 0;
+      for (let r = 1; r < N; r++) {
+        if (logs[r - 1][c] >= logs[r][c]) dec++;
+        if (logs[r - 1][c] <= logs[r][c]) inc++;
+        cnt++;
+      }
+      goodSteps += Math.max(inc, dec);
+      totalSteps += cnt;
+    }
+    const monotonicity = totalSteps > 0 ? Math.round((goodSteps / totalSteps) * 100) : 100;
+    const inCorner = (maxR === 0 || maxR === N - 1) && (maxC === 0 || maxC === N - 1);
+    return { N, empties, totalCells: N * N, maxVal, maxR, maxC, inCorner, smoothness, monotonicity };
+  }
+
+  const api = {
+    ensureTables,
+    transpose4,
+    applyMoveRows,
+    evaluateBoard,
+    SolverEngine,
+    simMove4,
+    simSpawn4,
+    encodeMatrixToRows,
+    evaluateDirectionsExpectimax,
+    runMctsMove,
+    runGreedyMove,
+    runRandomMove,
+    runSelectedAlgo,
+    analyzeBoardMetrics
+  };
+
+  root.Game2048AI = api;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : window);

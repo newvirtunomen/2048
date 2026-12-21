@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Automated integration, security, DB, rate-limit, and concurrency test suite for 2048 server."""
+
+import concurrent.futures
+import gzip
+import json
+import os
+import sys
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import db as db_mod
+import server as srv_mod
+
+
+def run_tests():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # Isolate DB & state files so tests never touch production data
+        test_db = db_mod.GameDatabase(os.path.join(tmpdir, "test.db"))
+        orig_db = srv_mod.DB
+        orig_token = os.environ.get("ADMIN_TOKEN")
+        srv_mod.DB = test_db
+        srv_mod.API_RATE.clear()
+        srv_mod.LIVE_GAMES.clear()
+        os.environ["ADMIN_TOKEN"] = "test_secret_admin_tok_12345"
+
+        httpd = srv_mod.RobustThreadingHTTPServer(("127.0.0.1", 0), srv_mod.GameHandler)
+        port = httpd.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+        def req(path, method="GET", body=None, headers=None):
+            hdrs = dict(headers or {})
+            data = None
+            if body is not None:
+                data = json.dumps(body).encode("utf-8")
+                hdrs.setdefault("Content-Type", "application/json")
+            r = urllib.request.Request(base + path, data=data, headers=hdrs, method=method)
+            try:
+                with opener.open(r, timeout=5) as resp:
+                    raw = resp.read()
+                    if resp.headers.get("Content-Encoding") == "gzip":
+                        raw = gzip.decompress(raw)
+                    return resp.status, dict(resp.headers), raw.decode("utf-8", errors="replace")
+            except urllib.error.HTTPError as e:
+                raw = e.read()
+                if e.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                return e.code, dict(e.headers), raw.decode("utf-8", errors="replace")
+
+        try:
+            # 1. Health + Security headers + Gzip compression
+            code, hdrs, txt = req("/", headers={"Accept-Encoding": "gzip"})
+            assert code == 200, f"GET / failed: {code}"
+            assert hdrs.get("Content-Encoding") == "gzip", "Expected gzip on index.html"
+            assert hdrs.get("X-Content-Type-Options") == "nosniff"
+            assert hdrs.get("X-Frame-Options") == "SAMEORIGIN"
+            assert "<title>2048</title>" in txt
+            print("[PASS] 1. Gzip compression & security headers on GET /")
+
+            # 2. Sensitive files blocked with 403
+            for secret_path in ["/.env", "/server.py", "/db.py", "/game2048.db", "/profiles.json", "/support_sessions.json", "/tests/test_server_api.py"]:
+                c, _, _ = req(secret_path)
+                assert c == 403, f"Expected 403 for {secret_path}, got {c}"
+            print("[PASS] 2. Sensitive server/DB/test files blocked with HTTP 403")
+
+            # 3. CSRF Origin protection
+            c, _, _ = req("/api/telemetry/event", method="POST", body={"eventType": "mode_start", "category": "normal"}, headers={"Origin": "https://evil.example"})
+            assert c == 403, f"Expected CSRF 403, got {c}"
+            print("[PASS] 3. CSRF cross-origin POST rejected with HTTP 403")
+
+            # 4. Admin API authentication (401 without / wrong token, 200 with valid token)
+            c, _, _ = req("/api/admin/analytics")
+            assert c == 401, f"Expected 401 without token, got {c}"
+            c, _, _ = req("/api/admin/analytics", headers={"X-Admin-Token": "wrong"})
+            assert c == 401, f"Expected 401 with wrong token, got {c}"
+            print("[PASS] 4. Admin analytics endpoint enforces strict token auth (401)")
+
+            # 5. Leaderboard fairness enforcement
+            c, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "Bot", "score": 99999, "maxTile": 2048, "moves": 500, "manual": False})
+            assert c == 403, f"Non-manual leaderboard submission must return 403, got {c}"
+            c, _, _ = req("/api/leaderboard", method="POST", body={"board": "speeddeath", "name": "Cheat", "score": 10, "maxTile": 4, "moves": 5, "gameOver": True, "manual": True})
+            assert c == 400, f"Invalid speeddeath (<14 moves) must return 400, got {c}"
+            print("[PASS] 5. Leaderboard fairness & input validation enforced")
+
+            # 6. Real Telemetry + Error Logging + Admin Analytics Aggregation (zero fake data)
+            events = [
+                ("mode_start", "normal", "4x4", 1, "s1"),
+                ("mode_start", "roguelike", "4x4", 1, "s2"),
+                ("challenge_start", "endgame", "pz1", 1, "s1"),
+                ("challenge_start", "endgame", "pz2", 1, "s2"),
+                ("challenge_complete", "endgame", "pz1", 12, "s1"),
+                ("share_open", "normal", "", 1, "s1"),
+                ("share_action", "copy_link", "normal", 1, "s1"),
+                ("share_visit", "copy_link", "", 1, "s2"),
+                ("friend_invite_sent", "invite_link", "Alice", 1, "s1"),
+                ("friend_invite_visit", "invite_link", "Alice", 1, "s2"),
+                ("page_exit", "game", "normal", 42, "s1"),
+                ("feature_use", "replay", "normal", 1, "s1"),
+                ("perf_metric", "fcp", "", 145, "s1"),
+            ]
+            for et, cat, lbl, val, sid in events:
+                c, _, _ = req("/api/telemetry/event", method="POST", body={"eventType": et, "category": cat, "label": lbl, "value": val, "sessionId": sid})
+                assert c == 200
+            c, _, _ = req("/api/telemetry/error", method="POST", body={"message": "Test synthetic error", "source": "app.js", "line": 10, "col": 2})
+            assert c == 200
+
+            c, _, txt = req("/api/admin/analytics?days=7", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+            assert c == 200
+            an = json.loads(txt)["analytics"]
+            assert an["uniqueSessions"] == 2
+            assert an["challengeCompletion"]["ratePct"] == 50.0
+            assert an["inviteStats"]["conversionPct"] == 100.0
+            assert an["shareStats"]["channels"][0]["conversionPct"] == 100.0
+            assert an["errors"]["total"] == 1
+            print("[PASS] 6. Real SQLite telemetry, error logging & admin analytics aggregation")
+
+            # 7. Community Workshop CRUD & Validation
+            c, _, _ = req("/api/workshop", method="POST", body={"title": "Bad", "matrix": [[2, 2], [2, 2]]})
+            assert c == 400
+            mat5 = [[2, 0, -1, 0, 4], [0, 8, 0, 0, 0], [0, 0, -1, 0, 0], [0, 0, 0, 16, 0], [0, 0, 0, 0, 2]]
+            c, _, txt = req("/api/workshop", method="POST", body={"author": "Maker", "title": "5x5障碍关", "spawn4Prob": 0.2, "goalTile": 1024, "matrix": mat5})
+            assert c == 200
+            lvl_id = json.loads(txt)["level"]["id"]
+            c, _, _ = req("/api/workshop/stat", method="POST", body={"id": lvl_id, "cleared": False})
+            assert c == 200
+            c, _, _ = req("/api/workshop/stat", method="POST", body={"id": lvl_id, "cleared": True})
+            assert c == 200
+            c, _, txt = req("/api/workshop")
+            lvls = json.loads(txt)["levels"]
+            assert len(lvls) == 1 and lvls[0]["plays"] == 1 and lvls[0]["clears"] == 1
+            print("[PASS] 7. Community Workshop SQLite CRUD & stat tracking")
+
+            # 8. Multi-client Live Spectate Sync (5x5 obstacle board + cheer)
+            c, _, _ = req("/api/live/push", method="POST", body={"roomId": "r1", "name": "Host", "mode": "obstacle", "score": 64, "maxTile": 32, "moves": 8, "grid": mat5, "gameOver": False, "allowSpectate": True})
+            assert c == 200
+            c, _, txt = req("/api/live/room?roomId=r1&viewerId=v1")
+            assert c == 200 and json.loads(txt)["room"]["viewersCount"] == 1
+            c, _, txt = req("/api/live/cheer", method="POST", body={"roomId": "r1", "from": "Fan", "text": "稳！"})
+            assert c == 200 and len(json.loads(txt)["cheers"]) == 1
+            print("[PASS] 8. Multi-client live spectate sync & cheer")
+
+            # 9. Rate Limiting (workshop limit = 10/min; we already posted 1 valid + 1 invalid = 2, 9 more should trigger 429)
+            got_429 = False
+            for i in range(12):
+                c, _, _ = req("/api/workshop", method="POST", body={"title": f"Spam{i}", "matrix": [[2, 2], [2, 2]]})
+                if c == 429:
+                    got_429 = True
+                    break
+            assert got_429, "Expected HTTP 429 rate limit on rapid POST /api/workshop"
+            print("[PASS] 9. Public API rate limiting returns HTTP 429")
+
+            # 10. Concurrency / Stress Test (20 parallel requests)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+                futs = [ex.submit(req, "/api/health") for _ in range(20)]
+                codes = [f.result()[0] for f in futs]
+            assert all(code == 200 for code in codes)
+            print("[PASS] 10. 20-request concurrent stress test (100% HTTP 200)")
+
+            # 11. Admin HTML page reachable on-demand
+            c, _, txt = req("/admin")
+            assert c == 200 and "产品数据分析与管理后台" in txt
+            print("[PASS] 11. Standalone /admin dashboard served cleanly")
+
+            # 12. Real-Time 1v1 PvP Room Create, Join, Atomic Obstacle Attack & Victory
+            c, _, txt = req("/api/pvp/create", method="POST", body={"playerId": "u1", "name": "PlayerOne", "quickMatch": False})
+            assert c == 200
+            pvp_code = json.loads(txt)["room"]["code"]
+            c, _, txt = req("/api/pvp/join", method="POST", body={"code": pvp_code, "playerId": "u2", "name": "PlayerTwo"})
+            assert c == 200 and json.loads(txt)["room"]["status"] == "playing"
+            # Player 1 sends a 128 obstacle attack
+            c, _, txt = req("/api/pvp/sync", method="POST", body={"code": pvp_code, "playerId": "u1", "score": 256, "maxTile": 128, "moves": 20, "attackPower": 128})
+            assert c == 200
+            # Player 2 receives exactly 1 obstacle on first sync, and 0 on second sync (atomic drain!)
+            c, _, txt = req("/api/pvp/sync", method="POST", body={"code": pvp_code, "playerId": "u2", "score": 100, "maxTile": 64, "moves": 18})
+            d2 = json.loads(txt)
+            assert c == 200 and len(d2["incomingObstacles"]) == 1 and d2["incomingObstacles"][0]["power"] == 128
+            c, _, txt = req("/api/pvp/sync", method="POST", body={"code": pvp_code, "playerId": "u2", "score": 100, "maxTile": 64, "moves": 19, "gameOver": True})
+            d2_end = json.loads(txt)
+            assert c == 200 and len(d2_end["incomingObstacles"]) == 0 and d2_end["room"]["status"] == "finished" and d2_end["room"]["winner"] == "p1"
+            print("[PASS] 12. Real-time 1v1 PvP room create/join/atomic obstacle attack/victory")
+
+            # 13. Daily Seeded Leaderboard & shared /js/core.js serving
+            orig_daily = srv_mod.LB_DAILY_FILE
+            srv_mod.LB_DAILY_FILE = os.path.join(tmpdir, "lb_daily.json")
+            try:
+                c, _, txt = req("/js/core.js")
+                assert c == 200 and "Game2048Core" in txt
+                c, _, txt = req("/api/leaderboard", method="POST", body={"board": "daily", "name": "DailyAce", "score": 3200, "maxTile": 256, "moves": 120, "manual": True})
+                assert c == 200 and json.loads(txt)["rank"] == 1
+                c, _, txt = req("/api/leaderboard?board=daily")
+                d_daily = json.loads(txt)
+                assert c == 200 and len(d_daily["entries"]) == 1 and d_daily["entries"][0]["name"] == "DailyAce"
+                assert d_daily["dayKey"] in d_daily["availableDays"]
+                print("[PASS] 13. Daily seeded leaderboard & /js/core.js static module serving")
+
+                # 14. /js/ai.js static module & historical daily leaderboard query
+                c, _, txt = req("/js/ai.js")
+                assert c == 200 and "Game2048AI" in txt and "SolverEngine" in txt
+                c, _, txt = req("/api/leaderboard?board=daily&day=2026-12-01")
+                d_hist = json.loads(txt)
+                assert c == 200 and d_hist["dayKey"] == "2026-12-01" and d_hist["entries"] == []
+                c, _, txt = req("/api/leaderboard?board=daily&day=invalid-date")
+                d_bad = json.loads(txt)
+                assert c == 200 and d_bad["dayKey"] == d_bad["todayKey"]
+                print("[PASS] 14. /js/ai.js static module & historical daily leaderboard date queries")
+
+                # 15. /js/sound.js, /js/i18n.js & /sw.js modular PWA assets
+                c, _, txt = req("/js/sound.js")
+                assert c == 200 and "Game2048Sound" in txt
+                c, _, txt = req("/js/i18n.js")
+                assert c == 200 and "Game2048I18n" in txt
+                c, _, txt = req("/sw.js")
+                assert c == 200 and "/js/core.js" in txt and "/js/ai.js" in txt
+                print("[PASS] 15. /js/sound.js, /js/i18n.js & /sw.js modular PWA assets served cleanly")
+
+                # 16. Sensitive word moderation & moderation.py 403 protection
+                srv_mod.API_RATE.clear()
+                c, _, _ = req("/moderation.py")
+                assert c == 403
+                c, _, _ = req("/sensitive_words.txt")
+                assert c == 403
+                c, _, txt = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "澳 门 新 葡 京", "score": 500, "maxTile": 64, "moves": 30, "manual": True})
+                assert c == 400 and "敏感" in txt
+                c, _, txt = req("/api/workshop", method="POST", body={"author": "测试", "title": "在线网.赌关卡", "matrix": [[2,0,0],[0,2,0],[0,0,0]], "goalTile": 64})
+                assert c == 400 and "敏感" in txt
+                print("[PASS] 16. Sensitive word compliance filter (obfuscation-resistant) & 403 file block")
+
+                # 17. Account Rename System (PIN auth, moderation, uniqueness, atomic migration)
+                orig_prof = srv_mod.PROFILE_FILE
+                orig_lb = srv_mod.LB_FILE
+                srv_mod.PROFILE_FILE = os.path.join(tmpdir, "profiles_test.json")
+                srv_mod.LB_FILE = os.path.join(tmpdir, "lb_test.json")
+                try:
+                    c, _, _ = req("/api/sync", method="POST", body={"name": "OldHero", "pin": "1234", "bestScore": 4096, "bestTile": 512})
+                    assert c == 200
+                    c, _, _ = req("/api/sync", method="POST", body={"name": "TakenName", "pin": "5678", "bestScore": 100, "bestTile": 16})
+                    assert c == 200
+                    c, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "OldHero", "score": 4096, "maxTile": 512, "moves": 150, "manual": True})
+                    assert c == 200
+                    # Wrong PIN -> 403
+                    c, _, _ = req("/api/profile/rename", method="POST", body={"oldName": "OldHero", "pin": "0000", "newName": "NewHero"})
+                    assert c == 403
+                    # Sensitive new name -> 400
+                    c, _, _ = req("/api/profile/rename", method="POST", body={"oldName": "OldHero", "pin": "1234", "newName": "f u c k"})
+                    assert c == 400
+                    # Duplicate name -> 409
+                    c, _, _ = req("/api/profile/rename", method="POST", body={"oldName": "OldHero", "pin": "1234", "newName": "TakenName"})
+                    assert c == 409
+                    # Valid rename -> 200 & migrates leaderboard!
+                    c, _, txt = req("/api/profile/rename", method="POST", body={"oldName": "OldHero", "pin": "1234", "newName": "NewHero"})
+                    assert c == 200 and json.loads(txt)["newName"] == "NewHero"
+                    c, _, txt = req("/api/leaderboard?board=normal")
+                    names = [e["name"] for e in json.loads(txt)["entries"]]
+                    assert "NewHero" in names and "OldHero" not in names
+                    print("[PASS] 17. Account rename system (PIN auth, moderation, uniqueness & leaderboard migration)")
+
+                    # 18. Avatar System (presets, safe PNG data URI, SVG XSS block, /api/avatars)
+                    c, _, txt = req("/js/avatar.js")
+                    assert c == 200 and "Game2048Avatar" in txt
+                    c, _, _ = req("/api/profile/avatar", method="POST", body={"name": "NewHero", "pin": "1234", "avatar": "data:image/svg+xml;base64,PHN2Zz4="})
+                    assert c == 400
+                    c, _, txt = req("/api/profile/avatar", method="POST", body={"name": "NewHero", "pin": "1234", "avatar": "panda"})
+                    assert c == 200 and json.loads(txt)["avatar"] == "panda"
+                    c, _, txt = req("/api/avatars")
+                    assert c == 200 and json.loads(txt)["avatars"].get("newhero") == "panda"
+                    # Syncing with default tile2048 must NOT overwrite existing custom cloud avatar
+                    c, _, txt = req("/api/sync", method="POST", body={"name": "NewHero", "pin": "1234", "avatar": "tile2048", "bestScore": 4096, "bestTile": 512})
+                    assert c == 200 and json.loads(txt)["avatar"] == "panda"
+                    print("[PASS] 18. Avatar system (presets, XSS rejection, cloud save, sync preservation & /api/avatars)")
+
+                    # 19. Public Player Profile Card (zero private credential leakage)
+                    c, _, txt = req("/api/profile/public?name=NewHero")
+                    d_pub = json.loads(txt)
+                    assert c == 200 and d_pub["profile"]["name"] == "NewHero" and d_pub["profile"]["avatar"] == "panda"
+                    assert "pinHash" not in txt and "salt" not in txt and "friends" not in txt
+                    c, _, _ = req("/api/profile/public?name=NoSuchPlayer999")
+                    assert c == 404
+                    print("[PASS] 19. Public player profile card API (stats, avatar & zero secret leakage)")
+
+                    # 20. Account Deletion System (confirm check, PIN auth, full data wipe)
+                    c, _, _ = req("/api/profile/delete", method="POST", body={"name": "NewHero", "pin": "1234", "confirm": "NO"})
+                    assert c == 400
+                    c, _, _ = req("/api/profile/delete", method="POST", body={"name": "NewHero", "pin": "9999", "confirm": "DELETE"})
+                    assert c == 403
+                    c, _, txt = req("/api/profile/delete", method="POST", body={"name": "NewHero", "pin": "1234", "confirm": "DELETE"})
+                    assert c == 200 and json.loads(txt)["deletedName"] == "NewHero"
+                    c, _, txt = req("/api/avatars")
+                    assert "newhero" not in json.loads(txt)["avatars"]
+                    c, _, txt = req("/api/leaderboard?board=normal")
+                    assert "NewHero" not in [e["name"] for e in json.loads(txt)["entries"]]
+                    print("[PASS] 20. Account deletion system (confirm check, PIN auth & full cloud/leaderboard wipe)")
+                finally:
+                    srv_mod.PROFILE_FILE = orig_prof
+                    srv_mod.LB_FILE = orig_lb
+            finally:
+                srv_mod.LB_DAILY_FILE = orig_daily
+
+            print("ALL_SERVER_TESTS_PASSED")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+            srv_mod.DB = orig_db
+            if orig_token is None:
+                os.environ.pop("ADMIN_TOKEN", None)
+            else:
+                os.environ["ADMIN_TOKEN"] = orig_token
+
+
+if __name__ == "__main__":
+    run_tests()

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2048 产品数据分析与管理后台</title>
+  <style>
+    :root {
+      --bg: #faf8ef;
+      --card: #ffffff;
+      --sub: #f3efe6;
+      --border: #e2dacd;
+      --ink: #3c3a32;
+      --muted: #776e65;
+      --accent: #8f7a66;
+      --ok: #059669;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px 16px 48px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    }
+    .top-bar h1 { font-size: 20px; font-weight: 800; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--sub); color: var(--ink); font-size: 13px;
+    }
+    button {
+      padding: 7px 14px; border-radius: 8px; border: none; background: var(--accent); color: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    .notice {
+      font-size: 12.5px; color: var(--muted); background: var(--sub);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .kpi span { display: block; font-size: 12px; color: var(--muted); }
+    .kpi strong { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .panel h2 { font-size: 14.5px; font-weight: 800; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .bar-row { display: grid; grid-template-columns: 110px 1fr 86px; align-items: center; gap: 8px; font-size: 12.5px; }
+    .bar-track { height: 9px; border-radius: 99px; background: var(--sub); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; }
+    .empty { color: var(--muted); font-size: 12.5px; padding: 12px 0; text-align: center; }
+    .err-msg { color: var(--err); font-weight: 600; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <h1>2048 产品数据分析与管理后台</h1>
+        <div style="font-size:12px;color:var(--muted);">100% 基于服务端 SQLite 与真实持久化数据，严禁伪造任何统计数字</div>
+      </div>
+      <div class="controls">
+        <input id="tokenInput" type="password" placeholder="输入服务端 ADMIN_TOKEN" style="width:210px;" />
+        <select id="daysSelect">
+          <option value="1">最近 24 小时</option>
+          <option value="7">最近 7 天</option>
+          <option value="30" selected>最近 30 天</option>
+          <option value="90">最近 90 天</option>
+        </select>
+        <button id="loadBtn" type="button">查询真实数据</button>
+        <a href="/" style="font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700;">← 返回游戏</a>
+      </div>
+    </div>
+
+    <div id="statusBox" class="notice">请在上方输入服务端 <code>.env</code> 中的 <code>ADMIN_TOKEN</code> 后点击「查询真实数据」。</div>
+    <div id="dashboardRoot" style="display:none;flex-direction:column;gap:14px;">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>各模式使用率（真实开局统计）</h2>
+          <div id="modeUsageBox"></div>
+        </div>
+        <div class="panel">
+          <h2>功能使用率（按触发次数与会话覆盖率）</h2>
+          <div id="featureUsageBox"></div>
+        </div>
+        <div class="panel">
+          <h2>分享率与分享渠道转化率</h2>
+          <div id="shareBox"></div>
+        </div>
+        <div class="panel">
+          <h2>挑战完成率与好友邀请转化率</h2>
+          <div id="convBox"></div>
+        </div>
+        <div class="panel">
+          <h2>用户退出位置分布（Page Exit）</h2>
+          <div id="exitBox"></div>
+        </div>
+        <div class="panel">
+          <h2>前端性能指标与错误日志</h2>
+          <div id="perfErrBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const tokenEl = document.getElementById("tokenInput");
+      const daysEl = document.getElementById("daysSelect");
+      const statusBox = document.getElementById("statusBox");
+      const root = document.getElementById("dashboardRoot");
+
+      tokenEl.value = sessionStorage.getItem("game2048_admin_tok") || "";
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      }
+
+      function renderBars(container, items, labelKey, pctKey, rightFn) {
+        if (!items || !items.length) {
+          container.innerHTML = '<div class="empty">暂无真实记录</div>';
+          return;
+        }
+        container.innerHTML = items.map(it => {
+          const pct = Math.max(0, Math.min(100, Number(it[pctKey] || 0)));
+          return `<div class="bar-row">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it[labelKey])}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;">${esc(rightFn(it))}</span>
+          </div>`;
+        }).join("");
+      }
+
+      async function loadAnalytics() {
+        const tok = tokenEl.value.trim();
+        if (!tok) {
+          statusBox.innerHTML = '<span class="err-msg">请先输入有效的 ADMIN_TOKEN。</span>';
+          return;
+        }
+        sessionStorage.setItem("game2048_admin_tok", tok);
+        statusBox.textContent = "正在拉取真实统计数据...";
+        try {
+          const res = await fetch(`/api/admin/analytics?days=${encodeURIComponent(daysEl.value)}`, {
+            headers: { "X-Admin-Token": tok },
+            cache: "no-store"
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            root.style.display = "none";
+            statusBox.innerHTML = `<span class="err-msg">鉴权失败或请求异常：${esc((data && data.error) || ("HTTP " + res.status))}</span>`;
+            return;
+          }
+          const a = data.analytics;
+          const pt = a.platformTotals || {};
+          statusBox.textContent = `已加载最近 ${a.windowDays} 天真实数据 · 服务端运行 ${pt.uptimeSec || 0} 秒 · 累计埋点事件 ${a.totalEvents} 条`;
+          root.style.display = "flex";
+
+          document.getElementById("kpiGrid").innerHTML = [
+            ["独立访问会话", a.uniqueSessions],
+            ["注册/同步档案", pt.profilesCount || 0],
+            ["高分榜 / 死局榜", `${pt.leaderboardNormalCount || 0} / ${pt.leaderboardSpeedCount || 0}`],
+            ["社区工坊关卡", a.workshopCount || 0],
+            ["实时观战房", pt.activeLiveRooms || 0],
+            ["意见反馈 / 客服会话", `${pt.feedbackCount || 0} / ${pt.supportSessionsCount || 0}`],
+            ["分享率", `${a.shareStats.shareRatePct}%`],
+            ["客户端报错数", a.errors.total]
+          ].map(([k, v]) => `<div class="kpi"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+
+          renderBars(document.getElementById("modeUsageBox"), a.modeUsage, "mode", "ratePct", x => `${x.count} (${x.ratePct}%)`);
+          renderBars(document.getElementById("featureUsageBox"), a.featureUsage, "feature", "sessionRatePct", x => `${x.count}次 · ${x.sessionRatePct}%`);
+          renderBars(document.getElementById("exitBox"), a.exitLocations, "location", "ratePct", x => `${x.count} (${x.ratePct}%)`);
+
+          const shareBox = document.getElementById("shareBox");
+          const chs = a.shareStats.channels || [];
+          shareBox.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">打开分享弹窗：<strong>${a.shareStats.opens}</strong> 次 · 实际分享：<strong>${a.shareStats.totalActions}</strong> 次 · 分享率：<strong>${a.shareStats.shareRatePct}%</strong></div>` +
+            (chs.length
+              ? `<table><thead><tr><th>渠道</th><th>分享数</th><th>回访转化</th><th>转化率</th></tr></thead><tbody>${chs.map(c =>
+                  `<tr><td>${esc(c.channel)}</td><td>${c.shares}</td><td>${c.visits}</td><td>${c.conversionPct}%</td></tr>`
+                ).join("")}</tbody></table>`
+              : '<div class="empty">暂无分享渠道记录</div>');
+
+          document.getElementById("convBox").innerHTML = `
+            <table>
+              <thead><tr><th>核心指标</th><th>发起 / 开始</th><th>完成 / 转化</th><th>比率</th></tr></thead>
+              <tbody>
+                <tr><td>挑战完成率（残局/目标）</td><td>${a.challengeCompletion.starts}</td><td>${a.challengeCompletion.completions}</td><td><strong>${a.challengeCompletion.ratePct}%</strong></td></tr>
+                <tr><td>好友邀请转化率</td><td>${a.inviteStats.sent}</td><td>${a.inviteStats.visits}</td><td><strong>${a.inviteStats.conversionPct}%</strong></td></tr>
+              </tbody>
+            </table>`;
+
+          const perf = a.performance || [];
+          const errs = a.errors.recent || [];
+          document.getElementById("perfErrBox").innerHTML =
+            (perf.length
+              ? `<table><thead><tr><th>性能指标</th><th>平均值</th><th>峰值</th><th>样本数</th></tr></thead><tbody>${perf.map(p =>
+                  `<tr><td>${esc(p.metric)}</td><td>${p.avg}ms</td><td>${p.max}ms</td><td>${p.samples}</td></tr>`
+                ).join("")}</tbody></table>`
+              : '<div class="empty">暂无性能上报样本</div>') +
+            `<div style="font-size:12.5px;font-weight:700;margin-top:6px;">最近错误日志（共 ${a.errors.total} 条）</div>` +
+            (errs.length
+              ? `<table><thead><tr><th>错误信息</th><th>位置</th></tr></thead><tbody>${errs.slice(0, 8).map(e =>
+                  `<tr><td>${esc(e.message)}</td><td>${esc(e.source)}:${e.line}</td></tr>`
+                ).join("")}</tbody></table>`
+              : '<div class="empty">当前 0 报错</div>');
+        } catch (err) {
+          statusBox.innerHTML = `<span class="err-msg">请求失败：${esc(err && err.message)}</span>`;
+        }
+      }
+
+      document.getElementById("loadBtn").addEventListener("click", loadAnalytics);
+      tokenEl.addEventListener("keydown", (e) => { if (e.key === "Enter") loadAnalytics(); });
+      if (tokenEl.value) loadAnalytics();
+    })();
+  </script>
+</body>
+</html>

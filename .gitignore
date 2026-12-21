@@ -1,0 +1,27 @@
+# Secrets & environment config (NEVER commit!)
+.env
+
+# Runtime user & player data (privacy protection)
+profiles.json
+leaderboard.json
+leaderboard_speeddeath.json
+leaderboard_daily.json
+feedback.json
+friend_messages.json
+support_sessions.json
+game2048.db
+game2048.db-wal
+game2048.db-shm
+sensitive_words.txt
+
+# Logs & watchdog state
+*.log
+*.log.*
+watchdog.lock
+watchdog.stop
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
