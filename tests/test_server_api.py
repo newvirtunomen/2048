@@ -360,7 +360,7 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.5" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.6" and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
 
                     # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
@@ -394,7 +394,10 @@ def run_tests():
                         c, _, txt = req("/api/plaza")
                         d_pl = json.loads(txt)
                         assert c == 200 and len(d_pl["messages"]) == 1 and d_pl["messages"][0]["name"] == "PlazaUser"
-                        print("[PASS] 26. Community Plaza (GET/POST, moderation filter & 403 file block)")
+                        pid = d_pl["messages"][0]["id"]
+                        c, _, txt = req("/api/plaza/like", method="POST", body={"id": pid})
+                        assert c == 200 and json.loads(txt)["likes"] == 1
+                        print("[PASS] 26. Community Plaza (GET/POST/like, moderation filter & 403 file block)")
                     finally:
                         srv_mod.PLAZA_FILE = orig_plaza
                 finally:

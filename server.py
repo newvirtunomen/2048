@@ -870,6 +870,11 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "发言过于频繁，请稍后再试"})
                 return
             self.handle_plaza_post()
+        elif path == "/api/plaza/like":
+            if not self.check_rate_limit("plaza_like", 30):
+                self.send_json(429, {"ok": False, "error": "点赞过于频繁，请稍后再试"})
+                return
+            self.handle_plaza_like_post()
         elif path == "/api/pvp/create":
             if not self.check_rate_limit("pvp_create", 25):
                 self.send_json(429, {"ok": False, "error": "创建房间太频繁，请稍后再试"})
@@ -2571,7 +2576,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             weekly_cnt = sum(len(v) for v in lb_w.values() if isinstance(v, list)) if isinstance(lb_w, dict) else 0
         self.send_json(200, {
             "ok": True,
-            "version": "v6.5",
+            "version": "v6.6",
             "uptimeSec": int(max(0, now - STARTED_AT)),
             "dbSizeKb": db_size_kb,
             "accountsCount": acc_cnt,
@@ -2673,6 +2678,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             "text": text,
             "bestScore": best_score,
             "bestTile": best_tile,
+            "likes": 0,
             "time": datetime.datetime.now().strftime("%m-%d %H:%M"),
         }
         with LOCK:
@@ -2683,6 +2689,34 @@ class GameHandler(SimpleHTTPRequestHandler):
             msgs = msgs[:60]
             save_json(PLAZA_FILE, msgs)
         self.send_json(200, {"ok": True, "message": item, "messages": msgs[:40]})
+
+    def handle_plaza_like_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        mid = str(payload.get("id", "")).strip()[:24]
+        if not mid:
+            self.send_json(400, {"ok": False, "error": "缺少留言 ID"})
+            return
+        with LOCK:
+            msgs = load_json(PLAZA_FILE, [])
+            if not isinstance(msgs, list):
+                msgs = []
+            target = None
+            for m in msgs:
+                if isinstance(m, dict) and str(m.get("id", "")) == mid:
+                    m["likes"] = int(m.get("likes", 0)) + 1
+                    target = m
+                    break
+            if not target:
+                self.send_json(404, {"ok": False, "error": "未找到该留言"})
+                return
+            save_json(PLAZA_FILE, msgs)
+        self.send_json(200, {"ok": True, "id": mid, "likes": target["likes"]})
 
     def log_message(self, fmt, *args):
         p = getattr(self, "path", "")

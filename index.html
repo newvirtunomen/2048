@@ -3413,6 +3413,9 @@
     .board-stage.fever-active {
       box-shadow: 0 0 0 3px #f59e0b, 0 0 28px rgba(245, 158, 11, 0.55) !important;
     }
+    .board-stage.mirror-active {
+      box-shadow: 0 0 0 3px #a855f7, 0 0 26px rgba(168, 85, 247, 0.5) !important;
+    }
     .fever-bar-track {
       height: 8px;
       border-radius: 999px;
@@ -3643,7 +3646,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.5</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.6</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -4022,6 +4025,15 @@
             <option value="55">极速 (55ms)</option>
             <option value="95" selected>流畅 (95ms)</option>
             <option value="145">舒缓 (145ms)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <span>音效音色包</span>
+          <select id="soundPackSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
+            <option value="classic">经典木琴</option>
+            <option value="piano">水晶钢琴</option>
+            <option value="arcade">8-bit 复古街机</option>
+            <option value="cyber">赛博合成器</option>
           </select>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
@@ -4612,7 +4624,7 @@
   <div class="modal-backdrop" id="arcadeHubModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>创意工坊 <span class="lb-mode-tag">10 大扩展玩法</span></span>
+        <span>创意工坊 <span class="lb-mode-tag">12 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
       <div class="arcade-grid">
@@ -4655,6 +4667,14 @@
         <button class="arcade-card" type="button" data-arcade-mode="fever">
           <div class="arcade-card-head"><span>狂热连击模式</span><span class="lb-mode-tag">×2.5 暴走</span></div>
           <p>连续合并蓄满狂热能量条，触发 8 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
+        </button>
+        <button class="arcade-card" type="button" data-arcade-mode="mirror">
+          <div class="arcade-card-head"><span>镜像反转模式</span><span class="lb-mode-tag">方向颠倒</span></div>
+          <p>每 6 步切换一次镜像空间，方向键与滑动上下左右全部颠倒，考验逆向脑力！</p>
+        </button>
+        <button class="arcade-card" type="button" data-arcade-mode="icemelt">
+          <div class="arcade-card-head"><span>冰霜裂变模式</span><span class="lb-mode-tag">破冰加分</span></div>
+          <p>每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可瞬间破冰并获 +150 奖励分！</p>
         </button>
       </div>
     </div>
@@ -4840,12 +4860,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=65"></script>
-  <script src="/js/ai.js?v=65"></script>
-  <script src="/js/sound.js?v=65"></script>
-  <script src="/js/i18n.js?v=65"></script>
-  <script src="/js/avatar.js?v=65"></script>
-  <script src="/js/quests.js?v=65"></script>
+  <script src="/js/core.js?v=66"></script>
+  <script src="/js/ai.js?v=66"></script>
+  <script src="/js/sound.js?v=66"></script>
+  <script src="/js/i18n.js?v=66"></script>
+  <script src="/js/avatar.js?v=66"></script>
+  <script src="/js/quests.js?v=66"></script>
   <script>
     (() => {
       "use strict";
@@ -4897,11 +4917,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.5",
+        version: "v6.6",
         date: "2026-12-21",
         items: [
-          "<strong>创意工坊扩容至 10 大扩展玩法</strong>：全新上线<strong>「迷雾盲棋模式（Fog）」</strong>（方块静置隐入「?」迷雾，支持透视雷达短暂显形）与<strong>「狂热连击模式（Fever）」</strong>（连消蓄能触发 8 步 ×2.5 金色暴走得分）！",
-          "<strong>上线「玩家广场」全服合规留言墙</strong>：在「我的好友 → 玩家广场」即可分享攻略、晒最高分勋章，点击昵称直达公开名片或加好友。"
+          "<strong>创意工坊扩容至 12 大扩展玩法</strong>：全新上线<strong>「镜像反转模式（Mirror）」</strong>（每 6 步颠倒方向键与滑动）与<strong>「冰霜裂变模式（Ice Melt）」</strong>（寒潮冰封方块，相邻合并触发破冰 +150 分）！",
+          "<strong>4 套零外链动态音效包</strong>：在「自定义皮肤 / 设置」中可自由切换「经典木琴」「水晶钢琴」「8-bit 复古街机」「赛博合成器」实时合成音色。",
+          "<strong>玩家广场支持点赞互动（👍）</strong>：给精彩留言与大神战绩一键点赞！"
         ]
       };
 
@@ -6139,6 +6160,10 @@
           elGameModeChip.textContent = "迷雾盲棋";
         } else if (state.gameMode === "fever") {
           elGameModeChip.textContent = "狂热连击";
+        } else if (state.gameMode === "mirror") {
+          elGameModeChip.textContent = "镜像反转";
+        } else if (state.gameMode === "icemelt") {
+          elGameModeChip.textContent = "冰霜裂变";
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `自定义 ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
@@ -8674,9 +8699,16 @@
           e.preventDefault();
           sound.unlock();
           if (state.aiRunning) setHiddenAi(false);
-          executeMove(keyMap[key]);
+          executeMove(mapManualDir(keyMap[key]));
         }
       });
+
+      function mapManualDir(dir) {
+        if (state.gameMode === "mirror" && state.mirrorInverted) {
+          return dir === 0 ? 1 : dir === 1 ? 0 : dir === 2 ? 3 : 2;
+        }
+        return dir;
+      }
 
       let startX = 0, startY = 0, tracking = false, usedTouch = false;
 
@@ -8690,7 +8722,7 @@
         if (Math.max(Math.abs(dx), Math.abs(dy)) < getSwipeThresholdPx()) return;
         sound.unlock();
         if (state.aiRunning) setHiddenAi(false);
-        executeMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0));
+        executeMove(mapManualDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0)));
       }
 
       // Dedicated touch handlers to reliably block pull-to-refresh / bounce on iOS & WeChat
@@ -9828,11 +9860,29 @@
                 </button>
                 <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${escapeHtml(m.time || "")}</span>
               </div>
-              <div style="font-size:13px;color:var(--text-dark);line-height:1.45;word-break:break-word;">${escapeHtml(m.text)}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
+                <div style="font-size:13px;color:var(--text-dark);line-height:1.45;word-break:break-word;">${escapeHtml(m.text)}</div>
+                <button type="button" class="btn-sec" data-plaza-like="${escapeHtml(m.id)}" style="padding:2px 8px;font-size:11.5px;flex-shrink:0;">👍 ${Number(m.likes || 0)}</button>
+              </div>
             </div>`;
           }).join("");
           elPlazaFeedList.querySelectorAll("[data-plaza-profile]").forEach(btn => {
             btn.addEventListener("click", () => openPlayerProfileCard(btn.getAttribute("data-plaza-profile")));
+          });
+          elPlazaFeedList.querySelectorAll("[data-plaza-like]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const id = btn.getAttribute("data-plaza-like");
+              btn.disabled = true;
+              try {
+                const res = await apiFetch("/api/plaza/like", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id })
+                });
+                const d = await res.json();
+                if (res.ok && d && d.ok) btn.textContent = `👍 ${d.likes}`;
+              } catch {}
+            });
           });
         } catch {
           elPlazaFeedList.innerHTML = '<div class="lb-empty">加载失败，请检查网络连接。</div>';
@@ -11575,6 +11625,49 @@
             }
           }
           renderModeHud();
+        } else if (state.gameMode === "mirror") {
+          state.mirrorCountdown--;
+          if (state.mirrorCountdown <= 0) {
+            state.mirrorInverted = !state.mirrorInverted;
+            state.mirrorCountdown = 6;
+            elBoardStage.classList.toggle("mirror-active", state.mirrorInverted);
+            sound.playSlide();
+            showMilestoneBanner(state.mirrorInverted ? "🔮 镜像空间开启！方向键与滑动上下左右颠倒！" : "✨ 空间恢复正常方向！", false);
+          }
+          renderModeHud();
+        } else if (state.gameMode === "icemelt") {
+          const N = state.boardSize || 4;
+          let broken = 0;
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const t = state.grid[r][c];
+            if (t && t.justMerged) {
+              for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                const nr = r + dr, nc = c + dc;
+                const nb = (nr >= 0 && nr < N && nc >= 0 && nc < N) ? state.grid[nr][nc] : null;
+                if (nb && nb.frozenTurns > 0) { nb.frozenTurns = 0; broken++; }
+              }
+            }
+          }
+          if (broken > 0) {
+            const bonus = broken * 150;
+            state.score += bonus;
+            updateScoresUI(bonus);
+            sound.playCelebration(false);
+            showMilestoneBanner(`❄️ 破冰成功（${broken} 块）！奖励 +${bonus} 分`, false);
+            renderBoard();
+          }
+          state.iceCountdown--;
+          if (state.iceCountdown <= 0) {
+            state.iceCountdown = 7;
+            const cands = state.grid.flat().filter(t => t && t.value > 0 && t.value < state.maxTile && !t.frozenTurns);
+            if (cands.length) {
+              const pick = cands[Math.floor(Math.random() * cands.length)];
+              pick.frozenTurns = 3;
+              showMilestoneBanner(`❄️ 寒潮来袭！方块 ${pick.value} 被冰封 3 回合（相邻合并可破冰）`, false);
+              renderBoard();
+            }
+          }
+          renderModeHud();
         }
       }
 
@@ -11596,7 +11689,7 @@
 
       function renderModeHud() {
         const m = state.gameMode;
-        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever"].includes(m)) {
+        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt"].includes(m)) {
           elModeHudBar.classList.remove("show");
           elModeHudBar.innerHTML = "";
           return;
@@ -11664,6 +11757,17 @@
           elModeHudBar.innerHTML = `<div class="hud-row" style="width:100%;">
             <span class="hud-chip" style="${active ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${active ? `🔥 狂热暴走 ×2.5（余 ${state.feverLeft} 步）` : `狂热能量 ${pct}%`}</span>
             <div class="fever-bar-track"><div class="fever-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+        } else if (m === "mirror") {
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip" style="${state.mirrorInverted ? "background:rgba(168,85,247,0.18);color:#7e22ce;border-color:#a855f7;" : ""}">${state.mirrorInverted ? "🔮 镜像颠倒中（↑↔↓ ←↔→）" : "正常方向"}</span>
+            <span class="hud-chip">${state.mirrorCountdown || 6} 步后切换空间</span>
+          </div>`;
+        } else if (m === "icemelt") {
+          const iced = state.grid.flat().filter(t => t && t.frozenTurns > 0).length;
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip">❄️ 冰封方块：${iced} 块</span>
+            <span class="hud-chip">${state.iceCountdown || 7} 步后下次寒潮 · 相邻合并破冰 +150</span>
           </div>`;
         }
       }
@@ -12059,6 +12163,7 @@
         state.swapFirst = null;
         elBoardStage.classList.remove("item-target-mode");
         elBoardStage.classList.remove("fever-active");
+        elBoardStage.classList.remove("mirror-active");
         state.fogRadarActive = false;
         extraState = null;
 
@@ -12087,6 +12192,12 @@
         } else if (state.gameMode === "fever") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.feverCharge = 0; state.feverLeft = 0;
+        } else if (state.gameMode === "mirror") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.mirrorInverted = false; state.mirrorCountdown = 6;
+        } else if (state.gameMode === "icemelt") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.iceCountdown = 7;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);
@@ -13014,6 +13125,18 @@
         elAnimSpeedSelect.addEventListener("change", () => {
           localStorage.setItem("game2048_anim_ms_v1", elAnimSpeedSelect.value);
           syncAnimDuration();
+        });
+      }
+      const elSoundPackSelect = document.getElementById("soundPackSelect");
+      if (elSoundPackSelect && typeof sound.setPack === "function") {
+        const savedPack = localStorage.getItem("game2048_soundpack_v1") || "classic";
+        sound.setPack(savedPack);
+        elSoundPackSelect.value = sound.getPack();
+        elSoundPackSelect.addEventListener("change", () => {
+          sound.setPack(elSoundPackSelect.value);
+          localStorage.setItem("game2048_soundpack_v1", sound.getPack());
+          sound.unlock();
+          sound.playMerge(128);
         });
       }
       if (elHcModeToggle) {
