@@ -3458,6 +3458,51 @@
       border-color: rgba(245, 158, 11, 0.55);
       background: rgba(245, 158, 11, 0.1);
     }
+    .home-champion-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: var(--score-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .milestone-prog-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: -4px;
+      margin-bottom: 2px;
+    }
+    .milestone-prog-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .milestone-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--btn-bg), #f59e0b);
+      transition: width 180ms ease;
+    }
+    body.zen-mode .milestone-prog-bar {
+      display: none !important;
+    }
+    .arcade-best-line {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--btn-bg);
+    }
   </style>
 </head>
 <body>
@@ -3496,6 +3541,8 @@
           </div>
         </div>
       </div>
+
+      <div id="homeChampionBar" class="home-champion-bar" style="display:none;"></div>
 
       <button class="home-continue-btn" id="homeContinueBtn" type="button">
         <span id="homeContinueText">继续当前对局</span>
@@ -3685,7 +3732,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.7</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.8</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3735,6 +3782,11 @@
           </div>
         </div>
       </header>
+
+      <div id="milestoneProgBar" class="milestone-prog-bar">
+        <span id="milestoneProgText">冲刺目标 2048</span>
+        <div class="milestone-prog-track"><div class="milestone-prog-fill" id="milestoneProgFill"></div></div>
+      </div>
 
       <div class="toolbar">
         <div class="toolbar-left">
@@ -4905,12 +4957,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=67"></script>
-  <script src="/js/ai.js?v=67"></script>
-  <script src="/js/sound.js?v=67"></script>
-  <script src="/js/i18n.js?v=67"></script>
-  <script src="/js/avatar.js?v=67"></script>
-  <script src="/js/quests.js?v=67"></script>
+  <script src="/js/core.js?v=68"></script>
+  <script src="/js/ai.js?v=68"></script>
+  <script src="/js/sound.js?v=68"></script>
+  <script src="/js/i18n.js?v=68"></script>
+  <script src="/js/avatar.js?v=68"></script>
+  <script src="/js/quests.js?v=68"></script>
   <script>
     (() => {
       "use strict";
@@ -4962,11 +5014,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.7",
+        version: "v6.8",
         date: "2026-12-21",
         items: [
-          "<strong>主页全新「新玩法一键直达」展示栏</strong>：主页创意工坊卡片正式升级为「12 大扩展玩法」，下方直接列出迷雾盲棋、狂热连击、镜像反转、冰霜裂变、肉鸽 15 遗物、8 大道具、1v1 联机与 3D 立体快捷入口，一键即开！",
-          "<strong>创意工坊分类筛选 + 全模式统计升级</strong>：工坊弹窗新增「全部 / 爽感增益 / 脑力机制 / 多盘对战」4 档分类筛选；数据统计新增每日挑战、限时冲刺与创意工坊对局数统计，双语词典与 AI 客服知识库全面同步。"
+          "<strong>12 大创意工坊独立个人最佳纪录</strong>：为全部 12 种扩展玩法持久化保存各自最高分与最高方块，打开创意工坊弹窗即可在每张卡片上查看你的个人纪录！",
+          "<strong>对局实时里程碑进度条</strong>：棋盘上方新增纤细进度条，实时显示距个人最高纪录或下一高阶目标方块的冲刺进度（专注模式下自动隐藏）。",
+          "<strong>主页实时全服冠军播报条</strong>：基于真实周榜与今日榜数据展示当前榜首大神，点击昵称即可直达公开名片。"
         ]
       };
 
@@ -6000,11 +6053,69 @@
         setTimeout(() => { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 640);
       }
 
+      const STORAGE_ARCADE_BESTS = "game2048_arcade_bests_v1";
+      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt"]);
+      function loadArcadeBests() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_ARCADE_BESTS) || "{}") || {}; } catch { return {}; }
+      }
+      function recordArcadeBestIfNeeded() {
+        if (!ARCADE_BEST_MODES.has(state.gameMode) || state.score <= 0) return;
+        const map = loadArcadeBests();
+        const prev = map[state.gameMode] || { score: 0, maxTile: 2 };
+        if (state.score > Number(prev.score || 0) || state.maxTile > Number(prev.maxTile || 2)) {
+          map[state.gameMode] = {
+            score: Math.max(Number(prev.score || 0), state.score),
+            maxTile: Math.max(Number(prev.maxTile || 2), state.maxTile)
+          };
+          try { localStorage.setItem(STORAGE_ARCADE_BESTS, JSON.stringify(map)); } catch {}
+        }
+      }
+      function renderArcadeBestBadges() {
+        const map = loadArcadeBests();
+        document.querySelectorAll("#arcadeHubModal .arcade-card").forEach(card => {
+          const m = card.getAttribute("data-arcade-mode");
+          let line = card.querySelector(".arcade-best-line");
+          const rec = map[m];
+          if (rec && rec.score > 0) {
+            if (!line) {
+              line = document.createElement("div");
+              line.className = "arcade-best-line";
+              card.appendChild(line);
+            }
+            line.textContent = `个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
+          } else if (line) {
+            line.remove();
+          }
+        });
+      }
+      function updateMilestoneProgressBar() {
+        const txtEl = document.getElementById("milestoneProgText");
+        const fillEl = document.getElementById("milestoneProgFill");
+        if (!txtEl || !fillEl) return;
+        if (state.bestScore > 0 && isStandardRecordMode()) {
+          if (state.score >= state.bestScore) {
+            txtEl.textContent = `🏆 已破个人纪录！当前领先 +${(state.score - state.bestScore).toLocaleString()} 分`;
+            fillEl.style.width = "100%";
+          } else {
+            const pct = Math.min(100, Math.round((state.score / state.bestScore) * 100));
+            txtEl.textContent = `距个人最高纪录 ${state.bestScore.toLocaleString()} · ${pct}%`;
+            fillEl.style.width = `${pct}%`;
+          }
+        } else {
+          const nextGoal = state.maxTile < 128 ? 128 : state.maxTile < 512 ? 512 : state.maxTile < 2048 ? 2048 : state.maxTile * 2;
+          const pct = Math.min(100, Math.max(4, Math.round((Math.log2(Math.max(2, state.maxTile)) / Math.log2(nextGoal)) * 100)));
+          txtEl.textContent = `当前最大 ${state.maxTile} → 冲刺目标 ${nextGoal} (${pct}%)`;
+          fillEl.style.width = `${pct}%`;
+        }
+      }
+
       function updateScoresUI(gained = 0, comboMerges = 0) {
         elScoreVal.textContent = state.score.toLocaleString();
         elBestVal.textContent = state.bestScore.toLocaleString();
         elBestTileVal.textContent = state.bestTile.toLocaleString();
         showScoreFloat(gained, comboMerges);
+        recordArcadeBestIfNeeded();
+        updateMilestoneProgressBar();
       }
 
       function hideHint() {
@@ -12485,6 +12596,7 @@
       });
       document.getElementById("startArcadeBtn").addEventListener("click", () => {
         sound.unlock();
+        renderArcadeBestBadges();
         document.getElementById("arcadeHubModal").classList.add("open");
       });
       document.querySelectorAll("[data-arcade-mode]").forEach(btn => {
@@ -13255,8 +13367,35 @@
           setTimeout(() => openPlayerProfileCard(initPlayerName.trim()), 260);
         }
       } catch {}
+      async function refreshHomeChampionBar() {
+        const bar = document.getElementById("homeChampionBar");
+        if (!bar) return;
+        try {
+          const [rw, rd] = await Promise.all([
+            apiFetch("/api/leaderboard?board=weekly", { cache: "no-store" }, { retries: 0 }).then(r => r.json()).catch(() => null),
+            apiFetch("/api/leaderboard?board=daily", { cache: "no-store" }, { retries: 0 }).then(r => r.json()).catch(() => null)
+          ]);
+          const wTop = rw && rw.ok && Array.isArray(rw.entries) && rw.entries[0];
+          const dTop = rd && rd.ok && Array.isArray(rd.entries) && rd.entries[0];
+          const parts = [];
+          if (wTop) {
+            parts.push(`<span>🏆 本周榜首：<button type="button" class="player-name-btn" data-champ-name="${escapeHtml(wTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(wTop.name)}</button> (${Number(wTop.score || 0).toLocaleString()}分)</span>`);
+          }
+          if (dTop) {
+            parts.push(`<span>🔥 今日榜首：<button type="button" class="player-name-btn" data-champ-name="${escapeHtml(dTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(dTop.name)}</button> (${Number(dTop.score || 0).toLocaleString()}分)</span>`);
+          }
+          if (!parts.length) { bar.style.display = "none"; return; }
+          bar.innerHTML = parts.join("");
+          bar.style.display = "flex";
+          bar.querySelectorAll("[data-champ-name]").forEach(btn => {
+            btn.addEventListener("click", () => openPlayerProfileCard(btn.getAttribute("data-champ-name")));
+          });
+        } catch {}
+      }
+
       refreshHomeOverview();
       refreshHomeLiveCount();
+      refreshHomeChampionBar();
       autoSyncProfileSilently();
       maybeShowStartupPopups();
     })();
