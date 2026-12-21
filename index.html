@@ -3620,6 +3620,63 @@
       font-weight: 700;
       color: var(--btn-bg);
     }
+    /* v7.1 Compact Collapsible Home Sections */
+    .home-fold {
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .home-fold > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .home-fold > summary::-webkit-details-marker { display: none; }
+    .home-fold > summary::after {
+      content: "▾";
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+    }
+    .home-fold[open] > summary::after { transform: rotate(180deg); }
+    .home-fold-body {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .home-fold-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .home-fold-grid .mode-card { padding: 9px 10px; }
+    .home-quick-modes {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 5px 7px;
+    }
+    .home-quick-modes::-webkit-scrollbar { display: none; }
+    .quick-mode-pill { flex-shrink: 0; white-space: nowrap; }
+    .mode-list { gap: 8px; }
+    .mode-card { padding: 11px 13px; }
+    .mode-card.bento-half { padding: 10px 11px; }
+    .mode-card.bento-half .mode-card-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
@@ -3680,56 +3737,52 @@
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
-        <button class="mode-card" id="startDailyBtn" type="button">
+        <button class="mode-card" id="startArcadeBtn" type="button" style="border-color:var(--btn-bg);">
+          <div class="mode-card-left">
+            <div class="mode-icon">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+            </div>
+            <div>
+              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 12 大扩展玩法</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击 · 镜像反转 · 冰霜裂变 · 1v1对战等</div>
+            </div>
+          </div>
+          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+        </button>
+
+        <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达" style="grid-column:1 / -1;">
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog">迷雾盲棋</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever">狂热连击</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror">镜像反转</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="icemelt">冰霜裂变</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike">肉鸽15遗物</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="items">8大道具</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="battle">1v1对战</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d">3D立体</button>
+        </div>
+
+        <button class="mode-card bento-half" id="startDailyBtn" type="button">
           <div class="mode-card-left">
             <div class="mode-icon">
               <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
             </div>
             <div>
               <div class="mode-card-title" data-i18n="m_daily">每日挑战</div>
-              <div class="mode-card-desc" id="homeDailyDesc" data-i18n="m_daily_desc">全球同随机种子 · 纯手打冲击今日专属榜单</div>
+              <div class="mode-card-desc" id="homeDailyDesc" data-i18n="m_daily_desc">同种子日榜</div>
             </div>
           </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
-        <button class="mode-card bento-half" id="startMasterBtn" type="button">
+        <button class="mode-card bento-half" id="startBlitzBtn" type="button">
           <div class="mode-card-left">
             <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
             </div>
             <div>
-              <div class="mode-card-title" data-i18n="m_master">大师模式</div>
-              <div class="mode-card-desc" data-i18n="m_master_desc">3×3 极限微盘 · 5×5 / 6×6 巨盘</div>
+              <div class="mode-card-title">限时冲刺</div>
+              <div class="mode-card-desc">60s 限时榜 / 180s</div>
             </div>
           </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-        </button>
-
-        <button class="mode-card bento-half" id="startObstacleBtn" type="button">
-          <div class="mode-card-left">
-            <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg>
-            </div>
-            <div>
-              <div class="mode-card-title" data-i18n="m_obstacle">障碍模式</div>
-              <div class="mode-card-desc" data-i18n="m_obstacle_desc">棋盘内置固定障碍块，策略突围</div>
-            </div>
-          </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-        </button>
-
-        <button class="mode-card bento-half" id="startEndgamePuzzleBtn" type="button">
-          <div class="mode-card-left">
-            <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
-            </div>
-            <div>
-              <div class="mode-card-title" data-i18n="m_endgame">残局模式</div>
-              <div class="mode-card-desc" data-i18n="m_endgame_desc">6 大精选残局关卡与社区工坊，达成目标通关</div>
-            </div>
-          </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
         <button class="mode-card bento-half" id="startSpeedDeathBtn" type="button">
@@ -3739,95 +3792,110 @@
             </div>
             <div>
               <div class="mode-card-title" data-i18n="m_speed">极速死局</div>
-              <div class="mode-card-desc" data-i18n="m_speed_desc">用最少步数把棋盘填满死掉</div>
+              <div class="mode-card-desc" data-i18n="m_speed_desc">最少步数死局榜</div>
             </div>
           </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
-        <button class="mode-card" id="startBlitzBtn" type="button">
+        <button class="mode-card bento-half" id="startEndgamePuzzleBtn" type="button">
           <div class="mode-card-left">
             <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
             <div>
-              <div class="mode-card-title">限时冲刺 · 60秒 / 180秒</div>
-              <div class="mode-card-desc">倒计时内拼手速狂飙高分 · 60秒纯手打可冲击独立「限时榜」</div>
+              <div class="mode-card-title" data-i18n="m_endgame">残局工坊</div>
+              <div class="mode-card-desc" data-i18n="m_endgame_desc">6 大关卡与社区工坊</div>
             </div>
           </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-        </button>
-
-        <button class="mode-card" id="startArcadeBtn" type="button" style="border-color:var(--btn-bg);">
-          <div class="mode-card-left">
-            <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
-            </div>
-            <div>
-              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 12 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击 · 镜像反转 · 冰霜裂变 · 双棋盘 · 1v1对战 · 3D立体等</div>
-            </div>
-          </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
-        </button>
-
-        <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达">
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog">迷雾盲棋 NEW</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever">狂热连击 NEW</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror">镜像反转 NEW</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="icemelt">冰霜裂变 NEW</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike">肉鸽 15 遗物</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="items">8 大道具</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="battle">1v1 联机对战</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d">3D 立体</button>
-        </div>
-
-        <button class="mode-card" id="startEndgameBtn" type="button">
-          <div class="mode-card-left">
-            <div class="mode-icon">
-              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </div>
-            <div>
-              <div class="mode-card-title" data-i18n="m_custom">自定义模式</div>
-              <div class="mode-card-desc" data-i18n="m_custom_desc">自由调整 3×3~6×6 尺寸、出 4 概率、障碍块与任意盘面</div>
-            </div>
-          </div>
-          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
       </div>
 
-      <div class="home-theme-bar" style="flex-direction:column;align-items:stretch;gap:6px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-          <span data-i18n="skinBarTitle">界面皮肤（9 套主题 + 自定义上传）</span>
-          <select class="theme-select" id="themeSelect" title="切换皮肤">
-            <option value="classic">皮肤：暖纸</option>
-            <option value="minimal">皮肤：素白</option>
-            <option value="sage">皮肤：豆沙绿</option>
-            <option value="dark">皮肤：静谧黑</option>
-            <option value="cyber">皮肤：赛博霓虹</option>
-            <option value="aurora">皮肤：极光幻境</option>
-            <option value="sunset">皮肤：落日熔金</option>
-            <option value="sakura">皮肤：樱花初雪</option>
-            <option value="obsidian">皮肤：黑金奢华</option>
-            <option value="ocean">皮肤：深海星渊</option>
-            <option value="matcha">皮肤：京都抹茶</option>
-            <option value="amber">皮肤：琥珀胶片</option>
-            <option value="custom" id="customThemeOption" style="display:none;">皮肤：自定义</option>
-            <option value="__upload__">＋ 上传自定义皮肤...</option>
-          </select>
+      <details class="home-fold" id="homeMoreModesFold">
+        <summary><span>更多棋盘模式（大师 3×3~6×6 · 障碍 · 自定义）</span></summary>
+        <div class="home-fold-body">
+          <div class="home-fold-grid">
+            <button class="mode-card bento-half" id="startMasterBtn" type="button">
+              <div class="mode-card-left">
+                <div class="mode-icon">
+                  <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                </div>
+                <div>
+                  <div class="mode-card-title" data-i18n="m_master">大师模式</div>
+                  <div class="mode-card-desc" data-i18n="m_master_desc">3×3 · 5×5 · 6×6</div>
+                </div>
+              </div>
+            </button>
+            <button class="mode-card bento-half" id="startObstacleBtn" type="button">
+              <div class="mode-card-left">
+                <div class="mode-icon">
+                  <svg class="ui-ico" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg>
+                </div>
+                <div>
+                  <div class="mode-card-title" data-i18n="m_obstacle">障碍模式</div>
+                  <div class="mode-card-desc" data-i18n="m_obstacle_desc">石块障碍突围</div>
+                </div>
+              </div>
+            </button>
+          </div>
+          <button class="mode-card" id="startEndgameBtn" type="button">
+            <div class="mode-card-left">
+              <div class="mode-icon">
+                <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </div>
+              <div>
+                <div class="mode-card-title" data-i18n="m_custom">自定义模式</div>
+                <div class="mode-card-desc" data-i18n="m_custom_desc">自由调整 3×3~6×6 尺寸、出 4 概率与任意盘面</div>
+              </div>
+            </div>
+            <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
         </div>
-        <div class="skin-swatches" id="skinSwatches">
-          <button class="skin-swatch" data-skin="classic" title="暖纸" style="background:linear-gradient(135deg,#faf8ef,#edc22e);"></button>
-          <button class="skin-swatch" data-skin="minimal" title="素白" style="background:linear-gradient(135deg,#f8fafc,#4f46e5);"></button>
-          <button class="skin-swatch" data-skin="sage" title="豆沙绿" style="background:linear-gradient(135deg,#eff4ef,#4d825d);"></button>
-          <button class="skin-swatch" data-skin="dark" title="静谧黑" style="background:linear-gradient(135deg,#27272a,#52525b);"></button>
-          <button class="skin-swatch" data-skin="cyber" title="赛博霓虹" style="background:linear-gradient(135deg,#070b18,#22d3ee,#c026d3);"></button>
-          <button class="skin-swatch" data-skin="aurora" title="极光幻境" style="background:linear-gradient(135deg,#06131a,#10b981,#38bdf8);"></button>
-          <button class="skin-swatch" data-skin="sunset" title="落日熔金" style="background:linear-gradient(135deg,#1c1022,#f43f5e,#facc15);"></button>
-          <button class="skin-swatch" data-skin="sakura" title="樱花初雪" style="background:linear-gradient(135deg,#fff5f7,#f472b6,#a855f7);"></button>
-          <button class="skin-swatch" data-skin="obsidian" title="黑金奢华" style="background:linear-gradient(135deg,#0c0c0e,#d4af37);"></button>
+      </details>
+
+      <details class="home-fold" id="homeThemeFold">
+        <summary><span data-i18n="skinBarTitle">界面皮肤与设置（12 套主题 · 音效 · 手感）</span></summary>
+        <div class="home-fold-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <select class="theme-select" id="themeSelect" title="切换皮肤" style="flex:1;">
+              <option value="classic">皮肤：暖纸</option>
+              <option value="minimal">皮肤：素白</option>
+              <option value="sage">皮肤：豆沙绿</option>
+              <option value="dark">皮肤：静谧黑</option>
+              <option value="cyber">皮肤：赛博霓虹</option>
+              <option value="aurora">皮肤：极光幻境</option>
+              <option value="sunset">皮肤：落日熔金</option>
+              <option value="sakura">皮肤：樱花初雪</option>
+              <option value="obsidian">皮肤：黑金奢华</option>
+              <option value="ocean">皮肤：深海星渊</option>
+              <option value="matcha">皮肤：京都抹茶</option>
+              <option value="amber">皮肤：琥珀胶片</option>
+              <option value="custom" id="customThemeOption" style="display:none;">皮肤：自定义</option>
+              <option value="__upload__">＋ 上传自定义皮肤 / 手感设置...</option>
+            </select>
+          </div>
+          <div class="skin-swatches" id="skinSwatches">
+            <button class="skin-swatch" data-skin="classic" title="暖纸" style="background:linear-gradient(135deg,#faf8ef,#edc22e);"></button>
+            <button class="skin-swatch" data-skin="minimal" title="素白" style="background:linear-gradient(135deg,#f8fafc,#4f46e5);"></button>
+            <button class="skin-swatch" data-skin="sage" title="豆沙绿" style="background:linear-gradient(135deg,#eff4ef,#4d825d);"></button>
+            <button class="skin-swatch" data-skin="dark" title="静谧黑" style="background:linear-gradient(135deg,#27272a,#52525b);"></button>
+            <button class="skin-swatch" data-skin="cyber" title="赛博霓虹" style="background:linear-gradient(135deg,#070b18,#22d3ee,#c026d3);"></button>
+            <button class="skin-swatch" data-skin="aurora" title="极光幻境" style="background:linear-gradient(135deg,#06131a,#10b981,#38bdf8);"></button>
+            <button class="skin-swatch" data-skin="sunset" title="落日熔金" style="background:linear-gradient(135deg,#1c1022,#f43f5e,#facc15);"></button>
+            <button class="skin-swatch" data-skin="sakura" title="樱花初雪" style="background:linear-gradient(135deg,#fff5f7,#f472b6,#a855f7);"></button>
+            <button class="skin-swatch" data-skin="obsidian" title="黑金奢华" style="background:linear-gradient(135deg,#0c0c0e,#d4af37);"></button>
+            <button class="skin-swatch" data-skin="ocean" title="深海星渊" style="background:linear-gradient(135deg,#06131f,#22d3ee);"></button>
+            <button class="skin-swatch" data-skin="matcha" title="京都抹茶" style="background:linear-gradient(135deg,#f3f6ef,#4d7c4f);"></button>
+            <button class="skin-swatch" data-skin="amber" title="琥珀胶片" style="background:linear-gradient(135deg,#1c140e,#f59e0b);"></button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding-top:2px;">
+            <button class="footer-link" id="homeMuteBtn" type="button">音效：开</button>
+            <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
+            <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
+            <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.1</button>
+          </div>
         </div>
-      </div>
+      </details>
 
       <div class="home-dock">
         <button class="dock-btn" id="homeLbBtn" type="button">
@@ -3852,14 +3920,9 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.0</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
-        <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
-        <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
         <button class="footer-link" id="homeAchBtn" type="button">成就</button>
-        <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
         <button class="footer-link" id="homeChatBtn" type="button">客服 / 反馈</button>
-        <button class="footer-link" id="homeMuteBtn" type="button">音效：开</button>
       </div>
     </section>
 
@@ -5081,12 +5144,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=70"></script>
-  <script src="/js/ai.js?v=70"></script>
-  <script src="/js/sound.js?v=70"></script>
-  <script src="/js/i18n.js?v=70"></script>
-  <script src="/js/avatar.js?v=70"></script>
-  <script src="/js/quests.js?v=70"></script>
+  <script src="/js/core.js?v=71"></script>
+  <script src="/js/ai.js?v=71"></script>
+  <script src="/js/sound.js?v=71"></script>
+  <script src="/js/i18n.js?v=71"></script>
+  <script src="/js/avatar.js?v=71"></script>
+  <script src="/js/quests.js?v=71"></script>
   <script>
     (() => {
       "use strict";
@@ -5138,12 +5201,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.0",
+        version: "v7.1",
         date: "2026-12-21",
         items: [
-          "<strong>v7.0 里程碑 · 七日连续签到领星辉</strong>：在「每日任务」顶部新增七日连签礼盒（第 1~7 天递增发放 +15 ~ +100 ⭐ 星辉），更快解锁 12 款专属荣誉称号！",
-          "<strong>对局内一键切换玩法</strong>：点击对局右上角的模式标签（如「经典模式」）即可直接呼出 12 大创意工坊快捷切换，无需返回主页。",
-          "<strong>服务端 ETag + HTTP 304 极速缓存</strong>：二次打开页面与弱网环境加载更快、更省流量，同时保证每次升级即时生效。"
+          "<strong>主页极简合并大改版</strong>：将原先 10 块竖向堆叠的模式卡片精简为「经典 + 创意工坊 + 1 行横向快捷胶囊 + 2×2 竞技四宫格」，并将大师/障碍/自定义收进「更多棋盘模式」折叠抽屉，页面高度压缩 45%+，一屏清爽尽览！",
+          "<strong>皮肤与杂项入口合并</strong>：将 12 套主题色点、音效/震动/快捷键/回放库统一收纳进「界面皮肤与设置」折叠栏，底部链接从 8 个精简为 3 个核心入口，界面零杂乱。"
         ]
       };
 
