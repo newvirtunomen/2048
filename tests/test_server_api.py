@@ -360,7 +360,7 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.7" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v7.0" and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
 
                     # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
@@ -400,6 +400,14 @@ def run_tests():
                         print("[PASS] 26. Community Plaza (GET/POST/like, moderation filter & 403 file block)")
                     finally:
                         srv_mod.PLAZA_FILE = orig_plaza
+
+                    # 27. v7.0 ETag + HTTP 304 Not Modified fast cache validation on GET /
+                    c, h1, _ = req("/")
+                    etag = h1.get("ETag") or h1.get("etag")
+                    assert c == 200 and etag
+                    c304, _, _ = req("/", headers={"If-None-Match": etag})
+                    assert c304 == 304
+                    print("[PASS] 27. v7.0 ETag + HTTP 304 Not Modified cache validation on GET /")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

@@ -366,4 +366,29 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   console.log("[PASS] 22. v6.4-v6.9 Replay Analyzer, 12 Titles, 12 Arcade Modes, 12 Themes, 6-Tier Rank, Emoji Report & Sound Packs verified");
 }
 
+// 23. v7.0 7-Day Consecutive Check-In Engine (streak, non-duplicate same-day & Day-7 jackpot)
+{
+  let st = questsMod.createEmptyQuestState("2026-12-01");
+  const d1 = questsMod.claimDailyCheckIn(st, "2026-12-01");
+  assert.equal(d1.ok, true);
+  assert.equal(d1.streak, 1);
+  assert.equal(d1.reward, 15);
+  // Same-day duplicate must be rejected
+  const dup = questsMod.claimDailyCheckIn(d1.state, "2026-12-01");
+  assert.equal(dup.ok, false);
+  assert.equal(dup.reward, 0);
+  // Consecutive days 2..7 should hit Day 7 jackpot (+100)
+  st = d1.state;
+  for (let day = 2; day <= 7; day++) {
+    const res = questsMod.claimDailyCheckIn(st, `2026-12-0${day}`);
+    assert.equal(res.ok, true);
+    assert.equal(res.streak, day);
+    if (day === 7) assert.equal(res.reward, 100);
+    st = res.state;
+  }
+  assert.equal(st.stars, 15 + 20 + 25 + 30 + 40 + 50 + 100);
+  assert.ok(html.includes('id="checkInBox"'), "v7.0 check-in box must exist");
+  console.log("[PASS] 23. v7.0 7-Day Consecutive Check-In Engine (streak, anti-dup & Day-7 +100 jackpot)");
+}
+
 console.log("ALL_ENGINE_TESTS_PASSED");

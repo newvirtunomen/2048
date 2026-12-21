@@ -600,6 +600,15 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def send_gzip_html(self, file_path):
         try:
+            st = os.stat(file_path)
+            etag = f'W/"{st.st_mtime_ns:x}-{st.st_size:x}"'
+            inm = (self.headers.get("If-None-Match") or "").strip()
+            if inm == etag:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
             with open(file_path, "rb") as f:
                 raw = f.read()
             ae = (self.headers.get("Accept-Encoding") or "").lower()
@@ -607,6 +616,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             body = gzip.compress(raw, compresslevel=5) if use_gz else raw
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("ETag", etag)
             if use_gz:
                 self.send_header("Content-Encoding", "gzip")
                 self.send_header("Vary", "Accept-Encoding")
@@ -2576,7 +2586,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             weekly_cnt = sum(len(v) for v in lb_w.values() if isinstance(v, list)) if isinstance(lb_w, dict) else 0
         self.send_json(200, {
             "ok": True,
-            "version": "v6.7",
+            "version": "v7.0",
             "uptimeSec": int(max(0, now - STARTED_AT)),
             "dbSizeKb": db_size_kb,
             "accountsCount": acc_cnt,

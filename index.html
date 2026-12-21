@@ -3852,7 +3852,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.9</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.0</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3874,7 +3874,7 @@
           <button class="back-home-btn" id="gameSpectateBtn" type="button" style="padding:4px 9px;">观战</button>
           <button class="back-home-btn" id="gameReplayBtn" type="button" style="padding:4px 9px;">回放</button>
           <button class="back-home-btn" id="zenModeBtn" type="button" style="padding:4px 9px;" title="快捷键 F 切换极简专注模式">专注</button>
-          <span class="game-mode-chip" id="gameModeChip">经典模式</span>
+          <span class="game-mode-chip" id="gameModeChip" style="cursor:pointer;" title="点击快速切换创意工坊 12 大玩法">经典模式</span>
         </div>
       </div>
 
@@ -4519,6 +4519,7 @@
         <span>每日任务与荣誉称号 <span class="lb-mode-tag" id="questStarBadge">⭐ 0</span></span>
         <button class="modal-close" data-close="questsModal">×</button>
       </div>
+      <div id="checkInBox" style="padding:9px 11px;border-radius:11px;background:var(--score-bg);border:1px solid var(--border-subtle);margin:6px 0 10px;display:flex;flex-direction:column;gap:7px;"></div>
       <div style="font-size:12px;color:var(--text-muted);" id="questDayHint">每日零点自动刷新 3 项悬赏任务，真实对局实时累计进度。</div>
       <div id="questListBox" style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;"></div>
       <div style="font-size:13px;font-weight:800;color:var(--text-dark);margin-bottom:6px;">荣誉称号图鉴（消耗星辉解锁 · 全服榜单与名片实时展示）</div>
@@ -5080,12 +5081,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=69"></script>
-  <script src="/js/ai.js?v=69"></script>
-  <script src="/js/sound.js?v=69"></script>
-  <script src="/js/i18n.js?v=69"></script>
-  <script src="/js/avatar.js?v=69"></script>
-  <script src="/js/quests.js?v=69"></script>
+  <script src="/js/core.js?v=70"></script>
+  <script src="/js/ai.js?v=70"></script>
+  <script src="/js/sound.js?v=70"></script>
+  <script src="/js/i18n.js?v=70"></script>
+  <script src="/js/avatar.js?v=70"></script>
+  <script src="/js/quests.js?v=70"></script>
   <script>
     (() => {
       "use strict";
@@ -5137,12 +5138,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.9",
+        version: "v7.0",
         date: "2026-12-21",
         items: [
-          "<strong>新增 3 套高级主题皮肤（共 12 套预设）</strong>：全新上线「深海星渊（Ocean）」「京都抹茶（Matcha）」「琥珀胶片（Amber）」，自由打造专属视觉氛围！",
-          "<strong>6 阶综合赛季段位系统</strong>：基于真实最高分与最高方块评定青铜→白银→黄金→铂金→钻石→星耀神话段位，在「数据统计」与「公开玩家名片」中展示段位徽章与晋级进度。",
-          "<strong>一键复制文字战报（Emoji 棋盘阵型）</strong>：分享弹窗新增「复制文字战报」，直接生成适合微信 / QQ / Telegram 群聊晒图的高颜值棋盘战报！"
+          "<strong>v7.0 里程碑 · 七日连续签到领星辉</strong>：在「每日任务」顶部新增七日连签礼盒（第 1~7 天递增发放 +15 ~ +100 ⭐ 星辉），更快解锁 12 款专属荣誉称号！",
+          "<strong>对局内一键切换玩法</strong>：点击对局右上角的模式标签（如「经典模式」）即可直接呼出 12 大创意工坊快捷切换，无需返回主页。",
+          "<strong>服务端 ETag + HTTP 304 极速缓存</strong>：二次打开页面与弱网环境加载更快、更省流量，同时保证每次升级即时生效。"
         ]
       };
 
@@ -8791,6 +8792,42 @@
         const gridEl = document.getElementById("titleCatalogGrid");
         const tipEl = document.getElementById("questTitleTip");
         if (starEl) starEl.textContent = `⭐ ${questState.stars}`;
+        const ciBox = document.getElementById("checkInBox");
+        if (ciBox && window.Game2048Quests && window.Game2048Quests.CHECKIN_REWARDS) {
+          const checkedToday = questState.lastCheckInDay === dk;
+          const streak = Number(questState.checkInStreak || 0);
+          const dayIdx = checkedToday ? ((streak - 1) % 7) : (streak % 7);
+          const rewards = window.Game2048Quests.CHECKIN_REWARDS;
+          ciBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:12.5px;font-weight:800;">七日连签礼盒 <span style="font-weight:500;color:var(--text-muted);">（已连签 ${streak} 天）</span></span>
+            <button type="button" class="btn" id="claimCheckInBtn" style="padding:4px 10px;font-size:11.5px;" ${checkedToday ? "disabled" : ""}>${checkedToday ? "今日已签 ✓" : `签到 +${rewards[dayIdx]}⭐`}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10.5px;">
+            ${rewards.map((rw, i) => {
+              const done = checkedToday ? i <= dayIdx : i < dayIdx;
+              const isCur = !checkedToday && i === dayIdx;
+              const bg = done ? "rgba(16,185,129,0.18)" : (isCur ? "rgba(245,158,11,0.18)" : "var(--card-bg)");
+              const bd = done ? "#10b981" : (isCur ? "#f59e0b" : "var(--border-subtle)");
+              return `<div style="padding:4px 2px;border-radius:7px;background:${bg};border:1px solid ${bd};">
+                <div style="color:var(--text-muted);">D${i + 1}</div>
+                <div style="font-weight:800;">+${rw}</div>
+              </div>`;
+            }).join("")}
+          </div>`;
+          const ciBtn = document.getElementById("claimCheckInBtn");
+          if (ciBtn && !checkedToday) {
+            ciBtn.addEventListener("click", () => {
+              const res = window.Game2048Quests.claimDailyCheckIn(questState, dk);
+              if (res.ok) {
+                questState = res.state;
+                saveQuestState();
+                sound.playCelebration(res.streak % 7 === 0);
+                showMilestoneBanner(`签到成功！连续第 ${res.streak} 天，获得 +${res.reward} ⭐ 星辉！`, res.streak % 7 === 0);
+                renderQuestsModal();
+              }
+            });
+          }
+        }
         if (hintEl) hintEl.textContent = `今日悬赏（${dk}）· 零点自动刷新，真实游玩自动累计进度与发放星辉。`;
         if (listEl) {
           const quests = window.Game2048Quests.getDailyQuestsForDay(dk);
@@ -12772,6 +12809,13 @@
         renderArcadeBestBadges();
         document.getElementById("arcadeHubModal").classList.add("open");
       });
+      if (elGameModeChip) {
+        elGameModeChip.addEventListener("click", () => {
+          sound.unlock();
+          renderArcadeBestBadges();
+          document.getElementById("arcadeHubModal").classList.add("open");
+        });
+      }
       document.querySelectorAll("[data-arcade-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
           const mode = btn.getAttribute("data-arcade-mode");

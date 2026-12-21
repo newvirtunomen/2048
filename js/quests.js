@@ -64,7 +64,9 @@
       progress: { moves: 0, merges: 0, maxTile: 0, bestScore: 0, dailyPlays: 0, arcadePlays: 0 },
       claimed: {},
       unlockedTitles: [],
-      equippedTitle: ""
+      equippedTitle: "",
+      lastCheckInDay: "",
+      checkInStreak: 0
     };
   }
 
@@ -77,7 +79,9 @@
       progress: base.progress,
       claimed: {},
       unlockedTitles: Array.isArray(qState.unlockedTitles) ? qState.unlockedTitles.filter(id => Boolean(TITLE_MAP[id])) : [],
-      equippedTitle: (qState.equippedTitle && TITLE_MAP[qState.equippedTitle]) ? qState.equippedTitle : ""
+      equippedTitle: (qState.equippedTitle && TITLE_MAP[qState.equippedTitle]) ? qState.equippedTitle : "",
+      lastCheckInDay: String(qState.lastCheckInDay || ""),
+      checkInStreak: Math.max(0, Number(qState.checkInStreak || 0))
     };
     if (qState.dayKey === out.dayKey && qState.progress && typeof qState.progress === "object") {
       for (const k of Object.keys(base.progress)) {
@@ -112,14 +116,38 @@
     return { state: st, newlyCompleted };
   }
 
+  const CHECKIN_REWARDS = [15, 20, 25, 30, 40, 50, 100];
+
+  function prevDayKey(dayKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey || ""));
+    if (!m) return "";
+    const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) - 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+  }
+
+  function claimDailyCheckIn(qState, dayKey) {
+    const st = ensureDayReset(qState, dayKey);
+    if (st.lastCheckInDay === st.dayKey) {
+      return { state: st, ok: false, reward: 0, streak: st.checkInStreak };
+    }
+    const isConsecutive = st.lastCheckInDay && st.lastCheckInDay === prevDayKey(st.dayKey);
+    st.checkInStreak = isConsecutive ? (st.checkInStreak + 1) : 1;
+    st.lastCheckInDay = st.dayKey;
+    const reward = CHECKIN_REWARDS[(st.checkInStreak - 1) % CHECKIN_REWARDS.length];
+    st.stars += reward;
+    return { state: st, ok: true, reward, streak: st.checkInStreak };
+  }
+
   const api = {
     QUEST_POOL,
     TITLE_CATALOG,
     TITLE_MAP,
+    CHECKIN_REWARDS,
     getDailyQuestsForDay,
     createEmptyQuestState,
     ensureDayReset,
-    recordQuestProgress
+    recordQuestProgress,
+    claimDailyCheckIn
   };
 
   root.Game2048Quests = api;
