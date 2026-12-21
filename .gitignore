@@ -6,9 +6,11 @@ profiles.json
 leaderboard.json
 leaderboard_speeddeath.json
 leaderboard_daily.json
+leaderboard_weekly.json
 leaderboard_blitz.json
 feedback.json
 friend_messages.json
+plaza_messages.json
 support_sessions.json
 game2048.db
 game2048.db-wal

@@ -355,7 +355,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('id="replayAnalyzeBtn"') && html.includes('id="replayAnalysisBox"'), "v6.4 replay AI analyzer must exist");
   assert.ok(html.includes('id="swipeSensSelect"') && html.includes('id="animSpeedSelect"') && html.includes('id="hcModeToggle"'), "v6.4 tactile & HC controls must exist");
   assert.ok(questsMod.TITLE_MAP.weekly_star && questsMod.TITLE_MAP.rogue_master && questsMod.TITLE_MAP.item_tactician && questsMod.TITLE_MAP.duel_victor, "4 new honor titles must exist");
-  console.log("[PASS] 22. v6.4 AI Replay Mistake Finder, 12 Honor Titles & Tactile/HC Controls verified");
+  assert.ok(html.includes('data-arcade-mode="fog"') && html.includes('data-arcade-mode="fever"') && html.includes('id="plazaModal"'), "v6.5 Fog, Fever & Plaza modal must exist");
+  console.log("[PASS] 22. v6.4-v6.5 AI Replay Analyzer, 12 Titles, Tactile/HC Controls, Fog, Fever & Plaza verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

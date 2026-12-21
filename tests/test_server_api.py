@@ -360,7 +360,7 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.2" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.5" and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
 
                     # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
@@ -379,6 +379,24 @@ def run_tests():
                         print("[PASS] 25. Weekly Season Leaderboard (auto-sync, ISO week GET & 403 file block)")
                     finally:
                         srv_mod.LB_WEEKLY_FILE = orig_wk
+
+                    # 26. v6.5 Community Plaza (GET/POST, moderation filter & 403 file block)
+                    orig_plaza = srv_mod.PLAZA_FILE
+                    srv_mod.PLAZA_FILE = os.path.join(tmpdir, "plaza_test.json")
+                    try:
+                        c, _, _ = req("/plaza_messages.json")
+                        assert c == 403
+                        srv_mod.API_RATE.clear()
+                        c, _, _ = req("/api/plaza", method="POST", body={"name": "PlazaUser", "text": "这里有赌博网站快来"})
+                        assert c == 400
+                        c, _, txt = req("/api/plaza", method="POST", body={"name": "PlazaUser", "text": "今天终于在迷雾模式合成 1024 啦！", "bestScore": 12800, "bestTile": 1024})
+                        assert c == 200 and json.loads(txt)["ok"] is True
+                        c, _, txt = req("/api/plaza")
+                        d_pl = json.loads(txt)
+                        assert c == 200 and len(d_pl["messages"]) == 1 and d_pl["messages"][0]["name"] == "PlazaUser"
+                        print("[PASS] 26. Community Plaza (GET/POST, moderation filter & 403 file block)")
+                    finally:
+                        srv_mod.PLAZA_FILE = orig_plaza
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

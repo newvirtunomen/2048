@@ -3405,6 +3405,28 @@
       box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.5);
       font-weight: 900;
     }
+    .tile.tile-fog {
+      background: linear-gradient(135deg, #334155, #1e293b) !important;
+      color: #94a3b8 !important;
+      box-shadow: inset 0 0 12px rgba(15, 23, 42, 0.7) !important;
+    }
+    .board-stage.fever-active {
+      box-shadow: 0 0 0 3px #f59e0b, 0 0 28px rgba(245, 158, 11, 0.55) !important;
+    }
+    .fever-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      flex: 1;
+      min-width: 110px;
+    }
+    .fever-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 160ms ease;
+    }
   </style>
 </head>
 <body>
@@ -3621,7 +3643,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.4</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.5</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -4374,6 +4396,7 @@
       <div class="save-slot-list" id="friendsListWrap" style="max-height:44vh;overflow-y:auto;"></div>
 
       <div class="modal-actions" style="flex-wrap:wrap;">
+        <button class="btn-sec" id="friendsOpenPlazaBtn" type="button">玩家广场</button>
         <button class="btn-sec" id="friendsInviteBtn" type="button">复制邀请链接</button>
         <button class="btn-sec" id="friendsOpenLbBtn" type="button">看好友排行榜</button>
         <button class="btn" data-close="friendsModal" type="button">关闭</button>
@@ -4589,17 +4612,17 @@
   <div class="modal-backdrop" id="arcadeHubModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>创意工坊 <span class="lb-mode-tag">8 大扩展玩法</span></span>
+        <span>创意工坊 <span class="lb-mode-tag">10 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
       <div class="arcade-grid">
         <button class="arcade-card" type="button" data-arcade-mode="roguelike">
-          <div class="arcade-card-head"><span>Roguelike 模式</span><span class="lb-mode-tag">肉鸽增益</span></div>
-          <p>每达分数节点 3 选 1 随机强力增益：翻倍、清场、高阶起手、蛇形整理。</p>
+          <div class="arcade-card-head"><span>Roguelike 模式</span><span class="lb-mode-tag">15 款遗物</span></div>
+          <p>每达分数节点 3 选 1 随机强力增益：免死凤凰盾、连击暴击、镜像复制、至尊起手！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="items">
-          <div class="arcade-card-head"><span>道具模式</span><span class="lb-mode-tag">4 大道具</span></div>
-          <p>主动使用消除方块、交换位置、冻结锚定（3回合）、数字翻倍扭转战局。</p>
+          <div class="arcade-card-head"><span>道具模式</span><span class="lb-mode-tag">8 大道具</span></div>
+          <p>主动使用消除、交换、冻结、翻倍、十字爆破、蛇形整理、清小块与全盘跃升扭转战局。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="dual">
           <div class="arcade-card-head"><span>双棋盘模式</span><span class="lb-mode-tag">双盘联动</span></div>
@@ -4625,6 +4648,38 @@
           <div class="arcade-card-head"><span>三维模式</span><span class="lb-mode-tag">3×3×3 立体</span></div>
           <p>在三层立体棋盘中移动，支持方向键平面滑动 + Q/E（或按钮）跨层合并！</p>
         </button>
+        <button class="arcade-card" type="button" data-arcade-mode="fog">
+          <div class="arcade-card-head"><span>迷雾盲棋模式</span><span class="lb-mode-tag">记忆挑战</span></div>
+          <p>方块静置 2 步后隐入「?」迷雾，考验空间记忆！每 10 步充能透视雷达短暂显形全盘。</p>
+        </button>
+        <button class="arcade-card" type="button" data-arcade-mode="fever">
+          <div class="arcade-card-head"><span>狂热连击模式</span><span class="lb-mode-tag">×2.5 暴走</span></div>
+          <p>连续合并蓄满狂热能量条，触发 8 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 22. Community Plaza Modal -->
+  <div class="modal-backdrop" id="plazaModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span>玩家广场 <span class="lb-mode-tag">全服动态留言墙</span></span>
+        <button class="modal-close" data-close="plazaModal">×</button>
+      </div>
+      <div class="lb-submit-bar">
+        <input class="lb-input" id="plazaTextInput" type="text" maxlength="140" placeholder="分享你的攻略、战绩或向全服玩家打个招呼..." />
+        <button class="btn" id="plazaPostBtn" type="button" style="flex-shrink:0;">发布</button>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+        <input id="plazaAttachStats" type="checkbox" checked />
+        <span>附带我的历史最高分与最高方块勋章</span>
+      </label>
+      <div class="share-tip" id="plazaTip" style="text-align:left;min-height:14px;">文明发言，自动合规审核；点击任意玩家昵称可查看公开名片或加好友</div>
+      <div class="save-slot-list" id="plazaFeedList" style="max-height:46vh;overflow-y:auto;"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="plazaRefreshBtn" type="button">刷新广场</button>
+        <button class="btn" data-close="plazaModal" type="button">关闭</button>
       </div>
     </div>
   </div>
@@ -4785,12 +4840,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=64"></script>
-  <script src="/js/ai.js?v=64"></script>
-  <script src="/js/sound.js?v=64"></script>
-  <script src="/js/i18n.js?v=64"></script>
-  <script src="/js/avatar.js?v=64"></script>
-  <script src="/js/quests.js?v=64"></script>
+  <script src="/js/core.js?v=65"></script>
+  <script src="/js/ai.js?v=65"></script>
+  <script src="/js/sound.js?v=65"></script>
+  <script src="/js/i18n.js?v=65"></script>
+  <script src="/js/avatar.js?v=65"></script>
+  <script src="/js/quests.js?v=65"></script>
   <script>
     (() => {
       "use strict";
@@ -4842,12 +4897,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.4",
+        version: "v6.5",
         date: "2026-12-21",
         items: [
-          "<strong>回放器新增「AI 逐帧复盘诊断」</strong>：一键扫描整局回放，计算总体走法准确度并定位 Top 3 最大失误步，点击失误记录可直接跳转到该步盘面复盘学习！",
-          "<strong>操控手感与无障碍面板上线</strong>：在「自定义皮肤/设置」中新增滑动灵敏度（14/22/36px）、滑块动画速度（极速/流畅/舒缓）与「高对比清晰数字模式」。",
-          "<strong>荣誉称号图鉴扩容至 12 款</strong>：新增「赛季周榜先锋」「肉鸽构筑宗师」「道具战术大师」「同种子破关者」4 款全新称号并支持全服名片佩戴展示！"
+          "<strong>创意工坊扩容至 10 大扩展玩法</strong>：全新上线<strong>「迷雾盲棋模式（Fog）」</strong>（方块静置隐入「?」迷雾，支持透视雷达短暂显形）与<strong>「狂热连击模式（Fever）」</strong>（连消蓄能触发 8 步 ×2.5 金色暴走得分）！",
+          "<strong>上线「玩家广场」全服合规留言墙</strong>：在「我的好友 → 玩家广场」即可分享攻略、晒最高分勋章，点击昵称直达公开名片或加好友。"
         ]
       };
 
@@ -5739,13 +5793,18 @@
         return `${base}${szCls}`;
       }
 
+      function isTileFogHidden(tile) {
+        return state.gameMode === "fog" && !state.fogRadarActive && tile && tile.value > 0 && (tile.fogRevealTurns || 0) <= 0;
+      }
+
       function createTileEl(tile) {
         const el = document.createElement("div");
         const frzCls = tile.frozenTurns > 0 ? " tile-frozen" : "";
-        el.className = `tile ${tileClassForValue(tile.value)}${tile.isNew ? " tile-new" : ""}${frzCls}`;
+        const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
+        el.className = `tile ${tileClassForValue(tile.value)}${tile.isNew ? " tile-new" : ""}${frzCls}${fogCls}`;
         const inner = document.createElement("div");
         inner.className = "tile-inner";
-        inner.textContent = tile.value === -1 ? "■" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value);
+        inner.textContent = tile.value === -1 ? "■" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value));
         el.appendChild(inner);
         el.dataset.tileId = String(tile.id);
         el.addEventListener("click", (e) => {
@@ -5791,9 +5850,10 @@
               if (tile.justMerged) el.classList.add("tile-merged");
             } else {
               const frzCls = tile.frozenTurns > 0 ? " tile-frozen" : "";
+              const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
               const pickCls = (state.swapFirst && state.swapFirst.r === tile.r && state.swapFirst.c === tile.c) ? " tile-swap-pick" : "";
-              el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${pickCls}`;
-              el.firstChild.textContent = tile.value === -1 ? "■" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value);
+              el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${fogCls}${pickCls}`;
+              el.firstChild.textContent = tile.value === -1 ? "■" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value));
               positionTileEl(el, tile.r, tile.c);
             }
           }
@@ -5831,7 +5891,7 @@
         const tile = {
           id: state.nextTileId++,
           value: val,
-          r, c, isNew: true, justMerged: false, frozenTurns: 0
+          r, c, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 2
         };
         state.grid[r][c] = tile;
         return tile;
@@ -6075,6 +6135,10 @@
           elGameModeChip.textContent = "Fibonacci";
         } else if (state.gameMode === "cube3d") {
           elGameModeChip.textContent = "三维 3×3×3";
+        } else if (state.gameMode === "fog") {
+          elGameModeChip.textContent = "迷雾盲棋";
+        } else if (state.gameMode === "fever") {
+          elGameModeChip.textContent = "狂热连击";
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `自定义 ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
@@ -6209,7 +6273,8 @@
                 r: nextR, c: nextC,
                 isNew: false,
                 justMerged: true,
-                frozenTurns: 0
+                frozenTurns: 0,
+                fogRevealTurns: 2
               };
               merged[nextR][nextC] = true;
               gained += newVal;
@@ -6227,13 +6292,18 @@
 
         if (!moved) return false;
 
-        // Tick down frozen turns after a valid move
+        // Tick down frozen & fog reveal turns after a valid move
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
-            if (state.grid[r][c] && state.grid[r][c].frozenTurns > 0) {
-              state.grid[r][c].frozenTurns--;
-            }
+            const ct = state.grid[r][c];
+            if (ct && ct.frozenTurns > 0) ct.frozenTurns--;
+            if (ct && ct.fogRevealTurns > 0 && !ct.justMerged) ct.fogRevealTurns--;
           }
+        }
+
+        // Apply Fever Mode 2.5x multiplier if active
+        if (state.gameMode === "fever" && gained > 0 && (state.feverLeft || 0) > 0) {
+          gained = Math.round(gained * 2.5);
         }
 
         // Apply Roguelike score multiplier & combo frenzy if active
@@ -9730,6 +9800,87 @@
         openLeaderboardModal("normal", true);
       });
 
+      // ---- Community Plaza (Moderated Global Message Wall) ----
+      const elPlazaModal = document.getElementById("plazaModal");
+      const elPlazaFeedList = document.getElementById("plazaFeedList");
+      const elPlazaTextInput = document.getElementById("plazaTextInput");
+      const elPlazaTip = document.getElementById("plazaTip");
+      async function loadPlazaFeed() {
+        if (!elPlazaFeedList) return;
+        elPlazaFeedList.innerHTML = '<div class="lb-empty">正在加载玩家广场动态...</div>';
+        try {
+          const res = await apiFetch("/api/plaza", { cache: "no-store" }, { retries: 1 });
+          const data = await res.json();
+          const msgs = (data && data.messages) || [];
+          if (!msgs.length) {
+            elPlazaFeedList.innerHTML = '<div class="lb-empty">广场暂时还没有留言，快来抢占沙发吧！</div>';
+            return;
+          }
+          elPlazaFeedList.innerHTML = msgs.map(m => {
+            const av = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(m.avatar || "tile2048", 28) : "";
+            const statTag = Number(m.bestScore || 0) > 0
+              ? `<span class="lb-mode-tag">最高 ${Number(m.bestScore).toLocaleString()} · ${Number(m.bestTile || 2)}</span>`
+              : "";
+            return `<div class="save-slot-item" style="align-items:flex-start;flex-direction:column;gap:5px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;">
+                <button type="button" class="player-name-btn" data-plaza-profile="${escapeHtml(m.name)}" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;">
+                  ${av}<span>${escapeHtml(m.name)}</span>${statTag}
+                </button>
+                <span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${escapeHtml(m.time || "")}</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-dark);line-height:1.45;word-break:break-word;">${escapeHtml(m.text)}</div>
+            </div>`;
+          }).join("");
+          elPlazaFeedList.querySelectorAll("[data-plaza-profile]").forEach(btn => {
+            btn.addEventListener("click", () => openPlayerProfileCard(btn.getAttribute("data-plaza-profile")));
+          });
+        } catch {
+          elPlazaFeedList.innerHTML = '<div class="lb-empty">加载失败，请检查网络连接。</div>';
+        }
+      }
+      const elFriendsOpenPlazaBtn = document.getElementById("friendsOpenPlazaBtn");
+      if (elFriendsOpenPlazaBtn && elPlazaModal) {
+        elFriendsOpenPlazaBtn.addEventListener("click", () => {
+          elFriendsModal.classList.remove("open");
+          elPlazaModal.classList.add("open");
+          loadPlazaFeed();
+        });
+      }
+      const elPlazaRefreshBtn = document.getElementById("plazaRefreshBtn");
+      if (elPlazaRefreshBtn) elPlazaRefreshBtn.addEventListener("click", loadPlazaFeed);
+      const elPlazaPostBtn = document.getElementById("plazaPostBtn");
+      if (elPlazaPostBtn) {
+        elPlazaPostBtn.addEventListener("click", async () => {
+          const text = (elPlazaTextInput ? elPlazaTextInput.value : "").trim();
+          if (!text) { if (elPlazaTip) elPlazaTip.textContent = "请输入要发布的留言内容。"; return; }
+          const attach = document.getElementById("plazaAttachStats") && document.getElementById("plazaAttachStats").checked;
+          if (elPlazaTip) elPlazaTip.textContent = "正在审核并发布...";
+          try {
+            const res = await apiFetch("/api/plaza", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: getCurrentPlayerDisplayName(),
+                avatar: getMyAvatar(),
+                text,
+                bestScore: attach ? state.bestScore : 0,
+                bestTile: attach ? state.bestTile : 0
+              })
+            });
+            const d = await res.json();
+            if (!res.ok || !d.ok) {
+              if (elPlazaTip) elPlazaTip.textContent = (d && d.error) || "发布失败，请检查内容是否合规。";
+              return;
+            }
+            if (elPlazaTextInput) elPlazaTextInput.value = "";
+            if (elPlazaTip) elPlazaTip.textContent = "发布成功！";
+            loadPlazaFeed();
+          } catch {
+            if (elPlazaTip) elPlazaTip.textContent = "网络异常，发布失败。";
+          }
+        });
+      }
+
       /* =========================================================
        * 9.13 LIVE SPECTATE LOBBY & REAL-TIME BROADCAST
        * ========================================================= */
@@ -11396,12 +11547,56 @@
           renderModeHud();
         } else if (state.gameMode === "fibonacci") {
           renderModeHud();
+        } else if (state.gameMode === "fog") {
+          if (state.moves > 0 && state.moves % 10 === 0) {
+            state.fogRadarCharges = Math.min(5, (state.fogRadarCharges || 0) + 1);
+            showMilestoneBanner("透视雷达充能 +1！", false);
+          }
+          renderModeHud();
+        } else if (state.gameMode === "fever") {
+          if ((state.feverLeft || 0) > 0) {
+            state.feverLeft--;
+            if (state.feverLeft === 0) {
+              elBoardStage.classList.remove("fever-active");
+              showMilestoneBanner("狂热暴走结束，继续连消蓄能！", false);
+            }
+          } else {
+            if (gained > 0) {
+              state.feverCharge = Math.min(100, (state.feverCharge || 0) + (maxMerged >= 64 ? 35 : 25));
+              if (state.feverCharge >= 100) {
+                state.feverCharge = 0;
+                state.feverLeft = 8;
+                elBoardStage.classList.add("fever-active");
+                sound.playCelebration(true);
+                showMilestoneBanner("🔥 狂热暴走开启！接下来 8 步合并得分 ×2.5 倍！", true);
+              }
+            } else {
+              state.feverCharge = Math.max(0, (state.feverCharge || 0) - 20);
+            }
+          }
+          renderModeHud();
         }
+      }
+
+      let fogRadarTimer = null;
+      function triggerFogRadar() {
+        if (state.gameMode !== "fog" || (state.fogRadarCharges || 0) <= 0 || state.fogRadarActive) return;
+        state.fogRadarCharges--;
+        state.fogRadarActive = true;
+        sound.playSlide();
+        renderBoard();
+        renderModeHud();
+        clearTimeout(fogRadarTimer);
+        fogRadarTimer = setTimeout(() => {
+          state.fogRadarActive = false;
+          renderBoard();
+          renderModeHud();
+        }, 2500);
       }
 
       function renderModeHud() {
         const m = state.gameMode;
-        if (!["roguelike", "items", "gravity", "goal", "fibonacci"].includes(m)) {
+        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever"].includes(m)) {
           elModeHudBar.classList.remove("show");
           elModeHudBar.innerHTML = "";
           return;
@@ -11455,6 +11650,20 @@
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip">斐波那契规则</span>
             <span style="font-size:11.5px;color:var(--text-muted);">1+1=2 · 1+2=3 · 2+3=5 · 3+5=8 · 5+8=13 · 8+13=21…</span>
+          </div>`;
+        } else if (m === "fog") {
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip">迷雾盲棋 · ${state.fogRadarActive ? "雷达透视中..." : "静置 2 步隐身"}</span>
+            <button class="item-btn" id="fogRadarBtn" type="button" ${(state.fogRadarCharges || 0) <= 0 || state.fogRadarActive ? "disabled" : ""}>透视雷达 ×${state.fogRadarCharges || 0}</button>
+          </div>`;
+          const rb = document.getElementById("fogRadarBtn");
+          if (rb) rb.addEventListener("click", triggerFogRadar);
+        } else if (m === "fever") {
+          const active = (state.feverLeft || 0) > 0;
+          const pct = active ? Math.round((state.feverLeft / 8) * 100) : Math.round(state.feverCharge || 0);
+          elModeHudBar.innerHTML = `<div class="hud-row" style="width:100%;">
+            <span class="hud-chip" style="${active ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${active ? `🔥 狂热暴走 ×2.5（余 ${state.feverLeft} 步）` : `狂热能量 ${pct}%`}</span>
+            <div class="fever-bar-track"><div class="fever-bar-fill" style="width:${pct}%"></div></div>
           </div>`;
         }
       }
@@ -11849,6 +12058,8 @@
         state.armedItem = "";
         state.swapFirst = null;
         elBoardStage.classList.remove("item-target-mode");
+        elBoardStage.classList.remove("fever-active");
+        state.fogRadarActive = false;
         extraState = null;
 
         if (state.gameMode === "roguelike") {
@@ -11870,6 +12081,12 @@
           state.goalStageIdx = 0;
         } else if (state.gameMode === "fibonacci") {
           state.boardSize = 4;
+        } else if (state.gameMode === "fog") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.fogRadarCharges = 2; state.fogRadarActive = false;
+        } else if (state.gameMode === "fever") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.feverCharge = 0; state.feverLeft = 0;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);

@@ -32,6 +32,7 @@ LB_BLITZ_FILE = os.path.join(BASE_DIR, "leaderboard_blitz.json")
 PROFILE_FILE = os.path.join(BASE_DIR, "profiles.json")
 FEEDBACK_FILE = os.path.join(BASE_DIR, "feedback.json")
 FRIEND_MSG_FILE = os.path.join(BASE_DIR, "friend_messages.json")
+PLAZA_FILE = os.path.join(BASE_DIR, "plaza_messages.json")
 SUPPORT_FILE = os.path.join(BASE_DIR, "support_sessions.json")
 ENV_FILE = os.path.join(BASE_DIR, ".env")
 LOG_FILE = os.path.join(BASE_DIR, "server.log")
@@ -57,7 +58,7 @@ BLOCKED_HTTP_FILES = {
     "watchdog.pyw", "watchdog.py", "test_telegram.py",
     "start_server.bat", "stop_server.bat",
     ".env", ".env.example", "profiles.json", "feedback.json",
-    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "leaderboard_weekly.json", "leaderboard_blitz.json", "friend_messages.json",
+    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "leaderboard_weekly.json", "leaderboard_blitz.json", "friend_messages.json", "plaza_messages.json",
     "support_sessions.json", "game2048.db", "game2048.db-wal", "game2048.db-shm",
     "server.log", "server.log.1", "watchdog.log", "watchdog.lock", "watchdog.stop",
 }
@@ -727,6 +728,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(200, {"ok": True, "levels": DB.list_workshop_levels(40, sort=sort_by)})
             return
 
+        if parsed.path == "/api/plaza":
+            self.handle_plaza_get()
+            return
+
         if parsed.path == "/api/admin/analytics":
             self.handle_admin_analytics_get(parsed)
             return
@@ -860,6 +865,11 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "点赞过于频繁，请稍后再试"})
                 return
             self.handle_workshop_like_post()
+        elif path == "/api/plaza":
+            if not self.check_rate_limit("plaza", 12):
+                self.send_json(429, {"ok": False, "error": "发言过于频繁，请稍后再试"})
+                return
+            self.handle_plaza_post()
         elif path == "/api/pvp/create":
             if not self.check_rate_limit("pvp_create", 25):
                 self.send_json(429, {"ok": False, "error": "创建房间太频繁，请稍后再试"})
@@ -2561,7 +2571,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             weekly_cnt = sum(len(v) for v in lb_w.values() if isinstance(v, list)) if isinstance(lb_w, dict) else 0
         self.send_json(200, {
             "ok": True,
-            "version": "v6.2",
+            "version": "v6.5",
             "uptimeSec": int(max(0, now - STARTED_AT)),
             "dbSizeKb": db_size_kb,
             "accountsCount": acc_cnt,
@@ -2619,6 +2629,60 @@ class GameHandler(SimpleHTTPRequestHandler):
             "totalActive": len(moderation.get_words()),
             "customWords": custom,
         })
+
+    def handle_plaza_get(self):
+        with LOCK:
+            msgs = load_json(PLAZA_FILE, [])
+            if not isinstance(msgs, list):
+                msgs = []
+        self.send_json(200, {"ok": True, "messages": msgs[:40]})
+
+    def handle_plaza_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        raw_name = str(payload.get("name", "")).strip() or "匿名玩家"
+        ok_n, name, err_n = moderation.validate_nickname(raw_name)
+        if not ok_n:
+            self.send_json(400, {"ok": False, "error": err_n})
+            return
+        text = str(payload.get("text", "")).strip()[:140]
+        if not text:
+            self.send_json(400, {"ok": False, "error": "留言内容不能为空"})
+            return
+        ok_t, err_t = moderation.check_text(text)
+        if not ok_t:
+            self.send_json(400, {"ok": False, "error": err_t})
+            return
+        ok_av, av, _ = moderation.validate_avatar(str(payload.get("avatar", "")))
+        if not ok_av:
+            av = "tile2048"
+        try:
+            best_score = max(0, int(payload.get("bestScore", 0)))
+            best_tile = max(0, int(payload.get("bestTile", 0)))
+        except (TypeError, ValueError):
+            best_score, best_tile = 0, 0
+        item = {
+            "id": uuid.uuid4().hex[:10],
+            "name": name,
+            "avatar": av,
+            "text": text,
+            "bestScore": best_score,
+            "bestTile": best_tile,
+            "time": datetime.datetime.now().strftime("%m-%d %H:%M"),
+        }
+        with LOCK:
+            msgs = load_json(PLAZA_FILE, [])
+            if not isinstance(msgs, list):
+                msgs = []
+            msgs.insert(0, item)
+            msgs = msgs[:60]
+            save_json(PLAZA_FILE, msgs)
+        self.send_json(200, {"ok": True, "message": item, "messages": msgs[:40]})
 
     def log_message(self, fmt, *args):
         p = getattr(self, "path", "")
