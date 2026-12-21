@@ -323,6 +323,31 @@ def run_tests():
                     finally:
                         mod_mod.CUSTOM_WORDS_FILE = orig_cw
                         mod_mod._WORDS_CACHE = None
+
+                    # 22. Blitz 60s Time-Attack Leaderboard
+                    orig_blitz = srv_mod.LB_BLITZ_FILE
+                    srv_mod.LB_BLITZ_FILE = os.path.join(tmpdir, "lb_blitz_test.json")
+                    try:
+                        c, _, txt = req("/api/leaderboard", method="POST", body={"board": "blitz", "name": "BlitzAce", "score": 6800, "maxTile": 512, "moves": 140, "manual": True})
+                        assert c == 200 and json.loads(txt)["rank"] == 1
+                        c, _, txt = req("/api/leaderboard?board=blitz")
+                        d_b = json.loads(txt)
+                        assert c == 200 and len(d_b["entries"]) == 1 and d_b["entries"][0]["name"] == "BlitzAce"
+                        print("[PASS] 22. Blitz 60s time-attack leaderboard POST & GET")
+                    finally:
+                        srv_mod.LB_BLITZ_FILE = orig_blitz
+
+                    # 23. Community Workshop Upvotes & Hot/New Sort
+                    srv_mod.API_RATE.clear()
+                    c, _, txt = req("/api/workshop", method="POST", body={"author": "MakerA", "title": "热门残局", "matrix": [[2, 2, 0], [0, 0, 0], [0, 0, 0]], "goalTile": 64})
+                    assert c == 200
+                    lid = json.loads(txt)["level"]["id"]
+                    c, _, txt = req("/api/workshop/like", method="POST", body={"id": lid})
+                    assert c == 200 and json.loads(txt)["likes"] == 1
+                    c, _, txt = req("/api/workshop?sort=hot")
+                    lvls = json.loads(txt)["levels"]
+                    assert c == 200 and lvls[0]["id"] == lid and lvls[0]["likes"] == 1
+                    print("[PASS] 23. Community Workshop SQLite upvotes & hot/new sorting")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

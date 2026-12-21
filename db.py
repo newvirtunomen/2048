@@ -73,12 +73,18 @@ class GameDatabase:
                         matrix_json TEXT NOT NULL,
                         plays INTEGER NOT NULL DEFAULT 0,
                         clears INTEGER NOT NULL DEFAULT 0,
+                        likes INTEGER NOT NULL DEFAULT 0,
                         created_at INTEGER NOT NULL
                     );
                     CREATE INDEX IF NOT EXISTS idx_ws_created ON workshop_levels(created_at DESC);
                     CREATE INDEX IF NOT EXISTS idx_ws_plays ON workshop_levels(plays DESC);
                     """
                 )
+                # Safe non-destructive migration for existing databases
+                try:
+                    conn.execute("ALTER TABLE workshop_levels ADD COLUMN likes INTEGER NOT NULL DEFAULT 0")
+                except sqlite3.OperationalError:
+                    pass
 
     def record_telemetry(self, event_type, category="", label="", value_num=0.0, session_id=""):
         now = int(time.time())
@@ -152,13 +158,14 @@ class GameDatabase:
             "createdAt": now,
         }
 
-    def list_workshop_levels(self, limit=40):
+    def list_workshop_levels(self, limit=40, sort="new"):
         lim = max(1, min(100, int(limit or 40)))
+        order_sql = "likes DESC, plays DESC, created_at DESC" if sort == "hot" else "created_at DESC"
         with DB_LOCK:
             with self._connect() as conn:
                 rows = conn.execute(
-                    "SELECT id, author, title, board_size, spawn4_prob, goal_tile, matrix_json, plays, clears, created_at "
-                    "FROM workshop_levels ORDER BY created_at DESC LIMIT ?",
+                    f"SELECT id, author, title, board_size, spawn4_prob, goal_tile, matrix_json, plays, clears, likes, created_at "
+                    f"FROM workshop_levels ORDER BY {order_sql} LIMIT ?",
                     (lim,),
                 ).fetchall()
         out = []
@@ -177,9 +184,22 @@ class GameDatabase:
                 "matrix": mat,
                 "plays": r["plays"],
                 "clears": r["clears"],
+                "likes": r["likes"],
                 "createdAt": r["created_at"],
             })
         return out
+
+    def like_workshop_level(self, level_id):
+        lid = str(level_id or "").strip()[:32]
+        if not lid:
+            return False, 0
+        with DB_LOCK:
+            with self._connect() as conn:
+                cur = conn.execute("UPDATE workshop_levels SET likes = likes + 1 WHERE id = ?", (lid,))
+                if cur.rowcount <= 0:
+                    return False, 0
+                row = conn.execute("SELECT likes FROM workshop_levels WHERE id = ?", (lid,)).fetchone()
+                return True, int(row["likes"]) if row else 0
 
     def increment_workshop_stat(self, level_id, cleared=False):
         lid = str(level_id or "").strip()[:32]

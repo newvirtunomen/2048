@@ -27,6 +27,7 @@ DB = GameDatabase(os.path.join(BASE_DIR, "game2048.db"))
 LB_FILE = os.path.join(BASE_DIR, "leaderboard.json")
 LB_SPEEDDEATH_FILE = os.path.join(BASE_DIR, "leaderboard_speeddeath.json")
 LB_DAILY_FILE = os.path.join(BASE_DIR, "leaderboard_daily.json")
+LB_BLITZ_FILE = os.path.join(BASE_DIR, "leaderboard_blitz.json")
 PROFILE_FILE = os.path.join(BASE_DIR, "profiles.json")
 FEEDBACK_FILE = os.path.join(BASE_DIR, "feedback.json")
 FRIEND_MSG_FILE = os.path.join(BASE_DIR, "friend_messages.json")
@@ -55,7 +56,7 @@ BLOCKED_HTTP_FILES = {
     "watchdog.pyw", "watchdog.py", "test_telegram.py",
     "start_server.bat", "stop_server.bat",
     ".env", ".env.example", "profiles.json", "feedback.json",
-    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "friend_messages.json",
+    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "leaderboard_blitz.json", "friend_messages.json",
     "support_sessions.json", "game2048.db", "game2048.db-wal", "game2048.db-shm",
     "server.log", "server.log.1", "watchdog.log", "watchdog.lock", "watchdog.stop",
 }
@@ -655,7 +656,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "entries": entries,
                 })
                 return
-            target_file = LB_SPEEDDEATH_FILE if board == "speeddeath" else LB_FILE
+            target_file = LB_SPEEDDEATH_FILE if board == "speeddeath" else (LB_BLITZ_FILE if board == "blitz" else LB_FILE)
             with LOCK:
                 entries = load_json(target_file, [])
                 if not isinstance(entries, list):
@@ -691,7 +692,9 @@ class GameHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/workshop":
-            self.send_json(200, {"ok": True, "levels": DB.list_workshop_levels(40)})
+            qs = parse_qs(parsed.query)
+            sort_by = (qs.get("sort", ["new"])[0] or "new").strip().lower()
+            self.send_json(200, {"ok": True, "levels": DB.list_workshop_levels(40, sort=sort_by)})
             return
 
         if parsed.path == "/api/admin/analytics":
@@ -818,6 +821,11 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "Rate limited"})
                 return
             self.handle_workshop_stat_post()
+        elif path == "/api/workshop/like":
+            if not self.check_rate_limit("ws_like", 30):
+                self.send_json(429, {"ok": False, "error": "点赞过于频繁，请稍后再试"})
+                return
+            self.handle_workshop_like_post()
         elif path == "/api/pvp/create":
             if not self.check_rate_limit("pvp_create", 25):
                 self.send_json(429, {"ok": False, "error": "创建房间太频繁，请稍后再试"})
@@ -851,6 +859,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         board = str(payload.get("board", "normal")).strip()
         is_speeddeath = board == "speeddeath"
         is_daily = board == "daily"
+        is_blitz = board == "blitz"
         raw_name = str(payload.get("name", "")).strip() or "匿名玩家"
         ok_name, name, err_name = moderation.validate_nickname(raw_name)
         if not ok_name:
@@ -932,7 +941,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(200, {"ok": True, "mode": "online", "board": "daily", "dayKey": today_key, "rank": rank, "entry": saved_entry, "entries": entries})
             return
 
-        target_file = LB_SPEEDDEATH_FILE if is_speeddeath else LB_FILE
+        target_file = LB_SPEEDDEATH_FILE if is_speeddeath else (LB_BLITZ_FILE if is_blitz else LB_FILE)
         with LOCK:
             entries = load_json(target_file, [])
             if not isinstance(entries, list):
@@ -946,7 +955,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             save_json(target_file, entries)
             rank = next((i + 1 for i, e in enumerate(entries) if e["id"] == entry["id"]), None)
             # Also auto-sync today's classic/normal match into today's daily board!
-            if not is_speeddeath:
+            if not is_speeddeath and not is_blitz:
                 _upsert_daily_locked(today_key, dict(entry))
 
         self.send_json(200, {"ok": True, "mode": "online", "board": board, "rank": rank, "entry": entry, "entries": entries})
@@ -2064,6 +2073,17 @@ class GameHandler(SimpleHTTPRequestHandler):
             return
         ok = DB.increment_workshop_stat(payload.get("id", ""), bool(payload.get("cleared", False)))
         self.send_json(200, {"ok": ok})
+
+    def handle_workshop_like_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        ok, likes = DB.like_workshop_level(payload.get("id", ""))
+        self.send_json(200 if ok else 404, {"ok": ok, "likes": likes})
 
     def prune_pvp_rooms_locked(self, now):
         expired = [code for code, rm in PVP_ROOMS.items() if now - rm["updatedAt"] > PVP_ROOM_TTL]

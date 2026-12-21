@@ -3505,6 +3505,19 @@
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
+        <button class="mode-card" id="startBlitzBtn" type="button">
+          <div class="mode-card-left">
+            <div class="mode-icon">
+              <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+            </div>
+            <div>
+              <div class="mode-card-title">限时冲刺 · 60秒 / 180秒</div>
+              <div class="mode-card-desc">倒计时内拼手速狂飙高分 · 60秒纯手打可冲击独立「限时榜」</div>
+            </div>
+          </div>
+          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+        </button>
+
         <button class="mode-card" id="startArcadeBtn" type="button" style="border-color:var(--btn-bg);">
           <div class="mode-card-left">
             <div class="mode-icon">
@@ -3585,7 +3598,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.6</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.7</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3965,10 +3978,11 @@
         <button class="modal-close" data-close="lbModal">×</button>
       </div>
 
-      <div class="lb-tabs">
-        <button class="lb-tab active" id="lbTabNormal" type="button">常规高分榜</button>
-        <button class="lb-tab" id="lbTabDaily" type="button">今日挑战榜</button>
-        <button class="lb-tab" id="lbTabSpeed" type="button">极速死局榜</button>
+      <div class="lb-tabs" style="grid-template-columns:repeat(4,1fr);">
+        <button class="lb-tab active" id="lbTabNormal" type="button">常规榜</button>
+        <button class="lb-tab" id="lbTabDaily" type="button">今日榜</button>
+        <button class="lb-tab" id="lbTabBlitz" type="button">限时榜</button>
+        <button class="lb-tab" id="lbTabSpeed" type="button">死局榜</button>
       </div>
 
       <div class="daily-cal-box" id="dailyCalBox" style="display:none;">
@@ -4761,12 +4775,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v5.6",
+        version: "v5.7",
         date: "2026-12-21",
         items: [
-          "<strong>每日悬赏任务系统（<code>js/quests.js</code>）</strong>：每天按日期确定性刷新 3 项真实对局任务（走棋、合并、高分、每日挑战、创意工坊），达成即自动发放星辉积分 ⭐。",
-          "<strong>8 款可解锁佩戴荣誉称号</strong>：支持用星辉积分兑换并自由切换佩戴「星海棋手」「算法宗师」「2048 永恒传说」等 8 款专属称号，云端同步并在主页、全服排行榜与公开玩家名片中实时展示！",
-          "<strong>全流程三端同步与 38 项自动化测试</strong>：本机、24 小时公网 VPS 与 GitHub 仓库已全部同步。"
+          "<strong>全新「限时冲刺模式（60秒 / 180秒）」+ 独立限时榜</strong>：倒计时内极速合并冲高分，最后 10 秒脉冲突击警示，60 秒纯手打局结束可直接冲击排行榜全新第 4 标签「限时榜」。",
+          "<strong>社区工坊点赞与「最热 / 最新」排序</strong>：SQLite 持久化存储关卡点赞数，残局模式 → 玩家社区工坊现已支持一键点赞与按热度/时间切换排序。",
+          "<strong>全流程自动化同步与 39 项回归测试</strong>：已同步部署至本机、24 小时公网 VPS 与 GitHub 仓库。"
         ]
       };
 
@@ -5981,6 +5995,8 @@
           elGameModeChip.textContent = "三维 3×3×3";
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `自定义 ${state.boardSize}×${state.boardSize}`;
+        } else if (state.gameMode === "blitz") {
+          elGameModeChip.textContent = `限时 ${state.blitzDurationSec || 60}s`;
         } else if (isDaily) {
           elGameModeChip.textContent = "每日挑战";
         } else if (isFun) {
@@ -6393,11 +6409,51 @@
         state.obstacleCount = placed;
       }
 
+      let blitzTimer = null;
+      function stopBlitzTimer() {
+        clearInterval(blitzTimer);
+        blitzTimer = null;
+      }
+      function updateBlitzHud() {
+        if (state.gameMode !== "blitz") return;
+        const left = Math.max(0, Number(state.blitzLeftSec || 0));
+        const urgent = left <= 10;
+        elModeHudBar.classList.add("show");
+        elModeHudBar.innerHTML = `<div class="hud-row">
+          <span class="hud-chip" style="${urgent ? "background:rgba(220,38,38,0.16);color:#b91c1c;border-color:rgba(220,38,38,0.45);" : ""}">⏱ 剩余 ${left.toFixed(1)} 秒</span>
+          <span style="font-size:12px;color:var(--text-muted);">${state.blitzDurationSec === 60 ? "60秒闪电冲刺（计入限时榜）" : "180秒极限竞速"}</span>
+        </div>`;
+      }
+      function startBlitzTimer() {
+        stopBlitzTimer();
+        state.blitzLeftSec = state.blitzDurationSec || 60;
+        state.blitzEndAt = Date.now() + state.blitzLeftSec * 1000;
+        updateBlitzHud();
+        blitzTimer = setInterval(() => {
+          if (state.gameMode !== "blitz" || state.gameOver || !elGameView.classList.contains("active")) {
+            stopBlitzTimer();
+            return;
+          }
+          const left = Math.max(0, (state.blitzEndAt - Date.now()) / 1000);
+          state.blitzLeftSec = left;
+          updateBlitzHud();
+          if (left <= 0) {
+            stopBlitzTimer();
+            state.gameOver = true;
+            finalizeRunAnalytics();
+            sound.playCelebration(false);
+            showMilestoneBanner(`时间到！限时冲刺最终得分 ${state.score.toLocaleString()}`, true);
+            showGameOver();
+          }
+        }, 100);
+      }
+
       function resetGame() {
+        stopBlitzTimer();
         finalizeRunAnalytics();
         setHiddenAi(false);
         hideHint();
-        const isStandard = state.gameMode === "normal" || state.gameMode === "daily" || state.gameMode === "speeddeath";
+        const isStandard = state.gameMode === "normal" || state.gameMode === "daily" || state.gameMode === "speeddeath" || state.gameMode === "blitz";
         if (isStandard) {
           state.boardSize = 4;
           state.spawn4Prob = 0.1;
@@ -6462,6 +6518,7 @@
         renderBoard();
         updateScoresUI(0);
         saveAutoSnapshot();
+        if (state.gameMode === "blitz") startBlitzTimer();
       }
 
       function performUndo() {
@@ -7176,6 +7233,7 @@
       const elLbModeTag = document.getElementById("lbModeTag");
       const elLbTabNormal = document.getElementById("lbTabNormal");
       const elLbTabDaily = document.getElementById("lbTabDaily");
+      const elLbTabBlitz = document.getElementById("lbTabBlitz");
       const elLbTabSpeed = document.getElementById("lbTabSpeed");
       const elLbNameInput = document.getElementById("lbNameInput");
       const elLbSubmitBtn = document.getElementById("lbSubmitBtn");
@@ -7230,8 +7288,10 @@
       function updateLbTabsAndRules() {
         const isSpeed = activeLbBoard === "speeddeath";
         const isDaily = activeLbBoard === "daily";
-        elLbTabNormal.classList.toggle("active", !isSpeed && !isDaily);
+        const isBlitz = activeLbBoard === "blitz";
+        elLbTabNormal.classList.toggle("active", !isSpeed && !isDaily && !isBlitz);
         if (elLbTabDaily) elLbTabDaily.classList.toggle("active", isDaily);
+        if (elLbTabBlitz) elLbTabBlitz.classList.toggle("active", isBlitz);
         elLbTabSpeed.classList.toggle("active", isSpeed);
         const elDailyCalBox = document.getElementById("dailyCalBox");
         if (elDailyCalBox) elDailyCalBox.style.display = isDaily ? "block" : "none";
@@ -7247,6 +7307,11 @@
           elLbRulesBox.innerHTML = `<strong>每日挑战榜规则：</strong><br />
             1. 每日基于确定性随机种子生成全球一致的出块序列，<strong>纯手打、禁辅助</strong>，当日成绩可提交至今日挑战榜。<br />
             2. 点击上方日历任意历史日期可查阅往期全服日榜，并点击「挑战此日种子」重温该日种子（历史日期为练习局，不提交当日榜）。`;
+        } else if (isBlitz) {
+          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
+          elLbRulesBox.innerHTML = `<strong>60 秒限时冲刺榜规则：</strong><br />
+            1. 需从主页进入<strong>「限时冲刺 → 60 秒闪电冲刺」</strong>，纯手打、禁辅助，在 60 秒内拼手速冲分。<br />
+            2. 榜单按 60 秒内取得的<strong>分数</strong>降序排列，时间归零或死局后即可提交上榜。`;
         } else {
           elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
           elLbRulesBox.innerHTML = `<strong>常规高分榜规则：</strong><br />
@@ -7287,6 +7352,17 @@
             elLbSubmitBtn.disabled = true;
           } else {
             elLbStatusTip.textContent = state.score > 0 ? `今日种子（${todayKey}）可立即提交上榜！` : "";
+            elLbSubmitBtn.disabled = state.score <= 0;
+          }
+        } else if (isBlitz) {
+          if (state.gameMode !== "blitz" || state.blitzDurationSec !== 60) {
+            elLbStatusTip.textContent = "请先从主页进入「限时冲刺 → 60 秒闪电冲刺」再提交限时榜。";
+            elLbSubmitBtn.disabled = true;
+          } else if (state.submittedThisRun) {
+            elLbStatusTip.textContent = "本局限时冲刺成绩已提交。";
+            elLbSubmitBtn.disabled = true;
+          } else {
+            elLbStatusTip.textContent = state.score > 0 ? "本局 60 秒限时冲刺成绩可立即提交上榜！" : "";
             elLbSubmitBtn.disabled = state.score <= 0;
           }
         } else {
@@ -7630,6 +7706,14 @@
         });
       }
 
+      if (elLbTabBlitz) {
+        elLbTabBlitz.addEventListener("click", () => {
+          activeLbBoard = "blitz";
+          updateLbTabsAndRules();
+          fetchLeaderboard("blitz");
+        });
+      }
+
       elLbTabSpeed.addEventListener("click", () => {
         activeLbBoard = "speeddeath";
         updateLbTabsAndRules();
@@ -7691,6 +7775,37 @@
         sound.unlock();
         promptLeaderboardAssistChoice("speeddeath");
       });
+
+      const elStartBlitzBtn = document.getElementById("startBlitzBtn");
+      if (elStartBlitzBtn) {
+        elStartBlitzBtn.addEventListener("click", () => {
+          sound.unlock();
+          openModePicker("限时冲刺 · 选择倒计时", [
+            {
+              title: "60 秒闪电冲刺（计入全服限时榜）",
+              desc: "纯手打、禁辅助，一分钟内极限手速冲高分！",
+              onSelect: () => {
+                state.gameMode = "blitz";
+                state.blitzDurationSec = 60;
+                state.assistEnabledForRun = false;
+                showView("game");
+                resetGame();
+              }
+            },
+            {
+              title: "180 秒极限竞速（3 分钟）",
+              desc: "更充裕的运营时间，挑战 3 分钟内合成 1024 / 2048！",
+              onSelect: () => {
+                state.gameMode = "blitz";
+                state.blitzDurationSec = 180;
+                state.assistEnabledForRun = false;
+                showView("game");
+                resetGame();
+              }
+            }
+          ]);
+        });
+      }
 
       elHomeContinueBtn.addEventListener("click", () => {
         sound.unlock();
@@ -11911,27 +12026,71 @@
         }
       });
 
-      async function renderWorkshopLevelsTab() {
+      let workshopSortBy = "hot";
+      const STORAGE_WS_LIKED = "game2048_ws_liked_v1";
+      function getLikedWorkshopSet() {
+        try { return new Set(JSON.parse(localStorage.getItem(STORAGE_WS_LIKED) || "[]")); } catch { return new Set(); }
+      }
+
+      async function renderWorkshopLevelsTab(sortBy = workshopSortBy) {
+        workshopSortBy = sortBy === "new" ? "new" : "hot";
         const wrap = document.getElementById("puzzleList");
         wrap.innerHTML = '<div class="lb-empty">正在加载社区工坊关卡...</div>';
-        trackEvent("feature_use", "workshop_browse", "", 1);
+        trackEvent("feature_use", "workshop_browse", workshopSortBy, 1);
         try {
-          const res = await apiFetch("/api/workshop", { cache: "no-store" }, { retries: 1 });
+          const res = await apiFetch(`/api/workshop?sort=${encodeURIComponent(workshopSortBy)}`, { cache: "no-store" }, { retries: 1 });
           const data = await res.json();
           const levels = (res.ok && data && data.ok && Array.isArray(data.levels)) ? data.levels : [];
+          const sortBar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">共 ${levels.length} 个玩家投稿关卡</span>
+            <div style="display:flex;gap:6px;">
+              <button class="${workshopSortBy === "hot" ? "btn" : "btn-sec"}" id="wsSortHotBtn" type="button" style="padding:3px 9px;font-size:11.5px;">最热</button>
+              <button class="${workshopSortBy === "new" ? "btn" : "btn-sec"}" id="wsSortNewBtn" type="button" style="padding:3px 9px;font-size:11.5px;">最新</button>
+            </div>
+          </div>`;
           if (!levels.length) {
-            wrap.innerHTML = '<div class="lb-empty">社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！</div>';
-            return;
+            wrap.innerHTML = sortBar + '<div class="lb-empty">社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！</div>';
+          } else {
+            const likedSet = getLikedWorkshopSet();
+            wrap.innerHTML = sortBar + levels.map((lv, idx) => {
+              const liked = likedSet.has(lv.id);
+              return `<div class="friend-card">
+                <div class="save-slot-info">
+                  <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · 目标 ${lv.goalTile}</span></div>
+                  <div class="save-slot-meta">作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} · 通关 ${lv.clears} · 👍 ${Number(lv.likes || 0)}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button class="${liked ? "btn" : "btn-sec"}" data-ws-like="${lv.id}" type="button" style="padding:6px 8px;font-size:11.5px;">👍 ${Number(lv.likes || 0)}</button>
+                  <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;">挑战</button>
+                </div>
+              </div>`;
+            }).join("");
           }
-          wrap.innerHTML = levels.map((lv, idx) =>
-            `<div class="friend-card">
-              <div class="save-slot-info">
-                <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · 目标 ${lv.goalTile}</span></div>
-                <div class="save-slot-meta">作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} 次 · 通关 ${lv.clears} 次</div>
-              </div>
-              <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">挑战</button>
-            </div>`
-          ).join("");
+          const hBtn = document.getElementById("wsSortHotBtn");
+          const nBtn = document.getElementById("wsSortNewBtn");
+          if (hBtn) hBtn.addEventListener("click", () => renderWorkshopLevelsTab("hot"));
+          if (nBtn) nBtn.addEventListener("click", () => renderWorkshopLevelsTab("new"));
+          wrap.querySelectorAll("[data-ws-like]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const lid = btn.getAttribute("data-ws-like");
+              const likedSet = getLikedWorkshopSet();
+              if (likedSet.has(lid)) return;
+              btn.disabled = true;
+              try {
+                const r = await apiFetch("/api/workshop/like", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id: lid })
+                }, { retries: 0 });
+                const d = await r.json();
+                if (r.ok && d && d.ok) {
+                  likedSet.add(lid);
+                  localStorage.setItem(STORAGE_WS_LIKED, JSON.stringify([...likedSet]));
+                  renderWorkshopLevelsTab(workshopSortBy);
+                }
+              } catch {}
+            });
+          });
           wrap.querySelectorAll("[data-ws-idx]").forEach(btn => {
             btn.addEventListener("click", () => {
               const lv = levels[Number(btn.getAttribute("data-ws-idx"))];
