@@ -359,10 +359,11 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('data-arcade-mode="mirror"') && html.includes('data-arcade-mode="icemelt"') && html.includes('id="soundPackSelect"'), "v6.6 Mirror, IceMelt & Sound Pack selector must exist");
   assert.ok(html.includes('id="homeQuickModes"') && html.includes('id="arcadeFilterTabs"'), "v6.7 Home quick modes strip & Arcade category tabs must exist");
   assert.ok(html.includes('id="homeChampionBar"') && html.includes('id="milestoneProgBar"') && html.includes('STORAGE_ARCADE_BESTS'), "v6.8 champion bar, milestone progress bar & arcade bests must exist");
+  assert.ok(html.includes('data-theme="ocean"') && html.includes('data-theme="matcha"') && html.includes('data-theme="amber"') && html.includes('function computePlayerTier') && html.includes('id="copyTextReportBtn"'), "v6.9 3 new themes, 6-tier rank & emoji text report must exist");
   const se = new soundMod.SoundEngine();
   assert.equal(se.setPack("arcade"), "arcade");
   assert.equal(Object.keys(soundMod.SOUND_PACKS).length, 4);
-  console.log("[PASS] 22. v6.4-v6.8 Replay Analyzer, 12 Titles, 12 Arcade Modes + Bests, Champion Bar, Milestone Bar & Sound Packs verified");
+  console.log("[PASS] 22. v6.4-v6.9 Replay Analyzer, 12 Titles, 12 Arcade Modes, 12 Themes, 6-Tier Rank, Emoji Report & Sound Packs verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
