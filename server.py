@@ -698,6 +698,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_admin_analytics_get(parsed)
             return
 
+        if parsed.path == "/api/admin/moderation":
+            self.handle_admin_moderation_get(parsed)
+            return
+
         if parsed.path in ("/", "/index.html"):
             self.send_gzip_html(os.path.join(BASE_DIR, "index.html"))
             return
@@ -821,6 +825,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_pvp_join_post()
         elif path == "/api/pvp/sync":
             self.handle_pvp_sync_post()
+        elif path == "/api/admin/moderation":
+            self.handle_admin_moderation_post()
         else:
             self.send_json(404, {"ok": False, "error": "Not found"})
 
@@ -2235,16 +2241,105 @@ class GameHandler(SimpleHTTPRequestHandler):
             supp = load_support_store_locked()
             self.prune_live_games_locked(time.time())
             live_rooms = len(LIVE_GAMES)
+            self.prune_pvp_rooms_locked(time.time())
+            pvp_rooms = len(PVP_ROOMS)
+            lb_daily = load_json(LB_DAILY_FILE, {})
         summary["platformTotals"] = {
             "profilesCount": len(profs) if isinstance(profs, dict) else 0,
             "leaderboardNormalCount": len(lb_n) if isinstance(lb_n, list) else 0,
             "leaderboardSpeedCount": len(lb_s) if isinstance(lb_s, list) else 0,
+            "dailyDaysCount": len(lb_daily) if isinstance(lb_daily, dict) else 0,
             "feedbackCount": len(fbs) if isinstance(fbs, list) else 0,
             "supportSessionsCount": len(supp.get("sessions") or {}),
             "activeLiveRooms": live_rooms,
+            "activePvpRooms": pvp_rooms,
             "uptimeSec": int(time.time() - STARTED_AT),
         }
         self.send_json(200, {"ok": True, "analytics": summary})
+
+    def _is_admin_authed(self, parsed=None):
+        expected = get_or_init_admin_token()
+        qs = parse_qs(parsed.query) if parsed is not None else {}
+        provided = (self.headers.get("X-Admin-Token") or (qs.get("token", [""])[0] or "")).strip()
+        return bool(provided and hmac.compare_digest(provided, expected))
+
+    def _read_custom_words_locked(self):
+        path = moderation.CUSTOM_WORDS_FILE
+        if not os.path.exists(path):
+            return []
+        out = []
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                for line in f:
+                    w = line.strip()
+                    if w and not w.startswith("#") and w not in out:
+                        out.append(w)
+        except Exception:
+            pass
+        return out
+
+    def _write_custom_words_locked(self, words):
+        path = moderation.CUSTOM_WORDS_FILE
+        with open(path, "w", encoding="utf-8") as f:
+            for w in words:
+                f.write(w + "\n")
+        moderation._WORDS_CACHE = None
+
+    def handle_admin_moderation_get(self, parsed):
+        if not self._is_admin_authed(parsed):
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        with LOCK:
+            custom = self._read_custom_words_locked()
+        self.send_json(200, {
+            "ok": True,
+            "builtinCount": len(moderation.BUILTIN_WORDS),
+            "totalActive": len(moderation.get_words()),
+            "customWords": custom,
+        })
+
+    def handle_admin_moderation_post(self):
+        if not self._is_admin_authed():
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+
+        action = str(payload.get("action", "")).strip().lower()
+        if action == "test":
+            sample = str(payload.get("text", "")).strip()
+            ok, err = moderation.check_text(sample)
+            self.send_json(200, {"ok": True, "passed": ok, "reason": err})
+            return
+
+        word = re.sub(r"[\r\n]+", "", str(payload.get("word", ""))).strip()[:40]
+        if not word:
+            self.send_json(400, {"ok": False, "error": "请输入敏感词"})
+            return
+
+        with LOCK:
+            custom = self._read_custom_words_locked()
+            if action == "add":
+                if word not in custom:
+                    custom.append(word)
+                    self._write_custom_words_locked(custom)
+            elif action == "remove":
+                custom = [w for w in custom if w != word]
+                self._write_custom_words_locked(custom)
+            else:
+                self.send_json(400, {"ok": False, "error": "未知操作"})
+                return
+        self.send_json(200, {
+            "ok": True,
+            "builtinCount": len(moderation.BUILTIN_WORDS),
+            "totalActive": len(moderation.get_words()),
+            "customWords": custom,
+        })
 
     def log_message(self, fmt, *args):
         p = getattr(self, "path", "")

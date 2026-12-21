@@ -195,4 +195,12 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   console.log("[PASS] 13. Production js/avatar.js 12 presets & strict XSS protection");
 }
 
+// 14. Accessibility aria-live region & Haptic feedback controls
+{
+  assert.ok(html.includes('id="a11yLiveRegion"') && html.includes('aria-live="polite"'), "Missing ARIA live region");
+  assert.ok(html.includes('id="homeHapticBtn"') && html.includes("navigator.vibrate"), "Missing haptic feedback toggle");
+  assert.ok(html.includes('id="shortcutsModal"') && html.includes('id="profileCardModal"'), "Missing shortcuts & profile card modals");
+  console.log("[PASS] 14. Accessibility aria-live, haptic feedback & shortcuts/profile modals");
+}
+
 console.log("ALL_ENGINE_TESTS_PASSED");

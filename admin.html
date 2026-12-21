@@ -85,6 +85,7 @@
           <option value="90">最近 90 天</option>
         </select>
         <button id="loadBtn" type="button">查询真实数据</button>
+        <button id="exportJsonBtn" type="button" style="background:#57534e;">导出 JSON</button>
         <a href="/" style="font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700;">← 返回游戏</a>
       </div>
     </div>
@@ -92,6 +93,18 @@
     <div id="statusBox" class="notice">请在上方输入服务端 <code>.env</code> 中的 <code>ADMIN_TOKEN</code> 后点击「查询真实数据」。</div>
     <div id="dashboardRoot" style="display:none;flex-direction:column;gap:14px;">
       <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="panel">
+        <h2>敏感词合规热管理（修改后立即生效，无需重启服务）</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="modWordInput" type="text" maxlength="40" placeholder="新增自定义敏感词..." style="flex:1;min-width:160px;" />
+          <button id="modAddBtn" type="button">添加到词库</button>
+          <input id="modTestInput" type="text" maxlength="80" placeholder="输入测试文本验证拦截..." style="flex:1;min-width:180px;" />
+          <button id="modTestBtn" type="button" style="background:#57534e;">合规测试</button>
+        </div>
+        <div id="modStatusLine" style="font-size:12.5px;color:var(--muted);">加载中...</div>
+        <div id="modCustomList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
 
       <div class="grid-2">
         <div class="panel">
@@ -171,19 +184,21 @@
             return;
           }
           const a = data.analytics;
+          window.__lastAnalyticsData = a;
           const pt = a.platformTotals || {};
           statusBox.textContent = `已加载最近 ${a.windowDays} 天真实数据 · 服务端运行 ${pt.uptimeSec || 0} 秒 · 累计埋点事件 ${a.totalEvents} 条`;
           root.style.display = "flex";
+          loadModerationInfo();
 
           document.getElementById("kpiGrid").innerHTML = [
             ["独立访问会话", a.uniqueSessions],
             ["注册/同步档案", pt.profilesCount || 0],
             ["高分榜 / 死局榜", `${pt.leaderboardNormalCount || 0} / ${pt.leaderboardSpeedCount || 0}`],
+            ["每日榜归档天数", `${pt.dailyDaysCount || 0} 天`],
             ["社区工坊关卡", a.workshopCount || 0],
-            ["实时观战房", pt.activeLiveRooms || 0],
+            ["实时观战 / 1v1 PvP", `${pt.activeLiveRooms || 0} / ${pt.activePvpRooms || 0}`],
             ["意见反馈 / 客服会话", `${pt.feedbackCount || 0} / ${pt.supportSessionsCount || 0}`],
-            ["分享率", `${a.shareStats.shareRatePct}%`],
-            ["客户端报错数", a.errors.total]
+            ["分享率 / 报错数", `${a.shareStats.shareRatePct}% / ${a.errors.total}`]
           ].map(([k, v]) => `<div class="kpi"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
 
           renderBars(document.getElementById("modeUsageBox"), a.modeUsage, "mode", "ratePct", x => `${x.count} (${x.ratePct}%)`);
@@ -226,6 +241,75 @@
           statusBox.innerHTML = `<span class="err-msg">请求失败：${esc(err && err.message)}</span>`;
         }
       }
+
+      async function loadModerationInfo() {
+        const tok = tokenEl.value.trim();
+        const line = document.getElementById("modStatusLine");
+        const list = document.getElementById("modCustomList");
+        if (!tok || !line || !list) return;
+        try {
+          const res = await fetch("/api/admin/moderation", { headers: { "X-Admin-Token": tok }, cache: "no-store" });
+          const d = await res.json();
+          if (!res.ok || !d.ok) return;
+          line.textContent = `内置合规词库 ${d.builtinCount} 条 · 自定义扩展 ${d.customWords.length} 条 · 当前生效总计 ${d.totalActive} 条`;
+          list.innerHTML = d.customWords.length
+            ? d.customWords.map(w => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:var(--sub);border:1px solid var(--border);font-size:12px;">${esc(w)} <button data-del-word="${esc(w)}" type="button" style="padding:0 4px;background:transparent;color:var(--err);font-size:13px;">×</button></span>`).join("")
+            : '<span style="font-size:12px;color:var(--muted);">暂无自定义扩展词（内置基础词库已自动生效）</span>';
+          list.querySelectorAll("[data-del-word]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const w = btn.getAttribute("data-del-word");
+              await fetch("/api/admin/moderation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+                body: JSON.stringify({ action: "remove", word: w })
+              });
+              loadModerationInfo();
+            });
+          });
+        } catch {}
+      }
+
+      document.getElementById("modAddBtn").addEventListener("click", async () => {
+        const tok = tokenEl.value.trim();
+        const inp = document.getElementById("modWordInput");
+        const w = (inp.value || "").trim();
+        if (!tok || !w) return;
+        const res = await fetch("/api/admin/moderation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+          body: JSON.stringify({ action: "add", word: w })
+        });
+        if (res.ok) { inp.value = ""; loadModerationInfo(); }
+      });
+
+      document.getElementById("modTestBtn").addEventListener("click", async () => {
+        const tok = tokenEl.value.trim();
+        const txt = (document.getElementById("modTestInput").value || "").trim();
+        const line = document.getElementById("modStatusLine");
+        if (!tok || !txt) return;
+        const res = await fetch("/api/admin/moderation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+          body: JSON.stringify({ action: "test", text: txt })
+        });
+        const d = await res.json();
+        if (res.ok && d.ok) {
+          line.innerHTML = d.passed
+            ? `<span style="color:var(--ok);font-weight:700;">✓ 合规通过：</span>「${esc(txt)}」未触发敏感词`
+            : `<span style="color:var(--err);font-weight:700;">✕ 已拦截：</span>「${esc(txt)}」→ ${esc(d.reason)}`;
+        }
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        if (!window.__lastAnalyticsData) { statusBox.innerHTML = '<span class="err-msg">请先点击「查询真实数据」后再导出。</span>'; return; }
+        const blob = new Blob([JSON.stringify(window.__lastAnalyticsData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `2048-analytics-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
 
       document.getElementById("loadBtn").addEventListener("click", loadAnalytics);
       tokenEl.addEventListener("keydown", (e) => { if (e.key === "Enter") loadAnalytics(); });

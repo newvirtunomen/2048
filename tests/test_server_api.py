@@ -298,6 +298,25 @@ def run_tests():
                     c, _, txt = req("/api/leaderboard?board=normal")
                     assert "NewHero" not in [e["name"] for e in json.loads(txt)["entries"]]
                     print("[PASS] 20. Account deletion system (confirm check, PIN auth & full cloud/leaderboard wipe)")
+
+                    # 21. Admin Moderation Hot-Reload API (401 guard + add/test/remove)
+                    import moderation as mod_mod
+                    orig_cw = mod_mod.CUSTOM_WORDS_FILE
+                    mod_mod.CUSTOM_WORDS_FILE = os.path.join(tmpdir, "custom_words_test.txt")
+                    mod_mod._WORDS_CACHE = None
+                    try:
+                        c, _, _ = req("/api/admin/moderation")
+                        assert c == 401
+                        c, _, txt = req("/api/admin/moderation", method="POST", body={"action": "add", "word": "测试屏蔽词XYZ"}, headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                        assert c == 200 and "测试屏蔽词XYZ" in json.loads(txt)["customWords"]
+                        c, _, txt = req("/api/admin/moderation", method="POST", body={"action": "test", "text": "包含测试屏蔽词XYZ的内容"}, headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                        assert c == 200 and json.loads(txt)["passed"] is False
+                        c, _, txt = req("/api/admin/moderation", method="POST", body={"action": "remove", "word": "测试屏蔽词XYZ"}, headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                        assert c == 200 and "测试屏蔽词XYZ" not in json.loads(txt)["customWords"]
+                        print("[PASS] 21. Admin moderation hot-reload API (401 guard, add/test/remove)")
+                    finally:
+                        mod_mod.CUSTOM_WORDS_FILE = orig_cw
+                        mod_mod._WORDS_CACHE = None
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

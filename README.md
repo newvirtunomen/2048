@@ -1,4 +1,4 @@
-# 2048 Platform (v5.4)
+# 2048 Platform (v5.5)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端架构的完整 2048 游戏平台。
 
@@ -34,7 +34,7 @@
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（33 / 33）
+## 自动化测试（35 / 35）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py

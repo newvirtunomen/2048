@@ -3385,6 +3385,7 @@
   </style>
 </head>
 <body>
+  <div id="a11yLiveRegion" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"></div>
   <div class="container">
     <!-- ==================== HOME VIEW ==================== -->
     <section class="view-section active" id="homeView">
@@ -3584,8 +3585,9 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.4</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.5</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
+        <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
         <button class="footer-link" id="homeAchBtn" type="button">成就</button>
         <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
         <button class="footer-link" id="homeChatBtn" type="button">客服 / 反馈</button>
@@ -4742,12 +4744,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v5.4",
+        version: "v5.5",
         date: "2026-12-21",
         items: [
-          "<strong>玩家公开名片系统（<code>/api/profile/public</code>）</strong>：点击排行榜任意玩家的昵称或头像，即可弹出精致名片查看其荣誉称号、最高分、最大块、极速死局纪录与每日打卡天数，并支持一键加好友。",
-          "<strong>全局键盘快捷键（<code>R</code> 重开 / <code>M</code> 静音 / <code>?</code> 指南）</strong>：新增快捷键速查弹窗，支持桌面端全键盘丝滑畅玩。",
-          "<strong>本地全量数据一键备份 / 恢复（JSON）</strong>：账号面板新增导出与导入备份功能，游客也能随时打包带走全部成就、自定义皮肤、存档与打卡记录。"
+          "<strong>管理后台 <code>/admin</code> 合规与运维升级</strong>：支持在线热编辑自定义敏感词库（添加/删除无需重启即刻生效）、合规实时测试框、一键导出 JSON 分析报告及 1v1 PvP / 每日榜实时概览。",
+          "<strong>无障碍播报与移动端触觉震动反馈</strong>：新增 <code>aria-live</code> 读屏播报区域与移动端合并/里程碑轻震动反馈（主页底部可一键开关「震动：开/关」）。",
+          "<strong>全流程自动化同步</strong>：已打通本机服务、24 小时公网 VPS（<code>2048.terrier-adder.ts.net</code>）与 GitHub 仓库（<code>newvirtunomen/2048</code>）全量验证闭环。"
         ]
       };
 
@@ -5217,6 +5219,8 @@
 
       function showMilestoneBanner(text, grand = false) {
         elMilestoneBanner.textContent = text;
+        announceA11y(text);
+        triggerHaptic(grand ? [24, 30, 36] : 16);
         elMilestoneBanner.classList.toggle("grand", grand);
         elMilestoneBanner.classList.add("show");
         clearTimeout(bannerTimer);
@@ -7970,6 +7974,27 @@
         if (!sound.muted) sound.unlock();
         elMuteBtn.textContent = sound.muted ? "音效关" : "音效开";
         elHomeMuteBtn.textContent = sound.muted ? "音效：关" : "音效：开";
+      }
+
+      const STORAGE_HAPTIC = "game2048_haptic_v1";
+      let hapticEnabled = localStorage.getItem(STORAGE_HAPTIC) !== "0";
+      function triggerHaptic(pattern) {
+        if (!hapticEnabled) return;
+        try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern); } catch {}
+      }
+      function announceA11y(msg) {
+        const el = document.getElementById("a11yLiveRegion");
+        if (el && msg) el.textContent = msg;
+      }
+      const elHomeHapticBtn = document.getElementById("homeHapticBtn");
+      if (elHomeHapticBtn) {
+        elHomeHapticBtn.textContent = hapticEnabled ? "震动：开" : "震动：关";
+        elHomeHapticBtn.addEventListener("click", () => {
+          hapticEnabled = !hapticEnabled;
+          localStorage.setItem(STORAGE_HAPTIC, hapticEnabled ? "1" : "0");
+          elHomeHapticBtn.textContent = hapticEnabled ? "震动：开" : "震动：关";
+          if (hapticEnabled) triggerHaptic(18);
+        });
       }
 
       elMuteBtn.addEventListener("click", toggleMuteAll);
