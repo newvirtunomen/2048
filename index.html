@@ -3612,7 +3612,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.2</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.3</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3759,6 +3759,10 @@
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11.5px;">
             <input type="checkbox" id="moveCoachToggle" checked />
             <span>走法评价</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11.5px;">
+            <input type="checkbox" id="secretAutoItemToggle" checked />
+            <span>自动用道具</span>
           </label>
         </div>
         <div class="secret-row" style="color:var(--text-muted);flex-wrap:wrap;gap:6px;">
@@ -4745,12 +4749,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=62"></script>
-  <script src="/js/ai.js?v=62"></script>
-  <script src="/js/sound.js?v=62"></script>
-  <script src="/js/i18n.js?v=62"></script>
-  <script src="/js/avatar.js?v=62"></script>
-  <script src="/js/quests.js?v=62"></script>
+  <script src="/js/core.js?v=63"></script>
+  <script src="/js/ai.js?v=63"></script>
+  <script src="/js/sound.js?v=63"></script>
+  <script src="/js/i18n.js?v=63"></script>
+  <script src="/js/avatar.js?v=63"></script>
+  <script src="/js/quests.js?v=63"></script>
   <script>
     (() => {
       "use strict";
@@ -4802,12 +4806,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.2",
+        version: "v6.3",
         date: "2026-12-21",
         items: [
-          "<strong>新增「本周赛季榜（周榜）」</strong>：按自然周（ISO Week）自动结算，常规纯手打与每日挑战成绩自动同步计入本周赛季榜，每周一零点开启新赛季角逐！",
-          "<strong>好友同种子切磋战书（<code>?seed=duel-...</code>）</strong>：在分享弹窗新增「下战书（同种子）」按钮，生成完全相同出块序列的挑战链接，好友点开即可直接迎战，超越你的分数将触发破关大庆祝！",
-          "<strong>极简专注模式（Zen Mode · 快捷键 <code>F</code>）</strong>：对局顶部新增「专注」按钮，一键隐藏次要栏位沉浸式冲高分，按 <code>F</code> 或 <code>Esc</code> 随时恢复。"
+          "<strong>道具模式 AI 彩蛋重构为「推演驱动型高智商战术 AI」（<code>planBestItemAction</code>）</strong>：全面告别固定规则乱交道具！AI 会对 8 种道具逐一进行 1 步前瞻仿真评估，精准执行<strong>「冻结锁角防大块移位」「翻倍触发 ≥128 连消」「交换归位/凑对」「死局前自动急救」</strong>，并可在彩蛋抽屉自由开关「自动用道具」。",
+          "<strong>触控滑动灵敏度自适应优化</strong>：新增滑动防误触阈值支持（<code>game2048_swipe_px_v1</code>），手机端操作更跟手。"
         ]
       };
 
@@ -8076,9 +8079,9 @@
         const tryMove = (d) => (isExtra ? Boolean(executeExtraStageMove(d)) : Boolean(executeMove(d)));
         try {
           if (state.gameMode === "items" && typeof maybeAutoUseAiItem === "function") {
-            const usedItemLabel = maybeAutoUseAiItem();
+            const usedItemLabel = maybeAutoUseAiItem(false);
             if (usedItemLabel) {
-              elSecretMeta.textContent = `AI-ITEM · ${usedItemLabel} · 第${state.moves}步`;
+              elSecretMeta.textContent = `AI 战术 · ${usedItemLabel} · 第${state.moves}步`;
               return;
             }
           }
@@ -8093,6 +8096,14 @@
             }
           }
           if (!moved) {
+            // Last-chance rescue in Items mode: spend an item to break deadlock!
+            if (state.gameMode === "items" && typeof maybeAutoUseAiItem === "function") {
+              const rescueLabel = maybeAutoUseAiItem(true);
+              if (rescueLabel) {
+                elSecretMeta.textContent = `AI 绝境急救 · ${rescueLabel} · 第${state.moves}步`;
+                return;
+              }
+            }
             if (isExtra) setHiddenAi(false);
             else handleGameOver();
             return;
@@ -8557,9 +8568,14 @@
 
       let startX = 0, startY = 0, tracking = false, usedTouch = false;
 
+      function getSwipeThresholdPx() {
+        const v = Number(localStorage.getItem("game2048_swipe_px_v1") || 22);
+        return (v >= 12 && v <= 48) ? v : 22;
+      }
+
       function handleSwipeEnd(endX, endY) {
         const dx = endX - startX, dy = endY - startY;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < getSwipeThresholdPx()) return;
         sound.unlock();
         if (state.aiRunning) setHiddenAi(false);
         executeMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0));
@@ -11134,83 +11150,41 @@
         return true;
       }
 
-      function maybeAutoUseAiItem() {
+      function maybeAutoUseAiItem(forceRescue = false) {
         if (state.gameMode !== "items" || !state.items) return "";
-        if ((state.aiItemCooldown || 0) > 0) state.aiItemCooldown--;
-        const N = state.boardSize || 4;
-        const tiles = [];
-        let empties = 0, maxTile = null;
-        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-          const t = state.grid[r][c];
-          if (!t) empties++;
-          else if (t.value > 0) {
-            tiles.push(t);
-            if (!maxTile || t.value > maxTile.value) maxTile = t;
-          }
-        }
-        if (tiles.length < 3 || !maxTile) return "";
-        const smalls4 = tiles.filter(t => t.value <= 4);
-        const smalls8 = tiles.filter(t => t.value <= 8);
-        const emergency = empties <= 2;
-        if (!emergency && (state.aiItemCooldown || 0) > 0) return "";
+        const toggleEl = document.getElementById("secretAutoItemToggle");
+        if (toggleEl && !toggleEl.checked) return "";
+        if (!forceRescue && (state.aiItemCooldown || 0) > 0) state.aiItemCooldown--;
+        const aiMod = window.Game2048AI;
+        if (!aiMod || !aiMod.planBestItemAction) return "";
 
-        // 1. Emergency space rescue
-        if (emergency) {
-          if ((state.items.purge || 0) > 0 && smalls4.length >= 2 && castInstantItem("purge", true)) {
-            state.aiItemCooldown = 5; return "清小块";
-          }
-          if ((state.items.bomb || 0) > 0 && tiles.length >= 6) {
-            // Find best cross center that does NOT destroy maxTile
-            let bestCell = null, bestScore = -1;
-            for (const t of tiles) {
-              const cross = [[t.r, t.c], [t.r - 1, t.c], [t.r + 1, t.c], [t.r, t.c - 1], [t.r, t.c + 1]]
-                .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && state.grid[rr][cc] && state.grid[rr][cc].value > 0);
-              if (cross.some(([rr, cc]) => state.grid[rr][cc] === maxTile)) continue;
-              const sumVal = cross.reduce((s, [rr, cc]) => s + state.grid[rr][cc].value, 0);
-              const sc = cross.length * 100 - sumVal;
-              if (cross.length >= 2 && sc > bestScore) { bestScore = sc; bestCell = t; }
-            }
-            if (bestCell) {
-              state.armedItem = "bomb";
-              if (handleItemTileClick(bestCell.r, bestCell.c, true)) { state.aiItemCooldown = 5; return "十字爆破"; }
-            }
-          }
-          if ((state.items.clear || 0) > 0) {
-            const nonMax = tiles.filter(t => t !== maxTile).sort((a, b) => a.value - b.value);
-            if (nonMax.length) {
-              state.armedItem = "clear";
-              if (handleItemTileClick(nonMax[0].r, nonMax[0].c, true)) { state.aiItemCooldown = 4; return "消除"; }
-            }
-          }
-        }
+        const mat = getAiValueMatrix();
+        const cornerTile = state.grid[0] && state.grid[0][0];
+        const cornerFrozen = Boolean(cornerTile && cornerTile.frozenTurns > 0);
+        const plan = aiMod.planBestItemAction(mat, state.items, {
+          cooldown: forceRescue ? 0 : (state.aiItemCooldown || 0),
+          forceRescue,
+          cornerFrozen
+        });
+        if (!plan) return "";
 
-        if ((state.aiItemCooldown || 0) > 0) return "";
-
-        // 2. Strategic structure & power upgrades
-        if ((state.items.shuffle || 0) > 0 && maxTile.value >= 16 && (maxTile.r !== 0 || maxTile.c !== 0) && empties <= 9) {
-          if (castInstantItem("shuffle", true)) { state.aiItemCooldown = 6; return "蛇形整理"; }
-        }
-        if ((state.items.swap || 0) > 0 && maxTile.value >= 16 && (maxTile.r !== 0 || maxTile.c !== 0) && state.grid[0][0] && state.grid[0][0].value < maxTile.value) {
+        let ok = false;
+        if (plan.kind === "purge" || plan.kind === "shuffle" || plan.kind === "upgrade_all") {
+          ok = castInstantItem(plan.kind, true);
+        } else if (plan.kind === "swap") {
           state.armedItem = "swap";
-          state.swapFirst = { r: maxTile.r, c: maxTile.c };
-          if (handleItemTileClick(0, 0, true)) { state.aiItemCooldown = 5; return "交换归位"; }
+          state.swapFirst = { r: plan.r1, c: plan.c1 };
+          ok = handleItemTileClick(plan.r2, plan.c2, true);
+        } else if (plan.kind === "clear" || plan.kind === "bomb" || plan.kind === "double" || plan.kind === "freeze") {
+          state.armedItem = plan.kind;
+          ok = handleItemTileClick(plan.r, plan.c, true);
         }
-        if ((state.items.double || 0) > 0 && maxTile.value >= 32) {
-          // Prefer doubling a tile whose 2x matches an adjacent tile, else double maxTile
-          let pick = maxTile;
-          for (const t of tiles) {
-            if (t.value < 16) continue;
-            const adj = [[t.r - 1, t.c], [t.r + 1, t.c], [t.r, t.c - 1], [t.r, t.c + 1]];
-            if (adj.some(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && state.grid[rr][cc] && state.grid[rr][cc].value === t.value * 2)) {
-              if (t.value >= pick.value / 2) { pick = t; break; }
-            }
-          }
-          state.armedItem = "double";
-          if (handleItemTileClick(pick.r, pick.c, true)) { state.aiItemCooldown = 6; return `翻倍(${pick.value})`; }
+        if (ok) {
+          state.aiItemCooldown = plan.kind === "freeze" ? 4 : 6;
+          return plan.reason || ITEM_NAMES[plan.kind] || plan.kind;
         }
-        if ((state.items.upgrade_all || 0) > 0 && smalls8.length >= 3 && state.moves >= 4) {
-          if (castInstantItem("upgrade_all", true)) { state.aiItemCooldown = 6; return "全盘跃升"; }
-        }
+        state.armedItem = "";
+        state.swapFirst = null;
         return "";
       }
 

@@ -311,9 +311,43 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('id="dailyTrendBars"'), "v6.0 7-day daily challenge trend chart must exist");
   assert.ok(html.includes('COMBO ×'), "v6.0 combo floating badge must exist");
   assert.ok(html.includes('id: "phoenix_shield"') && html.includes('id: "combo_frenzy"'), "v6.1 new roguelike relics must exist");
-  assert.ok(html.includes('function maybeAutoUseAiItem()') && html.includes('data-arm="bomb"') && html.includes('data-arm="upgrade_all"'), "v6.1 8-item HUD & AI auto-item engine must exist");
+  assert.ok(html.includes('function maybeAutoUseAiItem(') && html.includes('data-arm="bomb"') && html.includes('data-arm="upgrade_all"'), "v6.1 8-item HUD & AI auto-item engine must exist");
   assert.ok(html.includes('id="lbTabWeekly"') && html.includes('id="copyDuelLinkBtn"') && html.includes('id="zenModeBtn"'), "v6.2 weekly leaderboard tab, duel seed button & zen mode must exist");
   console.log("[PASS] 20. v5.9-v6.2 Fun-mode AI, 15 relics, 8 items + AI auto-item, weekly board, duel seed & zen mode verified");
+}
+
+// 21. v6.3 Simulation-driven Smart Items AI (deadlock rescue, corner-lock freeze, no early waste)
+{
+  // (a) Deadlocked board -> must pick rescue item
+  const deadMat = [
+    [2, 4, 8, 16],
+    [32, 64, 128, 256],
+    [512, 1024, 2, 4],
+    [8, 16, 32, 64]
+  ];
+  const rescue = ai.planBestItemAction(deadMat, { clear: 1, swap: 0, freeze: 0, double: 0, bomb: 0, shuffle: 0, purge: 0, upgrade_all: 0 }, { forceRescue: true });
+  assert.ok(rescue && rescue.kind === "clear", "Smart Items AI must use clear to rescue a deadlocked board");
+
+  // (b) Corner-lock freeze: 256 at (0,0), only Down/Right moves are legal and both pull 256 out of (0,0)
+  const cornerDanger = [
+    [256, 64, 32, 16],
+    [128, 32, 16, 8],
+    [64, 16, 8, 4],
+    [0, 0, 0, 0]
+  ];
+  const frz = ai.planBestItemAction(cornerDanger, { clear: 0, swap: 0, freeze: 1, double: 0, bomb: 0, shuffle: 0, purge: 0, upgrade_all: 0 }, { cooldown: 0 });
+  assert.ok(frz && frz.kind === "freeze" && frz.r === 0 && frz.c === 0, "Smart Items AI must freeze corner maxTile when forced to move out of (0,0)");
+
+  // (c) Clean early board -> should NOT waste items
+  const earlyMat = [
+    [16, 8, 4, 2],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const earlyAct = ai.planBestItemAction(earlyMat, { clear: 3, swap: 3, freeze: 2, double: 2, bomb: 2, shuffle: 2, purge: 2, upgrade_all: 2 }, { cooldown: 0 });
+  assert.equal(earlyAct, null, "Smart Items AI must conserve items on clean early board");
+  console.log("[PASS] 21. v6.3 Simulation-driven Smart Items AI (deadlock rescue, corner-lock freeze & conservation)");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

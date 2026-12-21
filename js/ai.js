@@ -781,6 +781,193 @@
     return { bestDir, depth: 1, nodes, elapsedMs: nowMs() - t0 };
   }
 
+  function bestFollowMoveEval(mat, opts = {}) {
+    let bestSc = -Infinity, bestDir = -1, bestMerged = 0, bestEmpties = 0;
+    for (let d = 0; d < 4; d++) {
+      const r = simMoveGeneral(mat, d, "normal");
+      if (!r.moved) continue;
+      let emp = 0;
+      for (let i = 0; i < r.grid.length; i++) for (let j = 0; j < r.grid.length; j++) if (r.grid[i][j] === 0) emp++;
+      const sc = evalGeneralBoard(r.grid, opts) + r.gained * 1.8;
+      if (sc > bestSc) { bestSc = sc; bestDir = d; bestMerged = r.maxMerged; bestEmpties = emp; }
+    }
+    return { bestSc, bestDir, bestMerged, bestEmpties };
+  }
+
+  function cloneMat(mat) {
+    return mat.map(r => r.slice());
+  }
+
+  function snakeSortMat(mat) {
+    const N = mat.length;
+    const vals = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (mat[r][c] > 0) vals.push(mat[r][c]);
+    vals.sort((a, b) => b - a);
+    const g = Array.from({ length: N }, () => Array(N).fill(0));
+    let idx = 0;
+    for (let r = 0; r < N; r++) {
+      const cols = r % 2 === 0 ? Array.from({ length: N }, (_, i) => i) : Array.from({ length: N }, (_, i) => N - 1 - i);
+      for (const c of cols) if (idx < vals.length) g[r][c] = vals[idx++];
+    }
+    return g;
+  }
+
+  function planBestItemAction(mat, items, opts = {}) {
+    if (!mat || !mat.length || !items) return null;
+    const N = mat.length;
+    const tiles = [];
+    let empties = 0, maxV = 0, maxR = 0, maxC = 0;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const v = mat[r][c];
+      if (v === 0) empties++;
+      else if (v > 0) {
+        tiles.push({ r, c, v });
+        if (v > maxV) { maxV = v; maxR = r; maxC = c; }
+      }
+    }
+    if (tiles.length < 3 || maxV <= 0) return null;
+
+    const baseFollow = bestFollowMoveEval(mat);
+    const deadlock = baseFollow.bestDir === -1 || Boolean(opts.forceRescue);
+    const emergency = deadlock || empties <= 2 || (empties <= 3 && baseFollow.bestEmpties <= 1);
+    const cooldown = Number(opts.cooldown || 0);
+
+    // 1. Corner-Lock FREEZE: if maxTile >= 128 is anchored at (0,0) and the best normal move drags it out!
+    if (!deadlock && (items.freeze || 0) > 0 && maxV >= 128 && maxR === 0 && maxC === 0 && !opts.cornerFrozen) {
+      const simBest = simMoveGeneral(mat, baseFollow.bestDir, "normal");
+      if (simBest.moved && simBest.grid[0][0] !== maxV) {
+        // Verify freezing (0,0) still leaves a legal move
+        const frozenMat = cloneMat(mat);
+        frozenMat[0][0] = -1;
+        const afterFrz = bestFollowMoveEval(frozenMat);
+        if (afterFrz.bestDir !== -1) {
+          return { kind: "freeze", r: 0, c: 0, reason: `冻结锁角 ${maxV}`, priority: 95000 };
+        }
+      }
+    }
+
+    if (!emergency && cooldown > 0) return null;
+
+    const baseScore = deadlock ? -999999 : baseFollow.bestSc;
+    let bestAction = null;
+    let bestGain = emergency ? -500000 : 8500;
+
+    function consider(action, candMat, bonus = 0) {
+      const f = bestFollowMoveEval(candMat);
+      if (f.bestDir === -1) return;
+      const gain = (f.bestSc - baseScore) + bonus;
+      if (gain > bestGain) {
+        bestGain = gain;
+        bestAction = Object.assign({ gain, nextMerged: f.bestMerged, nextEmpties: f.bestEmpties }, action);
+      }
+    }
+
+    // 2. PURGE (<= 4)
+    if ((items.purge || 0) > 0) {
+      const smalls4 = tiles.filter(t => t.v <= 4);
+      if (smalls4.length >= (emergency ? 1 : 4) && tiles.length - smalls4.length >= 1) {
+        const g = cloneMat(mat);
+        let kept = tiles.length;
+        for (const t of smalls4) { if (kept <= 1) break; g[t.r][t.c] = 0; kept--; }
+        consider({ kind: "purge", reason: `清小块(${tiles.length - kept}块)` }, g, emergency ? 18000 : 0);
+      }
+    }
+
+    // 3. BOMB (5-cell cross, never destroy maxTile unless deadlock with no other choice)
+    if ((items.bomb || 0) > 0 && tiles.length >= 5 && (emergency || empties <= 4)) {
+      for (const t of tiles) {
+        const cross = [[t.r, t.c], [t.r - 1, t.c], [t.r + 1, t.c], [t.r, t.c - 1], [t.r, t.c + 1]]
+          .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && mat[rr][cc] > 0);
+        if (cross.length < 2) continue;
+        if (cross.some(([rr, cc]) => rr === maxR && cc === maxC)) continue;
+        const g = cloneMat(mat);
+        let kept = tiles.length;
+        for (const [rr, cc] of cross) { if (kept <= 1) break; g[rr][cc] = 0; kept--; }
+        consider({ kind: "bomb", r: t.r, c: t.c, reason: `十字爆破(${tiles.length - kept}块)` }, g, emergency ? 14000 : -4000);
+      }
+    }
+
+    // 4. CLEAR (single tile, ideal for deadlock or trapped small tile blocking big merge)
+    if ((items.clear || 0) > 0 && (emergency || empties <= 3)) {
+      const cands = tiles.filter(t => !(t.r === maxR && t.c === maxC)).sort((a, b) => a.v - b.v).slice(0, 6);
+      for (const t of cands) {
+        const g = cloneMat(mat);
+        g[t.r][t.c] = 0;
+        consider({ kind: "clear", r: t.r, c: t.c, reason: `精准消除 ${t.v}` }, g, emergency ? 10000 : -2000);
+      }
+    }
+
+    // 5. SHUFFLE (snake sort — evaluate true structural delta!)
+    if ((items.shuffle || 0) > 0 && (deadlock || maxV >= 64)) {
+      const g = snakeSortMat(mat);
+      const changed = g.some((row, r) => row.some((v, c) => v !== mat[r][c]));
+      if (changed) {
+        consider({ kind: "shuffle", reason: "蛇形重排" }, g, emergency ? 12000 : -2500);
+      }
+    }
+
+    // 6. SWAP (anchor maxTile to (0,0) OR pair top tiles for immediate huge merge!)
+    if ((items.swap || 0) > 0 && (deadlock || maxV >= 64)) {
+      const topTiles = tiles.slice().sort((a, b) => b.v - a.v).slice(0, 4);
+      const tried = new Set();
+      for (const a of topTiles) {
+        const targets = [{ r: 0, c: 0 }, { r: 0, c: 1 }, { r: 1, c: 0 }];
+        for (const b of topTiles) {
+          if (b === a) continue;
+          // Try swapping a next to b if they have same value
+          if (b.v === a.v) {
+            for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+              const nr = b.r + dr, nc = b.c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] > 0 && (nr !== a.r || nc !== a.c)) {
+                targets.push({ r: nr, c: nc });
+              }
+            }
+          }
+        }
+        for (const tgt of targets) {
+          if (mat[tgt.r][tgt.c] <= 0 || (tgt.r === a.r && tgt.c === a.c)) continue;
+          const key = a.r < tgt.r || (a.r === tgt.r && a.c < tgt.c) ? `${a.r},${a.c}-${tgt.r},${tgt.c}` : `${tgt.r},${tgt.c}-${a.r},${a.c}`;
+          if (tried.has(key)) continue;
+          tried.add(key);
+          const g = cloneMat(mat);
+          const tmp = g[a.r][a.c]; g[a.r][a.c] = g[tgt.r][tgt.c]; g[tgt.r][tgt.c] = tmp;
+          const isAnchor = (a.r === maxR && a.c === maxC && tgt.r === 0 && tgt.c === 0);
+          consider({ kind: "swap", r1: a.r, c1: a.c, r2: tgt.r, c2: tgt.c, reason: isAnchor ? `交换归位 ${a.v}` : `交换凑对 ${a.v}` }, g, isAnchor ? 4000 : -3000);
+        }
+      }
+    }
+
+    // 7. DOUBLE (only when creating huge cascade merge >= 128 or boosting >= 256!)
+    if ((items.double || 0) > 0 && (deadlock || maxV >= 64)) {
+      const cands = tiles.filter(t => t.v >= 32).sort((a, b) => b.v - a.v).slice(0, 5);
+      for (const t of cands) {
+        const g = cloneMat(mat);
+        g[t.r][t.c] = t.v * 2;
+        const f = bestFollowMoveEval(g);
+        if (f.bestDir === -1) continue;
+        const hugeMerge = f.bestMerged >= 128;
+        const boostKing = (t.v === maxV && maxV >= 256 && (items.double || 0) >= 2);
+        if (deadlock || hugeMerge || boostKing) {
+          const bonus = hugeMerge ? (f.bestMerged * 35) : (boostKing ? 8000 : -6000);
+          consider({ kind: "double", r: t.r, c: t.c, reason: hugeMerge ? `翻倍连消 → ${f.bestMerged}` : `王者翻倍 ${t.v * 2}` }, g, bonus);
+        }
+      }
+    }
+
+    // 8. UPGRADE_ALL (<= 8 -> 2x, only when high batch value!)
+    if ((items.upgrade_all || 0) > 0) {
+      const smalls8 = tiles.filter(t => t.v <= 8);
+      const valGain = smalls8.reduce((s, t) => s + t.v, 0);
+      if (deadlock || (smalls8.length >= 4 && valGain >= 20)) {
+        const g = cloneMat(mat);
+        for (const t of smalls8) g[t.r][t.c] = t.v * 2;
+        consider({ kind: "upgrade_all", reason: `全盘跃升(${smalls8.length}块)` }, g, valGain * 180);
+      }
+    }
+
+    return bestAction;
+  }
+
   // Upgrade SolverEngine's general fallback to use the smarter 2-ply lookahead solver
   SolverEngine.prototype.findBestMoveGeneral = function (gridMatrix, opts) {
     return findBestMoveSmartGeneral(gridMatrix, opts || {});
@@ -801,6 +988,7 @@
     findBestMoveDual,
     findBestMoveCube3D,
     findBestMoveSpeedDeath,
+    planBestItemAction,
     encodeMatrixToRows,
     evaluateDirectionsExpectimax,
     runMctsMove,
