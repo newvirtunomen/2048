@@ -3430,6 +3430,34 @@
       background: linear-gradient(90deg, #f59e0b, #ef4444);
       transition: width 160ms ease;
     }
+    .home-quick-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: var(--score-bg);
+      border: 1px solid var(--border-subtle);
+    }
+    .quick-mode-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--text-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+    .quick-mode-pill:hover {
+      border-color: var(--btn-bg);
+      transform: translateY(-1px);
+    }
+    .quick-mode-pill.is-new {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.1);
+    }
   </style>
 </head>
 <body>
@@ -3572,12 +3600,23 @@
               <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
             </div>
             <div>
-              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 8 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">肉鸽增益 · 道具 · 双棋盘 · 重力 · 目标 · 对战 · 斐波那契 · 三维立体</div>
+              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 12 大扩展玩法</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击 · 镜像反转 · 冰霜裂变 · 双棋盘 · 1v1对战 · 3D立体等</div>
             </div>
           </div>
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
+
+        <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达">
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog">迷雾盲棋 NEW</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever">狂热连击 NEW</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror">镜像反转 NEW</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="icemelt">冰霜裂变 NEW</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike">肉鸽 15 遗物</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="items">8 大道具</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="battle">1v1 联机对战</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d">3D 立体</button>
+        </div>
 
         <button class="mode-card" id="startEndgameBtn" type="button">
           <div class="mode-card-left">
@@ -3646,7 +3685,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.6</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.7</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -4627,6 +4666,12 @@
         <span>创意工坊 <span class="lb-mode-tag">12 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
+      <div class="lb-tabs" id="arcadeFilterTabs" style="grid-template-columns:repeat(4,1fr);">
+        <button class="lb-tab active" type="button" data-arcade-cat="all">全部 (12)</button>
+        <button class="lb-tab" type="button" data-arcade-cat="boost">爽感增益</button>
+        <button class="lb-tab" type="button" data-arcade-cat="brain">脑力机制</button>
+        <button class="lb-tab" type="button" data-arcade-cat="multi">多盘/对战</button>
+      </div>
       <div class="arcade-grid">
         <button class="arcade-card" type="button" data-arcade-mode="roguelike">
           <div class="arcade-card-head"><span>Roguelike 模式</span><span class="lb-mode-tag">15 款遗物</span></div>
@@ -4860,12 +4905,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=66"></script>
-  <script src="/js/ai.js?v=66"></script>
-  <script src="/js/sound.js?v=66"></script>
-  <script src="/js/i18n.js?v=66"></script>
-  <script src="/js/avatar.js?v=66"></script>
-  <script src="/js/quests.js?v=66"></script>
+  <script src="/js/core.js?v=67"></script>
+  <script src="/js/ai.js?v=67"></script>
+  <script src="/js/sound.js?v=67"></script>
+  <script src="/js/i18n.js?v=67"></script>
+  <script src="/js/avatar.js?v=67"></script>
+  <script src="/js/quests.js?v=67"></script>
   <script>
     (() => {
       "use strict";
@@ -4917,12 +4962,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.6",
+        version: "v6.7",
         date: "2026-12-21",
         items: [
-          "<strong>创意工坊扩容至 12 大扩展玩法</strong>：全新上线<strong>「镜像反转模式（Mirror）」</strong>（每 6 步颠倒方向键与滑动）与<strong>「冰霜裂变模式（Ice Melt）」</strong>（寒潮冰封方块，相邻合并触发破冰 +150 分）！",
-          "<strong>4 套零外链动态音效包</strong>：在「自定义皮肤 / 设置」中可自由切换「经典木琴」「水晶钢琴」「8-bit 复古街机」「赛博合成器」实时合成音色。",
-          "<strong>玩家广场支持点赞互动（👍）</strong>：给精彩留言与大神战绩一键点赞！"
+          "<strong>主页全新「新玩法一键直达」展示栏</strong>：主页创意工坊卡片正式升级为「12 大扩展玩法」，下方直接列出迷雾盲棋、狂热连击、镜像反转、冰霜裂变、肉鸽 15 遗物、8 大道具、1v1 联机与 3D 立体快捷入口，一键即开！",
+          "<strong>创意工坊分类筛选 + 全模式统计升级</strong>：工坊弹窗新增「全部 / 爽感增益 / 脑力机制 / 多盘对战」4 档分类筛选；数据统计新增每日挑战、限时冲刺与创意工坊对局数统计，双语词典与 AI 客服知识库全面同步。"
         ]
       };
 
@@ -6994,9 +7038,13 @@
         if (modeWrap) {
           modeWrap.innerHTML = "";
           const mg = analytics.modeGames || {};
+          const arcadeCnt = ["roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt"]
+            .reduce((s, k) => s + Number(mg[k] || 0), 0);
           const modeEntries = [
             ["经典休闲", mg.normal || 0],
-            ["竞技刷榜", mg.ranked || 0],
+            ["每日挑战", mg.daily || 0],
+            ["限时冲刺", mg.blitz || 0],
+            ["创意工坊", arcadeCnt],
             ["大师模式", mg.master || 0],
             ["障碍模式", mg.obstacle || 0],
             ["残局模式", mg.endgame || 0],
@@ -12419,7 +12467,22 @@
         if (e.key === "Enter") { e.preventDefault(); pvpJoinByCode(e.target.value); }
       });
 
-      // Wire Arcade Hub modal
+      // Wire Arcade Hub modal & category filters
+      const ARCADE_CATS = {
+        boost: new Set(["roguelike", "items", "fever"]),
+        brain: new Set(["fog", "mirror", "icemelt", "gravity", "goal", "fibonacci"]),
+        multi: new Set(["dual", "battle", "cube3d"])
+      };
+      document.querySelectorAll("[data-arcade-cat]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const cat = tab.getAttribute("data-arcade-cat");
+          document.querySelectorAll("[data-arcade-cat]").forEach(t => t.classList.toggle("active", t === tab));
+          document.querySelectorAll("#arcadeHubModal .arcade-card").forEach(card => {
+            const m = card.getAttribute("data-arcade-mode");
+            card.style.display = (cat === "all" || (ARCADE_CATS[cat] && ARCADE_CATS[cat].has(m))) ? "" : "none";
+          });
+        });
+      });
       document.getElementById("startArcadeBtn").addEventListener("click", () => {
         sound.unlock();
         document.getElementById("arcadeHubModal").classList.add("open");

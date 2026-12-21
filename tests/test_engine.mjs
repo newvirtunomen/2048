@@ -357,10 +357,11 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(questsMod.TITLE_MAP.weekly_star && questsMod.TITLE_MAP.rogue_master && questsMod.TITLE_MAP.item_tactician && questsMod.TITLE_MAP.duel_victor, "4 new honor titles must exist");
   assert.ok(html.includes('data-arcade-mode="fog"') && html.includes('data-arcade-mode="fever"') && html.includes('id="plazaModal"'), "v6.5 Fog, Fever & Plaza modal must exist");
   assert.ok(html.includes('data-arcade-mode="mirror"') && html.includes('data-arcade-mode="icemelt"') && html.includes('id="soundPackSelect"'), "v6.6 Mirror, IceMelt & Sound Pack selector must exist");
+  assert.ok(html.includes('id="homeQuickModes"') && html.includes('id="arcadeFilterTabs"'), "v6.7 Home quick modes strip & Arcade category tabs must exist");
   const se = new soundMod.SoundEngine();
   assert.equal(se.setPack("arcade"), "arcade");
   assert.equal(Object.keys(soundMod.SOUND_PACKS).length, 4);
-  console.log("[PASS] 22. v6.4-v6.6 Replay Analyzer, 12 Titles, 12 Arcade Modes (Fog/Fever/Mirror/IceMelt), 4 Sound Packs & Plaza verified");
+  console.log("[PASS] 22. v6.4-v6.7 Replay Analyzer, 12 Titles, 12 Arcade Modes + Quick Launch Strip + Filters, 4 Sound Packs & Plaza verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

@@ -360,7 +360,7 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.6" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.7" and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
 
                     # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
