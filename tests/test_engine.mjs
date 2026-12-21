@@ -230,4 +230,63 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   console.log("[PASS] 16. Production js/quests.js 8 titles & sw.js precache");
 }
 
+// 17. Production js/ai.js Fibonacci 2-ply solver & Battle/Goal 2-ply solver
+{
+  const fibBoard = [
+    [1, 2, 3, 5],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const rFib = ai.findBestMoveFibonacci(fibBoard);
+  assert.ok(rFib.bestDir >= 0 && rFib.bestDir <= 3, "Fibonacci AI must pick a legal move");
+  assert.equal(rFib.depth, 2);
+
+  // Battle attack bonus should prefer merging 64+64=128 over a plain slide
+  const battleBoard = [
+    [64, 64, 0, 0],
+    [2, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const rBat = ai.findBestMoveSmartGeneral(battleBoard, { battleAttack: true });
+  assert.ok(rBat.bestDir === 2 || rBat.bestDir === 3, "Battle AI should prioritize 64+64 attack merge");
+  console.log("[PASS] 17. Production js/ai.js Fibonacci 2-ply & Battle attack solvers");
+}
+
+// 18. Production js/ai.js Dual-Board, 3D Cube 6-direction & Anti-2048 SpeedDeath solvers
+{
+  const matA = [[2, 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const matB = [[4, 0, 0, 0], [4, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const rDual = ai.findBestMoveDual(matA, matB);
+  assert.ok(rDual.bestDir >= 0 && rDual.bestDir <= 3, "Dual-board AI must pick a legal move");
+
+  // 3D Cube with vertical Z-axis merge only (2 on layer 0 and 2 on layer 1 at same (0,0), rest full non-mergeable)
+  const cube = [
+    [[2, 4, 8], [16, 32, 64], [128, 256, 512]],
+    [[2, 8, 16], [32, 64, 128], [256, 512, 1024]],
+    [[4, 16, 32], [64, 128, 256], [512, 1024, 2048]]
+  ];
+  const rCube = ai.findBestMoveCube3D(cube);
+  assert.ok(rCube.bestDir === 4 || rCube.bestDir === 5, `3D Cube AI must choose Z-axis merge (4 or 5), got ${rCube.bestDir}`);
+
+  // SpeedDeath anti-2048 AI should avoid merging [2,2] horizontally when vertical slide has 0 merges
+  const sdBoard = [
+    [2, 2, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const rSd = ai.findBestMoveSpeedDeath(sdBoard);
+  assert.equal(rSd.bestDir, 1, "SpeedDeath AI should slide down (0 merges) instead of merging 2+2");
+  console.log("[PASS] 18. Production js/ai.js Dual-Board, 3D Cube 6-dir & Anti-2048 SpeedDeath solvers");
+}
+
+// 19. Competitive leaderboard & PvP AI restriction static check
+{
+  assert.ok(html.includes('if (state.gameMode === "daily" || state.gameMode === "pvp") return false;'));
+  assert.ok(html.includes('if (state.gameMode === "blitz" && state.blitzDurationSec === 60) return false;'));
+  console.log("[PASS] 19. Competitive leaderboard (daily/blitz-60s) & 1v1 PvP AI restriction verified");
+}
+
 console.log("ALL_ENGINE_TESTS_PASSED");

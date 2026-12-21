@@ -1,4 +1,4 @@
-# 2048 Platform (v5.7)
+# 2048 Platform (v5.8)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端架构的完整 2048 游戏平台。
 
@@ -12,7 +12,7 @@
   - 创意工坊 8 大扩展玩法：Roguelike 遗物、道具模式、双棋盘联动、动态重力、组合目标、AI 对战 & 真人 1v1 联机障碍对战（房间码 / 快速匹配 / `?pvp=` 邀请链接）、Fibonacci 斐波那契、3×3×3 三维立体
 - **模块化前端架构**：
   - `js/core.js`：纯规则合并引擎、Fibonacci 规则、Mulberry32 随机种子、`?board=` 棋局编解码
-  - `js/ai.js`：Expectimax 16 位查表求解器、MCTS 蒙特卡洛、Greedy/Random、四维局势评估
+  - `js/ai.js`：Expectimax 16 位查表、MCTS、Greedy/Random、斐波那契 2 层前瞻、双棋盘双保活、三维 6 向立体、极速死局反 2048 与障碍/对战 2 层求解器
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器
   - `js/i18n.js`：中 / 英双语词典
   - `js/avatar.js`：12 款零外链矢量头像 + 自定义图片裁剪压缩
@@ -36,7 +36,7 @@
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（39 / 39）
+## 自动化测试（42 / 42）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py

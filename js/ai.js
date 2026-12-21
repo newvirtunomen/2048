@@ -515,6 +515,269 @@
     return { N, empties, totalCells: N * N, maxVal, maxR, maxC, inCorner, smoothness, monotonicity };
   }
 
+  const FIB_SEQ_AI = [
+    1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610,
+    987, 1597, 2584, 4181, 6765, 10946, 17711, 28657, 46368
+  ];
+  const FIB_RANK_MAP = Object.create(null);
+  for (let i = 0; i < FIB_SEQ_AI.length; i++) FIB_RANK_MAP[FIB_SEQ_AI[i]] = i + 1;
+
+  function fibMergeVal(a, b) {
+    if (a <= 0 || b <= 0) return 0;
+    if (a === 1 && b === 1) return 2;
+    const ia = FIB_RANK_MAP[a];
+    const ib = FIB_RANK_MAP[b];
+    if (ia && ib && Math.abs(ia - ib) === 1) return a + b;
+    return 0;
+  }
+
+  function simMoveGeneral(gridMatrix, dir, mode = "normal") {
+    const N = gridMatrix.length;
+    const vecs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const [dr, dc] = vecs[dir];
+    const g = gridMatrix.map(row => row.slice());
+    const merged = Array.from({ length: N }, () => Array(N).fill(false));
+    const rOrd = dr === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+    const cOrd = dc === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+    const isFib = mode === "fibonacci";
+    let moved = false, gained = 0, merges = 0, maxMerged = 0;
+
+    for (const r of rOrd) {
+      for (const c of cOrd) {
+        const v = g[r][c];
+        if (v <= 0) continue;
+        let nr = r, nc = c;
+        while (true) {
+          const tr = nr + dr, tc = nc + dc;
+          if (tr < 0 || tr >= N || tc < 0 || tc >= N || g[tr][tc] !== 0) break;
+          nr = tr; nc = tc;
+        }
+        const xr = nr + dr, xc = nc + dc;
+        if (xr >= 0 && xr < N && xc >= 0 && xc < N && !merged[xr][xc] && g[xr][xc] > 0) {
+          const mv = isFib ? fibMergeVal(g[xr][xc], v) : (g[xr][xc] === v ? v * 2 : 0);
+          if (mv > 0) {
+            g[r][c] = 0;
+            g[xr][xc] = mv;
+            merged[xr][xc] = true;
+            gained += mv;
+            merges++;
+            if (mv > maxMerged) maxMerged = mv;
+            moved = true;
+            continue;
+          }
+        }
+        if (nr !== r || nc !== c) {
+          g[r][c] = 0;
+          g[nr][nc] = v;
+          moved = true;
+        }
+      }
+    }
+    return { grid: g, moved, gained, merges, maxMerged };
+  }
+
+  function evalGeneralBoard(g, opts = {}) {
+    const N = g.length;
+    const isFib = opts.mode === "fibonacci";
+    let empties = 0, maxRank = 0, snakeScore = 0, adjMerge = 0, monoPenalty = 0, goalBonus = 0;
+    const goalSet = opts.goalVals ? new Set(opts.goalVals) : null;
+    const ranks = Array.from({ length: N }, () => new Float32Array(N));
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = g[r][c];
+        if (v === 0) {
+          empties++;
+        } else if (v > 0) {
+          const rk = isFib ? (FIB_RANK_MAP[v] || Math.log2(v + 1)) : Math.log2(v);
+          ranks[r][c] = rk;
+          if (rk > maxRank) maxRank = rk;
+          // Snake path weight anchored at top-left (0,0)
+          const idx = r * N + (r % 2 === 0 ? c : (N - 1 - c));
+          const w = Math.pow(0.55, idx);
+          snakeScore += Math.pow(rk, 2.3) * w * 1200;
+          if (goalSet && goalSet.has(v)) goalBonus += 650;
+        }
+      }
+    }
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = g[r][c];
+        if (v <= 0) continue;
+        if (c + 1 < N && g[r][c + 1] > 0) {
+          const mv = isFib ? fibMergeVal(v, g[r][c + 1]) : (v === g[r][c + 1] ? v * 2 : 0);
+          if (mv > 0) adjMerge += Math.pow(ranks[r][c], 1.6) * 260;
+          monoPenalty += Math.abs(ranks[r][c] - ranks[r][c + 1]) * 38;
+        }
+        if (r + 1 < N && g[r + 1][c] > 0) {
+          const mv = isFib ? fibMergeVal(v, g[r + 1][c]) : (v === g[r + 1][c] ? v * 2 : 0);
+          if (mv > 0) adjMerge += Math.pow(ranks[r][c], 1.6) * 260;
+          monoPenalty += Math.abs(ranks[r][c] - ranks[r + 1][c]) * 38;
+        }
+      }
+    }
+
+    const cornerRk = ranks[0][0];
+    const anchorBonus = (cornerRk >= maxRank - 0.01 && maxRank >= 3)
+      ? Math.pow(maxRank, 2.4) * 520
+      : -Math.pow(maxRank, 2.1) * 320;
+    const emptyBonus = empties * (420 + maxRank * 55);
+    return snakeScore + emptyBonus + adjMerge - monoPenalty + anchorBonus + goalBonus;
+  }
+
+  function findBestMoveSmartGeneral(gridMatrix, opts = {}) {
+    const t0 = nowMs();
+    const mode = opts.mode || "normal";
+    const battleAttack = Boolean(opts.battleAttack);
+    let bestDir = -1, bestScore = -Infinity, nodes = 0;
+
+    for (let d1 = 0; d1 < 4; d1++) {
+      const r1 = simMoveGeneral(gridMatrix, d1, mode);
+      nodes++;
+      if (!r1.moved) continue;
+      let base = evalGeneralBoard(r1.grid, opts) + r1.gained * 1.4;
+      if (battleAttack) {
+        if (r1.maxMerged >= 256) base += 18000;
+        else if (r1.maxMerged >= 64) base += 6500;
+      }
+      // 2-ply optimistic lookahead over next player move to avoid dead-ends
+      let bestFollow = -Infinity, hasFollow = false;
+      for (let d2 = 0; d2 < 4; d2++) {
+        const r2 = simMoveGeneral(r1.grid, d2, mode);
+        nodes++;
+        if (!r2.moved) continue;
+        hasFollow = true;
+        const fSc = evalGeneralBoard(r2.grid, opts) + r2.gained * 0.8;
+        if (fSc > bestFollow) bestFollow = fSc;
+      }
+      const total = hasFollow ? (base * 0.55 + bestFollow * 0.45) : (base - 90000);
+      if (total > bestScore) { bestScore = total; bestDir = d1; }
+    }
+    return { bestDir, depth: 2, nodes, elapsedMs: nowMs() - t0 };
+  }
+
+  function findBestMoveFibonacci(gridMatrix) {
+    return findBestMoveSmartGeneral(gridMatrix, { mode: "fibonacci" });
+  }
+
+  function findBestMoveDual(matA, matB) {
+    const t0 = nowMs();
+    let bestDir = -1, bestScore = -Infinity, nodes = 0;
+    for (let d = 0; d < 4; d++) {
+      const rA = simMoveGeneral(matA, d, "normal");
+      const rB = simMoveGeneral(matB, d, "normal");
+      nodes += 2;
+      if (!rA.moved && !rB.moved) continue;
+      const scA = rA.moved ? (evalGeneralBoard(rA.grid) + rA.gained * 1.5) : (evalGeneralBoard(matA) - 3500);
+      const scB = rB.moved ? (evalGeneralBoard(rB.grid) + rB.gained * 1.5) : (evalGeneralBoard(matB) - 3500);
+      // Heavy survival guard: check if either board becomes locked
+      let aliveA = false, aliveB = false;
+      for (let k = 0; k < 4; k++) {
+        if (!aliveA && simMoveGeneral(rA.grid, k, "normal").moved) aliveA = true;
+        if (!aliveB && simMoveGeneral(rB.grid, k, "normal").moved) aliveB = true;
+      }
+      const total = scA + scB + (aliveA ? 0 : -120000) + (aliveB ? 0 : -120000);
+      if (total > bestScore) { bestScore = total; bestDir = d; }
+    }
+    return { bestDir, depth: 2, nodes, elapsedMs: nowMs() - t0 };
+  }
+
+  function simMoveCube3D(cube, dir) {
+    const vecs = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
+    const [dz, dr, dc] = vecs[dir];
+    const zOrd = dz === 1 ? [2, 1, 0] : [0, 1, 2];
+    const rOrd = dr === 1 ? [2, 1, 0] : [0, 1, 2];
+    const cOrd = dc === 1 ? [2, 1, 0] : [0, 1, 2];
+    const g = cube.map(layer => layer.map(r => r.slice()));
+    const merged = Array.from({ length: 3 }, () => Array.from({ length: 3 }, () => [0, 0, 0]));
+    let moved = false, gained = 0, merges = 0;
+
+    for (const z of zOrd) for (const r of rOrd) for (const c of cOrd) {
+      const v = g[z][r][c];
+      if (v <= 0) continue;
+      let nz = z, nr = r, nc = c;
+      while (true) {
+        const tz = nz + dz, tr = nr + dr, tc = nc + dc;
+        if (tz < 0 || tz >= 3 || tr < 0 || tr >= 3 || tc < 0 || tc >= 3 || g[tz][tr][tc] !== 0) break;
+        nz = tz; nr = tr; nc = tc;
+      }
+      const xz = nz + dz, xr = nr + dr, xc = nc + dc;
+      if (xz >= 0 && xz < 3 && xr >= 0 && xr < 3 && xc >= 0 && xc < 3 && g[xz][xr][xc] === v && !merged[xz][xr][xc]) {
+        g[z][r][c] = 0;
+        g[xz][xr][xc] = v * 2;
+        merged[xz][xr][xc] = 1;
+        gained += v * 2;
+        merges++;
+        moved = true;
+      } else if (nz !== z || nr !== r || nc !== c) {
+        g[z][r][c] = 0;
+        g[nz][nr][nc] = v;
+        moved = true;
+      }
+    }
+    return { cube: g, moved, gained, merges };
+  }
+
+  function findBestMoveCube3D(cube) {
+    const t0 = nowMs();
+    let bestDir = -1, bestScore = -Infinity, nodes = 0;
+    for (let d = 0; d < 6; d++) {
+      const res = simMoveCube3D(cube, d);
+      nodes++;
+      if (!res.moved) continue;
+      const g = res.cube;
+      let empties = 0, maxV = 0, adjPairs = 0, cornerBonus = 0, gradScore = 0;
+      for (let z = 0; z < 3; z++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const v = g[z][r][c];
+        if (v === 0) empties++;
+        else {
+          if (v > maxV) maxV = v;
+          const rk = Math.log2(v);
+          gradScore += rk * rk * (10 - (z * 2 + r + c));
+          if (z < 2 && g[z + 1][r][c] === v) adjPairs += rk * 140;
+          if (r < 2 && g[z][r + 1][c] === v) adjPairs += rk * 140;
+          if (c < 2 && g[z][r][c + 1] === v) adjPairs += rk * 140;
+        }
+      }
+      if (g[0][0][0] === maxV || g[2][0][0] === maxV) cornerBonus = maxV * 6;
+      const sc = empties * 520 + res.gained * 2.4 + adjPairs + gradScore * 22 + cornerBonus;
+      if (sc > bestScore) { bestScore = sc; bestDir = d; }
+    }
+    return { bestDir, depth: 1, nodes, elapsedMs: nowMs() - t0 };
+  }
+
+  function findBestMoveSpeedDeath(gridMatrix) {
+    // Anti-2048 solver: intentionally minimize merges, empty cells & same-value neighbors to reach deadlock fastest
+    const t0 = nowMs();
+    let bestDir = -1, bestScore = -Infinity, nodes = 0;
+    const N = gridMatrix.length;
+    for (let d = 0; d < 4; d++) {
+      const r1 = simMoveGeneral(gridMatrix, d, "normal");
+      nodes++;
+      if (!r1.moved) continue;
+      const g = r1.grid;
+      let empties = 0, sameAdj = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const v = g[r][c];
+        if (v === 0) empties++;
+        else if (v > 0) {
+          if (r + 1 < N && g[r + 1][c] === v) sameAdj++;
+          if (c + 1 < N && g[r][c + 1] === v) sameAdj++;
+        }
+      }
+      // Prefer ZERO merges, minimal empties, minimal adjacent equal tiles
+      const sc = -r1.merges * 1800 - r1.gained * 8 - empties * 220 - sameAdj * 650;
+      if (sc > bestScore) { bestScore = sc; bestDir = d; }
+    }
+    return { bestDir, depth: 1, nodes, elapsedMs: nowMs() - t0 };
+  }
+
+  // Upgrade SolverEngine's general fallback to use the smarter 2-ply lookahead solver
+  SolverEngine.prototype.findBestMoveGeneral = function (gridMatrix, opts) {
+    return findBestMoveSmartGeneral(gridMatrix, opts || {});
+  };
+
   const api = {
     ensureTables,
     transpose4,
@@ -523,6 +786,13 @@
     SolverEngine,
     simMove4,
     simSpawn4,
+    simMoveGeneral,
+    evalGeneralBoard,
+    findBestMoveSmartGeneral,
+    findBestMoveFibonacci,
+    findBestMoveDual,
+    findBestMoveCube3D,
+    findBestMoveSpeedDeath,
     encodeMatrixToRows,
     evaluateDirectionsExpectimax,
     runMctsMove,
