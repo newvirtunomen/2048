@@ -3598,7 +3598,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.8</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.9</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -4718,12 +4718,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js"></script>
-  <script src="/js/ai.js"></script>
-  <script src="/js/sound.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/avatar.js"></script>
-  <script src="/js/quests.js"></script>
+  <script src="/js/core.js?v=59"></script>
+  <script src="/js/ai.js?v=59"></script>
+  <script src="/js/sound.js?v=59"></script>
+  <script src="/js/i18n.js?v=59"></script>
+  <script src="/js/avatar.js?v=59"></script>
+  <script src="/js/quests.js?v=59"></script>
   <script>
     (() => {
       "use strict";
@@ -4775,11 +4775,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v5.8",
+        version: "v5.9",
         date: "2026-12-21",
         items: [
-          "<strong>趣味玩法专属 AI 算法全面升级（<code>js/ai.js</code>）</strong>：为斐波那契模式新增 2 层前瞻专属求解器、双棋盘联动双盘保活求解器、三维 3×3×3 六方向（含 Z 轴）立体求解器、极速死局反 2048 速死求解器，并将障碍/多尺寸/人机对战升级为 2 层前瞻（对战 AI 主动追 64+/256+ 进攻）！",
-          "<strong>全榜单与联机模式严格 AI 隔离</strong>：60 秒限时冲刺榜、每日同种子挑战榜与真人 1v1 PvP 对战强制禁用提示、撤回与隐藏 AI 彩蛋；常规榜/死局榜继续严格校验开局无辅助纯手打。"
+          "<strong>彻底修复全趣味模式 AI 彩蛋卡死问题</strong>：新增全模式防卡死兜底调度、道具模式冻结块障碍感知、肉鸽模式 AI 自动选遗物不弹窗阻塞、双棋盘单盘锁死自动切换单盘续跑，以及三维 3×3×3 / 人机对战状态同步。",
+          "<strong>强制脚本缓存刷新（<code>?v=59</code> + SW v59）</strong>：确保手机与电脑公网访问立即加载最新 AI 引擎，不再命中旧版缓存。"
         ]
       };
 
@@ -6569,10 +6569,22 @@
        * ========================================================= */
       const ALL_DIR_LABELS = ["↑ 向上", "↓ 向下", "← 向左", "→ 向右", "↑ Z轴上层(Q)", "↓ Z轴下层(E)"];
 
+      function getAiValueMatrix() {
+        const N = state.boardSize || 4;
+        const m = Array.from({ length: N }, () => Array(N).fill(0));
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const t = state.grid[r] && state.grid[r][c];
+            if (t) m[r][c] = t.frozenTurns > 0 ? -1 : t.value;
+          }
+        }
+        return m;
+      }
+
       function computeBestMoveForCurrentMode(algo = "expectimax") {
         const aiMod = window.Game2048AI;
         if (state.gameMode === "dual" && extraState && aiMod && aiMod.findBestMoveDual) {
-          return Object.assign({ tag: "DUAL-2PLY" }, aiMod.findBestMoveDual(extraState.matA, extraState.matB));
+          return Object.assign({ tag: "DUAL-2PLY" }, aiMod.findBestMoveDual(extraState.matA, extraState.matB, Boolean(extraState.overA), Boolean(extraState.overB)));
         }
         if (state.gameMode === "battle" && extraState && aiMod && aiMod.findBestMoveSmartGeneral) {
           return Object.assign({ tag: "BATTLE-2PLY" }, aiMod.findBestMoveSmartGeneral(extraState.matP, { battleAttack: true }));
@@ -6580,20 +6592,21 @@
         if (state.gameMode === "cube3d" && extraState && aiMod && aiMod.findBestMoveCube3D) {
           return Object.assign({ tag: "CUBE3D-6DIR" }, aiMod.findBestMoveCube3D(extraState.cube));
         }
+        const mat = getAiValueMatrix();
         if (state.gameMode === "fibonacci" && aiMod && aiMod.findBestMoveFibonacci) {
-          return Object.assign({ tag: "FIB-2PLY" }, aiMod.findBestMoveFibonacci(getValueMatrix()));
+          return Object.assign({ tag: "FIB-2PLY" }, aiMod.findBestMoveFibonacci(mat));
         }
         if (state.gameMode === "speeddeath" && aiMod && aiMod.findBestMoveSpeedDeath) {
-          return Object.assign({ tag: "ANTI-2048" }, aiMod.findBestMoveSpeedDeath(getValueMatrix()));
+          return Object.assign({ tag: "ANTI-2048" }, aiMod.findBestMoveSpeedDeath(mat));
         }
         if (state.gameMode === "goal" && aiMod && aiMod.findBestMoveSmartGeneral && typeof getCurrentGoalStage === "function") {
           const st = getCurrentGoalStage();
           const goalVals = (st && st.reqs) ? st.reqs.map(r => r.val) : [];
-          return Object.assign({ tag: "GOAL-2PLY" }, aiMod.findBestMoveSmartGeneral(getValueMatrix(), { goalVals }));
+          return Object.assign({ tag: "GOAL-2PLY" }, aiMod.findBestMoveSmartGeneral(mat, { goalVals }));
         }
         const r = typeof runSelectedAlgo === "function"
-          ? runSelectedAlgo(getValueMatrix(), algo)
-          : solver.findBestMove(getValueMatrix());
+          ? runSelectedAlgo(mat, algo)
+          : solver.findBestMove(mat);
         return Object.assign({ tag: algo.toUpperCase() }, r);
       }
 
@@ -7972,18 +7985,31 @@
         if (state.gameOver || !isAssistFeaturesAllowed()) { setHiddenAi(false); return; }
         state.usedAssistThisRun = true;
         const algo = (elSecretAlgoSelect && elSecretAlgoSelect.value) || "expectimax";
-        const res = computeBestMoveForCurrentMode(algo);
-        if (res.bestDir === -1) {
-          if (typeof isExtraStageMode === "function" && isExtraStageMode()) { setHiddenAi(false); return; }
-          handleGameOver();
-          return;
+        const isExtra = typeof isExtraStageMode === "function" && isExtraStageMode();
+        const tryMove = (d) => (isExtra ? Boolean(executeExtraStageMove(d)) : Boolean(executeMove(d)));
+        try {
+          const res = computeBestMoveForCurrentMode(algo) || { bestDir: -1, depth: 0, elapsedMs: 0, tag: algo.toUpperCase() };
+          let moved = res.bestDir !== -1 && tryMove(res.bestDir);
+          if (!moved) {
+            // Guaranteed anti-stall fallback: try any remaining legal direction before declaring deadlock
+            const maxDirs = state.gameMode === "cube3d" ? 6 : 4;
+            for (let d = 0; d < maxDirs; d++) {
+              if (d === res.bestDir) continue;
+              if (tryMove(d)) { moved = true; break; }
+            }
+          }
+          if (!moved) {
+            if (isExtra) setHiddenAi(false);
+            else handleGameOver();
+            return;
+          }
+          if (isExtra && typeof refreshAiLabEvalUI === "function") refreshAiLabEvalUI();
+          const msTxt = Number.isFinite(res.elapsedMs) ? res.elapsedMs.toFixed(1) : "0.0";
+          elSecretMeta.textContent = `${res.tag || algo.toUpperCase()} · 深度${res.depth || 1} · ${msTxt}ms · 第${state.moves}步`;
+        } catch (err) {
+          console.error("runAiStep error:", err);
+          setHiddenAi(false);
         }
-        if (typeof isExtraStageMode === "function" && isExtraStageMode()) {
-          executeExtraStageMove(res.bestDir);
-        } else {
-          executeMove(res.bestDir);
-        }
-        elSecretMeta.textContent = `${res.tag || algo.toUpperCase()} · 深度${res.depth} · ${res.elapsedMs.toFixed(1)}ms · 第${state.moves}步`;
       }
 
       function scheduleAi() {
@@ -10632,6 +10658,21 @@
           [pool[i], pool[j]] = [pool[j], pool[i]];
         }
         const picks = pool.slice(0, 3);
+        if (state.aiRunning) {
+          const prefOrder = ["snake_sort", "gold_mult", "purge_small", "high_spawn", "score_burst"];
+          picks.sort((a, b) => {
+            const ia = prefOrder.indexOf(a.id);
+            const ib = prefOrder.indexOf(b.id);
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          });
+          const relic = picks[0];
+          if (relic) {
+            relic.apply();
+            showMilestoneBanner(`AI 自动选择增益：${relic.title}`, false);
+          }
+          renderModeHud();
+          return;
+        }
         document.getElementById("rogueTierTag").textContent = `Lv.${state.rogueLevel}`;
         document.getElementById("rogueSubtitle").textContent = `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项立即生效（下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
         const wrap = document.getElementById("rogueCardList");
@@ -11141,12 +11182,12 @@
       }
 
       function executeExtraStageMove(dir) {
-        if (!extraState || state.gameOver) return;
+        if (!extraState || state.gameOver) return false;
         if (state.gameMode === "dual") {
           const d = extraState;
           const rA = d.overA ? { moved: false, gained: 0, maxMerged: 0 } : moveMat(d.matA, dir);
           const rB = d.overB ? { moved: false, gained: 0, maxMerged: 0 } : moveMat(d.matB, dir);
-          if (!rA.moved && !rB.moved) return;
+          if (!rA.moved && !rB.moved) return false;
           d.scoreA += rA.gained; d.scoreB += rB.gained;
           d.overA = !hasMatMoves(d.matA); d.overB = !hasMatMoves(d.matB);
           state.moves++;
@@ -11159,12 +11200,14 @@
           renderExtraStage();
           if (d.overA && d.overB) {
             state.gameOver = true;
+            setHiddenAi(false);
             showMilestoneBanner(`双棋盘结束！总分 ${state.score.toLocaleString()}`, true);
           }
+          return true;
         } else if (state.gameMode === "battle") {
           const b = extraState;
           const res = moveMat(b.matP, dir, b.obsP);
-          if (!res.moved) return;
+          if (!res.moved) return false;
           b.scoreP += res.gained;
           state.moves++;
           state.score = b.scoreP;
@@ -11179,19 +11222,20 @@
           if (res.maxMerged > 0) sound.playMerge(res.maxMerged); else sound.playSlide();
           updateScoresUI(res.gained);
           if (!hasMatMoves(b.matP)) {
-            state.gameOver = true; stopBattleLoop();
+            state.gameOver = true; setHiddenAi(false); stopBattleLoop();
             b.statusText = "我方败北";
             b.lastLog = `我方棋盘已无路可走，AI 获胜（我方 ${b.scoreP} vs AI ${b.scoreAi}）`;
           }
           renderExtraStage();
+          return true;
         } else if (state.gameMode === "pvp") {
           const p = extraState;
           if (p.status !== "playing") {
             showMilestoneBanner("正在等待对手加入房间，复制邀请链接发给好友吧！", false);
-            return;
+            return false;
           }
           const res = moveMat(p.matMe, dir, p.obsMe);
-          if (!res.moved) return;
+          if (!res.moved) return false;
           p.scoreMe += res.gained;
           state.moves++;
           state.score = p.scoreMe;
@@ -11205,9 +11249,11 @@
           }
           renderExtraStage();
           syncPvpState(res.maxMerged >= 64 ? res.maxMerged : 0);
+          return true;
         } else if (state.gameMode === "cube3d") {
           const c3 = extraState;
           const vecs = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
+          if (!vecs[dir]) return false;
           const [dz, dr, dc] = vecs[dir];
           const zOrd = dz === 1 ? [2, 1, 0] : [0, 1, 2];
           const rOrd = dr === 1 ? [2, 1, 0] : [0, 1, 2];
@@ -11237,7 +11283,7 @@
               moved = true;
             }
           }
-          if (!moved) return;
+          if (!moved) return false;
           spawnCube3dTile(c3.cube);
           state.moves++;
           state.score += gained;
@@ -11250,9 +11296,12 @@
           renderExtraStage();
           if (!hasCube3dMoves(c3.cube)) {
             state.gameOver = true;
+            setHiddenAi(false);
             showMilestoneBanner(`三维对局结束！得分 ${state.score.toLocaleString()} · 最大 ${state.maxTile}`, true);
           }
+          return true;
         }
+        return false;
       }
 
       // Touch swipe support on #extraStage
@@ -11620,53 +11669,58 @@
         const drawerOpen = elSecretDrawer && elSecretDrawer.classList.contains("visible");
         const labOpen = elAiLabModal && elAiLabModal.classList.contains("open");
         if (!drawerOpen && !labOpen) return;
-        const mat = getValueMatrix();
-        const m = analyzeBoardMetrics(mat);
-        const riskTxt = m.empties <= 2 ? "危险" : m.empties <= 5 ? "警戒" : "安全";
-        const cornerTxt = `(${m.maxR + 1},${m.maxC + 1}) ${m.inCorner ? "角落✓" : "偏离⚠"}`;
-        if (elSecretEvalLine) {
-          elSecretEvalLine.textContent = `空余 ${m.empties}/${m.totalCells}(${riskTxt}) · 单调 ${m.monotonicity}% · 平滑 ${m.smoothness}% · 最大块 ${cornerTxt}`;
-        }
-        if (!labOpen) return;
-
-        document.getElementById("labEmptyVal").textContent = `${m.empties} / ${m.totalCells} (${riskTxt})`;
-        document.getElementById("labMonoVal").textContent = `${m.monotonicity}%`;
-        document.getElementById("labSmoothVal").textContent = `${m.smoothness}%`;
-        document.getElementById("labCornerVal").textContent = `${m.maxVal} @ ${cornerTxt}`;
-
-        const barsWrap = document.getElementById("labDirScoreBars");
-        barsWrap.innerHTML = "";
-        if (m.N === 4 && !mat.flat().some(v => v < 0)) {
-          const ev = evaluateDirectionsExpectimax(mat, 2);
-          const valid = ev.scores.filter(s => s !== null);
-          const mn = valid.length ? Math.min(...valid) : 0;
-          const mx = valid.length ? Math.max(...valid) : 1;
-          const sp = Math.max(1, mx - mn);
-          for (let d = 0; d < 4; d++) {
-            const sc = ev.scores[d];
-            const pct = sc === null ? 0 : Math.max(8, Math.round(((sc - mn) / sp) * 100));
-            const tag = sc === null ? "不可移动" : (d === ev.bestDir ? "最优 ★" : `${pct}分`);
-            const row = document.createElement("div");
-            row.className = "bar-row";
-            row.innerHTML = `<span>${DIR_LABELS[d]}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${tag}</span>`;
-            barsWrap.appendChild(row);
+        try {
+          let mat = getValueMatrix();
+          if (state.gameMode === "dual" && extraState && extraState.matA) mat = extraState.overA && extraState.matB ? extraState.matB : extraState.matA;
+          else if (state.gameMode === "battle" && extraState && extraState.matP) mat = extraState.matP;
+          else if (state.gameMode === "cube3d" && extraState && extraState.cube) mat = extraState.cube[0];
+          const m = analyzeBoardMetrics(mat);
+          const riskTxt = m.empties <= 2 ? "危险" : m.empties <= 5 ? "警戒" : "安全";
+          const cornerTxt = `(${m.maxR + 1},${m.maxC + 1}) ${m.inCorner ? "角落✓" : "偏离⚠"}`;
+          if (elSecretEvalLine) {
+            elSecretEvalLine.textContent = `空余 ${m.empties}/${m.totalCells}(${riskTxt}) · 单调 ${m.monotonicity}% · 平滑 ${m.smoothness}% · 最大块 ${cornerTxt}`;
           }
-        } else {
-          barsWrap.innerHTML = '<div style="font-size:11.5px;color:var(--text-muted);">四方向深度评分当前支持标准 4×4 棋盘</div>';
-        }
+          if (!labOpen) return;
 
-        const tot = coachStats.best + coachStats.good + coachStats.ok + coachStats.bad;
-        const acc = tot > 0 ? Math.round(((coachStats.best + coachStats.good * 0.85 + coachStats.ok * 0.4) / tot) * 100) : 0;
-        document.getElementById("labCoachSummaryTitle").textContent =
-          `本局操作质量（准确度 ${tot ? acc + "%" : "--"} · 最佳${coachStats.best} 优秀${coachStats.good} 一般${coachStats.ok} 失误${coachStats.bad}）`;
-        const logEl = document.getElementById("labCoachLog");
-        if (coachStats.log.length === 0) {
-          logEl.innerHTML = '<span style="color:var(--text-muted);">手动走棋后，此处将实时分析每一步走法的合理性与推荐方向。</span>';
-        } else {
-          logEl.innerHTML = coachStats.log.map(item =>
-            `<div class="lab-log-row"><span>第 ${item.step} 步 ${item.dir}</span><span class="coach-badge ${item.cls}">${item.label}</span></div>`
-          ).join("");
-        }
+          document.getElementById("labEmptyVal").textContent = `${m.empties} / ${m.totalCells} (${riskTxt})`;
+          document.getElementById("labMonoVal").textContent = `${m.monotonicity}%`;
+          document.getElementById("labSmoothVal").textContent = `${m.smoothness}%`;
+          document.getElementById("labCornerVal").textContent = `${m.maxVal} @ ${cornerTxt}`;
+
+          const barsWrap = document.getElementById("labDirScoreBars");
+          barsWrap.innerHTML = "";
+          if (m.N === 4 && !mat.flat().some(v => v < 0) && state.gameMode !== "fibonacci") {
+            const ev = evaluateDirectionsExpectimax(mat, 2);
+            const valid = ev.scores.filter(s => s !== null);
+            const mn = valid.length ? Math.min(...valid) : 0;
+            const mx = valid.length ? Math.max(...valid) : 1;
+            const sp = Math.max(1, mx - mn);
+            for (let d = 0; d < 4; d++) {
+              const sc = ev.scores[d];
+              const pct = sc === null ? 0 : Math.max(8, Math.round(((sc - mn) / sp) * 100));
+              const tag = sc === null ? "不可移动" : (d === ev.bestDir ? "最优 ★" : `${pct}分`);
+              const row = document.createElement("div");
+              row.className = "bar-row";
+              row.innerHTML = `<span>${DIR_LABELS[d]}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${tag}</span>`;
+              barsWrap.appendChild(row);
+            }
+          } else {
+            barsWrap.innerHTML = '<div style="font-size:11.5px;color:var(--text-muted);">四方向深度评分当前支持标准 4×4 棋盘</div>';
+          }
+
+          const tot = coachStats.best + coachStats.good + coachStats.ok + coachStats.bad;
+          const acc = tot > 0 ? Math.round(((coachStats.best + coachStats.good * 0.85 + coachStats.ok * 0.4) / tot) * 100) : 0;
+          document.getElementById("labCoachSummaryTitle").textContent =
+            `本局操作质量（准确度 ${tot ? acc + "%" : "--"} · 最佳${coachStats.best} 优秀${coachStats.good} 一般${coachStats.ok} 失误${coachStats.bad}）`;
+          const logEl = document.getElementById("labCoachLog");
+          if (coachStats.log.length === 0) {
+            logEl.innerHTML = '<span style="color:var(--text-muted);">手动走棋后，此处将实时分析每一步走法的合理性与推荐方向。</span>';
+          } else {
+            logEl.innerHTML = coachStats.log.map(item =>
+              `<div class="lab-log-row"><span>第 ${item.step} 步 ${item.dir}</span><span class="coach-badge ${item.cls}">${item.label}</span></div>`
+            ).join("");
+          }
+        } catch {}
       }
 
       // ---- Algorithm Arena (Async Chunked Benchmark) ----

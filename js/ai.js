@@ -661,23 +661,31 @@
     return findBestMoveSmartGeneral(gridMatrix, { mode: "fibonacci" });
   }
 
-  function findBestMoveDual(matA, matB) {
+  function findBestMoveDual(matA, matB, overA = false, overB = false) {
     const t0 = nowMs();
     let bestDir = -1, bestScore = -Infinity, nodes = 0;
     for (let d = 0; d < 4; d++) {
-      const rA = simMoveGeneral(matA, d, "normal");
-      const rB = simMoveGeneral(matB, d, "normal");
-      nodes += 2;
+      const rA = overA ? { moved: false, grid: matA, gained: 0 } : simMoveGeneral(matA, d, "normal");
+      const rB = overB ? { moved: false, grid: matB, gained: 0 } : simMoveGeneral(matB, d, "normal");
+      nodes += (overA ? 0 : 1) + (overB ? 0 : 1);
       if (!rA.moved && !rB.moved) continue;
-      const scA = rA.moved ? (evalGeneralBoard(rA.grid) + rA.gained * 1.5) : (evalGeneralBoard(matA) - 3500);
-      const scB = rB.moved ? (evalGeneralBoard(rB.grid) + rB.gained * 1.5) : (evalGeneralBoard(matB) - 3500);
-      // Heavy survival guard: check if either board becomes locked
-      let aliveA = false, aliveB = false;
-      for (let k = 0; k < 4; k++) {
-        if (!aliveA && simMoveGeneral(rA.grid, k, "normal").moved) aliveA = true;
-        if (!aliveB && simMoveGeneral(rB.grid, k, "normal").moved) aliveB = true;
+      let total = 0;
+      if (!overA) {
+        total += rA.moved ? (evalGeneralBoard(rA.grid) + rA.gained * 1.5) : (evalGeneralBoard(matA) - 3500);
+        let aliveA = false;
+        for (let k = 0; k < 4; k++) {
+          if (simMoveGeneral(rA.grid, k, "normal").moved) { aliveA = true; break; }
+        }
+        if (!aliveA) total -= 120000;
       }
-      const total = scA + scB + (aliveA ? 0 : -120000) + (aliveB ? 0 : -120000);
+      if (!overB) {
+        total += rB.moved ? (evalGeneralBoard(rB.grid) + rB.gained * 1.5) : (evalGeneralBoard(matB) - 3500);
+        let aliveB = false;
+        for (let k = 0; k < 4; k++) {
+          if (simMoveGeneral(rB.grid, k, "normal").moved) { aliveB = true; break; }
+        }
+        if (!aliveB) total -= 120000;
+      }
       if (total > bestScore) { bestScore = total; bestDir = d; }
     }
     return { bestDir, depth: 2, nodes, elapsedMs: nowMs() - t0 };

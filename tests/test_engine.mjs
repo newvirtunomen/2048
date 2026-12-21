@@ -18,10 +18,10 @@ assert.ok(scriptMatch, "index.html must contain main <script>");
 
 // 1. JS Syntax Validation
 new Function(scriptMatch[1]);
-assert.ok(html.includes('<script src="/js/core.js"></script>'), "index.html must load shared /js/core.js");
-assert.ok(html.includes('<script src="/js/ai.js"></script>'), "index.html must load shared /js/ai.js");
-assert.ok(html.includes('<script src="/js/sound.js"></script>'), "index.html must load shared /js/sound.js");
-assert.ok(html.includes('<script src="/js/i18n.js"></script>'), "index.html must load shared /js/i18n.js");
+assert.ok(/<script src="\/js\/core\.js(\?v=\d+)?"><\/script>/.test(html), "index.html must load shared /js/core.js");
+assert.ok(/<script src="\/js\/ai\.js(\?v=\d+)?"><\/script>/.test(html), "index.html must load shared /js/ai.js");
+assert.ok(/<script src="\/js\/sound\.js(\?v=\d+)?"><\/script>/.test(html), "index.html must load shared /js/sound.js");
+assert.ok(/<script src="\/js\/i18n\.js(\?v=\d+)?"><\/script>/.test(html), "index.html must load shared /js/i18n.js");
 console.log("[PASS] 1. index.html JavaScript syntax & 4 modular /js/*.js links");
 
 // 2. Core 2048 Merge Rules & Double-Merge Prevention (directly testing production js/core.js!)
@@ -224,7 +224,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
 // 16. Production js/quests.js title catalog & sw.js precache check
 {
   assert.equal(questsMod.TITLE_CATALOG.length, 8);
-  assert.ok(html.includes('<script src="/js/quests.js"></script>'));
+  assert.ok(/<script src="\/js\/quests\.js(\?v=\d+)?"><\/script>/.test(html));
   const swTxt = fs.readFileSync(path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/sw.js"), "utf8");
   assert.ok(swTxt.includes("/js/quests.js"), "sw.js must precache /js/quests.js");
   console.log("[PASS] 16. Production js/quests.js 8 titles & sw.js precache");
@@ -287,6 +287,27 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('if (state.gameMode === "daily" || state.gameMode === "pvp") return false;'));
   assert.ok(html.includes('if (state.gameMode === "blitz" && state.blitzDurationSec === 60) return false;'));
   console.log("[PASS] 19. Competitive leaderboard (daily/blitz-60s) & 1v1 PvP AI restriction verified");
+}
+
+// 20. v5.9 Fun-mode AI anti-stall, dual dead-board survival & cache-bust check
+{
+  const deadA = [
+    [2, 4, 8, 16],
+    [32, 64, 128, 256],
+    [512, 1024, 2, 4],
+    [8, 16, 32, 64]
+  ];
+  const aliveB = [
+    [2, 2, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ];
+  const rDual = ai.findBestMoveDual(deadA, aliveB, true, false);
+  assert.ok(rDual.bestDir >= 0 && rDual.bestDir <= 3, "Dual AI must keep playing alive board when one board is dead");
+  assert.ok(html.includes('/js/ai.js?v=59'), "index.html must cache-bust /js/ai.js");
+  assert.ok(html.includes('function getAiValueMatrix()'), "items frozen-tile AI matrix helper must exist");
+  console.log("[PASS] 20. v5.9 Fun-mode AI anti-stall, dual dead-board survival & cache-bust verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
