@@ -142,8 +142,9 @@ def validate_avatar(avatar: str):
 
 
 ALLOWED_TITLE_IDS = {
-    "", "star_player", "tile_alchemist", "aurora_collector", "speed_demon",
-    "comeback_king", "algo_master", "night_owl", "legend_2048",
+    "", "star_player", "tile_alchemist", "weekly_star", "aurora_collector", "speed_demon",
+    "rogue_master", "comeback_king", "item_tactician", "algo_master", "duel_victor",
+    "night_owl", "legend_2048",
 }
 
 

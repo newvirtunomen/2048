@@ -3396,6 +3396,15 @@
       max-width: 520px;
       padding-top: 12px;
     }
+    body.hc-mode .tile {
+      box-shadow: inset 0 0 0 2.5px rgba(15, 23, 42, 0.55) !important;
+      font-weight: 900 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    body.hc-mode .spec-cell.filled {
+      box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.5);
+      font-weight: 900;
+    }
   </style>
 </head>
 <body>
@@ -3612,7 +3621,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.3</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.4</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3973,6 +3982,30 @@
             <label class="skin-color-item">按钮 <input id="skinBtnColor" type="color" value="#8f7a66" /></label>
           </div>
         </div>
+      </div>
+
+      <div class="skin-field-row" style="border-top:1px solid var(--border);padding-top:10px;flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);">操控手感与无障碍设置</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <span>滑动灵敏度</span>
+          <select id="swipeSensSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
+            <option value="14">灵敏 (14px)</option>
+            <option value="22" selected>标准 (22px)</option>
+            <option value="36">防误触 (36px)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <span>滑块动画速度</span>
+          <select id="animSpeedSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
+            <option value="55">极速 (55ms)</option>
+            <option value="95" selected>流畅 (95ms)</option>
+            <option value="145">舒缓 (145ms)</option>
+          </select>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
+          <input id="hcModeToggle" type="checkbox" />
+          <span>高对比清晰数字模式（强光/无障碍友好）</span>
+        </label>
       </div>
 
       <div class="skin-field-row" style="border-top:1px solid var(--border);padding-top:10px;">
@@ -4484,7 +4517,10 @@
 
         <div class="share-tip" id="replayTip" style="text-align:left;min-height:14px;">拖动进度条可自由定位任意一步，支持保存至本地回放库或导出 JSON 文件</div>
 
-        <div class="modal-actions">
+        <div id="replayAnalysisBox" style="display:none;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);font-size:12px;"></div>
+
+        <div class="modal-actions" style="flex-wrap:wrap;">
+          <button class="btn-sec" id="replayAnalyzeBtn" type="button">AI 逐帧复盘</button>
           <button class="btn-sec" id="replayExportBtn" type="button">导出 JSON</button>
           <button class="btn" id="replaySaveBtn" type="button">保存回放</button>
         </div>
@@ -4749,12 +4785,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=63"></script>
-  <script src="/js/ai.js?v=63"></script>
-  <script src="/js/sound.js?v=63"></script>
-  <script src="/js/i18n.js?v=63"></script>
-  <script src="/js/avatar.js?v=63"></script>
-  <script src="/js/quests.js?v=63"></script>
+  <script src="/js/core.js?v=64"></script>
+  <script src="/js/ai.js?v=64"></script>
+  <script src="/js/sound.js?v=64"></script>
+  <script src="/js/i18n.js?v=64"></script>
+  <script src="/js/avatar.js?v=64"></script>
+  <script src="/js/quests.js?v=64"></script>
   <script>
     (() => {
       "use strict";
@@ -4806,11 +4842,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.3",
+        version: "v6.4",
         date: "2026-12-21",
         items: [
-          "<strong>道具模式 AI 彩蛋重构为「推演驱动型高智商战术 AI」（<code>planBestItemAction</code>）</strong>：全面告别固定规则乱交道具！AI 会对 8 种道具逐一进行 1 步前瞻仿真评估，精准执行<strong>「冻结锁角防大块移位」「翻倍触发 ≥128 连消」「交换归位/凑对」「死局前自动急救」</strong>，并可在彩蛋抽屉自由开关「自动用道具」。",
-          "<strong>触控滑动灵敏度自适应优化</strong>：新增滑动防误触阈值支持（<code>game2048_swipe_px_v1</code>），手机端操作更跟手。"
+          "<strong>回放器新增「AI 逐帧复盘诊断」</strong>：一键扫描整局回放，计算总体走法准确度并定位 Top 3 最大失误步，点击失误记录可直接跳转到该步盘面复盘学习！",
+          "<strong>操控手感与无障碍面板上线</strong>：在「自定义皮肤/设置」中新增滑动灵敏度（14/22/36px）、滑块动画速度（极速/流畅/舒缓）与「高对比清晰数字模式」。",
+          "<strong>荣誉称号图鉴扩容至 12 款</strong>：新增「赛季周榜先锋」「肉鸽构筑宗师」「道具战术大师」「同种子破关者」4 款全新称号并支持全服名片佩戴展示！"
         ]
       };
 
@@ -8064,10 +8101,15 @@
       /* =========================================================
        * 10. HIDDEN AI CONTROLLER (Stealth Mode)
        * ========================================================= */
+      function getUserAnimMs() {
+        const v = Number(localStorage.getItem("game2048_anim_ms_v1") || 95);
+        return (v >= 35 && v <= 200) ? v : 95;
+      }
+
       function syncAnimDuration() {
         const ms = state.aiRunning
           ? Math.max(25, Math.min(160, Math.round(state.aiSpeedMs * 0.85)))
-          : 95;
+          : getUserAnimMs();
         document.documentElement.style.setProperty("--anim-ms", `${ms}ms`);
       }
 
@@ -10369,6 +10411,65 @@
           elReplayTip.textContent = "本地存储空间不足，请先导出 JSON 文件或删除旧回放。";
         }
       });
+
+      const elReplayAnalyzeBtn = document.getElementById("replayAnalyzeBtn");
+      const elReplayAnalysisBox = document.getElementById("replayAnalysisBox");
+      if (elReplayAnalyzeBtn && elReplayAnalysisBox) {
+        elReplayAnalyzeBtn.addEventListener("click", () => {
+          if (!activeReplay || !Array.isArray(activeReplay.frames) || activeReplay.frames.length < 2) {
+            elReplayTip.textContent = "当前回放步数不足，至少需要 1 步走棋记录方可诊断。";
+            return;
+          }
+          const frames = activeReplay.frames;
+          const firstMat = frames[0] && frames[0].m;
+          if (!Array.isArray(firstMat) || firstMat.length !== 4 || firstMat.flat().some(v => v < 0)) {
+            elReplayAnalysisBox.style.display = "flex";
+            elReplayAnalysisBox.innerHTML = '<div style="color:var(--text-muted);">AI 逐帧复盘诊断当前支持标准 4×4 无障碍棋盘回放。</div>';
+            return;
+          }
+          stopReplayPlayback();
+          const totalMoves = frames.length - 1;
+          const stride = Math.max(1, Math.ceil(totalMoves / 120));
+          let checked = 0, goodOrBest = 0;
+          const mistakes = [];
+          for (let i = 1; i < frames.length; i += stride) {
+            const prevMat = frames[i - 1].m;
+            const chosenDir = frames[i].d;
+            if (chosenDir < 0 || chosenDir > 3) continue;
+            const ev = evaluateDirectionsExpectimax(prevMat, 1);
+            if (ev.bestDir === -1 || ev.scores[chosenDir] === null) continue;
+            checked++;
+            const valid = ev.scores.filter(s => s !== null);
+            const mn = Math.min(...valid), mx = Math.max(...valid);
+            const span = Math.max(1, mx - mn);
+            const lossRatio = (mx - ev.scores[chosenDir]) / span;
+            if (chosenDir === ev.bestDir || lossRatio <= 0.14) {
+              goodOrBest++;
+            } else if (lossRatio > 0.35) {
+              mistakes.push({ step: i, chosen: chosenDir, best: ev.bestDir, lossPct: Math.round(lossRatio * 100) });
+            }
+          }
+          mistakes.sort((a, b) => b.lossPct - a.lossPct);
+          const acc = checked > 0 ? Math.round((goodOrBest / checked) * 100) : 100;
+          const top3 = mistakes.slice(0, 3);
+          elReplayAnalysisBox.style.display = "flex";
+          elReplayAnalysisBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
+              <span>AI 复盘准确度：<strong style="color:var(--btn-bg);">${acc}%</strong>（抽样 ${checked} 步）</span>
+              <span>明显失误：${mistakes.length} 步</span>
+            </div>
+            ${top3.length ? top3.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span>第 ${m.step} 步：走了 ${DIR_LABELS[m.chosen]}，AI 推荐 <strong>${DIR_LABELS[m.best]}</strong>（损失 ${m.lossPct}%）</span>
+              <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;flex-shrink:0;">定位此步</button>
+            </div>`).join("") : '<div style="color:#059669;font-weight:600;">本局走法极其稳健，未发现明显失误！</div>'}
+          `;
+          elReplayAnalysisBox.querySelectorAll("[data-jump-step]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              renderReplayFrameAt(Number(btn.getAttribute("data-jump-step")), false);
+            });
+          });
+        });
+      }
 
       document.getElementById("replayExportBtn").addEventListener("click", () => {
         if (!activeReplay) return;
@@ -12680,6 +12781,35 @@
       trackEvent("mode_start", state.gameMode || "normal", `${state.boardSize}x${state.boardSize}`, 1);
 
       syncLiveStatusUI();
+
+      // Init tactile & accessibility settings (swipe sensitivity, anim speed, high-contrast mode)
+      const elSwipeSensSelect = document.getElementById("swipeSensSelect");
+      const elAnimSpeedSelect = document.getElementById("animSpeedSelect");
+      const elHcModeToggle = document.getElementById("hcModeToggle");
+      if (elSwipeSensSelect) {
+        elSwipeSensSelect.value = String(getSwipeThresholdPx());
+        elSwipeSensSelect.addEventListener("change", () => {
+          localStorage.setItem("game2048_swipe_px_v1", elSwipeSensSelect.value);
+        });
+      }
+      if (elAnimSpeedSelect) {
+        elAnimSpeedSelect.value = String(getUserAnimMs());
+        elAnimSpeedSelect.addEventListener("change", () => {
+          localStorage.setItem("game2048_anim_ms_v1", elAnimSpeedSelect.value);
+          syncAnimDuration();
+        });
+      }
+      if (elHcModeToggle) {
+        const hcOn = localStorage.getItem("game2048_hc_v1") === "1";
+        elHcModeToggle.checked = hcOn;
+        document.body.classList.toggle("hc-mode", hcOn);
+        elHcModeToggle.addEventListener("change", () => {
+          const on = elHcModeToggle.checked;
+          localStorage.setItem("game2048_hc_v1", on ? "1" : "0");
+          document.body.classList.toggle("hc-mode", on);
+        });
+      }
+      syncAnimDuration();
 
       if (!tryLoadSharedBoardFromUrl()) {
         if (!tryRestoreAutoSave()) {

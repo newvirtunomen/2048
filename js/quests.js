@@ -20,10 +20,14 @@
   const TITLE_CATALOG = [
     { id: "star_player", name: "星海棋手", cost: 40, tier: "tier-silver" },
     { id: "tile_alchemist", name: "方块炼金师", cost: 60, tier: "tier-silver" },
+    { id: "weekly_star", name: "赛季周榜先锋", cost: 75, tier: "tier-silver" },
     { id: "aurora_collector", name: "极光收藏家", cost: 90, tier: "tier-gold" },
     { id: "speed_demon", name: "极速破局者", cost: 110, tier: "tier-gold" },
+    { id: "rogue_master", name: "肉鸽构筑宗师", cost: 125, tier: "tier-gold" },
     { id: "comeback_king", name: "逆风翻盘王", cost: 140, tier: "tier-gold" },
+    { id: "item_tactician", name: "道具战术大师", cost: 160, tier: "tier-gold" },
     { id: "algo_master", name: "算法宗师", cost: 180, tier: "tier-legend" },
+    { id: "duel_victor", name: "同种子破关者", cost: 200, tier: "tier-legend" },
     { id: "night_owl", name: "不眠夜行者", cost: 220, tier: "tier-legend" },
     { id: "legend_2048", name: "2048 永恒传说", cost: 300, tier: "tier-legend" }
   ];

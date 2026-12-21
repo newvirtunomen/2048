@@ -223,7 +223,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
 
 // 16. Production js/quests.js title catalog & sw.js precache check
 {
-  assert.equal(questsMod.TITLE_CATALOG.length, 8);
+  assert.equal(questsMod.TITLE_CATALOG.length, 12);
   assert.ok(/<script src="\/js\/quests\.js(\?v=\d+)?"><\/script>/.test(html));
   const swTxt = fs.readFileSync(path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/sw.js"), "utf8");
   assert.ok(swTxt.includes("/js/quests.js"), "sw.js must precache /js/quests.js");
@@ -348,6 +348,14 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const earlyAct = ai.planBestItemAction(earlyMat, { clear: 3, swap: 3, freeze: 2, double: 2, bomb: 2, shuffle: 2, purge: 2, upgrade_all: 2 }, { cooldown: 0 });
   assert.equal(earlyAct, null, "Smart Items AI must conserve items on clean early board");
   console.log("[PASS] 21. v6.3 Simulation-driven Smart Items AI (deadlock rescue, corner-lock freeze & conservation)");
+}
+
+// 22. v6.4 AI Replay Mistake Finder, 12 Honor Titles & Tactile/Accessibility Controls
+{
+  assert.ok(html.includes('id="replayAnalyzeBtn"') && html.includes('id="replayAnalysisBox"'), "v6.4 replay AI analyzer must exist");
+  assert.ok(html.includes('id="swipeSensSelect"') && html.includes('id="animSpeedSelect"') && html.includes('id="hcModeToggle"'), "v6.4 tactile & HC controls must exist");
+  assert.ok(questsMod.TITLE_MAP.weekly_star && questsMod.TITLE_MAP.rogue_master && questsMod.TITLE_MAP.item_tactician && questsMod.TITLE_MAP.duel_victor, "4 new honor titles must exist");
+  console.log("[PASS] 22. v6.4 AI Replay Mistake Finder, 12 Honor Titles & Tactile/HC Controls verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
