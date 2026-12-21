@@ -348,6 +348,20 @@ def run_tests():
                     lvls = json.loads(txt)["levels"]
                     assert c == 200 and lvls[0]["id"] == lid and lvls[0]["likes"] == 1
                     print("[PASS] 23. Community Workshop SQLite upvotes & hot/new sorting")
+
+                    # 24. v6.0 Global Player Search & Admin Health Endpoint
+                    c, _, txt = req("/api/sync", method="POST", body={"name": "SearchStar", "pin": "4321", "bestScore": 9999, "bestTile": 1024})
+                    assert c == 200
+                    c, _, txt = req("/api/players/search?q=search")
+                    d_ps = json.loads(txt)
+                    assert c == 200 and d_ps["ok"] is True and any(p["name"] == "SearchStar" for p in d_ps["players"])
+                    assert "pin" not in txt.lower()
+                    c, _, _ = req("/api/admin/health")
+                    assert c == 401
+                    c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    d_h = json.loads(txt)
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.0" and "accountsCount" in d_h
+                    print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

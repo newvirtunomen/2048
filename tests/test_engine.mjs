@@ -305,9 +305,12 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   ];
   const rDual = ai.findBestMoveDual(deadA, aliveB, true, false);
   assert.ok(rDual.bestDir >= 0 && rDual.bestDir <= 3, "Dual AI must keep playing alive board when one board is dead");
-  assert.ok(html.includes('/js/ai.js?v=59'), "index.html must cache-bust /js/ai.js");
+  assert.ok(/\/js\/ai\.js\?v=\d+/.test(html), "index.html must cache-bust /js/ai.js");
   assert.ok(html.includes('function getAiValueMatrix()'), "items frozen-tile AI matrix helper must exist");
-  console.log("[PASS] 20. v5.9 Fun-mode AI anti-stall, dual dead-board survival & cache-bust verified");
+  assert.ok(html.includes('id="playerSearchInput"'), "v6.0 global player search input must exist");
+  assert.ok(html.includes('id="dailyTrendBars"'), "v6.0 7-day daily challenge trend chart must exist");
+  assert.ok(html.includes('COMBO ×'), "v6.0 combo floating badge must exist");
+  console.log("[PASS] 20. v5.9/v6.0 Fun-mode AI anti-stall, cache-bust, player search, daily trend & combo verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

@@ -92,6 +92,7 @@
 
     <div id="statusBox" class="notice">请在上方输入服务端 <code>.env</code> 中的 <code>ADMIN_TOKEN</code> 后点击「查询真实数据」。</div>
     <div id="dashboardRoot" style="display:none;flex-direction:column;gap:14px;">
+      <div id="healthBar" class="notice" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">正在读取服务器实时健康状态...</div>
       <div class="kpi-grid" id="kpiGrid"></div>
 
       <div class="panel">
@@ -188,6 +189,7 @@
           const pt = a.platformTotals || {};
           statusBox.textContent = `已加载最近 ${a.windowDays} 天真实数据 · 服务端运行 ${pt.uptimeSec || 0} 秒 · 累计埋点事件 ${a.totalEvents} 条`;
           root.style.display = "flex";
+          loadHealthInfo();
           loadModerationInfo();
 
           document.getElementById("kpiGrid").innerHTML = [
@@ -240,6 +242,22 @@
         } catch (err) {
           statusBox.innerHTML = `<span class="err-msg">请求失败：${esc(err && err.message)}</span>`;
         }
+      }
+
+      async function loadHealthInfo() {
+        const tok = tokenEl.value.trim();
+        const bar = document.getElementById("healthBar");
+        if (!tok || !bar) return;
+        try {
+          const res = await fetch("/api/admin/health", { headers: { "X-Admin-Token": tok }, cache: "no-store" });
+          const d = await res.json();
+          if (!res.ok || !d.ok) return;
+          const upMin = Math.floor((d.uptimeSec || 0) / 60);
+          const upTxt = upMin >= 60 ? `${Math.floor(upMin / 60)}h ${upMin % 60}m` : `${upMin}m`;
+          const lb = d.leaderboardCounts || {};
+          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v6.0")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB</span>` +
+            `<span>账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords}</span>`;
+        } catch {}
       }
 
       async function loadModerationInfo() {

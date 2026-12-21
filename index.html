@@ -3598,7 +3598,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.9</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.0</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3839,6 +3839,11 @@
       <div>
         <div class="stats-section-title">高阶方块达成局数</div>
         <div class="bar-list" id="milestoneBars"></div>
+      </div>
+
+      <div>
+        <div class="stats-section-title">近 7 天每日挑战成绩趋势</div>
+        <div class="bar-list" id="dailyTrendBars"></div>
       </div>
 
       <div class="modal-actions">
@@ -4305,6 +4310,11 @@
         <input class="lb-input" id="friendAddInput" type="text" maxlength="16" placeholder="输入好友昵称添加..." />
         <button class="btn" id="friendAddBtn" type="button" style="flex-shrink:0;">添加好友</button>
       </div>
+      <div class="lb-submit-bar" style="margin-top:4px;">
+        <input class="lb-input" id="playerSearchInput" type="text" maxlength="16" placeholder="全服搜玩家（留空看活跃榜单玩家）..." />
+        <button class="btn-sec" id="playerSearchBtn" type="button" style="flex-shrink:0;">全服搜索</button>
+      </div>
+      <div id="playerSearchResults" style="display:none;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:6px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);"></div>
       <div class="share-tip" id="friendsTip" style="text-align:left;min-height:14px;"></div>
 
       <div class="save-slot-list" id="friendsListWrap" style="max-height:44vh;overflow-y:auto;"></div>
@@ -4718,12 +4728,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=59"></script>
-  <script src="/js/ai.js?v=59"></script>
-  <script src="/js/sound.js?v=59"></script>
-  <script src="/js/i18n.js?v=59"></script>
-  <script src="/js/avatar.js?v=59"></script>
-  <script src="/js/quests.js?v=59"></script>
+  <script src="/js/core.js?v=60"></script>
+  <script src="/js/ai.js?v=60"></script>
+  <script src="/js/sound.js?v=60"></script>
+  <script src="/js/i18n.js?v=60"></script>
+  <script src="/js/avatar.js?v=60"></script>
+  <script src="/js/quests.js?v=60"></script>
   <script>
     (() => {
       "use strict";
@@ -4775,11 +4785,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v5.9",
+        version: "v6.0",
         date: "2026-12-21",
         items: [
-          "<strong>彻底修复全趣味模式 AI 彩蛋卡死问题</strong>：新增全模式防卡死兜底调度、道具模式冻结块障碍感知、肉鸽模式 AI 自动选遗物不弹窗阻塞、双棋盘单盘锁死自动切换单盘续跑，以及三维 3×3×3 / 人机对战状态同步。",
-          "<strong>强制脚本缓存刷新（<code>?v=59</code> + SW v59）</strong>：确保手机与电脑公网访问立即加载最新 AI 引擎，不再命中旧版缓存。"
+          "<strong>全服玩家搜索 & 实时在线状态</strong>：在「我的好友」中新增全服搜索，一键查找任意玩家、查看实时观战在线状态、直达玩家名片或加为好友。",
+          "<strong>专属名片分享链接（<code>?player=昵称</code>）</strong>：在公开玩家名片中支持一键复制专属链接，好友点开即可直接查看你的最高分、称号与生涯纪录。",
+          "<strong>数据统计与爽感升级</strong>：新增「近 7 天每日挑战成绩趋势」真实柱状图、多块同消 <code>COMBO ×N!</code> 浮动连击反馈，以及管理后台服务器健康监控面板。"
         ]
       };
 
@@ -5792,20 +5803,24 @@
         return false;
       }
 
-      function showScoreFloat(gained) {
+      function showScoreFloat(gained, comboMerges = 0) {
         if (gained <= 0 || (state.aiRunning && state.aiSpeedMs < 50)) return;
         const tag = document.createElement("div");
         tag.className = "score-add";
-        tag.textContent = `+${gained}`;
+        tag.textContent = comboMerges >= 2 ? `+${gained} · COMBO ×${comboMerges}!` : `+${gained}`;
+        if (comboMerges >= 2) {
+          tag.style.color = "#f59e0b";
+          tag.style.fontWeight = "900";
+        }
         elScoreBox.appendChild(tag);
-        setTimeout(() => { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 540);
+        setTimeout(() => { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 640);
       }
 
-      function updateScoresUI(gained = 0) {
+      function updateScoresUI(gained = 0, comboMerges = 0) {
         elScoreVal.textContent = state.score.toLocaleString();
         elBestVal.textContent = state.bestScore.toLocaleString();
         elBestTileVal.textContent = state.bestTile.toLocaleString();
-        showScoreFloat(gained);
+        showScoreFloat(gained, comboMerges);
       }
 
       function hideHint() {
@@ -6246,7 +6261,7 @@
         else sound.playSlide();
 
         renderBoard(ghostTiles);
-        updateScoresUI(gained);
+        updateScoresUI(gained, comboMerges);
         checkAndTriggerMilestoneFx(maxMerged, maxMergedPos);
 
         if (!hasAnyMoves()) {
@@ -6858,6 +6873,33 @@
           row.className = "bar-row";
           row.innerHTML = `<span>${k}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${cnt} 局</span>`;
           mileWrap.appendChild(row);
+        }
+
+        // Last 7 days Daily Challenge real score trend
+        const trendWrap = document.getElementById("dailyTrendBars");
+        if (trendWrap) {
+          trendWrap.innerHTML = "";
+          const dh = analytics.dailyHistory || {};
+          const days = [];
+          const now = new Date();
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+            const rec = dh[key];
+            days.push({ label: key.slice(5), score: rec ? Number(rec.score || 0) : 0 });
+          }
+          const maxD = Math.max(1, ...days.map(x => x.score));
+          if (days.every(x => x.score === 0)) {
+            trendWrap.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:6px 0;">暂无近 7 天每日挑战记录，完成今日挑战后将自动绘制真实趋势</div>';
+          } else {
+            for (const item of days) {
+              const pct = item.score > 0 ? Math.max(6, Math.round((item.score / maxD) * 100)) : 0;
+              const row = document.createElement("div");
+              row.className = "bar-row";
+              row.innerHTML = `<span>${item.label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${item.score > 0 ? item.score.toLocaleString() : "-"}</span>`;
+              trendWrap.appendChild(row);
+            }
+          }
         }
       }
 
@@ -8122,9 +8164,11 @@
               <div class="home-stat-pill"><span>常规对局 / 打卡</span><strong>${Number(p.games || 0)} 局 · ${Number(p.dailyDays || 0)} 天</strong></div>
               <div class="home-stat-pill"><span>极速死局纪录</span><strong>${p.bestSpeedMoves ? p.bestSpeedMoves + " 步" : "暂无"}</strong></div>
             </div>
-            ${isMe ? '<div class="share-tip" style="margin:0;">这是你自己的公开名片</div>' : `<div style="display:flex;gap:8px;">
-              <button class="btn" id="profileCardAddFriendBtn" type="button" style="flex:1;">${isFriend ? "已是好友（点击移除）" : "+ 加为好友"}</button>
-            </div><div class="share-tip" id="profileCardTip" style="margin:0;min-height:12px;"></div>`}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${isMe ? "" : `<button class="btn" id="profileCardAddFriendBtn" type="button" style="flex:1;">${isFriend ? "已是好友（点击移除）" : "+ 加为好友"}</button>`}
+              <button class="btn-sec" id="profileCardCopyLinkBtn" type="button" style="flex:1;">复制名片链接</button>
+            </div>
+            <div class="share-tip" id="profileCardTip" style="margin:0;min-height:12px;">${isMe ? "这是你自己的公开名片，可复制链接分享给好友" : ""}</div>
           `;
           const afBtn = document.getElementById("profileCardAddFriendBtn");
           if (afBtn) {
@@ -8132,6 +8176,20 @@
               const tip = document.getElementById("profileCardTip");
               await toggleFriendByName(p.name, isFriend ? "remove" : "add", tip);
               openPlayerProfileCard(p.name);
+            });
+          }
+          const cpBtn = document.getElementById("profileCardCopyLinkBtn");
+          if (cpBtn) {
+            cpBtn.addEventListener("click", async () => {
+              const tip = document.getElementById("profileCardTip");
+              const url = `${location.origin}${location.pathname}?player=${encodeURIComponent(p.name)}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                if (tip) tip.textContent = "已复制玩家名片链接！点开链接可直接查看该玩家生涯档案。";
+              } catch {
+                if (tip) tip.textContent = `名片链接：${url}`;
+              }
+              trackEvent("share_action", "profile_card", p.name, 1);
             });
           }
         } catch {
@@ -9504,6 +9562,58 @@
       elFriendAddInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") { e.preventDefault(); elFriendAddBtn.click(); }
       });
+
+      const elPlayerSearchInput = document.getElementById("playerSearchInput");
+      const elPlayerSearchBtn = document.getElementById("playerSearchBtn");
+      const elPlayerSearchResults = document.getElementById("playerSearchResults");
+      async function runGlobalPlayerSearch() {
+        if (!elPlayerSearchResults) return;
+        const q = (elPlayerSearchInput ? elPlayerSearchInput.value : "").trim();
+        elPlayerSearchResults.style.display = "flex";
+        elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">正在全服检索玩家...</div>';
+        try {
+          const res = await apiFetch(`/api/players/search?q=${encodeURIComponent(q)}`, { cache: "no-store" }, { retries: 1 });
+          const data = await res.json();
+          if (!res.ok || !data || !data.ok) {
+            elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">搜索失败，请稍后重试</div>';
+            return;
+          }
+          const list = data.players || [];
+          if (!list.length) {
+            elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">未找到匹配的注册或榜单玩家</div>';
+            return;
+          }
+          const fSet = getFriendSetLower();
+          elPlayerSearchResults.innerHTML = list.map(p => {
+            const av = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(p.avatar || "tile2048", 24) : "";
+            const isF = fSet.has(String(p.name).toLowerCase());
+            const onlineDot = p.online ? '<span style="color:#10b981;font-weight:700;font-size:11px;">● 在线</span>' : "";
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:8px;background:var(--card-bg);">
+              <button type="button" class="player-name-btn" data-search-profile="${escapeHtml(p.name)}" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;min-width:0;">
+                ${av}<span>${escapeHtml(p.name)}</span>${onlineDot}
+                <span style="font-size:11px;color:var(--text-muted);font-weight:500;">最高 ${Number(p.bestScore || 0).toLocaleString()}</span>
+              </button>
+              <button type="button" class="btn-sec" data-search-add="${escapeHtml(p.name)}" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" ${isF ? "disabled" : ""}>${isF ? "已加" : "+ 好友"}</button>
+            </div>`;
+          }).join("");
+          elPlayerSearchResults.querySelectorAll("[data-search-profile]").forEach(b => {
+            b.addEventListener("click", () => openPlayerProfileCard(b.getAttribute("data-search-profile")));
+          });
+          elPlayerSearchResults.querySelectorAll("[data-search-add]").forEach(b => {
+            b.addEventListener("click", async () => {
+              const nm = b.getAttribute("data-search-add");
+              const updated = await toggleFriendByName(nm, "add", elFriendsTip);
+              renderFriendsList(updated);
+              b.textContent = "已加";
+              b.disabled = true;
+            });
+          });
+        } catch {
+          elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">网络异常，暂无法搜索</div>';
+        }
+      }
+      if (elPlayerSearchBtn) elPlayerSearchBtn.addEventListener("click", runGlobalPlayerSearch);
+      if (elPlayerSearchInput) elPlayerSearchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runGlobalPlayerSearch(); } });
       document.getElementById("friendsOpenLbBtn").addEventListener("click", () => {
         elFriendsModal.classList.remove("open");
         openLeaderboardModal("normal", true);
@@ -12263,10 +12373,15 @@
         }
       }
       try {
-        const initPvpCode = new URLSearchParams(location.search).get("pvp");
+        const initParams = new URLSearchParams(location.search);
+        const initPvpCode = initParams.get("pvp");
+        const initPlayerName = initParams.get("player");
         if (initPvpCode && initPvpCode.trim().length >= 4) {
           history.replaceState(null, "", location.pathname);
           pvpJoinByCode(initPvpCode.trim());
+        } else if (initPlayerName && initPlayerName.trim().length >= 1) {
+          history.replaceState(null, "", location.pathname);
+          setTimeout(() => openPlayerProfileCard(initPlayerName.trim()), 260);
         }
       } catch {}
       refreshHomeOverview();
