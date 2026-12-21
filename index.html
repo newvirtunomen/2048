@@ -3892,7 +3892,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.2</button>
           </div>
         </div>
       </details>
@@ -4368,13 +4368,15 @@
         <input class="lb-input" id="lbNameInput" type="text" maxlength="16" placeholder="输入你的昵称（最多16字）" />
         <button class="btn" id="lbSubmitBtn" type="button" style="flex-shrink:0;">提交当前成绩</button>
       </div>
-      <div class="lb-filter-row">
-        <div class="share-tip" id="lbStatusTip" style="text-align:left;margin:0;"></div>
+      <div class="lb-filter-row" style="flex-wrap:wrap;gap:6px;">
+        <div class="share-tip" id="lbStatusTip" style="text-align:left;margin:0;flex:1;min-width:120px;"></div>
+        <input class="lb-input" id="lbSearchInput" type="text" maxlength="16" placeholder="筛昵称..." style="width:104px;padding:4px 8px;font-size:11.5px;" />
         <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;">
           <input type="checkbox" id="lbFriendsOnlyToggle" autocomplete="off" />
           <span>仅看好友</span>
         </label>
       </div>
+      <div id="lbMyRankLine" style="display:none;font-size:11.5px;font-weight:700;color:var(--btn-bg);padding:2px 0;"></div>
 
       <div class="lb-table-wrap">
         <table class="lb-table">
@@ -4560,11 +4562,13 @@
   <div class="modal-backdrop" id="shortcutsModal">
     <div class="modal-dialog" style="width:min(380px,92vw);">
       <div class="modal-head">
-        <span>键盘快捷键指南</span>
+        <span>快捷键与当前玩法规则</span>
         <button class="modal-close" data-close="shortcutsModal">×</button>
       </div>
+      <div id="shortcutsModeRuleBox" style="padding:8px 10px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);font-size:12px;line-height:1.5;color:var(--text-main);"></div>
       <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;align-items:center;">
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">↑ ↓ ← → / WASD</kbd><span>移动并合并方块</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">F</kbd><span>一键切换极简专注模式（Zen Mode）</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Z</kbd><span>撤销上一步（允许辅助时）</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">H</kbd><span>查看智能走法提示（允许辅助时）</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span>快速重开当前对局</span>
@@ -5144,12 +5148,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=71"></script>
-  <script src="/js/ai.js?v=71"></script>
-  <script src="/js/sound.js?v=71"></script>
-  <script src="/js/i18n.js?v=71"></script>
-  <script src="/js/avatar.js?v=71"></script>
-  <script src="/js/quests.js?v=71"></script>
+  <script src="/js/core.js?v=72"></script>
+  <script src="/js/ai.js?v=72"></script>
+  <script src="/js/sound.js?v=72"></script>
+  <script src="/js/i18n.js?v=72"></script>
+  <script src="/js/avatar.js?v=72"></script>
+  <script src="/js/quests.js?v=72"></script>
   <script>
     (() => {
       "use strict";
@@ -5201,11 +5205,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.1",
+        version: "v7.2",
         date: "2026-12-21",
         items: [
-          "<strong>主页极简合并大改版</strong>：将原先 10 块竖向堆叠的模式卡片精简为「经典 + 创意工坊 + 1 行横向快捷胶囊 + 2×2 竞技四宫格」，并将大师/障碍/自定义收进「更多棋盘模式」折叠抽屉，页面高度压缩 45%+，一屏清爽尽览！",
-          "<strong>皮肤与杂项入口合并</strong>：将 12 套主题色点、音效/震动/快捷键/回放库统一收纳进「界面皮肤与设置」折叠栏，底部链接从 8 个精简为 3 个核心入口，界面零杂乱。"
+          "<strong>排行榜即时筛选与「我的排名」高亮</strong>：排行榜新增昵称即时过滤框，并在顶部自动提示你当前榜单的全服名次。",
+          "<strong>当前玩法规则速查卡（按 <code>?</code>）</strong>：快捷键指南弹窗升级为「快捷键与当前玩法规则」，自动展示当前所在模式（含全部 12 大创意工坊玩法）的专属机制与技巧。",
+          "<strong>键盘长按防连发抖动保护（65ms 节流）</strong>：长按方向键时更稳更顺滑，避免意外连滑毁局。"
         ]
       };
 
@@ -8078,14 +8083,31 @@
         const myNameLower = ((creds && creds.name) || localStorage.getItem(STORAGE_LB_NAME) || "").trim().toLowerCase();
         const friendSet = getFriendSetLower();
         const friendsOnly = elLbFriendsOnlyToggle && elLbFriendsOnlyToggle.checked;
+        const elLbSearchInput = document.getElementById("lbSearchInput");
+        const searchQ = (elLbSearchInput ? elLbSearchInput.value : "").trim().toLowerCase();
 
         const indexed = lastFetchedLbEntries.map((e, i) => ({ entry: e, globalRank: i + 1 }));
-        const filtered = friendsOnly
+        const myHit = indexed.find(({ entry }) => myIds.has(entry.id) || (myNameLower && String(entry.name || "").trim().toLowerCase() === myNameLower));
+        const elMyRankLine = document.getElementById("lbMyRankLine");
+        if (elMyRankLine) {
+          if (myHit) {
+            elMyRankLine.style.display = "block";
+            elMyRankLine.textContent = isSpeed
+              ? `我的当前排名：第 #${myHit.globalRank} 名（${myHit.entry.moves} 步 · ${Number(myHit.entry.score || 0).toLocaleString()} 分）`
+              : `我的当前排名：第 #${myHit.globalRank} 名（${Number(myHit.entry.score || 0).toLocaleString()} 分 · 最大 ${myHit.entry.maxTile || 2}）`;
+          } else {
+            elMyRankLine.style.display = "none";
+          }
+        }
+        let filtered = friendsOnly
           ? indexed.filter(({ entry }) => {
               const nl = String(entry.name || "").trim().toLowerCase();
               return friendSet.has(nl) || (myNameLower && nl === myNameLower) || myIds.has(entry.id);
             })
           : indexed;
+        if (searchQ) {
+          filtered = filtered.filter(({ entry }) => String(entry.name || "").toLowerCase().includes(searchQ));
+        }
 
         if (filtered.length === 0) {
           elLbTableBody.innerHTML = friendsOnly
@@ -8156,6 +8178,12 @@
       elLbFriendsOnlyToggle.addEventListener("change", () => {
         renderLeaderboardTable(lastFetchedLbEntries, lastFetchedLbMode, activeLbBoard);
       });
+      const elLbSearchInputBind = document.getElementById("lbSearchInput");
+      if (elLbSearchInputBind) {
+        elLbSearchInputBind.addEventListener("input", () => {
+          renderLeaderboardTable(lastFetchedLbEntries, lastFetchedLbMode, activeLbBoard);
+        });
+      }
 
       let selectedDailyLbDay = window.Game2048Core ? window.Game2048Core.getTodayKey() : "";
 
@@ -8969,6 +8997,7 @@
       const elHomeShortcutsBtn = document.getElementById("homeShortcutsBtn");
       if (elHomeShortcutsBtn) {
         elHomeShortcutsBtn.addEventListener("click", () => {
+          refreshShortcutsModeRule();
           document.getElementById("shortcutsModal").classList.add("open");
         });
       }
@@ -9056,6 +9085,33 @@
       elMuteBtn.addEventListener("click", toggleMuteAll);
       elHomeMuteBtn.addEventListener("click", toggleMuteAll);
 
+      const MODE_RULE_TIPS = {
+        normal: "经典 4×4：合并相同数字冲击高分；开局关闭辅助纯手打可自动计入今日榜与每周赛季榜。",
+        daily: "每日挑战：全球同随机种子，纯手打、禁辅助，冲击当日专属榜单与连胜打卡。",
+        blitz: "限时冲刺：倒计时内拼手速狂飙高分，60 秒纯手打可冲击独立「限时榜」。",
+        speeddeath: "极速死局：用最少步数把 4×4 棋盘填满至无路可走（至少 14 步）即可冲死局榜。",
+        roguelike: "肉鸽模式：每突破分数节点 3 选 1 强力遗物（共 15 款，含免死凤凰盾、连击大师、至尊起手等）。",
+        items: "道具模式：灵活运用 8 大道具（消除/交换/冻结/翻倍/十字爆破/蛇形整理/清小块/全盘跃升），每 1000 分自动补给。",
+        fog: "迷雾盲棋：方块静置 2 步后隐入「?」迷雾，每 10 步充能透视雷达短暂显形全盘。",
+        fever: "狂热连击：连续合并蓄满能量条，触发 8 步金色狂热暴走（合并得分 ×2.5 倍）。",
+        mirror: "镜像反转：每 6 步颠倒方向键与滑动（↑↔↓、←↔→），考验逆向反应。",
+        icemelt: "冰霜裂变：每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可破冰并获 +150 奖励分。",
+        dual: "双棋盘联动：一次操作同时控制左右两个 4×4 棋盘，统筹双盘冲总分。",
+        gravity: "动态重力：每 5 步切换重力方向，方块自动向重力侧坠落并触发连锁合并。",
+        goal: "组合目标：逐关完成指定数字组合（如双 64、128+64）赢取通关奖励分。",
+        battle: "人机障碍对战：合成 64+ 向对手发射临时障碍，合成 256+ 发射永久障碍。",
+        pvp: "真人 1v1 联机：创建 4 位房号或快速匹配，合成 64+/256+ 向真实对手互发障碍！",
+        fibonacci: "斐波那契：按相邻斐波那契数列规则合并（1+1=2、1+2=3、2+3=5、3+5=8…）。",
+        cube3d: "三维 3×3×3：方向键控制层内移动，Q / E 或按钮沿 Z 轴跨 3 层立体合并。"
+      };
+      function refreshShortcutsModeRule() {
+        const box = document.getElementById("shortcutsModeRuleBox");
+        if (!box) return;
+        const tip = MODE_RULE_TIPS[state.gameMode] || "合并相同数字，合成不设上限；点击右上角模式标签可随时切换玩法。";
+        box.innerHTML = `<strong>当前玩法说明：</strong>${escapeHtml(tip)}`;
+      }
+      let lastKeyMoveAt = 0;
+
       window.addEventListener("keydown", (e) => {
         // Ignore game shortcuts while a modal is open or on Home screen (except Esc)
         const openModal = document.querySelector(".modal-backdrop.open");
@@ -9067,6 +9123,7 @@
         const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
         if (e.key === "?" && !isTyping && !openModal) {
           e.preventDefault();
+          refreshShortcutsModeRule();
           document.getElementById("shortcutsModal").classList.add("open");
           return;
         }
@@ -9110,6 +9167,8 @@
         }
         if (key in keyMap && !e.altKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
+          if (e.repeat && Date.now() - lastKeyMoveAt < 65) return;
+          lastKeyMoveAt = Date.now();
           sound.unlock();
           if (state.aiRunning) setHiddenAi(false);
           executeMove(mapManualDir(keyMap[key]));

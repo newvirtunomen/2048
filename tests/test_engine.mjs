@@ -388,7 +388,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   }
   assert.equal(st.stars, 15 + 20 + 25 + 30 + 40 + 50 + 100);
   assert.ok(html.includes('id="checkInBox"'), "v7.0 check-in box must exist");
-  console.log("[PASS] 23. v7.0 7-Day Consecutive Check-In Engine (streak, anti-dup & Day-7 +100 jackpot)");
+  assert.ok(html.includes('id="lbSearchInput"') && html.includes('id="shortcutsModeRuleBox"') && html.includes('lastKeyMoveAt'), "v7.2 lb search, dynamic mode rule card & key-repeat throttle must exist");
+  console.log("[PASS] 23. v7.0-v7.2 7-Day Check-In, LB Search/MyRank, Mode Rule Card & Key-Repeat Throttle verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
