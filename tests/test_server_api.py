@@ -360,8 +360,25 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.0" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v6.2" and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
+
+                    # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
+                    orig_wk = srv_mod.LB_WEEKLY_FILE
+                    srv_mod.LB_WEEKLY_FILE = os.path.join(tmpdir, "lb_weekly_test.json")
+                    try:
+                        c, _, _ = req("/leaderboard_weekly.json")
+                        assert c == 403
+                        srv_mod.API_RATE.clear()
+                        c, _, txt = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "WeekChamp", "score": 18888, "maxTile": 2048, "moves": 420, "manual": True})
+                        assert c == 200
+                        c, _, txt = req("/api/leaderboard?board=weekly")
+                        d_wk = json.loads(txt)
+                        assert c == 200 and d_wk["ok"] is True and d_wk["board"] == "weekly" and len(d_wk["entries"]) >= 1
+                        assert any(e["name"] == "WeekChamp" and e["score"] == 18888 for e in d_wk["entries"])
+                        print("[PASS] 25. Weekly Season Leaderboard (auto-sync, ISO week GET & 403 file block)")
+                    finally:
+                        srv_mod.LB_WEEKLY_FILE = orig_wk
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

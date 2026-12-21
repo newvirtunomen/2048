@@ -312,7 +312,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('COMBO ×'), "v6.0 combo floating badge must exist");
   assert.ok(html.includes('id: "phoenix_shield"') && html.includes('id: "combo_frenzy"'), "v6.1 new roguelike relics must exist");
   assert.ok(html.includes('function maybeAutoUseAiItem()') && html.includes('data-arm="bomb"') && html.includes('data-arm="upgrade_all"'), "v6.1 8-item HUD & AI auto-item engine must exist");
-  console.log("[PASS] 20. v5.9-v6.1 Fun-mode AI anti-stall, 15 relics, 8 items + AI auto-item & social features verified");
+  assert.ok(html.includes('id="lbTabWeekly"') && html.includes('id="copyDuelLinkBtn"') && html.includes('id="zenModeBtn"'), "v6.2 weekly leaderboard tab, duel seed button & zen mode must exist");
+  console.log("[PASS] 20. v5.9-v6.2 Fun-mode AI, 15 relics, 8 items + AI auto-item, weekly board, duel seed & zen mode verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

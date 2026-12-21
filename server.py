@@ -27,6 +27,7 @@ DB = GameDatabase(os.path.join(BASE_DIR, "game2048.db"))
 LB_FILE = os.path.join(BASE_DIR, "leaderboard.json")
 LB_SPEEDDEATH_FILE = os.path.join(BASE_DIR, "leaderboard_speeddeath.json")
 LB_DAILY_FILE = os.path.join(BASE_DIR, "leaderboard_daily.json")
+LB_WEEKLY_FILE = os.path.join(BASE_DIR, "leaderboard_weekly.json")
 LB_BLITZ_FILE = os.path.join(BASE_DIR, "leaderboard_blitz.json")
 PROFILE_FILE = os.path.join(BASE_DIR, "profiles.json")
 FEEDBACK_FILE = os.path.join(BASE_DIR, "feedback.json")
@@ -56,7 +57,7 @@ BLOCKED_HTTP_FILES = {
     "watchdog.pyw", "watchdog.py", "test_telegram.py",
     "start_server.bat", "stop_server.bat",
     ".env", ".env.example", "profiles.json", "feedback.json",
-    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "leaderboard_blitz.json", "friend_messages.json",
+    "leaderboard.json", "leaderboard_speeddeath.json", "leaderboard_daily.json", "leaderboard_weekly.json", "leaderboard_blitz.json", "friend_messages.json",
     "support_sessions.json", "game2048.db", "game2048.db-wal", "game2048.db-shm",
     "server.log", "server.log.1", "watchdog.log", "watchdog.lock", "watchdog.stop",
 }
@@ -656,6 +657,29 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "entries": entries,
                 })
                 return
+            if board == "weekly":
+                iso = datetime.datetime.now().isocalendar()
+                cur_week = f"{iso[0]}-W{iso[1]:02d}"
+                req_week = (qs.get("week", [""])[0] or "").strip()[:10]
+                week_key = req_week if re.fullmatch(r"\d{4}-W\d{2}", req_week) else cur_week
+                with LOCK:
+                    wk_map = load_json(LB_WEEKLY_FILE, {})
+                    if not isinstance(wk_map, dict):
+                        wk_map = {}
+                    entries = wk_map.get(week_key, [])
+                    if not isinstance(entries, list):
+                        entries = []
+                    avail = sorted(set(list(wk_map.keys()) + [cur_week]), reverse=True)[:12]
+                self.send_json(200, {
+                    "ok": True,
+                    "mode": "online",
+                    "board": "weekly",
+                    "weekKey": week_key,
+                    "currentWeek": cur_week,
+                    "availableWeeks": avail,
+                    "entries": entries,
+                })
+                return
             target_file = LB_SPEEDDEATH_FILE if board == "speeddeath" else (LB_BLITZ_FILE if board == "blitz" else LB_FILE)
             with LOCK:
                 entries = load_json(target_file, [])
@@ -869,6 +893,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         board = str(payload.get("board", "normal")).strip()
         is_speeddeath = board == "speeddeath"
         is_daily = board == "daily"
+        is_weekly = board == "weekly"
         is_blitz = board == "blitz"
         raw_name = str(payload.get("name", "")).strip() or "匿名玩家"
         ok_name, name, err_name = moderation.validate_nickname(raw_name)
@@ -943,12 +968,47 @@ class GameHandler(SimpleHTTPRequestHandler):
             d_rank = next((i + 1 for i, e in enumerate(kept) if str(e.get("name", "")).strip().lower() == nm_lower), None)
             return kept, d_rank, best_item
 
+        def _upsert_weekly_locked(week_key, item):
+            wk_map = load_json(LB_WEEKLY_FILE, {})
+            if not isinstance(wk_map, dict):
+                wk_map = {}
+            w_entries = wk_map.get(week_key, [])
+            if not isinstance(w_entries, list):
+                w_entries = []
+            nm_lower = str(item.get("name", "")).strip().lower()
+            kept = []
+            best_item = item
+            for old in w_entries:
+                if isinstance(old, dict) and str(old.get("name", "")).strip().lower() == nm_lower:
+                    if (int(old.get("score", 0)), int(old.get("maxTile", 0))) >= (int(item.get("score", 0)), int(item.get("maxTile", 0))):
+                        best_item = old
+                else:
+                    kept.append(old)
+            kept.append(best_item)
+            kept.sort(key=lambda e: (-int(e.get("score", 0)), -int(e.get("maxTile", 0))))
+            kept = kept[:MAX_ENTRIES]
+            wk_map[week_key] = kept
+            for old_k in sorted(wk_map.keys())[:-12]:
+                wk_map.pop(old_k, None)
+            save_json(LB_WEEKLY_FILE, wk_map)
+            w_rank = next((i + 1 for i, e in enumerate(kept) if str(e.get("name", "")).strip().lower() == nm_lower), None)
+            return kept, w_rank, best_item
+
         today_key = datetime.datetime.now().strftime("%Y-%m-%d")
+        iso_now = datetime.datetime.now().isocalendar()
+        week_key = f"{iso_now[0]}-W{iso_now[1]:02d}"
 
         if is_daily:
             with LOCK:
                 entries, rank, saved_entry = _upsert_daily_locked(today_key, entry)
+                _upsert_weekly_locked(week_key, dict(entry))
             self.send_json(200, {"ok": True, "mode": "online", "board": "daily", "dayKey": today_key, "rank": rank, "entry": saved_entry, "entries": entries})
+            return
+
+        if is_weekly:
+            with LOCK:
+                entries, rank, saved_entry = _upsert_weekly_locked(week_key, entry)
+            self.send_json(200, {"ok": True, "mode": "online", "board": "weekly", "weekKey": week_key, "rank": rank, "entry": saved_entry, "entries": entries})
             return
 
         target_file = LB_SPEEDDEATH_FILE if is_speeddeath else (LB_BLITZ_FILE if is_blitz else LB_FILE)
@@ -964,9 +1024,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             entries = entries[:MAX_ENTRIES]
             save_json(target_file, entries)
             rank = next((i + 1 for i, e in enumerate(entries) if e["id"] == entry["id"]), None)
-            # Also auto-sync today's classic/normal match into today's daily board!
+            # Also auto-sync today's classic/normal match into today's daily & weekly season boards!
             if not is_speeddeath and not is_blitz:
                 _upsert_daily_locked(today_key, dict(entry))
+                _upsert_weekly_locked(week_key, dict(entry))
 
         self.send_json(200, {"ok": True, "mode": "online", "board": board, "rank": rank, "entry": entry, "entries": entries})
 
@@ -2494,11 +2555,13 @@ class GameHandler(SimpleHTTPRequestHandler):
             lb_n = load_json(LB_FILE, [])
             lb_s = load_json(LB_SPEEDDEATH_FILE, [])
             lb_d = load_json(LB_DAILY_FILE, {})
+            lb_w = load_json(LB_WEEKLY_FILE, {})
             lb_b = load_json(LB_BLITZ_FILE, [])
             daily_cnt = sum(len(v) for v in lb_d.values() if isinstance(v, list)) if isinstance(lb_d, dict) else 0
+            weekly_cnt = sum(len(v) for v in lb_w.values() if isinstance(v, list)) if isinstance(lb_w, dict) else 0
         self.send_json(200, {
             "ok": True,
-            "version": "v6.0",
+            "version": "v6.2",
             "uptimeSec": int(max(0, now - STARTED_AT)),
             "dbSizeKb": db_size_kb,
             "accountsCount": acc_cnt,
@@ -2509,6 +2572,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "normal": len(lb_n) if isinstance(lb_n, list) else 0,
                 "speeddeath": len(lb_s) if isinstance(lb_s, list) else 0,
                 "daily": daily_cnt,
+                "weekly": weekly_cnt,
                 "blitz": len(lb_b) if isinstance(lb_b, list) else 0,
             },
         })

@@ -3382,6 +3382,20 @@
     }
     .avatar-opt:hover { transform: scale(1.08); }
     .avatar-opt.active { border-color: var(--btn-bg); background: rgba(0, 0, 0, 0.05); }
+    body.zen-mode .controls-bar,
+    body.zen-mode .footer-note,
+    body.zen-mode .ranked-badge,
+    body.zen-mode .fun-badge,
+    body.zen-mode .endgame-badge,
+    body.zen-mode #liveStatusPill,
+    body.zen-mode #gameSpectateBtn,
+    body.zen-mode #gameReplayBtn {
+      display: none !important;
+    }
+    body.zen-mode .app-shell {
+      max-width: 520px;
+      padding-top: 12px;
+    }
   </style>
 </head>
 <body>
@@ -3598,7 +3612,7 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.1</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v6.2</button>
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
@@ -3619,6 +3633,7 @@
           </button>
           <button class="back-home-btn" id="gameSpectateBtn" type="button" style="padding:4px 9px;">观战</button>
           <button class="back-home-btn" id="gameReplayBtn" type="button" style="padding:4px 9px;">回放</button>
+          <button class="back-home-btn" id="zenModeBtn" type="button" style="padding:4px 9px;" title="快捷键 F 切换极简专注模式">专注</button>
           <span class="game-mode-chip" id="gameModeChip">经典模式</span>
         </div>
       </div>
@@ -3768,6 +3783,7 @@
         <button class="btn" id="copyImgBtn">复制图片</button>
         <button class="btn-sec" id="downloadImgBtn">保存 PNG</button>
         <button class="btn-sec" id="copyBoardLinkBtn" type="button">复制棋局链接</button>
+        <button class="btn-sec" id="copyDuelLinkBtn" type="button">下战书(同种子)</button>
         <button class="btn-sec" id="nativeShareBtn" style="display:none;">系统分享</button>
       </div>
       <div class="share-tip" id="shareTip">复制棋局链接发给好友，点开链接即可直接从当前盘面继续游玩</div>
@@ -3983,8 +3999,9 @@
         <button class="modal-close" data-close="lbModal">×</button>
       </div>
 
-      <div class="lb-tabs" style="grid-template-columns:repeat(4,1fr);">
+      <div class="lb-tabs" style="grid-template-columns:repeat(5,1fr);">
         <button class="lb-tab active" id="lbTabNormal" type="button">常规榜</button>
+        <button class="lb-tab" id="lbTabWeekly" type="button">周榜</button>
         <button class="lb-tab" id="lbTabDaily" type="button">今日榜</button>
         <button class="lb-tab" id="lbTabBlitz" type="button">限时榜</button>
         <button class="lb-tab" id="lbTabSpeed" type="button">死局榜</button>
@@ -4728,12 +4745,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=61"></script>
-  <script src="/js/ai.js?v=61"></script>
-  <script src="/js/sound.js?v=61"></script>
-  <script src="/js/i18n.js?v=61"></script>
-  <script src="/js/avatar.js?v=61"></script>
-  <script src="/js/quests.js?v=61"></script>
+  <script src="/js/core.js?v=62"></script>
+  <script src="/js/ai.js?v=62"></script>
+  <script src="/js/sound.js?v=62"></script>
+  <script src="/js/i18n.js?v=62"></script>
+  <script src="/js/avatar.js?v=62"></script>
+  <script src="/js/quests.js?v=62"></script>
   <script>
     (() => {
       "use strict";
@@ -4785,12 +4802,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v6.1",
+        version: "v6.2",
         date: "2026-12-21",
         items: [
-          "<strong>肉鸽模式新增 7 款重磅遗物（共 15 款）</strong>：新增「至尊起手（最低出 8）」「镜像复制」「王者归位」「点石成金」「财神降临」「不死凤凰（免死护盾起死回生）」「连击大师（连击暴击 +50%）」！",
-          "<strong>道具模式扩容至 8 款道具</strong>：在消除/交换/冻结/翻倍基础上，新增「十字爆破」「蛇形整理（瞬发）」「清小块（瞬发）」「全盘跃升（瞬发）」。",
-          "<strong>道具模式隐藏 AI 彩蛋支持自动智能释放道具</strong>：AI 开启后可根据残局危急程度与盘面结构自动释放清小块、十字爆破、蛇形整理、交换归位、翻倍冲刺与全盘跃升！"
+          "<strong>新增「本周赛季榜（周榜）」</strong>：按自然周（ISO Week）自动结算，常规纯手打与每日挑战成绩自动同步计入本周赛季榜，每周一零点开启新赛季角逐！",
+          "<strong>好友同种子切磋战书（<code>?seed=duel-...</code>）</strong>：在分享弹窗新增「下战书（同种子）」按钮，生成完全相同出块序列的挑战链接，好友点开即可直接迎战，超越你的分数将触发破关大庆祝！",
+          "<strong>极简专注模式（Zen Mode · 快捷键 <code>F</code>）</strong>：对局顶部新增「专注」按钮，一键隐藏次要栏位沉浸式冲高分，按 <code>F</code> 或 <code>Esc</code> 随时恢复。"
         ]
       };
 
@@ -6210,6 +6227,12 @@
         }
 
         state.score += gained;
+        if (state.duelChallenger && state.duelTarget > 0 && !state.duelBeaten && state.score > state.duelTarget) {
+          state.duelBeaten = true;
+          sound.playCelebration(true);
+          launchGrandCelebration("破关!");
+          showMilestoneBanner(`⚔️ 破关成功！你以 ${state.score.toLocaleString()} 分超越了 ${state.duelChallenger} 的 ${state.duelTarget.toLocaleString()} 分！`, true);
+        }
         if (typeof pushDailyQuestProgress === "function") {
           pushDailyQuestProgress({ addMoves: 1, addMerges: comboMerges, maxTile: state.maxTile, score: state.score });
         }
@@ -7343,6 +7366,7 @@
       const elLbModal = document.getElementById("lbModal");
       const elLbModeTag = document.getElementById("lbModeTag");
       const elLbTabNormal = document.getElementById("lbTabNormal");
+      const elLbTabWeekly = document.getElementById("lbTabWeekly");
       const elLbTabDaily = document.getElementById("lbTabDaily");
       const elLbTabBlitz = document.getElementById("lbTabBlitz");
       const elLbTabSpeed = document.getElementById("lbTabSpeed");
@@ -7398,9 +7422,11 @@
 
       function updateLbTabsAndRules() {
         const isSpeed = activeLbBoard === "speeddeath";
+        const isWeekly = activeLbBoard === "weekly";
         const isDaily = activeLbBoard === "daily";
         const isBlitz = activeLbBoard === "blitz";
-        elLbTabNormal.classList.toggle("active", !isSpeed && !isDaily && !isBlitz);
+        elLbTabNormal.classList.toggle("active", !isSpeed && !isWeekly && !isDaily && !isBlitz);
+        if (elLbTabWeekly) elLbTabWeekly.classList.toggle("active", isWeekly);
         if (elLbTabDaily) elLbTabDaily.classList.toggle("active", isDaily);
         if (elLbTabBlitz) elLbTabBlitz.classList.toggle("active", isBlitz);
         elLbTabSpeed.classList.toggle("active", isSpeed);
@@ -7413,6 +7439,11 @@
             1. 需开启顶部<strong>「极速死局」</strong>模式，纯手动从开局玩至<strong>真正死局（无路可走）</strong>方可上榜。<br />
             2. 榜单按<strong>步数从少到多</strong>排名（同步数按分数从低到高），自动授予专属荣誉称号（4×4 棋盘极限至少 14 步）。<br />
             3. 点击任意玩家右侧「+ 好友」即可加为好友，勾选「仅看好友」可查看好友圈排名。`;
+        } else if (isWeekly) {
+          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
+          elLbRulesBox.innerHTML = `<strong>本周赛季榜规则：</strong><br />
+            1. 每周一零点自动开启新赛季，同周内每人自动保留最高分。<br />
+            2. 所有<strong>常规纯手打</strong>与<strong>每日挑战</strong>上榜成绩均会自动同步计入本周赛季榜！`;
         } else if (isDaily) {
           elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
           elLbRulesBox.innerHTML = `<strong>每日挑战榜规则：</strong><br />
@@ -7817,6 +7848,13 @@
         });
       }
 
+      if (elLbTabWeekly) {
+        elLbTabWeekly.addEventListener("click", () => {
+          activeLbBoard = "weekly";
+          updateLbTabsAndRules();
+          fetchLeaderboard("weekly");
+        });
+      }
       if (elLbTabBlitz) {
         elLbTabBlitz.addEventListener("click", () => {
           activeLbBoard = "blitz";
@@ -8460,9 +8498,9 @@
       window.addEventListener("keydown", (e) => {
         // Ignore game shortcuts while a modal is open or on Home screen (except Esc)
         const openModal = document.querySelector(".modal-backdrop.open");
-        if (e.key === "Escape" && openModal) {
-          openModal.classList.remove("open");
-          return;
+        if (e.key === "Escape") {
+          if (openModal) { openModal.classList.remove("open"); return; }
+          if (document.body.classList.contains("zen-mode")) { toggleZenMode(false); return; }
         }
         const tag = (e.target && e.target.tagName || "").toUpperCase();
         const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -8474,6 +8512,7 @@
         if (openModal || isTyping || !elGameView.classList.contains("active")) return;
 
         const key = e.key.toLowerCase();
+        if (key === "f" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleZenMode(); return; }
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
         if (key === "r" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sound.unlock(); resetGame(); return; }
         if (e.altKey && key === "a") {
@@ -10671,6 +10710,15 @@
         }
       }
 
+      function toggleZenMode(force) {
+        const on = typeof force === "boolean" ? force : !document.body.classList.contains("zen-mode");
+        document.body.classList.toggle("zen-mode", on);
+        const btn = document.getElementById("zenModeBtn");
+        if (btn) btn.textContent = on ? "退出专注" : "专注";
+      }
+      const elZenModeBtn = document.getElementById("zenModeBtn");
+      if (elZenModeBtn) elZenModeBtn.addEventListener("click", () => toggleZenMode());
+
       document.getElementById("copyBoardLinkBtn").addEventListener("click", async () => {
         const url = encodeCurrentBoardToUrl();
         unlockAchievement("shareBoard");
@@ -10681,6 +10729,23 @@
           elShareTip.textContent = `请复制链接发送给好友：${url}`;
         }
       });
+
+      const elCopyDuelLinkBtn = document.getElementById("copyDuelLinkBtn");
+      if (elCopyDuelLinkBtn) {
+        elCopyDuelLinkBtn.addEventListener("click", async () => {
+          const seed = state.duelSeed || ("duel-" + Math.random().toString(36).slice(2, 8));
+          const who = getCurrentPlayerDisplayName();
+          const tgt = Math.max(0, Number(state.score || 0));
+          const url = `${location.origin}${location.pathname}?seed=${encodeURIComponent(seed)}&challenger=${encodeURIComponent(who)}&target=${tgt}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            elShareTip.textContent = `已复制同种子战书链接！好友点开将与你面对完全相同的出块顺序（目标超越 ${tgt.toLocaleString()} 分）。`;
+          } catch {
+            elShareTip.textContent = `请复制战书链接：${url}`;
+          }
+          trackEvent("share_action", "duel_seed", seed, 1);
+        });
+      }
 
       /* =========================================================
        * 9.16 8 ARCADE MODES ENGINE
@@ -12651,9 +12716,33 @@
         const initParams = new URLSearchParams(location.search);
         const initPvpCode = initParams.get("pvp");
         const initPlayerName = initParams.get("player");
+        const initDuelSeed = initParams.get("seed");
         if (initPvpCode && initPvpCode.trim().length >= 4) {
           history.replaceState(null, "", location.pathname);
           pvpJoinByCode(initPvpCode.trim());
+        } else if (initDuelSeed && initDuelSeed.trim().length >= 3) {
+          const challenger = (initParams.get("challenger") || "好友").trim().slice(0, 16);
+          const targetScore = Math.max(0, Number(initParams.get("target") || 0));
+          history.replaceState(null, "", location.pathname);
+          state.gameMode = "normal";
+          state.assistEnabledForRun = false;
+          state.duelSeed = initDuelSeed.trim().slice(0, 24);
+          state.duelChallenger = challenger;
+          state.duelTarget = targetScore;
+          state.duelBeaten = false;
+          resetGame();
+          state.seededRng = window.Game2048Core ? window.Game2048Core.createSeededRng(state.duelSeed) : null;
+          elTileLayer.innerHTML = ""; tileDomMap.clear();
+          state.grid = Array.from({ length: 4 }, () => Array(4).fill(null));
+          spawnRandomTile(); spawnRandomTile();
+          renderBoard();
+          showView("game");
+          showMilestoneBanner(
+            targetScore > 0
+              ? `⚔️ 接受「${challenger}」的同种子战书！目标超越 ${targetScore.toLocaleString()} 分`
+              : `⚔️ 已进入「${challenger}」的同种子切磋局（种子 ${state.duelSeed}）`,
+            true
+          );
         } else if (initPlayerName && initPlayerName.trim().length >= 1) {
           history.replaceState(null, "", location.pathname);
           setTimeout(() => openPlayerProfileCard(initPlayerName.trim()), 260);
