@@ -9,6 +9,7 @@ const ai = require("../js/ai.js");
 const soundMod = require("../js/sound.js");
 const i18nMod = require("../js/i18n.js");
 const avatarMod = require("../js/avatar.js");
+const questsMod = require("../js/quests.js");
 
 const htmlPath = path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/index.html");
 const html = fs.readFileSync(htmlPath, "utf8");
@@ -201,6 +202,32 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('id="homeHapticBtn"') && html.includes("navigator.vibrate"), "Missing haptic feedback toggle");
   assert.ok(html.includes('id="shortcutsModal"') && html.includes('id="profileCardModal"'), "Missing shortcuts & profile card modals");
   console.log("[PASS] 14. Accessibility aria-live, haptic feedback & shortcuts/profile modals");
+}
+
+// 15. Production js/quests.js deterministic daily quests & reward claiming
+{
+  const q1 = questsMod.getDailyQuestsForDay("2026-12-21");
+  const q2 = questsMod.getDailyQuestsForDay("2026-12-21");
+  assert.equal(q1.length, 3);
+  assert.deepEqual(q1.map(q => q.id), q2.map(q => q.id), "Daily quests must be deterministic for same date");
+  let st = questsMod.createEmptyQuestState("2026-12-21");
+  const r = questsMod.recordQuestProgress(st, "2026-12-21", { addMoves: 500, addMerges: 100, maxTile: 2048, score: 15000, addDailyPlays: 1, addArcadePlays: 1 });
+  assert.equal(r.newlyCompleted.length, 3, "All 3 daily quests must complete when targets are reached");
+  assert.ok(r.state.stars > 0, "Star points must be awarded on completion");
+  // Repeat progress on same day must NOT double-award rewards
+  const r2 = questsMod.recordQuestProgress(r.state, "2026-12-21", { addMoves: 50 });
+  assert.equal(r2.newlyCompleted.length, 0);
+  assert.equal(r2.state.stars, r.state.stars);
+  console.log("[PASS] 15. Production js/quests.js deterministic daily quests & non-duplicate rewards");
+}
+
+// 16. Production js/quests.js title catalog & sw.js precache check
+{
+  assert.equal(questsMod.TITLE_CATALOG.length, 8);
+  assert.ok(html.includes('<script src="/js/quests.js"></script>'));
+  const swTxt = fs.readFileSync(path.resolve("C:/Users/sheny/.gemini/antigravity/scratch/2048-ai-spectator/sw.js"), "utf8");
+  assert.ok(swTxt.includes("/js/quests.js"), "sw.js must precache /js/quests.js");
+  console.log("[PASS] 16. Production js/quests.js 8 titles & sw.js precache");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

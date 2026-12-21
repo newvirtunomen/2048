@@ -277,14 +277,20 @@ def run_tests():
                     assert c == 200 and json.loads(txt)["avatar"] == "panda"
                     print("[PASS] 18. Avatar system (presets, XSS rejection, cloud save, sync preservation & /api/avatars)")
 
-                    # 19. Public Player Profile Card (zero private credential leakage)
+                    # 19. Public Player Profile Card & Equipable Title API (whitelist + zero secret leakage)
+                    c, _, txt = req("/js/quests.js")
+                    assert c == 200 and "Game2048Quests" in txt
+                    c, _, _ = req("/api/profile/title", method="POST", body={"name": "NewHero", "pin": "1234", "title": "invalid_hacked_title"})
+                    assert c == 400
+                    c, _, txt = req("/api/profile/title", method="POST", body={"name": "NewHero", "pin": "1234", "title": "algo_master"})
+                    assert c == 200 and json.loads(txt)["title"] == "algo_master"
                     c, _, txt = req("/api/profile/public?name=NewHero")
                     d_pub = json.loads(txt)
-                    assert c == 200 and d_pub["profile"]["name"] == "NewHero" and d_pub["profile"]["avatar"] == "panda"
+                    assert c == 200 and d_pub["profile"]["name"] == "NewHero" and d_pub["profile"]["avatar"] == "panda" and d_pub["profile"]["title"] == "algo_master"
                     assert "pinHash" not in txt and "salt" not in txt and "friends" not in txt
                     c, _, _ = req("/api/profile/public?name=NoSuchPlayer999")
                     assert c == 404
-                    print("[PASS] 19. Public player profile card API (stats, avatar & zero secret leakage)")
+                    print("[PASS] 19. Public player profile card & equipable title API (whitelist, sync & zero secret leakage)")
 
                     # 20. Account Deletion System (confirm check, PIN auth, full data wipe)
                     c, _, _ = req("/api/profile/delete", method="POST", body={"name": "NewHero", "pin": "1234", "confirm": "NO"})

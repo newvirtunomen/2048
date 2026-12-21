@@ -1,4 +1,4 @@
-# 2048 Platform (v5.5)
+# 2048 Platform (v5.6)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端架构的完整 2048 游戏平台。
 
@@ -15,6 +15,7 @@
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器
   - `js/i18n.js`：中 / 英双语词典
   - `js/avatar.js`：12 款零外链矢量头像 + 自定义图片裁剪压缩
+  - `js/quests.js`：每日确定性悬赏任务池 + 8 款可解锁/佩戴荣誉称号
 - **社交、安全与合规**：
   - 极简「昵称 + 4 位口令」跨设备同步、改名全服迁移、头像系统、公开玩家名片、账号永久注销、本地 JSON 全量备份/恢复
   - `moderation.py` 全 UGC 接口防绕过敏感词合规过滤（支持 `sensitive_words.txt` 热扩展）
@@ -34,7 +35,7 @@
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（35 / 35）
+## 自动化测试（37 / 37）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py

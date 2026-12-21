@@ -3585,7 +3585,8 @@
         </button>
       </div>
       <div class="home-footer-links">
-        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.5</button>
+        <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v5.6</button>
+        <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
         <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
         <button class="footer-link" id="homeAchBtn" type="button">成就</button>
@@ -4190,6 +4191,21 @@
     </div>
   </div>
 
+  <!-- 8.7 Daily Quests & Equipable Honor Titles Modal -->
+  <div class="modal-backdrop" id="questsModal">
+    <div class="modal-dialog" style="width:min(440px,94vw);max-height:88vh;overflow-y:auto;">
+      <div class="modal-head">
+        <span>每日任务与荣誉称号 <span class="lb-mode-tag" id="questStarBadge">⭐ 0</span></span>
+        <button class="modal-close" data-close="questsModal">×</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);" id="questDayHint">每日零点自动刷新 3 项悬赏任务，真实对局实时累计进度。</div>
+      <div id="questListBox" style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;"></div>
+      <div style="font-size:13px;font-weight:800;color:var(--text-dark);margin-bottom:6px;">荣誉称号图鉴（消耗星辉解锁 · 全服榜单与名片实时展示）</div>
+      <div id="titleCatalogGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+      <div class="share-tip" id="questTitleTip" style="text-align:left;min-height:14px;margin-top:6px;"></div>
+    </div>
+  </div>
+
   <!-- 9. Version Update Announcement Modal -->
   <div class="modal-backdrop" id="noticeModal">
     <div class="modal-dialog">
@@ -4693,6 +4709,7 @@
   <script src="/js/sound.js"></script>
   <script src="/js/i18n.js"></script>
   <script src="/js/avatar.js"></script>
+  <script src="/js/quests.js"></script>
   <script>
     (() => {
       "use strict";
@@ -4744,12 +4761,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v5.5",
+        version: "v5.6",
         date: "2026-12-21",
         items: [
-          "<strong>管理后台 <code>/admin</code> 合规与运维升级</strong>：支持在线热编辑自定义敏感词库（添加/删除无需重启即刻生效）、合规实时测试框、一键导出 JSON 分析报告及 1v1 PvP / 每日榜实时概览。",
-          "<strong>无障碍播报与移动端触觉震动反馈</strong>：新增 <code>aria-live</code> 读屏播报区域与移动端合并/里程碑轻震动反馈（主页底部可一键开关「震动：开/关」）。",
-          "<strong>全流程自动化同步</strong>：已打通本机服务、24 小时公网 VPS（<code>2048.terrier-adder.ts.net</code>）与 GitHub 仓库（<code>newvirtunomen/2048</code>）全量验证闭环。"
+          "<strong>每日悬赏任务系统（<code>js/quests.js</code>）</strong>：每天按日期确定性刷新 3 项真实对局任务（走棋、合并、高分、每日挑战、创意工坊），达成即自动发放星辉积分 ⭐。",
+          "<strong>8 款可解锁佩戴荣誉称号</strong>：支持用星辉积分兑换并自由切换佩戴「星海棋手」「算法宗师」「2048 永恒传说」等 8 款专属称号，云端同步并在主页、全服排行榜与公开玩家名片中实时展示！",
+          "<strong>全流程三端同步与 38 项自动化测试</strong>：本机、24 小时公网 VPS 与 GitHub 仓库已全部同步。"
         ]
       };
 
@@ -5828,7 +5845,10 @@
         const creds = loadSyncCreds();
         const elAcct = document.getElementById("homeAccountStatus");
         const myHonor = getPersonalHonorBadge(state.bestTile, state.bestScore);
-        const honorHtml = ` <span class="honor-badge ${myHonor.tier}">${myHonor.text}</span>`;
+        const eqTitle = (typeof getEquippedTitleMeta === "function") ? getEquippedTitleMeta() : null;
+        const honorHtml = eqTitle
+          ? ` <span class="honor-badge ${eqTitle.tier}">✦ ${escapeHtml(eqTitle.name)}</span>`
+          : ` <span class="honor-badge ${myHonor.tier}">${myHonor.text}</span>`;
         const avHtml = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(getMyAvatar(), 24) + " " : "";
         const swBtn = document.getElementById("homeSwitchAccountBtn");
         if (creds) {
@@ -6148,6 +6168,9 @@
         }
 
         state.score += gained;
+        if (typeof pushDailyQuestProgress === "function") {
+          pushDailyQuestProgress({ addMoves: 1, addMerges: comboMerges, maxTile: state.maxTile, score: state.score });
+        }
         if (isStandardRecordMode() && state.score > state.bestScore) {
           state.bestScore = state.score;
           localStorage.setItem(STORAGE_BEST, String(state.bestScore));
@@ -7357,11 +7380,15 @@
             ? '<span style="font-size:11px;color:var(--text-muted);">我自己</span>'
             : `<button class="lb-friend-btn${isFriend ? " added" : ""}" data-lb-friend="${escapeHtml(ename)}" type="button">${isFriend ? "已加" : "+ 好友"}</button>`;
 
+          const customTitleMeta = (e.title && window.Game2048Quests && window.Game2048Quests.TITLE_MAP[e.title]) || null;
+          const badgeHtml = customTitleMeta
+            ? `<span class="honor-badge ${customTitleMeta.tier}">✦ ${escapeHtml(customTitleMeta.name)}</span>`
+            : `<span class="honor-badge ${honor.tier}">${honor.text}</span>`;
           const nameCell = `<div class="lb-name-cell" data-profile-name="${escapeHtml(ename)}" style="display:flex;align-items:center;gap:6px;cursor:pointer;" title="点击查看玩家名片">
             ${avBadge}
             <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
               <span style="text-decoration:underline dotted rgba(0,0,0,0.22);text-underline-offset:2px;">${escapeHtml(ename)}</span>
-              <span class="honor-badge ${honor.tier}">${honor.text}</span>
+              ${badgeHtml}
             </div>
           </div>`;
 
@@ -7538,6 +7565,7 @@
           board,
           name,
           avatar: getMyAvatar(),
+          title: (typeof getEquippedTitleId === "function") ? getEquippedTitleId() : "",
           score: state.score,
           maxTile: state.maxTile,
           moves: state.moves,
@@ -7650,6 +7678,7 @@
         state.assistEnabledForRun = false;
         resetGame();
         showView("game");
+        if (typeof pushDailyQuestProgress === "function") pushDailyQuestProgress({ addDailyPlays: 1 });
         trackEvent("challenge_start", "daily", todayKey, 1);
       });
 
@@ -7874,6 +7903,10 @@
           }
           const p = data.profile;
           const honor = getPersonalHonorBadge(p.bestTile, p.bestScore);
+          const customTitle = (p.title && window.Game2048Quests && window.Game2048Quests.TITLE_MAP[p.title]) || null;
+          const honorBadgeHtml = customTitle
+            ? `<span class="honor-badge ${customTitle.tier}">✦ ${escapeHtml(customTitle.name)}</span>`
+            : `<span class="honor-badge ${honor.tier}">${honor.text}</span>`;
           const av = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(p.avatar || "tile2048", 52) : "";
           const friendSet = getFriendSetLower();
           const creds = loadSyncCreds();
@@ -7884,7 +7917,7 @@
               ${av}
               <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
                 <div style="font-size:17px;font-weight:800;color:var(--text-dark);">${escapeHtml(p.name)}</div>
-                <div><span class="honor-badge ${honor.tier}">${honor.text}</span> ${p.hasAccount ? '<span class="lb-mode-tag">云端账号</span>' : '<span class="lb-mode-tag">榜单玩家</span>'}</div>
+                <div>${honorBadgeHtml} ${p.hasAccount ? '<span class="lb-mode-tag">云端账号</span>' : '<span class="lb-mode-tag">榜单玩家</span>'}</div>
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -7908,6 +7941,162 @@
         } catch {
           body.innerHTML = '<div class="lb-empty">网络异常，无法加载玩家名片。</div>';
         }
+      }
+
+      const STORAGE_QUESTS = "game2048_quests_v1";
+      let questState = null;
+
+      function getTodayQuestKey() {
+        return window.Game2048Core ? window.Game2048Core.getTodayKey() : new Date().toISOString().slice(0, 10);
+      }
+
+      function loadQuestState() {
+        const dk = getTodayQuestKey();
+        if (!window.Game2048Quests) return null;
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_QUESTS) || "null");
+          questState = window.Game2048Quests.ensureDayReset(raw, dk);
+        } catch {
+          questState = window.Game2048Quests.createEmptyQuestState(dk);
+        }
+        return questState;
+      }
+
+      function saveQuestState() {
+        if (!questState) return;
+        try { localStorage.setItem(STORAGE_QUESTS, JSON.stringify(questState)); } catch {}
+        const qBtn = document.getElementById("homeQuestsBtn");
+        if (qBtn) qBtn.textContent = `每日任务 ⭐${questState.stars || 0}`;
+      }
+
+      function getEquippedTitleId() {
+        if (!questState) loadQuestState();
+        return (questState && questState.equippedTitle) || "";
+      }
+
+      function getEquippedTitleMeta() {
+        const tid = getEquippedTitleId();
+        return (tid && window.Game2048Quests && window.Game2048Quests.TITLE_MAP[tid]) || null;
+      }
+
+      function pushDailyQuestProgress(patch) {
+        if (!window.Game2048Quests) return;
+        if (!questState) loadQuestState();
+        const res = window.Game2048Quests.recordQuestProgress(questState, getTodayQuestKey(), patch);
+        questState = res.state;
+        saveQuestState();
+        if (res.newlyCompleted && res.newlyCompleted.length) {
+          for (const q of res.newlyCompleted) {
+            showMilestoneBanner(`任务完成「${q.title}」+${q.reward} ⭐`, false);
+            sound.playCelebration(false);
+          }
+        }
+      }
+
+      async function syncEquippedTitleToServer(titleId, tipEl) {
+        const creds = loadSyncCreds();
+        if (!creds) {
+          if (tipEl) tipEl.textContent = "已本地佩戴称号（登录后可同步至全服排行榜与玩家名片）。";
+          return;
+        }
+        try {
+          const res = await apiFetch("/api/profile/title", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: creds.name, pin: creds.pin, title: titleId })
+          }, { retries: 1 });
+          const data = await res.json();
+          if (res.ok && data && data.ok) {
+            if (tipEl) tipEl.textContent = titleId ? "称号已同步至全服排行榜与名片！" : "已卸下自定义称号。";
+          }
+        } catch {}
+      }
+
+      function renderQuestsModal() {
+        if (!window.Game2048Quests) return;
+        const dk = getTodayQuestKey();
+        questState = window.Game2048Quests.ensureDayReset(questState || loadQuestState(), dk);
+        saveQuestState();
+        const starEl = document.getElementById("questStarBadge");
+        const hintEl = document.getElementById("questDayHint");
+        const listEl = document.getElementById("questListBox");
+        const gridEl = document.getElementById("titleCatalogGrid");
+        const tipEl = document.getElementById("questTitleTip");
+        if (starEl) starEl.textContent = `⭐ ${questState.stars}`;
+        if (hintEl) hintEl.textContent = `今日悬赏（${dk}）· 零点自动刷新，真实游玩自动累计进度与发放星辉。`;
+        if (listEl) {
+          const quests = window.Game2048Quests.getDailyQuestsForDay(dk);
+          listEl.innerHTML = quests.map(q => {
+            const cur = Math.min(q.target, Number(questState.progress[q.metric] || 0));
+            const pct = Math.min(100, Math.round((cur / Math.max(1, q.target)) * 100));
+            const done = Boolean(questState.claimed[q.id]);
+            return `<div class="save-slot-card" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:13px;">${escapeHtml(q.title)}</strong>
+                <span class="lb-mode-tag" style="${done ? "background:rgba(16,185,129,0.16);color:#065f46;" : ""}">${done ? "✓ 已领 +" + q.reward + "⭐" : "奖励 +" + q.reward + "⭐"}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(q.desc)}（${cur} / ${q.target}）</div>
+              <div style="height:6px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;">
+                <div style="height:100%;width:${pct}%;background:${done ? "#10b981" : "var(--btn-bg)"};border-radius:99px;"></div>
+              </div>
+            </div>`;
+          }).join("");
+        }
+        if (gridEl) {
+          gridEl.innerHTML = window.Game2048Quests.TITLE_CATALOG.map(t => {
+            const unlocked = questState.unlockedTitles.includes(t.id);
+            const equipped = questState.equippedTitle === t.id;
+            const btnLabel = equipped ? "卸下" : (unlocked ? "佩戴" : `解锁 (${t.cost}⭐)`);
+            const btnCls = equipped ? "btn-sec" : "btn";
+            return `<div class="save-slot-card" style="flex-direction:column;align-items:stretch;gap:6px;padding:9px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="honor-badge ${t.tier}">✦ ${escapeHtml(t.name)}</span>
+              </div>
+              <button class="${btnCls}" data-title-act="${t.id}" type="button" style="padding:5px 8px;font-size:11.5px;">${btnLabel}</button>
+            </div>`;
+          }).join("");
+          gridEl.querySelectorAll("[data-title-act]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const tid = btn.getAttribute("data-title-act");
+              const t = window.Game2048Quests.TITLE_MAP[tid];
+              if (!t) return;
+              if (questState.equippedTitle === tid) {
+                questState.equippedTitle = "";
+                saveQuestState();
+                refreshHomeOverview();
+                renderQuestsModal();
+                await syncEquippedTitleToServer("", tipEl);
+                return;
+              }
+              if (!questState.unlockedTitles.includes(tid)) {
+                if (questState.stars < t.cost) {
+                  if (tipEl) tipEl.textContent = `星辉不足：解锁「${t.name}」需要 ${t.cost} ⭐（当前 ${questState.stars} ⭐），快去完成每日任务吧！`;
+                  return;
+                }
+                questState.stars -= t.cost;
+                questState.unlockedTitles.push(tid);
+              }
+              questState.equippedTitle = tid;
+              saveQuestState();
+              refreshHomeOverview();
+              renderQuestsModal();
+              sound.playCelebration(false);
+              await syncEquippedTitleToServer(tid, tipEl);
+            });
+          });
+        }
+      }
+
+      loadQuestState();
+      saveQuestState();
+      const elHomeQuestsBtn = document.getElementById("homeQuestsBtn");
+      if (elHomeQuestsBtn) {
+        elHomeQuestsBtn.addEventListener("click", () => {
+          const tipEl = document.getElementById("questTitleTip");
+          if (tipEl) tipEl.textContent = "";
+          renderQuestsModal();
+          document.getElementById("questsModal").classList.add("open");
+        });
       }
 
       const elHomeShortcutsBtn = document.getElementById("homeShortcutsBtn");
@@ -10883,6 +11072,9 @@
           state.moves++;
           state.score += gained;
           state.maxTile = Math.max(state.maxTile, ...c3.cube.flat(2), 2);
+          if (typeof pushDailyQuestProgress === "function") {
+            pushDailyQuestProgress({ addMoves: 1, addMerges: maxMerged > 0 ? 1 : 0, maxTile: state.maxTile, score: state.score });
+          }
           if (maxMerged > 0) sound.playMerge(maxMerged); else sound.playSlide();
           updateScoresUI(gained);
           renderExtraStage();
@@ -11190,6 +11382,7 @@
           state.spawn4Prob = 0.1;
           state.obstacleCount = 0;
           state.puzzleGoal = 0;
+          if (typeof pushDailyQuestProgress === "function") pushDailyQuestProgress({ addArcadePlays: 1 });
           resetGame();
           showView("game");
         });

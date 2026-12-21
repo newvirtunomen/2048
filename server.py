@@ -759,6 +759,11 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "更换头像过于频繁，请稍后再试"})
                 return
             self.handle_profile_avatar_post()
+        elif path == "/api/profile/title":
+            if not self.check_rate_limit("title", 20):
+                self.send_json(429, {"ok": False, "error": "更换称号过于频繁，请稍后再试"})
+                return
+            self.handle_profile_title_post()
         elif path == "/api/profile/delete":
             if not self.check_rate_limit("delete_acct", 6):
                 self.send_json(429, {"ok": False, "error": "操作过于频繁，请稍后再试"})
@@ -855,6 +860,9 @@ class GameHandler(SimpleHTTPRequestHandler):
         ok_av, avatar_val, _ = moderation.validate_avatar(raw_avatar)
         if not ok_av:
             avatar_val = "tile2048"
+        ok_ti, title_val, _ = moderation.validate_title_id(str(payload.get("title", "")))
+        if not ok_ti:
+            title_val = ""
         try:
             score = int(payload.get("score", 0))
             max_tile = int(payload.get("maxTile", 2))
@@ -879,6 +887,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             "id": uuid.uuid4().hex[:10],
             "name": name,
             "avatar": avatar_val,
+            "title": title_val,
             "score": score,
             "maxTile": max_tile,
             "moves": moves,
@@ -1018,6 +1027,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "created": False,
                 "name": existing.get("name", name),
                 "avatar": existing.get("avatar", "tile2048"),
+                "title": existing.get("title", ""),
                 "data": merged,
             })
 
@@ -1051,6 +1061,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             total_moves = 0
             daily_days = 0
             avatar = "tile2048"
+            title_id = ""
             display_name = req_name
             has_account = False
 
@@ -1058,6 +1069,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 has_account = True
                 display_name = prof.get("name") or req_name
                 avatar = prof.get("avatar") or "tile2048"
+                title_id = prof.get("title") or ""
                 pdata = prof.get("data") or {}
                 best_score = max(best_score, int(pdata.get("bestScore", 0)))
                 best_tile = max(best_tile, int(pdata.get("bestTile", 2)))
@@ -1098,6 +1110,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             "profile": {
                 "name": display_name,
                 "avatar": avatar,
+                "title": title_id,
                 "bestScore": best_score,
                 "bestTile": best_tile,
                 "games": games,
@@ -1162,6 +1175,60 @@ class GameHandler(SimpleHTTPRequestHandler):
                 if d_changed:
                     save_json(LB_DAILY_FILE, daily_map)
         self.send_json(200, {"ok": True, "name": prof.get("name", name), "avatar": clean_av})
+
+    def handle_profile_title_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        ok_t, clean_t, err_t = moderation.validate_title_id(str(payload.get("title", "")))
+        if not ok_t:
+            self.send_json(400, {"ok": False, "error": err_t})
+            return
+        if not name or len(pin) != 4:
+            self.send_json(401, {"ok": False, "error": "请先登录后再同步佩戴称号"})
+            return
+
+        key = name.lower()
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            prof = profiles.get(key)
+            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
+                self.send_json(403, {"ok": False, "error": "账号口令校验失败"})
+                return
+            prof["title"] = clean_t
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
+                entries = load_json(lb_file, [])
+                if isinstance(entries, list):
+                    changed = False
+                    for e in entries:
+                        if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
+                            e["title"] = clean_t
+                            changed = True
+                    if changed:
+                        save_json(lb_file, entries)
+            daily_map = load_json(LB_DAILY_FILE, {})
+            if isinstance(daily_map, dict):
+                d_changed = False
+                for dk, d_entries in daily_map.items():
+                    if isinstance(d_entries, list):
+                        for e in d_entries:
+                            if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
+                                e["title"] = clean_t
+                                d_changed = True
+                if d_changed:
+                    save_json(LB_DAILY_FILE, daily_map)
+        self.send_json(200, {"ok": True, "name": prof.get("name", name), "title": clean_t})
 
     def handle_profile_rename_post(self):
         try:

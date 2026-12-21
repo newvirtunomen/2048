@@ -139,3 +139,16 @@ def validate_avatar(avatar: str):
     if len(val) <= 65536 and _DATA_IMG_RE.match(val):
         return True, val, ""
     return False, "", "头像格式不受支持或体积超过 64KB，请选择预设头像或上传常规图片。"
+
+
+ALLOWED_TITLE_IDS = {
+    "", "star_player", "tile_alchemist", "aurora_collector", "speed_demon",
+    "comeback_king", "algo_master", "night_owl", "legend_2048",
+}
+
+
+def validate_title_id(title_id: str):
+    val = str(title_id or "").strip()
+    if val in ALLOWED_TITLE_IDS:
+        return True, val, ""
+    return False, "", "称号 ID 无效，请从称号图鉴中选择已解锁称号。"

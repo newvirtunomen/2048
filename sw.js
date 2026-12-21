@@ -1,4 +1,4 @@
-const CACHE_NAME = "game2048-static-v51";
+const CACHE_NAME = "game2048-static-v56";
 const STATIC_ASSETS = [
   "/icon.svg",
   "/manifest.json",
@@ -6,7 +6,8 @@ const STATIC_ASSETS = [
   "/js/ai.js",
   "/js/sound.js",
   "/js/i18n.js",
-  "/js/avatar.js"
+  "/js/avatar.js",
+  "/js/quests.js"
 ];
 
 self.addEventListener("install", (event) => {
