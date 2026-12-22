@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.7</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=86"></script>
-  <script src="/js/ai.js?v=86"></script>
-  <script src="/js/sound.js?v=86"></script>
-  <script src="/js/i18n.js?v=86"></script>
-  <script src="/js/avatar.js?v=86"></script>
-  <script src="/js/quests.js?v=86"></script>
+  <script src="/js/core.js?v=87"></script>
+  <script src="/js/ai.js?v=87"></script>
+  <script src="/js/sound.js?v=87"></script>
+  <script src="/js/i18n.js?v=87"></script>
+  <script src="/js/avatar.js?v=87"></script>
+  <script src="/js/quests.js?v=87"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,12 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v8.6",
+        version: "v8.7",
         date: "2026-12-22",
         items: [
-          "<strong>高分局防误触「二次确认重开」保护</strong>：当对局已走 ≥ 25 步且合成 ≥ 128 方块时，误点「新游戏」或误按 <code>R</code> 键将先提示「再按确认重开（2.5秒）」，彻底防止高分局手滑毁档！",
-          "<strong>残局剩余空格实时预警</strong>：当剩余空格 ≤ 3 格时，进度条右侧自动高亮提示剩余格数（如 <code>余2格</code> / <code>2 left</code>）。",
-          "<strong>数据统计与同步弹窗全双语化</strong>：词典突破 <strong>330 组</strong> 100% 对等中英词条，统计面板与同步区全面支持 EN 切换。"
+          "<strong>修复 5 项核心稳定性与边界 Bug</strong>：修复切出镜像模式/濒死状态后边框特效残留、修复对战切出后后台定时器未停、修复迷雾模式下撤销后方块全部变问号（<code>fogRevealTurns</code> 丢失）并补全撤销后 HUD 同步。",
+          "<strong>修复存档槽位模式名错显并全面双语化</strong>：3 个手动存档槽位现准确显示全部 16 大创意玩法与大师/障碍等真实模式名称，并支持中英双语切换。"
         ]
       };
 
@@ -7403,6 +7402,14 @@
 
       function resetGame() {
         stopBlitzTimer();
+        if (typeof stopBattleLoop === "function") stopBattleLoop();
+        if (typeof restartArmed !== "undefined" && restartArmed) {
+          restartArmed = false;
+          clearTimeout(restartConfirmTimer);
+          elRestartBtn.textContent = i18nT("newGame");
+          elRestartBtn.style.background = "";
+        }
+        elBoardStage.classList.remove("mirror-active", "board-danger");
         finalizeRunAnalytics();
         setHiddenAi(false);
         hideHint();
@@ -7487,7 +7494,14 @@
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const v = prev.matrix[r][c];
-            if (v !== 0) state.grid[r][c] = { id: state.nextTileId++, value: v, r, c, isNew: false, justMerged: false };
+            if (v !== 0) {
+              state.grid[r][c] = {
+                id: state.nextTileId++,
+                value: v, r, c,
+                isNew: false, justMerged: false,
+                frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0
+              };
+            }
           }
         }
         state.score = prev.score;
@@ -7501,6 +7515,7 @@
         renderBoard();
         updateScoresUI(0);
         updateFunModeUI();
+        if (typeof renderModeHud === "function") renderModeHud();
         saveAutoSnapshot();
       }
 
@@ -9917,27 +9932,32 @@
 
       function renderSaveSlotsModal() {
         const slots = loadSaveSlots();
+        const isEn = currentLang === "en";
         elSaveSlotList.innerHTML = "";
         slots.forEach((slot, idx) => {
           const card = document.createElement("div");
           card.className = "save-slot-card";
-          const modeLabel = !slot ? "" : slot.isCustomEndgame ? "残局挑战" : slot.gameMode === "speeddeath" ? "极速死局" : "经典模式";
+          const mKey = slot ? (slot.isCustomEndgame ? "mode_endgame" : (`mode_${slot.gameMode || "normal"}`)) : "";
+          const modeLabel = !slot ? ""
+            : slot.gameMode === "normal" ? i18nT("m_classic")
+            : slot.gameMode === "speeddeath" ? i18nT("m_speed")
+            : (i18nT(mKey) !== mKey ? i18nT(mKey) : (slot.gameMode || i18nT("m_classic")));
           card.innerHTML = slot
             ? `<div class="save-slot-info">
-                 <div class="save-slot-title">存档位 ${idx + 1} · ${modeLabel}</div>
-                 <div class="save-slot-meta">得分 ${Number(slot.score || 0).toLocaleString()} · 最大块 ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)} 步 · ${escapeHtml(slot.savedAt || "")}</div>
+                 <div class="save-slot-title">${isEn ? `Slot ${idx + 1}` : `存档位 ${idx + 1}`} · ${escapeHtml(modeLabel)}</div>
+                 <div class="save-slot-meta">${isEn ? `Score ${Number(slot.score || 0).toLocaleString()} · Max ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)}m` : `得分 ${Number(slot.score || 0).toLocaleString()} · 最大块 ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)} 步`} · ${escapeHtml(slot.savedAt || "")}</div>
                </div>
                <div class="save-slot-btns">
-                 <button class="btn" data-slot-load="${idx}" type="button">读取</button>
-                 <button class="btn-sec" data-slot-save="${idx}" type="button">覆盖</button>
-                 <button class="btn-sec" data-slot-del="${idx}" type="button">删除</button>
+                 <button class="btn" data-slot-load="${idx}" type="button">${isEn ? "Load" : "读取"}</button>
+                 <button class="btn-sec" data-slot-save="${idx}" type="button">${isEn ? "Overwrite" : "覆盖"}</button>
+                 <button class="btn-sec" data-slot-del="${idx}" type="button">${isEn ? "Delete" : "删除"}</button>
                </div>`
             : `<div class="save-slot-info">
-                 <div class="save-slot-title">存档位 ${idx + 1} · 空槽位</div>
-                 <div class="save-slot-meta">可将当前棋盘进度保存到此槽位</div>
+                 <div class="save-slot-title">${isEn ? `Slot ${idx + 1} · Empty` : `存档位 ${idx + 1} · 空槽位`}</div>
+                 <div class="save-slot-meta">${isEn ? "Save your current board progress to this slot" : "可将当前棋盘进度保存到此槽位"}</div>
                </div>
                <div class="save-slot-btns">
-                 <button class="btn" data-slot-save="${idx}" type="button">存入当前</button>
+                 <button class="btn" data-slot-save="${idx}" type="button">${isEn ? "Save Here" : "存入当前"}</button>
                </div>`;
           elSaveSlotList.appendChild(card);
         });
