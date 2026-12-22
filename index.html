@@ -3962,7 +3962,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.8</button>
           </div>
         </div>
       </details>
@@ -4530,7 +4530,7 @@
   <div class="modal-backdrop" id="saveModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>存档管理（自动存档 + 3 个手动槽位）</span>
+        <span data-i18n="saveModalTitle">存档管理（自动存档 + 3 个手动槽位）</span>
         <button class="modal-close" data-close="saveModal">×</button>
       </div>
 
@@ -4545,7 +4545,7 @@
       <div class="share-tip" id="saveTip" style="text-align:left;min-height:14px;"></div>
 
       <div class="modal-actions">
-        <button class="btn" data-close="saveModal" type="button">关闭</button>
+        <button class="btn" data-close="saveModal" type="button" data-i18n="closeBtn">关闭</button>
       </div>
     </div>
   </div>
@@ -4554,15 +4554,15 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal-dialog" style="width:min(410px,94vw);max-height:90vh;overflow-y:auto;">
       <div class="modal-head">
-        <span>欢迎来到 2048</span>
+        <span data-i18n="authModalTitle">欢迎来到 2048</span>
         <button class="modal-close" data-close="authModal">×</button>
       </div>
-      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;" data-i18n="authIntro">
         使用<strong>「昵称 + 4 位数字」</strong>即可登录或自动创建账号，跨设备同步最高分与统计数据；也可以直接以游客身份开始游玩。
       </p>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <input class="lb-input" id="authNameInput" type="text" maxlength="16" placeholder="输入昵称（最多16字）" />
-        <input class="lb-input" id="authPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="输入 4 位数字口令（如 1234）" />
+        <input class="lb-input" id="authNameInput" type="text" maxlength="16" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
+        <input class="lb-input" id="authPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="输入 4 位数字口令（如 1234）" data-i18n-placeholder="authPinPh" />
         <button class="btn" id="authLoginBtn" type="button">口令登录 / 自动注册</button>
       </div>
       <div class="share-tip" id="authTip" style="text-align:left;min-height:14px;"></div>
@@ -4571,7 +4571,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span id="authAvatarPreview"></span>
-            <span style="font-size:12.5px;font-weight:700;color:var(--text-dark);">选择头像（12 款矢量 + 自定义）</span>
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authAvatarHead">选择头像（12 款矢量 + 自定义）</span>
           </div>
           <label class="btn-sec" style="padding:3px 9px;font-size:11.5px;cursor:pointer;">
             上传图片
@@ -4583,20 +4583,20 @@
       </div>
 
       <div class="profile-edit-box" id="profileRenameBox" style="display:none;">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);">修改昵称（全服同步迁移战绩与好友）</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authRenameHead">修改昵称（全服同步迁移战绩与好友）</div>
         <div style="display:flex;gap:6px;">
-          <input class="lb-input" id="renameNewNameInput" type="text" maxlength="16" placeholder="输入新昵称（最多16字）" style="flex:1;" />
+          <input class="lb-input" id="renameNewNameInput" type="text" maxlength="16" placeholder="输入新昵称（最多16字）" data-i18n-placeholder="renameNewPh" style="flex:1;" />
           <button class="btn" id="renameSubmitBtn" type="button" style="flex-shrink:0;padding:6px 12px;font-size:12px;">确认改名</button>
         </div>
         <div class="share-tip" id="renameTip" style="text-align:left;margin:0;min-height:12px;"></div>
       </div>
 
-      <div class="auth-divider">或</div>
+      <div class="auth-divider" data-i18n="authOr">或</div>
       <button class="btn-sec" id="authGuestBtn" type="button" style="width:100%;">游客直接开始（免账号）</button>
       <button class="btn-sec" id="authLogoutBtn" type="button" style="width:100%;display:none;">退出当前账号，切回游客</button>
 
       <div class="profile-edit-box" id="profileBackupBox">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);">本地全量数据备份（含成就、皮肤与打卡记录）</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authBackupHead">本地全量数据备份（含成就、皮肤与打卡记录）</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn-sec" id="exportBackupBtn" type="button" style="flex:1;padding:6px 10px;font-size:12px;">导出备份 JSON</button>
           <label class="btn-sec" style="flex:1;padding:6px 10px;font-size:12px;text-align:center;cursor:pointer;">
@@ -4608,7 +4608,7 @@
       </div>
 
       <div class="profile-edit-box" id="profileDeleteBox" style="display:none;border-color:rgba(220,38,38,0.35);background:rgba(220,38,38,0.05);">
-        <div style="font-size:12.5px;font-weight:700;color:#b91c1c;">注销账号（危险操作 · 不可恢复）</div>
+        <div style="font-size:12.5px;font-weight:700;color:#b91c1c;" data-i18n="deleteAccountHead">注销账号（危险操作 · 不可恢复）</div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
           将永久删除你的云端档案、头像、全服排行榜成绩与好友私聊记录。请输入 <strong>确认注销</strong> 后点击下方按钮：
         </div>
@@ -4648,6 +4648,8 @@
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span data-i18n="sc_restart">快速重开当前对局</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">M</kbd><span data-i18n="sc_mute">一键开启 / 静音游戏音效</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">L</kbd><span data-i18n="sc_lb">一键打开全服与本周排行榜</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">T</kbd><span data-i18n="sc_theme">局内一键轮换 12 套精选皮肤</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">P</kbd><span data-i18n="sc_save">一键打开 3 槽位存档管理器</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
@@ -5223,12 +5225,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=77"></script>
-  <script src="/js/ai.js?v=77"></script>
-  <script src="/js/sound.js?v=77"></script>
-  <script src="/js/i18n.js?v=77"></script>
-  <script src="/js/avatar.js?v=77"></script>
-  <script src="/js/quests.js?v=77"></script>
+  <script src="/js/core.js?v=78"></script>
+  <script src="/js/ai.js?v=78"></script>
+  <script src="/js/sound.js?v=78"></script>
+  <script src="/js/i18n.js?v=78"></script>
+  <script src="/js/avatar.js?v=78"></script>
+  <script src="/js/quests.js?v=78"></script>
   <script>
     (() => {
       "use strict";
@@ -5280,12 +5282,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.7",
+        version: "v7.8",
         date: "2026-12-22",
         items: [
-          "<strong>棋盘滑动方向微光反馈</strong>：每次有效移动在棋盘顶部闪现方向箭头，镜像反转模式下亮起紫光提示实际反向滑动，手感更清晰。",
-          "<strong>七日连签礼盒与每日任务双语化</strong>：每日任务弹窗中的七日连签天数、领取按钮与悬赏奖励标签全部支持中英即时切换。",
-          "<strong>新增 <code>L</code> 键速开排行榜</strong>：对局中按 <code>L</code> 可一键打开全服与本周排行榜，并已同步收录至快捷键指南。"
+          "<strong>对局内 <code>T</code> 键实时轮换 12 套皮肤 + <code>P</code> 键速开存档</strong>：游玩中途无需退回主页，按 <code>T</code> 秒切下一套精美主题并弹出主题名提示，按 <code>P</code> 直达 3 槽位存档管理。",
+          "<strong>存档管理与账号/头像/备份弹窗全双语化</strong>：词典扩充至 280+ 组 100% 对等中英词条，登录、游客、改名、备份与注销弹窗全面支持 EN 切换。"
         ]
       };
 
@@ -9373,6 +9374,16 @@
         if (key === "f" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleZenMode(); return; }
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
         if (key === "l" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("lbBtn").click(); return; }
+        if (key === "p" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("saveBtn").click(); return; }
+        if (key === "t" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          const pool = ["classic", "minimal", "sage", "dark", "cyber", "aurora", "sunset", "sakura", "obsidian", "ocean", "matcha", "amber"];
+          const cur = document.documentElement.getAttribute("data-theme") || "classic";
+          const next = pool[(pool.indexOf(cur) + 1) % pool.length];
+          applyTheme(next);
+          showMilestoneBanner(`🎨 ${i18nT("skin_" + next)}`, false);
+          return;
+        }
         if (key === "r" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sound.unlock(); resetGame(); return; }
         if (e.altKey && key === "a") {
           if (!isAssistFeaturesAllowed()) return;
