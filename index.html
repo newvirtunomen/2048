@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.5</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=104"></script>
-  <script src="/js/ai.js?v=104"></script>
-  <script src="/js/sound.js?v=104"></script>
-  <script src="/js/i18n.js?v=104"></script>
-  <script src="/js/avatar.js?v=104"></script>
-  <script src="/js/quests.js?v=104"></script>
+  <script src="/js/core.js?v=105"></script>
+  <script src="/js/ai.js?v=105"></script>
+  <script src="/js/sound.js?v=105"></script>
+  <script src="/js/i18n.js?v=105"></script>
+  <script src="/js/avatar.js?v=105"></script>
+  <script src="/js/quests.js?v=105"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.4",
+        version: "v10.5",
         date: "2026-12-22",
         items: [
-          "<strong>修复同种子战书（<code>?seed=...</code>）重开丢种子与回放第 0 帧错位 Bug</strong>：<code>resetGame()</code> 现原生支持同种子重开复位、<code>target</code> 防 <code>NaN</code> 校验及切模式自动清理旧约战状态，确保回放与出块序列 100% 一致。",
-          "<strong>三维立体模式（3×3×3）与同种子战书全双语化</strong>：三维层名、Z 轴跨层按钮、3D 透视切换与同种子破关横幅全面适配 EN / 中文双语。"
+          "<strong>修复狂热连击（Fever）暴走光晕切模式残留 Bug</strong>：重开或载入自定义盘面时同步清除 <code>fever-active</code> 特效类，彻底杜绝特效串台。",
+          "<strong>双棋盘模式新增终局「再来一局」按钮 + 多棋盘/重力/目标/迷雾/狂热全双语升级</strong>：双棋盘、人机对战、1v1 PvP 舞台及 4 大创意模式局内播报全面支持 EN / 中文双语。"
         ]
       };
 
@@ -7317,7 +7317,7 @@
       function loadCustomMatrix(matrix, opts = {}) {
         stopBlitzTimer();
         if (typeof stopBattleLoop === "function") stopBattleLoop();
-        elBoardStage.classList.remove("mirror-active", "board-danger");
+        elBoardStage.classList.remove("mirror-active", "board-danger", "fever-active");
         elBoardStage.style.display = "";
         elExtraStage.classList.remove("show");
         finalizeRunAnalytics();
@@ -7456,7 +7456,7 @@
           elRestartBtn.textContent = i18nT("newGame");
           elRestartBtn.style.background = "";
         }
-        elBoardStage.classList.remove("mirror-active", "board-danger");
+        elBoardStage.classList.remove("mirror-active", "board-danger", "fever-active");
         finalizeRunAnalytics();
         setHiddenAi(false);
         hideHint();
@@ -10018,7 +10018,7 @@
         if (!snap || !Array.isArray(snap.matrix) || snap.matrix.length < 3 || snap.matrix.length > 6) return false;
         stopBlitzTimer();
         if (typeof stopBattleLoop === "function") stopBattleLoop();
-        elBoardStage.classList.remove("mirror-active", "board-danger");
+        elBoardStage.classList.remove("mirror-active", "board-danger", "fever-active");
         const N = snap.matrix.length;
         rebuildGridBg(N);
         setHiddenAi(false);
@@ -13001,13 +13001,15 @@
           }
           renderModeHud();
         } else if (state.gameMode === "gravity") {
+          const isEnG = currentLang === "en";
+          const dirNames = isEnG ? ["Up ↑", "Right →", "Down ↓", "Left ←"] : DIR_LABELS;
           state.gravityCountdown--;
           if (state.gravityCountdown <= 0) {
             const cycle = [1, 2, 0, 3];
             const nextIdx = (cycle.indexOf(state.gravityDir) + 1) % cycle.length;
             state.gravityDir = cycle[nextIdx];
             state.gravityCountdown = 5;
-            showMilestoneBanner(`重力方向切换：${DIR_LABELS[state.gravityDir]}！`, false);
+            showMilestoneBanner(isEnG ? `Gravity shifted: ${dirNames[state.gravityDir]}!` : `重力方向切换：${dirNames[state.gravityDir]}！`, false);
           }
           applyGravitySettlePass(state.gravityDir);
           renderModeHud();
@@ -13017,7 +13019,12 @@
             state.score += st.bonus;
             state.goalStageIdx++;
             sound.playCelebration(false);
-            showMilestoneBanner(`${st.title}组合目标达成！奖励 +${st.bonus} 分`, true);
+            showMilestoneBanner(
+              currentLang === "en"
+                ? `Goal Stage Cleared! Bonus +${st.bonus} pts`
+                : `${st.title}组合目标达成！奖励 +${st.bonus} 分`,
+              true
+            );
             updateScoresUI(st.bonus);
           }
           renderModeHud();
@@ -13026,15 +13033,16 @@
         } else if (state.gameMode === "fog") {
           if (state.moves > 0 && state.moves % 10 === 0) {
             state.fogRadarCharges = Math.min(5, (state.fogRadarCharges || 0) + 1);
-            showMilestoneBanner("透视雷达充能 +1！", false);
+            showMilestoneBanner(currentLang === "en" ? "Radar Scan charge +1!" : "透视雷达充能 +1！", false);
           }
           renderModeHud();
         } else if (state.gameMode === "fever") {
+          const isEnF = currentLang === "en";
           if ((state.feverLeft || 0) > 0) {
             state.feverLeft--;
             if (state.feverLeft === 0) {
               elBoardStage.classList.remove("fever-active");
-              showMilestoneBanner("狂热暴走结束，继续连消蓄能！", false);
+              showMilestoneBanner(isEnF ? "Fever ended — keep merging to recharge!" : "狂热暴走结束，继续连消蓄能！", false);
             }
           } else {
             if (gained > 0) {
@@ -13044,7 +13052,7 @@
                 state.feverLeft = 8;
                 elBoardStage.classList.add("fever-active");
                 sound.playCelebration(true);
-                showMilestoneBanner("🔥 狂热暴走开启！接下来 8 步合并得分 ×2.5 倍！", true);
+                showMilestoneBanner(isEnF ? "🔥 FEVER TIME! Next 8 moves earn ×2.5 merge score!" : "🔥 狂热暴走开启！接下来 8 步合并得分 ×2.5 倍！", true);
               }
             } else {
               state.feverCharge = Math.max(0, (state.feverCharge || 0) - 20);
@@ -13461,64 +13469,69 @@
 
       function renderExtraStage() {
         if (!extraState) return;
+        const isEn = currentLang === "en";
+        const ptUnit = isEn ? "pts" : "分";
         if (state.gameMode === "dual") {
           const d = extraState;
           elExtraStage.innerHTML = `<div class="dual-wrap">
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>棋盘 A${d.overA ? "（已锁死）" : ""}</span><span>${d.scoreA.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${isEn ? "Board A" : "棋盘 A"}${d.overA ? (isEn ? " (Locked)" : "（已锁死）") : ""}</span><span>${d.scoreA.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(d.matA, d.prevA)}
             </div>
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>棋盘 B${d.overB ? "（已锁死）" : ""}</span><span>${d.scoreB.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${isEn ? "Board B" : "棋盘 B"}${d.overB ? (isEn ? " (Locked)" : "（已锁死）") : ""}</span><span>${d.scoreB.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(d.matB, d.prevB)}
             </div>
           </div>
-          <div class="share-tip">方向键 / WASD 或滑动屏幕同时驱动左右两个棋盘 · 合并总分 ${state.score.toLocaleString()}</div>`;
+          <div class="share-tip">${isEn ? `Arrows / WASD / Swipe drive both boards at once · Combined Score ${state.score.toLocaleString()}` : `方向键 / WASD 或滑动屏幕同时驱动左右两个棋盘 · 合并总分 ${state.score.toLocaleString()}`}</div>
+          ${state.gameOver ? `<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn" id="dualAgainBtn" type="button">${isEn ? "Play Dual Again" : "再来一局双棋盘"}</button></div>` : ""}`;
           d.prevA = d.matA.map(r => r.slice());
           d.prevB = d.matB.map(r => r.slice());
+          const daBtn = document.getElementById("dualAgainBtn");
+          if (daBtn) daBtn.addEventListener("click", () => resetGame());
         } else if (state.gameMode === "battle") {
           const b = extraState;
           elExtraStage.innerHTML = `<div class="spec-meta-bar">
-            <span><strong>实时对战</strong>：合成 64+ 向对手发送石块障碍！</span>
+            <span><strong>${isEn ? "Live Duel" : "实时对战"}</strong>：${isEn ? "Merge 64+ to send stone obstacles!" : "合成 64+ 向对手发送石块障碍！"}</span>
             <span class="lb-mode-tag">${b.statusText}</span>
           </div>
           <div class="dual-wrap">
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>我方棋盘</span><span>${b.scoreP.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${isEn ? "Your Board" : "我方棋盘"}</span><span>${b.scoreP.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(b.matP, b.prevP)}
             </div>
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>${escapeHtml(b.botName || "🤖 Corner-Sage")}</span><span>${b.scoreAi.toLocaleString()} ${currentLang === "en" ? "pts" : "分"}</span></div>
+              <div class="mini-board-head"><span>${escapeHtml(b.botName || "🤖 Corner-Sage")}</span><span>${b.scoreAi.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(b.matAi, b.prevAi)}
             </div>
           </div>
           <div class="share-tip">${escapeHtml(b.lastLog)}</div>
-          ${state.gameOver ? '<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn" id="battleAgainBtn" type="button">再来一局对战</button></div>' : ""}`;
+          ${state.gameOver ? `<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn" id="battleAgainBtn" type="button">${isEn ? "Rematch" : "再来一局对战"}</button></div>` : ""}`;
           b.prevP = b.matP.map(r => r.slice());
           b.prevAi = b.matAi.map(r => r.slice());
           const baBtn = document.getElementById("battleAgainBtn");
           if (baBtn) baBtn.addEventListener("click", () => resetGame());
         } else if (state.gameMode === "pvp") {
           const p = extraState;
-          const oppName = p.oppName || "等待对手加入...";
+          const oppName = p.oppName || (isEn ? "Waiting for opponent..." : "等待对手加入...");
           const oppGrid = p.oppGrid || makeEmptyMat(4);
           const inviteUrl = `${location.origin}${location.pathname}?pvp=${encodeURIComponent(p.code)}`;
           elExtraStage.innerHTML = `<div class="spec-meta-bar" style="flex-wrap:wrap;gap:6px;">
-            <span>房间 <strong>${escapeHtml(p.code)}</strong> · <span class="lb-mode-tag">${escapeHtml(p.statusText)}</span></span>
-            <button class="btn-sec" id="pvpCopyInviteBtn" type="button" style="padding:3px 9px;font-size:11.5px;">复制邀请链接</button>
+            <span>${isEn ? "Room" : "房间"} <strong>${escapeHtml(p.code)}</strong> · <span class="lb-mode-tag">${escapeHtml(p.statusText)}</span></span>
+            <button class="btn-sec" id="pvpCopyInviteBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Copy Invite Link" : "复制邀请链接"}</button>
           </div>
           <div class="dual-wrap">
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>我方（${escapeHtml(getCurrentPlayerDisplayName())}）</span><span>${p.scoreMe.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${isEn ? `You (${escapeHtml(getCurrentPlayerDisplayName())})` : `我方（${escapeHtml(getCurrentPlayerDisplayName())}）`}</span><span>${p.scoreMe.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(p.matMe, p.prevMe)}
             </div>
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>${escapeHtml(oppName)}</span><span>${p.scoreOpp.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${escapeHtml(oppName)}</span><span>${p.scoreOpp.toLocaleString()} ${ptUnit}</span></div>
               ${renderMiniGridHtml(oppGrid, p.prevOpp)}
             </div>
           </div>
           <div class="share-tip" id="pvpStageLog">${escapeHtml(p.lastLog)}</div>
-          ${state.gameOver ? '<div style="display:flex;justify-content:center;gap:8px;margin-top:8px;"><button class="btn" id="pvpBackLobbyBtn" type="button">返回 1v1 对战大厅</button></div>' : ""}`;
+          ${state.gameOver ? `<div style="display:flex;justify-content:center;gap:8px;margin-top:8px;"><button class="btn" id="pvpBackLobbyBtn" type="button">${isEn ? "Back to 1v1 Lobby" : "返回 1v1 对战大厅"}</button></div>` : ""}`;
           p.prevMe = p.matMe.map(r => r.slice());
           p.prevOpp = oppGrid.map(r => r.slice());
           const plBtn = document.getElementById("pvpBackLobbyBtn");
