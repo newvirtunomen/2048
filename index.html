@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.9</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.0</button>
           </div>
         </div>
       </details>
@@ -4830,8 +4830,9 @@
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span data-i18n="sc_restart">快速重开当前对局</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">M</kbd><span data-i18n="sc_mute">一键开启 / 静音游戏音效</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">L</kbd><span data-i18n="sc_lb">一键打开全服与本周排行榜</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">T</kbd><span data-i18n="sc_theme">局内一键轮换 12 套精选皮肤</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">T</kbd><span data-i18n="sc_theme">局内一键轮换 15 套精选皮肤</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">P</kbd><span data-i18n="sc_save">一键打开 3 槽位存档管理器</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">V</kbd><span data-i18n="sc_watch">一键打开实时观战与 AI 机器人大厅</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
@@ -4886,13 +4887,13 @@
         <div class="chat-messages" id="chatMessages"></div>
 
         <div class="chat-quick-row" id="chatQuickRow">
-          <button class="chat-quick-chip" type="button" data-q="竞技刷榜模式和经典模式有什么区别？">竞技刷榜区别？</button>
+          <button class="chat-quick-chip" type="button" data-q="纯手打冲榜和自由模式有什么区别？">冲榜与自由区别？</button>
           <button class="chat-quick-chip" type="button" data-q="怎么在手机和电脑之间同步数据？">怎么跨设备同步？</button>
           <button class="chat-quick-chip" type="button" id="chatSwitchHumanChip">转真人客服 / 提建议</button>
         </div>
 
         <div class="chat-input-row">
-          <input class="lb-input" id="chatInput" type="text" maxlength="500" placeholder="向 AI 提问，按回车发送..." />
+          <input class="lb-input" id="chatInput" data-i18n-placeholder="chatInputPh" type="text" maxlength="500" placeholder="向 AI 提问，按回车发送..." />
           <button class="btn" id="chatSendBtn" type="button" style="flex-shrink:0;">发送</button>
         </div>
       </div>
@@ -4905,16 +4906,16 @@
             <option value="Bug 反馈">Bug 反馈</option>
             <option value="其他留言">其他留言</option>
           </select>
-          <input class="lb-input" id="humanNameInput" type="text" maxlength="24" placeholder="你的称呼（可选）" />
+          <input class="lb-input" id="humanNameInput" data-i18n-placeholder="humanNamePh" type="text" maxlength="24" placeholder="你的称呼（可选）" />
         </div>
 
         <div class="chat-messages" id="humanMessages"></div>
 
         <div class="chat-input-row">
-          <input class="lb-input" id="humanInput" type="text" maxlength="600" placeholder="直接给作者发消息或反馈，作者回复会实时显示在这里..." />
+          <input class="lb-input" id="humanInput" data-i18n-placeholder="humanInputPh" type="text" maxlength="600" placeholder="直接给作者发消息或反馈，作者回复会实时显示在这里..." />
           <button class="btn" id="humanSendBtn" type="button" style="flex-shrink:0;">发送</button>
         </div>
-        <div class="share-tip" id="humanTip" style="text-align:left;min-height:14px;">消息直达作者 Telegram，作者回复将自动同步到本窗口</div>
+        <div class="share-tip" id="humanTip" data-i18n="humanTipDefault" style="text-align:left;min-height:14px;">消息直达作者 Telegram，作者回复将自动同步到本窗口</div>
 
         <div class="fb-mail-bar" style="flex-wrap:wrap;gap:6px;">
           <span style="font-size:11.5px;">直联作者：<code>newvirtunomen@gmail.com</code> · <code>@newvirtunom</code></span>
@@ -4979,8 +4980,8 @@
         <button class="btn-sec" id="dmStickerBtn" type="button" title="发送 2048 专属表情包" style="padding:7px 9px;display:grid;place-items:center;">
           <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
         </button>
-        <input class="lb-input" id="dmInput" type="text" maxlength="300" placeholder="输入消息，按回车发送..." />
-        <button class="btn" id="dmSendBtn" type="button" style="flex-shrink:0;">发送</button>
+        <input class="lb-input" id="dmInput" data-i18n-placeholder="dmInputPh" type="text" maxlength="300" placeholder="输入消息，按回车发送..." />
+        <button class="btn" id="dmSendBtn" data-i18n="dmSendBtn" type="button" style="flex-shrink:0;">发送</button>
       </div>
       <div class="share-tip" id="dmTip" style="text-align:left;min-height:14px;"></div>
     </div>
@@ -5430,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=99"></script>
-  <script src="/js/ai.js?v=99"></script>
-  <script src="/js/sound.js?v=99"></script>
-  <script src="/js/i18n.js?v=99"></script>
-  <script src="/js/avatar.js?v=99"></script>
-  <script src="/js/quests.js?v=99"></script>
+  <script src="/js/core.js?v=100"></script>
+  <script src="/js/ai.js?v=100"></script>
+  <script src="/js/sound.js?v=100"></script>
+  <script src="/js/i18n.js?v=100"></script>
+  <script src="/js/avatar.js?v=100"></script>
+  <script src="/js/quests.js?v=100"></script>
   <script>
     (() => {
       "use strict";
@@ -5487,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.9",
+        version: "v10.0",
         date: "2026-12-22",
         items: [
-          "<strong>修复自定义关卡投稿 2 处真实 Bug + 新增目标方块选择器</strong>：修复 3×3 棋盘投稿被硬编码 2048 目标导致理论无法通关的 Bug，新增 <code>🎯 256 ~ 4096</code> 目标方块选择（3×3 自动安全上限）与防连点锁，自定义编辑器按钮全面双语化。",
-          "<strong>升级 `/admin` 数据后台透明指标</strong>：将「真人观战 / AI 机器人 / PvP」三项实时房间数独立分列展示，确保机器人与真实人类统计完全隔离。"
+          "<strong>v10.0 里程碑上线 · 新增 <code>V</code> 键一键直达实时观战与 AI 机器人大厅</strong>：随时按 <code>V</code> 键即可围观 4 台 24/7 真实对弈 AI 机器人或在线真人玩家，并已收录至快捷键指南。",
+          "<strong>修复客服快捷提问残留过时模式名 & 快捷键皮肤数过时 Bug</strong>：移除旧版「竞技刷榜模式」文案、更新为 15 套精选皮肤说明，并补全 AI 客服 / 真人客服 / 好友私聊输入框的 EN / 中文双语绑定（全站达 352 词条 / 245 处绑定）。"
         ]
       };
 
@@ -9822,6 +9823,7 @@
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
         if (key === "l" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("lbBtn").click(); return; }
         if (key === "p" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("saveBtn").click(); return; }
+        if (key === "v" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (typeof openSpectateModal === "function") openSpectateModal(); return; }
         if (key === "t" && !e.altKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
           const pool = ["classic", "minimal", "sage", "dark", "cyber", "aurora", "sunset", "sakura", "obsidian", "ocean", "matcha", "amber", "lavender", "nord", "espresso"];
