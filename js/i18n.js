@@ -82,7 +82,7 @@
       footerReplay: "Replays",
       footerSupport: "Support",
       footerShortcuts: "Shortcuts",
-      footerNotice: "Changelog v8.2",
+      footerNotice: "Changelog v8.3",
       sc_lb: "Open global & weekly leaderboard",
       sc_theme: "Cycle all 12 visual themes live",
       sc_save: "Open Save / Load Slots manager",
@@ -176,6 +176,7 @@
       arcadeTitle: "Arcade Hub",
       arcadeTag: "16 Expanded Modes",
       arcadeSearchPh: "Search 16 modes (e.g. quantum, gold, 3d, pvp)...",
+      arcadeRandomBtn: "🎲 Surprise Me",
       cat_all: "All (16)",
       cat_boost: "Power-Ups",
       cat_brain: "Brain Twists",
@@ -389,7 +390,7 @@
       footerReplay: "回放库",
       footerSupport: "客服 / 反馈",
       footerShortcuts: "快捷键",
-      footerNotice: "更新日志 v8.2",
+      footerNotice: "更新日志 v8.3",
       sc_lb: "一键打开全服与本周排行榜",
       sc_theme: "局内一键轮换 12 套精选皮肤",
       sc_save: "一键打开 3 槽位存档管理器",
@@ -483,6 +484,7 @@
       arcadeTitle: "创意工坊",
       arcadeTag: "16 大扩展玩法",
       arcadeSearchPh: "搜索 16 大玩法（如：量子、黑洞、肉鸽、3D）...",
+      arcadeRandomBtn: "🎲 随机一局",
       cat_all: "全部 (16)",
       cat_boost: "爽感增益",
       cat_brain: "脑力机制",
@@ -695,7 +697,8 @@
     ["authGuestBtn", "authGuestBtn"],
     ["authLogoutBtn", "authLogoutBtn"],
     ["exportBackupBtn", "exportBackupBtn"],
-    ["deleteAccountBtn", "deleteAccountBtn"]
+    ["deleteAccountBtn", "deleteAccountBtn"],
+    ["arcadeRandomBtn", "arcadeRandomBtn"]
   ];
 
   function t(key, lang) {
