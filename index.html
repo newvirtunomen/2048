@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.9</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=88"></script>
-  <script src="/js/ai.js?v=88"></script>
-  <script src="/js/sound.js?v=88"></script>
-  <script src="/js/i18n.js?v=88"></script>
-  <script src="/js/avatar.js?v=88"></script>
-  <script src="/js/quests.js?v=88"></script>
+  <script src="/js/core.js?v=89"></script>
+  <script src="/js/ai.js?v=89"></script>
+  <script src="/js/sound.js?v=89"></script>
+  <script src="/js/i18n.js?v=89"></script>
+  <script src="/js/avatar.js?v=89"></script>
+  <script src="/js/quests.js?v=89"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v8.8",
+        version: "v8.9",
         date: "2026-12-22",
         items: [
-          "<strong>修复 4 项深层存档与状态恢复 Bug</strong>：修复读取/刷新自动存档时全部 16 大创意玩法被错置为「经典模式」的问题；修复刷新休闲局后辅助开关（<code>assistEnabledForRun</code>）丢失；修复读档时迷雾方块变问号及旧对战/限时定时器未停止。",
-          "<strong>限时冲刺 HUD 与结束横幅双语化</strong>：60s / 180s 限时冲刺倒计时 HUD 与时间到提示全面支持中英双语。"
+          "<strong>修复残局工坊与分享棋局载入状态隔离 Bug</strong>：从双棋盘/3D/对战/镜像/限时模式直接打开残局或分享链接时，自动停止旧定时器、退出多盘视图并清理残留棋盘特效。",
+          "<strong>修复实时观战与回放播放器黑洞（<code>🕳</code>）显示缺失 Bug</strong>：观战与回放棋盘现完整支持渲染引力黑洞方块，回放进度条同步支持中英双语。"
         ]
       };
 
@@ -7280,6 +7280,11 @@
       }
 
       function loadCustomMatrix(matrix, opts = {}) {
+        stopBlitzTimer();
+        if (typeof stopBattleLoop === "function") stopBattleLoop();
+        elBoardStage.classList.remove("mirror-active", "board-danger");
+        elBoardStage.style.display = "";
+        elExtraStage.classList.remove("show");
         finalizeRunAnalytics();
         setHiddenAi(false);
         hideHint();
@@ -7317,10 +7322,10 @@
           for (let c = 0; c < N; c++) {
             const val = Number((matrix[r] && matrix[r][c]) || 0);
             if (val !== 0) {
-              state.grid[r][c] = { id: state.nextTileId++, value: val, r, c, isNew: true, justMerged: false };
+              state.grid[r][c] = { id: state.nextTileId++, value: val, r, c, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
               if (val > curMax) curMax = val;
               if (val === -1) state.obstacleCount++;
-              else count++;
+              else if (val > 0) count++;
             }
           }
         }
@@ -7330,6 +7335,7 @@
         }
         state.maxTile = curMax;
         updateFunModeUI();
+        if (typeof renderModeHud === "function") renderModeHud();
         state.replayFrames = [];
         recordReplayFrame(-1);
         renderBoard();
@@ -11239,6 +11245,8 @@
             let cls = "spec-cell";
             if (val === -1) {
               cls += " filled v-obstacle";
+            } else if (val === -2) {
+              cls += " filled v-blackhole";
             } else if (val > 0) {
               cls += ` filled ${val <= 8192 ? "v-" + val : "v-super"}`;
               if (prevWatchMatrix && prevWatchMatrix.length === N && val !== prevVal) cls += " changed";
@@ -11246,6 +11254,8 @@
             cell.className = cls;
             if (val === -1) {
               cell.textContent = "■";
+            } else if (val === -2) {
+              cell.textContent = "🕳";
             } else if (val > 0) {
               const digits = String(val).length;
               const baseSz = N >= 6 ? 13 : N === 5 ? 16 : 22;
@@ -11457,10 +11467,16 @@
         const total = activeReplay.frames.length - 1;
         replayIndex = Math.max(0, Math.min(total, idx));
         const frame = activeReplay.frames[replayIndex];
-        const dirText = frame.d >= 0 && frame.d < 4 ? DIR_LABELS[frame.d] : "开局";
+        const isEn = currentLang === "en";
+        const dirEnArr = ["↑ Up", "↓ Down", "← Left", "→ Right"];
+        const dirText = frame.d >= 0 && frame.d < 4
+          ? (isEn ? dirEnArr[frame.d] : DIR_LABELS[frame.d])
+          : (isEn ? "Start" : "开局");
 
-        elReplayTitleText.textContent = activeReplay.title || "对局回放";
-        elReplayStepDirText.textContent = `第 ${replayIndex} / ${total} 步 · ${dirText}`;
+        elReplayTitleText.textContent = activeReplay.title || (isEn ? "Game Replay" : "对局回放");
+        elReplayStepDirText.textContent = isEn
+          ? `Step ${replayIndex} / ${total} · ${dirText}`
+          : `第 ${replayIndex} / ${total} 步 · ${dirText}`;
         elReplayScoreVal.textContent = Number(frame.s || 0).toLocaleString();
         elReplayMaxVal.textContent = computeMatrixMax(frame.m).toLocaleString();
         elReplaySpeedLabel.textContent = `${replaySpeed}×`;
@@ -11480,6 +11496,8 @@
             let cls = "spec-cell";
             if (val === -1) {
               cls += " filled v-obstacle";
+            } else if (val === -2) {
+              cls += " filled v-blackhole";
             } else if (val > 0) {
               cls += ` filled ${val <= 8192 ? "v-" + val : "v-super"}`;
               if (animateDiff && prevReplayMatrix && prevReplayMatrix.length === N && val !== prevVal) cls += " changed";
@@ -11487,6 +11505,8 @@
             cell.className = cls;
             if (val === -1) {
               cell.textContent = "■";
+            } else if (val === -2) {
+              cell.textContent = "🕳";
             } else if (val > 0) {
               const digits = String(val).length;
               const baseSz = N >= 6 ? 13 : N === 5 ? 16 : 22;
