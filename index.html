@@ -3185,6 +3185,44 @@
       transform: scale(1.06);
     }
 
+    .tile.tile-king .tile-inner {
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+    }
+    .tile.tile-king .tile-inner::after {
+      content: "★";
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 11px;
+      line-height: 1;
+      color: #fde047;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .over-insights-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 2px 0 4px;
+    }
+    .over-insight-pill {
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: var(--score-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .run-timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
     .board-stage.item-target-mode .tile { cursor: crosshair; pointer-events: auto; }
 
     /* Extra Stage for Dual / Battle / 3D Cube */
@@ -3893,7 +3931,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.5</button>
           </div>
         </div>
       </details>
@@ -3970,6 +4008,7 @@
       <div id="milestoneProgBar" class="milestone-prog-bar">
         <span id="milestoneProgText">冲刺目标 2048</span>
         <div class="milestone-prog-track"><div class="milestone-prog-fill" id="milestoneProgFill"></div></div>
+        <span id="runTimerPill" class="run-timer-pill">00:00</span>
       </div>
 
       <div class="toolbar">
@@ -4021,6 +4060,7 @@
         <div id="gameOverOverlay" class="board-overlay">
           <h2 data-i18n="gameOverTitle">游戏结束</h2>
           <p id="overSummary">得分 0 · 最大方块 2</p>
+          <div class="over-insights-row" id="overInsightsRow"></div>
           <div class="over-submit-row" id="overSubmitRow">
             <input class="lb-input" id="overNameInput" type="text" maxlength="16" placeholder="输入昵称上榜..." data-i18n-placeholder="overNamePh" />
             <button class="btn" id="overSubmitBtn" type="button" style="flex-shrink:0;">上榜</button>
@@ -5149,12 +5189,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=74"></script>
-  <script src="/js/ai.js?v=74"></script>
-  <script src="/js/sound.js?v=74"></script>
-  <script src="/js/i18n.js?v=74"></script>
-  <script src="/js/avatar.js?v=74"></script>
-  <script src="/js/quests.js?v=74"></script>
+  <script src="/js/core.js?v=75"></script>
+  <script src="/js/ai.js?v=75"></script>
+  <script src="/js/sound.js?v=75"></script>
+  <script src="/js/i18n.js?v=75"></script>
+  <script src="/js/avatar.js?v=75"></script>
+  <script src="/js/quests.js?v=75"></script>
   <script>
     (() => {
       "use strict";
@@ -5206,12 +5246,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.4",
+        version: "v7.5",
         date: "2026-12-22",
         items: [
-          "<strong>英语模式（EN）全流程收官升级</strong>：开局冲榜/休闲选择弹窗、限时冲刺选项、对局里程碑进度条、智能走法提示、游戏结束结算摘要、每日挑战日期副标题及全部手感/音效下拉选项均实现完整中英切换。",
-          "<strong>撤销步数实时计数</strong>：休闲与工坊模式下，「撤销」按钮实时显示当前可回退步数（如 <code>撤销 (5)</code> / <code>Undo (5)</code>）。",
-          "<strong>一键「随机换肤」</strong>：主页主题设置区新增「随机换肤 / Random Theme」，一键轮换体验全部 12 套精选皮肤。"
+          "<strong>最大方块皇冠星标（<code>★</code>）</strong>：当盘面出现 ≥ 64 的最高方块时，自动为其点亮金色星标与微光边框，高速滑动时一眼锁定核心锚点。",
+          "<strong>对局结束效率洞察卡 + 实时计时器</strong>：进度条右侧新增 <code>00:00</code> 实时用时显示；结算浮层新增真实「单步效率（分/步）」「对局用时」「平均手速（步/分）」三项数据徽章。",
+          "<strong>全模式选择器完整英化</strong>：限时冲刺（60s / 180s）、大师多尺寸（3×3 / 5×5 / 6×6）与障碍难度选择器全部支持中英双语。"
         ]
       };
 
@@ -6148,6 +6188,18 @@
           }
         }
 
+        let kingTileId = -1;
+        let kingMaxVal = 63;
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const t = state.grid[r][c];
+            if (t && t.value > kingMaxVal && !isTileFogHidden(t)) {
+              kingMaxVal = t.value;
+              kingTileId = t.id;
+            }
+          }
+        }
+
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const tile = state.grid[r][c];
@@ -6155,14 +6207,16 @@
             activeIds.add(tile.id);
 
             let el = tileDomMap.get(tile.id);
+            const kingCls = tile.id === kingTileId ? " tile-king" : "";
             if (!el) {
               el = createTileEl(tile);
+              if (kingCls) el.classList.add("tile-king");
               if (tile.justMerged) el.classList.add("tile-merged");
             } else {
               const frzCls = tile.frozenTurns > 0 ? " tile-frozen" : "";
               const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
               const pickCls = (state.swapFirst && state.swapFirst.r === tile.r && state.swapFirst.c === tile.c) ? " tile-swap-pick" : "";
-              el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${fogCls}${pickCls}`;
+              el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${fogCls}${pickCls}${kingCls}`;
               el.firstChild.textContent = tile.value === -1 ? "■" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value));
               positionTileEl(el, tile.r, tile.c);
             }
@@ -6836,6 +6890,18 @@
           elOverSummary.textContent = isEn
             ? `Score ${state.score.toLocaleString()} · Max Tile ${state.maxTile.toLocaleString()} · ${state.moves} moves${modeNote}`
             : `得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()} · 共 ${state.moves} 步${modeNote}`;
+        }
+
+        const insightsRow = document.getElementById("overInsightsRow");
+        if (insightsRow) {
+          const sec = Math.max(1, Math.round((Date.now() - (state.runStartedAt || Date.now())) / 1000));
+          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          const ptsPerMove = Math.round(state.score / Math.max(1, state.moves));
+          const pace = Math.round((state.moves / sec) * 60);
+          insightsRow.innerHTML = isEn
+            ? `<span class="over-insight-pill">⚡ ${ptsPerMove} pts/move</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace} moves/m</span>`
+            : `<span class="over-insight-pill">⚡ ${ptsPerMove} 分/步</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace} 步/分</span>`;
         }
 
         const overSubmitRow = document.getElementById("overSubmitRow");
@@ -8538,10 +8604,11 @@
       if (elStartBlitzBtn) {
         elStartBlitzBtn.addEventListener("click", () => {
           sound.unlock();
-          openModePicker("限时冲刺 · 选择倒计时", [
+          const isEn = currentLang === "en";
+          openModePicker(isEn ? "Time Blitz · Choose Timer" : "限时冲刺 · 选择倒计时", [
             {
-              title: "60 秒闪电冲刺（计入全服限时榜）",
-              desc: "纯手打、禁辅助，一分钟内极限手速冲高分！",
+              title: isEn ? "60s Lightning Blitz (Ranked)" : "60 秒闪电冲刺（计入全服限时榜）",
+              desc: isEn ? "Pure manual, no assist — push your max score in 1 minute!" : "纯手打、禁辅助，一分钟内极限手速冲高分！",
               onSelect: () => {
                 state.gameMode = "blitz";
                 state.blitzDurationSec = 60;
@@ -8551,8 +8618,8 @@
               }
             },
             {
-              title: "180 秒极限竞速（3 分钟）",
-              desc: "更充裕的运营时间，挑战 3 分钟内合成 1024 / 2048！",
+              title: isEn ? "180s Endurance Rush (3 Min)" : "180 秒极限竞速（3 分钟）",
+              desc: isEn ? "More breathing room to build 1024 / 2048 under time pressure!" : "更充裕的运营时间，挑战 3 分钟内合成 1024 / 2048！",
               onSelect: () => {
                 state.gameMode = "blitz";
                 state.blitzDurationSec = 180;
@@ -11476,20 +11543,21 @@
 
       document.getElementById("startMasterBtn").addEventListener("click", () => {
         sound.unlock();
-        openModePicker("大师模式 · 选择棋盘尺寸", [
+        const isEn = currentLang === "en";
+        openModePicker(isEn ? "Master Sizes · Choose Grid" : "大师模式 · 选择棋盘尺寸", [
           {
-            title: "3×3 极限微盘",
-            desc: "仅 9 格极限空间，每一步都惊心动魄（目标冲击 256 / 512）",
+            title: isEn ? "3×3 Micro Grid" : "3×3 极限微盘",
+            desc: isEn ? "Only 9 cells — every single swipe counts (aim for 256 / 512)" : "仅 9 格极限空间，每一步都惊心动魄（目标冲击 256 / 512）",
             onSelect: () => { state.gameMode = "master"; state.boardSize = 3; state.spawn4Prob = 0.1; state.obstacleCount = 0; resetGame(); showView("game"); }
           },
           {
-            title: "5×5 大师棋盘",
-            desc: "25 格宽广战局，轻松连击，冲击 8192 / 16384+",
+            title: isEn ? "5×5 Master Board" : "5×5 大师棋盘",
+            desc: isEn ? "25 spacious cells for huge combos and 8192 / 16384+ runs" : "25 格宽广战局，轻松连击，冲击 8192 / 16384+",
             onSelect: () => { state.gameMode = "master"; state.boardSize = 5; state.spawn4Prob = 0.1; state.obstacleCount = 0; resetGame(); showView("game"); }
           },
           {
-            title: "6×6 史诗巨盘",
-            desc: "36 格超大棋盘，畅快爽玩无上限合成盛宴",
+            title: isEn ? "6×6 Epic Mega Board" : "6×6 史诗巨盘",
+            desc: isEn ? "36-cell mega arena for unlimited high-tile merging" : "36 格超大棋盘，畅快爽玩无上限合成盛宴",
             onSelect: () => { state.gameMode = "master"; state.boardSize = 6; state.spawn4Prob = 0.1; state.obstacleCount = 0; resetGame(); showView("game"); }
           }
         ]);
@@ -11497,20 +11565,21 @@
 
       document.getElementById("startObstacleBtn").addEventListener("click", () => {
         sound.unlock();
-        openModePicker("障碍模式 · 选择难度", [
+        const isEn = currentLang === "en";
+        openModePicker(isEn ? "Obstacle Mode · Choose Difficulty" : "障碍模式 · 选择难度", [
           {
-            title: "4×4 简单突围（2 个障碍块）",
-            desc: "棋盘随机生成 2 块不可移动石块，考验绕路合并能力",
+            title: isEn ? "4×4 Light Obstacles (2 Stones)" : "4×4 简单突围（2 个障碍块）",
+            desc: isEn ? "2 fixed immovable stones test your routing skill" : "棋盘随机生成 2 块不可移动石块，考验绕路合并能力",
             onSelect: () => { state.gameMode = "obstacle"; state.boardSize = 4; state.spawn4Prob = 0.1; state.obstacleCount = 2; resetGame(); showView("game"); }
           },
           {
-            title: "4×4 困难封锁（3 个障碍块）",
-            desc: "3 块障碍纵横阻隔，极具策略挑战性",
+            title: isEn ? "4×4 Hard Lockout (3 Stones)" : "4×4 困难封锁（3 个障碍块）",
+            desc: isEn ? "3 stone blocks cut across lanes for tight tactical play" : "3 块障碍纵横阻隔，极具策略挑战性",
             onSelect: () => { state.gameMode = "obstacle"; state.boardSize = 4; state.spawn4Prob = 0.1; state.obstacleCount = 3; resetGame(); showView("game"); }
           },
           {
-            title: "5×5 迷宫炼狱（5 个障碍块）",
-            desc: "25 格大棋盘 + 5 块障碍迷宫，策略与空间双重考验",
+            title: isEn ? "5×5 Labyrinth (5 Stones)" : "5×5 迷宫炼狱（5 个障碍块）",
+            desc: isEn ? "25-cell maze with 5 stone barriers — pure spatial strategy" : "25 格大棋盘 + 5 块障碍迷宫，策略与空间双重考验",
             onSelect: () => { state.gameMode = "obstacle"; state.boardSize = 5; state.spawn4Prob = 0.1; state.obstacleCount = 5; resetGame(); showView("game"); }
           }
         ]);
@@ -13843,6 +13912,16 @@
           });
         } catch {}
       }
+
+      setInterval(() => {
+        const pill = document.getElementById("runTimerPill");
+        if (!pill || !elGameView || !elGameView.classList.contains("active")) return;
+        if (state.gameOver) return;
+        const sec = state.moves > 0 ? Math.max(0, Math.floor((Date.now() - (state.runStartedAt || Date.now())) / 1000)) : 0;
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        pill.textContent = `${mm}:${ss}`;
+      }, 1000);
 
       refreshHomeOverview();
       refreshHomeLiveCount();
