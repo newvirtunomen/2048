@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.2</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=101"></script>
-  <script src="/js/ai.js?v=101"></script>
-  <script src="/js/sound.js?v=101"></script>
-  <script src="/js/i18n.js?v=101"></script>
-  <script src="/js/avatar.js?v=101"></script>
-  <script src="/js/quests.js?v=101"></script>
+  <script src="/js/core.js?v=102"></script>
+  <script src="/js/ai.js?v=102"></script>
+  <script src="/js/sound.js?v=102"></script>
+  <script src="/js/i18n.js?v=102"></script>
+  <script src="/js/avatar.js?v=102"></script>
+  <script src="/js/quests.js?v=102"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.1",
+        version: "v10.2",
         date: "2026-12-22",
         items: [
-          "<strong>修复 Roguelike 遗物三选一误触遮罩 / Esc 导致本级遗物永久丢失的 Bug</strong>：强制锁定三选一弹窗不可误关，并新增键盘 <code>1 / 2 / 3</code> 快捷选遗物与双语提示。",
-          "<strong>修复弹窗关闭后后台轮询 / 回放未即时停止的资源泄漏 Bug</strong>：统一经由 <code>closeModalElement()</code> 在关闭观战、客服、私聊、回放弹窗时立即清理对应定时器。"
+          "<strong>修复道具模式 3 处真实 Bug</strong>：对局结束后禁止再触发或瞄准道具（防止篡改终局存档）；使用「翻倍 / 全盘跃升」后即时同步里程碑进度条；按 <code>Esc</code> 可一键取消已选中的道具瞄准状态。",
+          "<strong>8 大道具全双语横幅升级</strong>：消除、交换、冻结、翻倍、十字爆破、蛇形整理、清小块与全盘跃升的释放提示全面适配 EN / 中文双语。"
         ]
       };
 
@@ -9821,6 +9821,7 @@
             return;
           }
           if (openModal) { closeModalElement(openModal); return; }
+          if (state.armedItem) { armItem(state.armedItem); return; }
           if (document.body.classList.contains("zen-mode")) { toggleZenMode(false); return; }
         }
         const tag = (e.target && e.target.tagName || "").toUpperCase();
@@ -12680,19 +12681,20 @@
       };
 
       function castInstantItem(kind, isAi = false) {
-        if (state.gameMode !== "items" || (state.items[kind] || 0) <= 0) return false;
+        if (state.gameOver || state.gameMode !== "items" || (state.items[kind] || 0) <= 0) return false;
         const N = state.boardSize || 4;
-        const prefix = isAi ? "AI 自动释放道具：" : "已释放道具：";
+        const isEn = currentLang === "en";
+        const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : (isEn ? "Used Item: " : "已释放道具：");
         if (kind === "shuffle") {
           snakeSortBoard();
           state.items.shuffle--;
           sound.playCelebration(false);
-          showMilestoneBanner(`${prefix}蛇形整理！`, false);
+          showMilestoneBanner(isEn ? `${prefix}Snake Sort!` : `${prefix}蛇形整理！`, false);
         } else if (kind === "purge") {
           const smalls = state.grid.flat().filter(t => t && t.value > 0 && t.value <= 4);
           const total = state.grid.flat().filter(t => t && t.value > 0).length;
           if (!smalls.length || total <= 1) {
-            if (!isAi) showMilestoneBanner("当前盘面没有可清理的 ≤4 小方块", false);
+            if (!isAi) showMilestoneBanner(isEn ? "No ≤4 tiles available to purge." : "当前盘面没有可清理的 ≤4 小方块", false);
             return false;
           }
           let kept = total;
@@ -12703,7 +12705,7 @@
           }
           state.items.purge--;
           sound.playSlide();
-          showMilestoneBanner(`${prefix}清小块（清除 ${total - kept} 个）！`, false);
+          showMilestoneBanner(isEn ? `${prefix}Purge (${total - kept} cleared)!` : `${prefix}清小块（清除 ${total - kept} 个）！`, false);
         } else if (kind === "upgrade_all") {
           let cnt = 0;
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -12716,12 +12718,13 @@
             }
           }
           if (cnt === 0) {
-            if (!isAi) showMilestoneBanner("当前盘面没有 ≤8 的方块可跃升", false);
+            if (!isAi) showMilestoneBanner(isEn ? "No ≤8 tiles available to boost." : "当前盘面没有 ≤8 的方块可跃升", false);
             return false;
           }
           state.items.upgrade_all--;
           sound.playMerge(Math.max(16, state.maxTile));
-          showMilestoneBanner(`${prefix}全盘跃升（${cnt} 块翻倍）！`, false);
+          showMilestoneBanner(isEn ? `${prefix}Boost All (${cnt} tiles ×2)!` : `${prefix}全盘跃升（${cnt} 块翻倍）！`, false);
+          updateMilestoneProgressBar();
         } else {
           return false;
         }
@@ -12735,7 +12738,7 @@
       }
 
       function armItem(kind) {
-        if (state.gameMode !== "items") return;
+        if (state.gameOver || state.gameMode !== "items") return;
         if (kind === "shuffle" || kind === "purge" || kind === "upgrade_all") {
           castInstantItem(kind, false);
           return;
@@ -12753,24 +12756,26 @@
       }
 
       function handleItemTileClick(r, c, isAi = false) {
+        if (state.gameOver) return false;
         const tile = state.grid[r] && state.grid[r][c];
         if (!tile || tile.value <= 0 || !state.armedItem) return false;
         const kind = state.armedItem;
         if ((state.items[kind] || 0) <= 0) { armItem(""); return false; }
-        const prefix = isAi ? "AI 自动释放道具：" : "";
+        const isEn = currentLang === "en";
+        const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : "";
 
         if (kind === "clear") {
           const totalTiles = state.grid.flat().filter(t => t && t.value > 0).length;
-          if (totalTiles <= 1) { if (!isAi) showMilestoneBanner("棋盘至少保留 1 个方块", false); return false; }
+          if (totalTiles <= 1) { if (!isAi) showMilestoneBanner(isEn ? "Keep at least 1 tile on the board." : "棋盘至少保留 1 个方块", false); return false; }
           state.grid[r][c] = null;
           state.items.clear--;
           state.armedItem = "";
           sound.playSlide();
-          showMilestoneBanner(`${prefix}已消除方块 ${tile.value}`, false);
+          showMilestoneBanner(isEn ? `${prefix}Cleared tile ${tile.value}` : `${prefix}已消除方块 ${tile.value}`, false);
         } else if (kind === "bomb") {
           const N = state.boardSize || 4;
           const totalTiles = state.grid.flat().filter(t => t && t.value > 0).length;
-          if (totalTiles <= 1) { if (!isAi) showMilestoneBanner("棋盘至少保留 1 个方块", false); return false; }
+          if (totalTiles <= 1) { if (!isAi) showMilestoneBanner(isEn ? "Keep at least 1 tile on the board." : "棋盘至少保留 1 个方块", false); return false; }
           const targets = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
             .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && state.grid[rr][cc] && state.grid[rr][cc].value > 0);
           let kept = totalTiles, blown = 0;
@@ -12782,7 +12787,7 @@
           state.items.bomb--;
           state.armedItem = "";
           sound.playCelebration(false);
-          showMilestoneBanner(`${prefix}十字爆破！清除 ${blown} 个方块`, false);
+          showMilestoneBanner(isEn ? `${prefix}Cross Bomb! Cleared ${blown} tiles` : `${prefix}十字爆破！清除 ${blown} 个方块`, false);
         } else if (kind === "double") {
           tile.value *= 2;
           tile.justMerged = true;
@@ -12790,13 +12795,19 @@
           state.items.double--;
           state.armedItem = "";
           sound.playMerge(tile.value);
-          showMilestoneBanner(`${prefix}方块翻倍 → ${tile.value}！`, false);
+          showMilestoneBanner(isEn ? `${prefix}Tile doubled → ${tile.value}!` : `${prefix}方块翻倍 → ${tile.value}！`, false);
+          updateMilestoneProgressBar();
         } else if (kind === "freeze") {
           tile.frozenTurns = tile.frozenTurns > 0 ? 0 : 3;
           state.items.freeze--;
           state.armedItem = "";
           sound.playSlide();
-          showMilestoneBanner(tile.frozenTurns > 0 ? `${prefix}已冻结 ${tile.value}（锁定 3 回合）` : `${prefix}已解冻 ${tile.value}`, false);
+          showMilestoneBanner(
+            tile.frozenTurns > 0
+              ? (isEn ? `${prefix}Froze ${tile.value} (3 turns)` : `${prefix}已冻结 ${tile.value}（锁定 3 回合）`)
+              : (isEn ? `${prefix}Unfroze ${tile.value}` : `${prefix}已解冻 ${tile.value}`),
+            false
+          );
         } else if (kind === "swap") {
           if (!state.swapFirst) {
             state.swapFirst = { r, c };
@@ -12818,7 +12829,7 @@
             state.grid[r][c] = t1; t1.r = r; t1.c = c;
             state.items.swap--;
             sound.playSlide();
-            showMilestoneBanner(`${prefix}已交换 ${t1.value} ↔ ${t2.value}`, false);
+            showMilestoneBanner(isEn ? `${prefix}Swapped ${t1.value} ↔ ${t2.value}` : `${prefix}已交换 ${t1.value} ↔ ${t2.value}`, false);
           }
           state.swapFirst = null;
           state.armedItem = "";
