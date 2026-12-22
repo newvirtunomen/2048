@@ -3253,6 +3253,16 @@
     .swipe-dir-pill.mirror {
       background: rgba(126, 34, 206, 0.85);
     }
+    @keyframes bhPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.75), 0 0 18px rgba(99, 102, 241, 0.55) inset; }
+      50% { box-shadow: 0 0 0 4px rgba(192, 132, 252, 0.95), 0 0 26px rgba(168, 85, 247, 0.85) inset; }
+    }
+    .v-blackhole .tile-inner {
+      background: radial-gradient(circle at center, #030712 36%, #312e81 74%, #7c3aed 100%) !important;
+      color: #f5d0fe !important;
+      font-size: 28px !important;
+      animation: bhPulse 1.5s ease-in-out infinite;
+    }
 
     .board-stage.item-target-mode .tile { cursor: crosshair; pointer-events: auto; }
 
@@ -3812,14 +3822,15 @@
               <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
             </div>
             <div>
-              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 12 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击 · 镜像反转 · 冰霜裂变 · 1v1对战等</div>
+              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 13 大扩展玩法</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">引力黑洞 · 肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击 · 镜像反转 · 冰霜裂变等</div>
             </div>
           </div>
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
         <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达" style="grid-column:1 / -1;">
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="blackhole" data-i18n="qm_blackhole">引力黑洞</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog" data-i18n="qm_fog">迷雾盲棋</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever" data-i18n="qm_fever">狂热连击</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror" data-i18n="qm_mirror">镜像反转</button>
@@ -3962,7 +3973,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.9</button>
           </div>
         </div>
       </details>
@@ -4983,11 +4994,11 @@
   <div class="modal-backdrop" id="arcadeHubModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span><span data-i18n="arcadeTitle">创意工坊</span> <span class="lb-mode-tag" data-i18n="arcadeTag">12 大扩展玩法</span></span>
+        <span><span data-i18n="arcadeTitle">创意工坊</span> <span class="lb-mode-tag" data-i18n="arcadeTag">13 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
       <div class="lb-tabs" id="arcadeFilterTabs" style="grid-template-columns:repeat(4,1fr);">
-        <button class="lb-tab active" type="button" data-arcade-cat="all" data-i18n="cat_all">全部 (12)</button>
+        <button class="lb-tab active" type="button" data-arcade-cat="all" data-i18n="cat_all">全部 (13)</button>
         <button class="lb-tab" type="button" data-arcade-cat="boost" data-i18n="cat_boost">爽感增益</button>
         <button class="lb-tab" type="button" data-arcade-cat="brain" data-i18n="cat_brain">脑力机制</button>
         <button class="lb-tab" type="button" data-arcade-cat="multi" data-i18n="cat_multi">多盘/对战</button>
@@ -5040,6 +5051,10 @@
         <button class="arcade-card" type="button" data-arcade-mode="icemelt">
           <div class="arcade-card-head"><span data-i18n="ac_icemelt_t">冰霜裂变模式</span><span class="lb-mode-tag" data-i18n="ac_icemelt_tag">破冰加分</span></div>
           <p data-i18n="ac_icemelt_d">每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可瞬间破冰并获 +150 奖励分！</p>
+        </button>
+        <button class="arcade-card" type="button" data-arcade-mode="blackhole">
+          <div class="arcade-card-head"><span data-i18n="ac_blackhole_t">引力黑洞模式</span><span class="lb-mode-tag" data-i18n="ac_blackhole_tag">吞噬 ×2 分</span></div>
+          <p data-i18n="ac_blackhole_d">每 7 步随机开启 4 回合引力黑洞，将多余小块滑入黑洞瞬间吞噬清场并获 ×2 奖励分！</p>
         </button>
       </div>
     </div>
@@ -5225,12 +5240,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=78"></script>
-  <script src="/js/ai.js?v=78"></script>
-  <script src="/js/sound.js?v=78"></script>
-  <script src="/js/i18n.js?v=78"></script>
-  <script src="/js/avatar.js?v=78"></script>
-  <script src="/js/quests.js?v=78"></script>
+  <script src="/js/core.js?v=79"></script>
+  <script src="/js/ai.js?v=79"></script>
+  <script src="/js/sound.js?v=79"></script>
+  <script src="/js/i18n.js?v=79"></script>
+  <script src="/js/avatar.js?v=79"></script>
+  <script src="/js/quests.js?v=79"></script>
   <script>
     (() => {
       "use strict";
@@ -5282,11 +5297,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.8",
+        version: "v7.9",
         date: "2026-12-22",
         items: [
-          "<strong>对局内 <code>T</code> 键实时轮换 12 套皮肤 + <code>P</code> 键速开存档</strong>：游玩中途无需退回主页，按 <code>T</code> 秒切下一套精美主题并弹出主题名提示，按 <code>P</code> 直达 3 槽位存档管理。",
-          "<strong>存档管理与账号/头像/备份弹窗全双语化</strong>：词典扩充至 280+ 组 100% 对等中英词条，登录、游客、改名、备份与注销弹窗全面支持 EN 切换。"
+          "<strong>新增第 13 大创意玩法：引力黑洞模式（Black Hole）</strong>：每 7 步在空位开启 4 回合宇宙黑洞（<code>🕳</code>），将多余小块滑入黑洞即可瞬间吞噬清场并获得 <strong>×2 奖励分</strong>，策略清障冲高分超解压！",
+          "<strong>主页一键直达 + 全双语 HUD + AI 兼容</strong>：已同步加入主页快捷胶囊、创意工坊 13 玩法卡片、个人最佳纪录追踪与规则速查卡。"
         ]
       };
 
@@ -6169,6 +6184,7 @@
       function tileClassForValue(val) {
         const szCls = state.boardSize !== 4 ? ` board-sz-${state.boardSize}` : "";
         if (val === -1) return `v-obstacle${szCls}`;
+        if (val === -2) return `v-blackhole${szCls}`;
         const cv = mapColorKeyVal(val);
         const base = cv <= 8192 ? `v-${cv}` : "v-super";
         const digits = String(val).length;
@@ -6189,7 +6205,7 @@
         el.className = `tile ${tileClassForValue(tile.value)}${tile.isNew ? " tile-new" : ""}${frzCls}${fogCls}`;
         const inner = document.createElement("div");
         inner.className = "tile-inner";
-        inner.textContent = tile.value === -1 ? "■" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value));
+        inner.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value)));
         el.appendChild(inner);
         el.dataset.tileId = String(tile.id);
         el.addEventListener("click", (e) => {
@@ -6258,7 +6274,7 @@
               const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
               const pickCls = (state.swapFirst && state.swapFirst.r === tile.r && state.swapFirst.c === tile.c) ? " tile-swap-pick" : "";
               el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${fogCls}${pickCls}${kingCls}`;
-              el.firstChild.textContent = tile.value === -1 ? "■" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value));
+              el.firstChild.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value)));
               positionTileEl(el, tile.r, tile.c);
             }
           }
@@ -6319,9 +6335,11 @@
           for (let c = 0; c < N; c++) {
             const cur = state.grid[r][c];
             if (!cur) return true;
-            if (cur.value === -1 || cur.frozenTurns > 0) continue;
-            if (r < N - 1 && state.grid[r + 1][c] && !state.grid[r + 1][c].frozenTurns && getMergeResult(cur.value, state.grid[r + 1][c].value) > 0) return true;
-            if (c < N - 1 && state.grid[r][c + 1] && !state.grid[r][c + 1].frozenTurns && getMergeResult(cur.value, state.grid[r][c + 1].value) > 0) return true;
+            if (cur.value < 0 || cur.frozenTurns > 0) continue;
+            if (r < N - 1 && state.grid[r + 1][c] && (state.grid[r + 1][c].value === -2 || (!state.grid[r + 1][c].frozenTurns && getMergeResult(cur.value, state.grid[r + 1][c].value) > 0))) return true;
+            if (c < N - 1 && state.grid[r][c + 1] && (state.grid[r][c + 1].value === -2 || (!state.grid[r][c + 1].frozenTurns && getMergeResult(cur.value, state.grid[r][c + 1].value) > 0))) return true;
+            if (r > 0 && state.grid[r - 1][c] && state.grid[r - 1][c].value === -2) return true;
+            if (c > 0 && state.grid[r][c - 1] && state.grid[r][c - 1].value === -2) return true;
           }
         }
         return false;
@@ -6341,7 +6359,7 @@
       }
 
       const STORAGE_ARCADE_BESTS = "game2048_arcade_bests_v1";
-      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt"]);
+      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole"]);
       function loadArcadeBests() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ARCADE_BESTS) || "{}") || {}; } catch { return {}; }
       }
@@ -6626,6 +6644,8 @@
           elGameModeChip.textContent = i18nT("mode_mirror");
         } else if (state.gameMode === "icemelt") {
           elGameModeChip.textContent = i18nT("mode_icemelt");
+        } else if (state.gameMode === "blackhole") {
+          elGameModeChip.textContent = i18nT("mode_blackhole");
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `${i18nT("mode_custom")} ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
@@ -6749,7 +6769,7 @@
         for (const r of rOrder) {
           for (const c of cOrder) {
             const tile = state.grid[r][c];
-            if (!tile || tile.value === -1 || tile.frozenTurns > 0) continue;
+            if (!tile || tile.value < 0 || tile.frozenTurns > 0) continue;
 
             let nr = r, nc = c;
             while (true) {
@@ -6760,6 +6780,14 @@
 
             const nextR = nr + vec.dr, nextC = nc + vec.dc;
             const targetCell = (nextR >= 0 && nextR < N && nextC >= 0 && nextC < N) ? state.grid[nextR][nextC] : null;
+            if (targetCell && targetCell.value === -2) {
+              state.grid[r][c] = null;
+              ghostTiles.push({ id: tile.id, targetR: nextR, targetC: nextC });
+              moved = true;
+              gained += tile.value * 2;
+              state.bhAbsorbed = (state.bhAbsorbed || 0) + 1;
+              continue;
+            }
             const mergeVal = (targetCell && !targetCell.frozenTurns && !merged[nextR][nextC])
               ? getMergeResult(tile.value, targetCell.value)
               : 0;
@@ -7252,7 +7280,7 @@
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const t = state.grid[r] && state.grid[r][c];
-            if (t) m[r][c] = t.frozenTurns > 0 ? -1 : t.value;
+            if (t) m[r][c] = (t.frozenTurns > 0 || t.value === -2) ? -1 : t.value;
           }
         }
         return m;
@@ -9313,6 +9341,7 @@
         fever: "狂热连击：连续合并蓄满能量条，触发 8 步金色狂热暴走（合并得分 ×2.5 倍）。",
         mirror: "镜像反转：每 6 步颠倒方向键与滑动（↑↔↓、←↔→），考验逆向反应。",
         icemelt: "冰霜裂变：每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可破冰并获 +150 奖励分。",
+        blackhole: "引力黑洞：每 7 步在空位开启 4 回合宇宙黑洞（🕳），滑入黑洞的方块会被吞噬清场并获 ×2 奖励分！",
         dual: "双棋盘联动：一次操作同时控制左右两个 4×4 棋盘，统筹双盘冲总分。",
         gravity: "动态重力：每 5 步切换重力方向，方块自动向重力侧坠落并触发连锁合并。",
         goal: "组合目标：逐关完成指定数字组合（如双 64、128+64）赢取通关奖励分。",
@@ -9332,6 +9361,7 @@
         fever: "Fever Combo: Chain consecutive merges to fill the Fever bar and trigger 8 golden moves of ×2.5 merge score!",
         mirror: "Mirror Chaos: Every 6 moves flips Mirror Space, inverting all swipe and arrow controls!",
         icemelt: "Ice Melt: Every 7 moves freezes a tile; merge adjacent to it to shatter the ice for +150 bonus points!",
+        blackhole: "Black Hole: Opens a cosmic Black Hole (🕳) for 4 turns every 7 moves — slide unwanted tiles into it to clear clutter for ×2 points!",
         dual: "Dual Boards: Control both left and right 4×4 boards with every single move — keep both alive!",
         gravity: "Gravity Shift: Gravity rotates every 5 moves, pulling tiles automatically into chain merges.",
         goal: "Goal Rush: Reach target tile combos (e.g. dual 64, 128+64) stage by stage for bonus points.",
@@ -12414,6 +12444,42 @@
             }
           }
           renderModeHud();
+        } else if (state.gameMode === "blackhole") {
+          const N = state.boardSize || 4;
+          if ((state.bhTurnsLeft || 0) > 0) {
+            state.bhTurnsLeft--;
+            if (state.bhTurnsLeft <= 0) {
+              for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                if (state.grid[r][c] && state.grid[r][c].value === -2) state.grid[r][c] = null;
+              }
+              state.bhCountdown = 7;
+              renderBoard();
+            }
+          } else {
+            state.bhCountdown = (state.bhCountdown || 7) - 1;
+            if (state.bhCountdown <= 0) {
+              const empties = [];
+              for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                if (!state.grid[r][c]) empties.push([r, c]);
+              }
+              if (empties.length > 0) {
+                const [br, bc] = empties[Math.floor(Math.random() * empties.length)];
+                state.grid[br][bc] = { id: state.nextTileId++, value: -2, r: br, c: bc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 0 };
+                state.bhTurnsLeft = 4;
+                sound.playSlide();
+                showMilestoneBanner(
+                  currentLang === "en"
+                    ? "🕳 Black Hole opened! Slide unwanted tiles in for ×2 pts!"
+                    : "🕳 引力黑洞开启！滑入多余小块可瞬间吞噬并获 ×2 奖励分！",
+                  false
+                );
+                renderBoard();
+              } else {
+                state.bhCountdown = 3;
+              }
+            }
+          }
+          renderModeHud();
         }
       }
 
@@ -12435,7 +12501,7 @@
 
       function renderModeHud() {
         const m = state.gameMode;
-        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt"].includes(m)) {
+        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole"].includes(m)) {
           elModeHudBar.classList.remove("show");
           elModeHudBar.innerHTML = "";
           return;
@@ -12523,6 +12589,12 @@
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip">${isEn ? `❄️ Frozen Tiles: ${iced}` : `❄️ 冰封方块：${iced} 块`}</span>
             <span class="hud-chip">${isEn ? `Next freeze in ${state.iceCountdown || 7} · Adjacent merge +150` : `${state.iceCountdown || 7} 步后下次寒潮 · 相邻合并破冰 +150`}</span>
+          </div>`;
+        } else if (m === "blackhole") {
+          const active = (state.bhTurnsLeft || 0) > 0;
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip" style="${active ? "background:rgba(124,58,237,0.18);color:#6d28d9;border-color:#8b5cf6;" : ""}">${active ? (isEn ? `🕳 Black Hole Active (${state.bhTurnsLeft} turns)` : `🕳 黑洞开启中（余 ${state.bhTurnsLeft} 步）`) : (isEn ? `🕳 Opens in ${state.bhCountdown || 7} moves` : `🕳 ${state.bhCountdown || 7} 步后开启黑洞`)}</span>
+            <span class="hud-chip">${isEn ? `Absorbed: ${state.bhAbsorbed || 0} (×2 pts)` : `已吞噬：${state.bhAbsorbed || 0} 块（×2 分）`}</span>
           </div>`;
         }
       }
@@ -12954,6 +13026,9 @@
         } else if (state.gameMode === "icemelt") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.iceCountdown = 7;
+        } else if (state.gameMode === "blackhole") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.bhCountdown = 7; state.bhTurnsLeft = 0; state.bhAbsorbed = 0;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);
@@ -13178,7 +13253,7 @@
       // Wire Arcade Hub modal & category filters
       const ARCADE_CATS = {
         boost: new Set(["roguelike", "items", "fever"]),
-        brain: new Set(["fog", "mirror", "icemelt", "gravity", "goal", "fibonacci"]),
+        brain: new Set(["fog", "mirror", "icemelt", "blackhole", "gravity", "goal", "fibonacci"]),
         multi: new Set(["dual", "battle", "cube3d"])
       };
       document.querySelectorAll("[data-arcade-cat]").forEach(tab => {
