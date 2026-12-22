@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.0</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.1</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=110"></script>
-  <script src="/js/ai.js?v=110"></script>
-  <script src="/js/sound.js?v=110"></script>
-  <script src="/js/i18n.js?v=110"></script>
-  <script src="/js/avatar.js?v=110"></script>
-  <script src="/js/quests.js?v=110"></script>
+  <script src="/js/core.js?v=111"></script>
+  <script src="/js/ai.js?v=111"></script>
+  <script src="/js/sound.js?v=111"></script>
+  <script src="/js/i18n.js?v=111"></script>
+  <script src="/js/avatar.js?v=111"></script>
+  <script src="/js/quests.js?v=111"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.0",
+        version: "v11.1",
         date: "2026-12-22",
         items: [
-          "<strong>修复排行榜服务端 400/403/429 业务拒绝误触发离线本地兜底的 Bug</strong>：敏感词拦截、参数校验失败或限流时不再误写本地榜单，而是直接展示服务端明确提示。",
-          "<strong>自定义皮肤上传新增 10 MB 体积上限防护 + 皮肤与上榜提示全双语化</strong>：防止误选超大图片卡顿，上榜校验、名次播报与皮肤状态提示全面支持 EN / 中文双语。"
+          "<strong>加固回放 JSON 导入校验与体积保护</strong>：新增 5 MB 上限防护与逐帧 3×3~6×6 合法方阵校验（过滤畸形帧防止播放器异常），保存与导入回放提示全面双语化。",
+          "<strong>同步更新 AI 智能客服知识库（<code>server.py</code>）</strong>：全面收录 5 套音效包（含 Lo-Fi）、4 台 24/7 AI 观战机器人、3 档具名 AI 陪练机器人与全域 <code>V / L</code> 快捷键。"
         ]
       };
 
@@ -11947,17 +11947,22 @@
       });
 
       document.getElementById("replaySaveBtn").addEventListener("click", () => {
+        const isEnRp = currentLang === "en";
         if (!activeReplay || !activeReplay.frames || activeReplay.frames.length <= 1) {
-          elReplayTip.textContent = "至少走 1 步后才可保存回放。";
+          elReplayTip.textContent = isEnRp ? "Make at least 1 move before saving a replay." : "至少走 1 步后才可保存回放。";
           return;
         }
         try {
           const list = loadSavedReplays().filter(r => r.id !== activeReplay.id);
           list.unshift(activeReplay);
           persistSavedReplays(list);
-          elReplayTip.textContent = `已保存至本地回放库（共 ${Math.min(12, list.length)} / 12 条）！`;
+          elReplayTip.textContent = isEnRp
+            ? `Saved to local Replay Library (${Math.min(12, list.length)} / 12)!`
+            : `已保存至本地回放库（共 ${Math.min(12, list.length)} / 12 条）！`;
         } catch {
-          elReplayTip.textContent = "本地存储空间不足，请先导出 JSON 文件或删除旧回放。";
+          elReplayTip.textContent = isEnRp
+            ? "Local storage full — export as JSON or delete an old replay first."
+            : "本地存储空间不足，请先导出 JSON 文件或删除旧回放。";
         }
       });
 
@@ -12029,8 +12034,14 @@
       });
 
       document.getElementById("replayImportInput").addEventListener("change", (e) => {
+        const isEnImp = currentLang === "en";
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+          elReplaySavedTip.textContent = isEnImp ? "Replay JSON too large (max 5 MB)." : "回放 JSON 文件过大（上限 5 MB）。";
+          e.target.value = "";
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           try {
@@ -12038,25 +12049,30 @@
             if (!parsed || !Array.isArray(parsed.frames) || parsed.frames.length === 0) {
               throw new Error("bad replay");
             }
+            const validFrames = parsed.frames.slice(0, 4000).filter(f =>
+              f && Array.isArray(f.m) && f.m.length >= 3 && f.m.length <= 6 &&
+              f.m.every(row => Array.isArray(row) && row.length === f.m.length)
+            );
+            if (!validFrames.length) throw new Error("no valid frames");
             const rp = {
               id: parsed.id || ("imp_" + Date.now().toString(36)),
               title: String(parsed.title || file.name.replace(/\.json$/i, "")).slice(0, 32),
               mode: parsed.mode || "normal",
               isEndgame: Boolean(parsed.isEndgame),
-              score: Number(parsed.score || 0),
-              maxTile: Number(parsed.maxTile || 2),
-              moves: Math.max(0, parsed.frames.length - 1),
-              savedAt: parsed.savedAt || "外部导入",
-              frames: parsed.frames.slice(0, 4000)
+              score: Number.isFinite(Number(parsed.score)) ? Math.max(0, Math.floor(Number(parsed.score))) : 0,
+              maxTile: Number.isFinite(Number(parsed.maxTile)) ? Math.max(2, Math.floor(Number(parsed.maxTile))) : 2,
+              moves: Math.max(0, validFrames.length - 1),
+              savedAt: parsed.savedAt || (isEnImp ? "Imported" : "外部导入"),
+              frames: validFrames
             };
             try {
               const list = loadSavedReplays().filter(r => r.id !== rp.id);
               list.unshift(rp);
               persistSavedReplays(list);
             } catch {}
-            loadReplayIntoPlayer(rp, "已导入", true);
+            loadReplayIntoPlayer(rp, isEnImp ? "Imported" : "已导入", true);
           } catch {
-            elReplaySavedTip.textContent = "回放 JSON 文件格式无效，请检查文件。";
+            elReplaySavedTip.textContent = isEnImp ? "Invalid replay JSON file." : "回放 JSON 文件格式无效，请检查文件。";
           }
         };
         reader.readAsText(file);
