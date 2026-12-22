@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.6</button>
           </div>
         </div>
       </details>
@@ -5089,7 +5089,7 @@
         <div id="replayAnalysisBox" style="display:none;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);font-size:12px;"></div>
 
         <div class="modal-actions" style="flex-wrap:wrap;">
-          <button class="btn-sec" id="replayAnalyzeBtn" type="button">AI 逐帧复盘</button>
+          <button class="btn-sec" id="replayAnalyzeBtn" data-i18n="replayAnalyzeBtn" type="button">AI 逐帧复盘</button>
           <button class="btn-sec" id="replayExportBtn" type="button">导出 JSON</button>
           <button class="btn" id="replaySaveBtn" type="button">保存回放</button>
         </div>
@@ -5251,7 +5251,7 @@
       </div>
       <div class="lb-submit-bar">
         <input class="lb-input" id="plazaTextInput" type="text" maxlength="140" placeholder="分享你的攻略、战绩或向全服玩家打个招呼..." data-i18n-placeholder="plazaInputPh" />
-        <button class="btn" id="plazaPostBtn" type="button" style="flex-shrink:0;">发布</button>
+        <button class="btn" id="plazaPostBtn" data-i18n="plazaPostBtn" type="button" style="flex-shrink:0;">发布</button>
       </div>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
         <input id="plazaAttachStats" type="checkbox" checked />
@@ -5260,7 +5260,7 @@
       <div class="share-tip" id="plazaTip" style="text-align:left;min-height:14px;" data-i18n="plazaTipDefault">文明发言，自动合规审核；点击任意玩家昵称可查看公开名片或加好友</div>
       <div class="save-slot-list" id="plazaFeedList" style="max-height:46vh;overflow-y:auto;"></div>
       <div class="modal-actions">
-        <button class="btn-sec" id="plazaRefreshBtn" type="button">刷新广场</button>
+        <button class="btn-sec" id="plazaRefreshBtn" data-i18n="plazaRefreshBtn" type="button">刷新广场</button>
         <button class="btn" data-close="plazaModal" type="button" data-i18n="closeBtn">关闭</button>
       </div>
     </div>
@@ -5422,12 +5422,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=95"></script>
-  <script src="/js/ai.js?v=95"></script>
-  <script src="/js/sound.js?v=95"></script>
-  <script src="/js/i18n.js?v=95"></script>
-  <script src="/js/avatar.js?v=95"></script>
-  <script src="/js/quests.js?v=95"></script>
+  <script src="/js/core.js?v=96"></script>
+  <script src="/js/ai.js?v=96"></script>
+  <script src="/js/sound.js?v=96"></script>
+  <script src="/js/i18n.js?v=96"></script>
+  <script src="/js/avatar.js?v=96"></script>
+  <script src="/js/quests.js?v=96"></script>
   <script>
     (() => {
       "use strict";
@@ -5479,11 +5479,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.5",
+        version: "v9.6",
         date: "2026-12-22",
         items: [
-          "<strong>修复残局与社区工坊 2 处真实状态 Bug</strong>：切换玩官方残局时自动清空 <code>activeWorkshopLevelId</code>（避免误给旧工坊关卡记通关）并重置弹窗标签状态；修复社区工坊点赞接口失败时按钮永久卡死的 Bug。",
-          "<strong>官方残局通关进度追踪 + 全双语化</strong>：本地持久化记录 6 大官方残局通关徽章（<code>已通关 X / 6 关</code>），官方残局、社区工坊及对局顶部大师/障碍/残局/自定义徽标全面支持 EN / 中文。"
+          "<strong>修复 AI 逐帧复盘在「引力黑洞」等后期出现负值方块的模式中绕过校验的 Bug</strong>：现扫描全部回放帧校验合法性，并将 AI 复盘准确度、失误定位报告与导出提示全面升级为 EN / 中文双语。",
+          "<strong>修复玩家广场点赞卡死与连点重发 Bug</strong>：点赞接口失败自动恢复按钮可点状态，发帖按钮新增防连点锁、支持输入框回车快捷发送，全弹窗文案支持双语。"
         ]
       };
 
@@ -11028,19 +11028,20 @@
       const elPlazaTip = document.getElementById("plazaTip");
       async function loadPlazaFeed() {
         if (!elPlazaFeedList) return;
-        elPlazaFeedList.innerHTML = '<div class="lb-empty">正在加载玩家广场动态...</div>';
+        const isEn = currentLang === "en";
+        elPlazaFeedList.innerHTML = `<div class="lb-empty">${isEn ? "Loading Community Plaza..." : "正在加载玩家广场动态..."}</div>`;
         try {
           const res = await apiFetch("/api/plaza", { cache: "no-store" }, { retries: 1 });
           const data = await res.json();
           const msgs = (data && data.messages) || [];
           if (!msgs.length) {
-            elPlazaFeedList.innerHTML = '<div class="lb-empty">广场暂时还没有留言，快来抢占沙发吧！</div>';
+            elPlazaFeedList.innerHTML = `<div class="lb-empty">${isEn ? "No posts yet. Be the first to say hello!" : "广场暂时还没有留言，快来抢占沙发吧！"}</div>`;
             return;
           }
           elPlazaFeedList.innerHTML = msgs.map(m => {
             const av = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(m.avatar || "tile2048", 28) : "";
             const statTag = Number(m.bestScore || 0) > 0
-              ? `<span class="lb-mode-tag">最高 ${Number(m.bestScore).toLocaleString()} · ${Number(m.bestTile || 2)}</span>`
+              ? `<span class="lb-mode-tag">${isEn ? `Best ${Number(m.bestScore).toLocaleString()} · ${Number(m.bestTile || 2)}` : `最高 ${Number(m.bestScore).toLocaleString()} · ${Number(m.bestTile || 2)}`}</span>`
               : "";
             return `<div class="save-slot-item" style="align-items:flex-start;flex-direction:column;gap:5px;">
               <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;">
@@ -11069,12 +11070,18 @@
                   body: JSON.stringify({ id })
                 });
                 const d = await res.json();
-                if (res.ok && d && d.ok) btn.textContent = `👍 ${d.likes}`;
-              } catch {}
+                if (res.ok && d && d.ok) {
+                  btn.textContent = `👍 ${d.likes}`;
+                } else {
+                  btn.disabled = false;
+                }
+              } catch {
+                btn.disabled = false;
+              }
             });
           });
         } catch {
-          elPlazaFeedList.innerHTML = '<div class="lb-empty">加载失败，请检查网络连接。</div>';
+          elPlazaFeedList.innerHTML = `<div class="lb-empty">${isEn ? "Failed to load Plaza. Check your connection." : "加载失败，请检查网络连接。"}</div>`;
         }
       }
       const elFriendsOpenPlazaBtn = document.getElementById("friendsOpenPlazaBtn");
@@ -11088,12 +11095,23 @@
       const elPlazaRefreshBtn = document.getElementById("plazaRefreshBtn");
       if (elPlazaRefreshBtn) elPlazaRefreshBtn.addEventListener("click", loadPlazaFeed);
       const elPlazaPostBtn = document.getElementById("plazaPostBtn");
+      if (elPlazaTextInput && elPlazaPostBtn) {
+        elPlazaTextInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            elPlazaPostBtn.click();
+          }
+        });
+      }
       if (elPlazaPostBtn) {
         elPlazaPostBtn.addEventListener("click", async () => {
+          if (elPlazaPostBtn.disabled) return;
+          const isEn = currentLang === "en";
           const text = (elPlazaTextInput ? elPlazaTextInput.value : "").trim();
-          if (!text) { if (elPlazaTip) elPlazaTip.textContent = "请输入要发布的留言内容。"; return; }
+          if (!text) { if (elPlazaTip) elPlazaTip.textContent = isEn ? "Please enter a message to post." : "请输入要发布的留言内容。"; return; }
           const attach = document.getElementById("plazaAttachStats") && document.getElementById("plazaAttachStats").checked;
-          if (elPlazaTip) elPlazaTip.textContent = "正在审核并发布...";
+          elPlazaPostBtn.disabled = true;
+          if (elPlazaTip) elPlazaTip.textContent = isEn ? "Checking & posting..." : "正在审核并发布...";
           try {
             const res = await apiFetch("/api/plaza", {
               method: "POST",
@@ -11108,14 +11126,16 @@
             });
             const d = await res.json();
             if (!res.ok || !d.ok) {
-              if (elPlazaTip) elPlazaTip.textContent = (d && d.error) || "发布失败，请检查内容是否合规。";
+              if (elPlazaTip) elPlazaTip.textContent = (d && d.error) || (isEn ? "Post failed. Please check message guidelines." : "发布失败，请检查内容是否合规。");
               return;
             }
             if (elPlazaTextInput) elPlazaTextInput.value = "";
-            if (elPlazaTip) elPlazaTip.textContent = "发布成功！";
+            if (elPlazaTip) elPlazaTip.textContent = isEn ? "Posted!" : "发布成功！";
             loadPlazaFeed();
           } catch {
-            if (elPlazaTip) elPlazaTip.textContent = "网络异常，发布失败。";
+            if (elPlazaTip) elPlazaTip.textContent = isEn ? "Network error. Please try again." : "网络异常，发布失败。";
+          } finally {
+            elPlazaPostBtn.disabled = false;
           }
         });
       }
@@ -11822,15 +11842,16 @@
       const elReplayAnalysisBox = document.getElementById("replayAnalysisBox");
       if (elReplayAnalyzeBtn && elReplayAnalysisBox) {
         elReplayAnalyzeBtn.addEventListener("click", () => {
+          const isEn = currentLang === "en";
           if (!activeReplay || !Array.isArray(activeReplay.frames) || activeReplay.frames.length < 2) {
-            elReplayTip.textContent = "当前回放步数不足，至少需要 1 步走棋记录方可诊断。";
+            elReplayTip.textContent = isEn ? "Need at least 1 recorded move to analyze this replay." : "当前回放步数不足，至少需要 1 步走棋记录方可诊断。";
             return;
           }
           const frames = activeReplay.frames;
-          const firstMat = frames[0] && frames[0].m;
-          if (!Array.isArray(firstMat) || firstMat.length !== 4 || firstMat.flat().some(v => v < 0)) {
+          const hasInvalidOrSpecialTile = frames.some(f => !Array.isArray(f.m) || f.m.length !== 4 || f.m.flat().some(v => v < 0));
+          if (hasInvalidOrSpecialTile) {
             elReplayAnalysisBox.style.display = "flex";
-            elReplayAnalysisBox.innerHTML = '<div style="color:var(--text-muted);">AI 逐帧复盘诊断当前支持标准 4×4 无障碍棋盘回放。</div>';
+            elReplayAnalysisBox.innerHTML = `<div style="color:var(--text-muted);">${isEn ? "AI frame-by-frame analysis currently supports standard 4×4 obstacle-free replays." : "AI 逐帧复盘诊断当前支持标准 4×4 无障碍棋盘回放。"}</div>`;
             return;
           }
           stopReplayPlayback();
@@ -11858,16 +11879,17 @@
           mistakes.sort((a, b) => b.lossPct - a.lossPct);
           const acc = checked > 0 ? Math.round((goodOrBest / checked) * 100) : 100;
           const top3 = mistakes.slice(0, 3);
+          const dirNames = isEn ? ["Up ↑", "Right →", "Down ↓", "Left ←"] : DIR_LABELS;
           elReplayAnalysisBox.style.display = "flex";
           elReplayAnalysisBox.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-              <span>AI 复盘准确度：<strong style="color:var(--btn-bg);">${acc}%</strong>（抽样 ${checked} 步）</span>
-              <span>明显失误：${mistakes.length} 步</span>
+              <span>${isEn ? `AI Accuracy: <strong style="color:var(--btn-bg);">${acc}%</strong> (${checked} sampled)` : `AI 复盘准确度：<strong style="color:var(--btn-bg);">${acc}%</strong>（抽样 ${checked} 步）`}</span>
+              <span>${isEn ? `Blunders: ${mistakes.length}` : `明显失误：${mistakes.length} 步`}</span>
             </div>
             ${top3.length ? top3.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span>第 ${m.step} 步：走了 ${DIR_LABELS[m.chosen]}，AI 推荐 <strong>${DIR_LABELS[m.best]}</strong>（损失 ${m.lossPct}%）</span>
-              <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;flex-shrink:0;">定位此步</button>
-            </div>`).join("") : '<div style="color:#059669;font-weight:600;">本局走法极其稳健，未发现明显失误！</div>'}
+              <span>${isEn ? `Move ${m.step}: played ${dirNames[m.chosen]}, AI prefers <strong>${dirNames[m.best]}</strong> (-${m.lossPct}%)` : `第 ${m.step} 步：走了 ${dirNames[m.chosen]}，AI 推荐 <strong>${dirNames[m.best]}</strong>（损失 ${m.lossPct}%）`}</span>
+              <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;flex-shrink:0;">${isEn ? "Jump" : "定位此步"}</button>
+            </div>`).join("") : `<div style="color:#059669;font-weight:600;">${isEn ? "Super solid play — no major blunders found!" : "本局走法极其稳健，未发现明显失误！"}</div>`}
           `;
           elReplayAnalysisBox.querySelectorAll("[data-jump-step]").forEach(btn => {
             btn.addEventListener("click", () => {
@@ -11880,7 +11902,7 @@
       document.getElementById("replayExportBtn").addEventListener("click", () => {
         if (!activeReplay) return;
         downloadReplayJson(activeReplay);
-        elReplayTip.textContent = "已导出回放 JSON 文件！";
+        elReplayTip.textContent = currentLang === "en" ? "Replay JSON exported!" : "已导出回放 JSON 文件！";
       });
 
       document.getElementById("replayImportInput").addEventListener("change", (e) => {
