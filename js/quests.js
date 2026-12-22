@@ -5,32 +5,47 @@
   "use strict";
 
   const QUEST_POOL = [
-    { id: "q_moves80", title: "热身走棋", desc: "今日累计有效走棋 80 步", metric: "moves", target: 80, reward: 30 },
-    { id: "q_moves200", title: "耐力棋手", desc: "今日累计有效走棋 200 步", metric: "moves", target: 200, reward: 50 },
-    { id: "q_tile256", title: "合成 256", desc: "今日任意对局合成 256 方块", metric: "maxTile", target: 256, reward: 35 },
-    { id: "q_tile512", title: "合成 512", desc: "今日任意对局合成 512 方块", metric: "maxTile", target: 512, reward: 55 },
-    { id: "q_tile1024", title: "千阶挑战", desc: "今日任意对局合成 1024 方块", metric: "maxTile", target: 1024, reward: 80 },
-    { id: "q_score3k", title: "三千分达成", desc: "今日单局得分达到 3,000 分", metric: "bestScore", target: 3000, reward: 40 },
-    { id: "q_score8k", title: "八千分冲刺", desc: "今日单局得分达到 8,000 分", metric: "bestScore", target: 8000, reward: 70 },
-    { id: "q_daily_play", title: "每日同种子打卡", desc: "今日体验 1 局「每日挑战」模式", metric: "dailyPlays", target: 1, reward: 45 },
-    { id: "q_arcade_play", title: "创意工坊探索", desc: "今日体验 1 局创意工坊扩展玩法", metric: "arcadePlays", target: 1, reward: 40 },
-    { id: "q_merges40", title: "连环合成手", desc: "今日累计完成 40 次合并操作", metric: "merges", target: 40, reward: 35 }
+    { id: "q_moves80", title: "热身走棋", titleEn: "Warm-Up Moves", desc: "今日累计有效走棋 80 步", descEn: "Make 80 valid moves today", metric: "moves", target: 80, reward: 30 },
+    { id: "q_moves200", title: "耐力棋手", titleEn: "Endurance Player", desc: "今日累计有效走棋 200 步", descEn: "Make 200 valid moves today", metric: "moves", target: 200, reward: 50 },
+    { id: "q_tile256", title: "合成 256", titleEn: "Forge 256", desc: "今日任意对局合成 256 方块", descEn: "Reach a 256 tile in any game today", metric: "maxTile", target: 256, reward: 35 },
+    { id: "q_tile512", title: "合成 512", titleEn: "Forge 512", desc: "今日任意对局合成 512 方块", descEn: "Reach a 512 tile in any game today", metric: "maxTile", target: 512, reward: 55 },
+    { id: "q_tile1024", title: "千阶挑战", titleEn: "1024 Breakthrough", desc: "今日任意对局合成 1024 方块", descEn: "Reach a 1024 tile in any game today", metric: "maxTile", target: 1024, reward: 80 },
+    { id: "q_score3k", title: "三千分达成", titleEn: "3,000-Pt Run", desc: "今日单局得分达到 3,000 分", descEn: "Score 3,000+ in a single run today", metric: "bestScore", target: 3000, reward: 40 },
+    { id: "q_score8k", title: "八千分冲刺", titleEn: "8,000-Pt Sprint", desc: "今日单局得分达到 8,000 分", descEn: "Score 8,000+ in a single run today", metric: "bestScore", target: 8000, reward: 70 },
+    { id: "q_daily_play", title: "每日同种子打卡", titleEn: "Daily Seed Check-In", desc: "今日体验 1 局「每日挑战」模式", descEn: "Play 1 Daily Challenge game today", metric: "dailyPlays", target: 1, reward: 45 },
+    { id: "q_arcade_play", title: "创意工坊探索", titleEn: "Arcade Explorer", desc: "今日体验 1 局创意工坊扩展玩法", descEn: "Play 1 Arcade Hub mode today", metric: "arcadePlays", target: 1, reward: 40 },
+    { id: "q_merges40", title: "连环合成手", titleEn: "Chain Merger", desc: "今日累计完成 40 次合并操作", descEn: "Complete 40 merges today", metric: "merges", target: 40, reward: 35 }
   ];
 
   const TITLE_CATALOG = [
-    { id: "star_player", name: "星海棋手", cost: 40, tier: "tier-silver" },
-    { id: "tile_alchemist", name: "方块炼金师", cost: 60, tier: "tier-silver" },
-    { id: "weekly_star", name: "赛季周榜先锋", cost: 75, tier: "tier-silver" },
-    { id: "aurora_collector", name: "极光收藏家", cost: 90, tier: "tier-gold" },
-    { id: "speed_demon", name: "极速破局者", cost: 110, tier: "tier-gold" },
-    { id: "rogue_master", name: "肉鸽构筑宗师", cost: 125, tier: "tier-gold" },
-    { id: "comeback_king", name: "逆风翻盘王", cost: 140, tier: "tier-gold" },
-    { id: "item_tactician", name: "道具战术大师", cost: 160, tier: "tier-gold" },
-    { id: "algo_master", name: "算法宗师", cost: 180, tier: "tier-legend" },
-    { id: "duel_victor", name: "同种子破关者", cost: 200, tier: "tier-legend" },
-    { id: "night_owl", name: "不眠夜行者", cost: 220, tier: "tier-legend" },
-    { id: "legend_2048", name: "2048 永恒传说", cost: 300, tier: "tier-legend" }
+    { id: "star_player", name: "星海棋手", nameEn: "Star Player", cost: 40, tier: "tier-silver" },
+    { id: "tile_alchemist", name: "方块炼金师", nameEn: "Tile Alchemist", cost: 60, tier: "tier-silver" },
+    { id: "weekly_star", name: "赛季周榜先锋", nameEn: "Weekly Pioneer", cost: 75, tier: "tier-silver" },
+    { id: "aurora_collector", name: "极光收藏家", nameEn: "Aurora Collector", cost: 90, tier: "tier-gold" },
+    { id: "speed_demon", name: "极速破局者", nameEn: "Speed Demon", cost: 110, tier: "tier-gold" },
+    { id: "rogue_master", name: "肉鸽构筑宗师", nameEn: "Roguelike Master", cost: 125, tier: "tier-gold" },
+    { id: "comeback_king", name: "逆风翻盘王", nameEn: "Comeback King", cost: 140, tier: "tier-gold" },
+    { id: "item_tactician", name: "道具战术大师", nameEn: "Item Tactician", cost: 160, tier: "tier-gold" },
+    { id: "algo_master", name: "算法宗师", nameEn: "Algo Grandmaster", cost: 180, tier: "tier-legend" },
+    { id: "duel_victor", name: "同种子破关者", nameEn: "Seed Duelist", cost: 200, tier: "tier-legend" },
+    { id: "night_owl", name: "不眠夜行者", nameEn: "Night Owl", cost: 220, tier: "tier-legend" },
+    { id: "legend_2048", name: "2048 永恒传说", nameEn: "2048 Eternal", cost: 300, tier: "tier-legend" }
   ];
+
+  function getQuestTitle(q, lang) {
+    if (!q) return "";
+    return (lang === "en" && q.titleEn) ? q.titleEn : q.title;
+  }
+
+  function getQuestDesc(q, lang) {
+    if (!q) return "";
+    return (lang === "en" && q.descEn) ? q.descEn : q.desc;
+  }
+
+  function getTitleName(t, lang) {
+    if (!t) return "";
+    return (lang === "en" && t.nameEn) ? t.nameEn : t.name;
+  }
 
   const TITLE_MAP = Object.create(null);
   for (const t of TITLE_CATALOG) TITLE_MAP[t.id] = t;
@@ -143,6 +158,9 @@
     TITLE_CATALOG,
     TITLE_MAP,
     CHECKIN_REWARDS,
+    getQuestTitle,
+    getQuestDesc,
+    getTitleName,
     getDailyQuestsForDay,
     createEmptyQuestState,
     ensureDayReset,
