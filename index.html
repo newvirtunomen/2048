@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.9</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.0</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=89"></script>
-  <script src="/js/ai.js?v=89"></script>
-  <script src="/js/sound.js?v=89"></script>
-  <script src="/js/i18n.js?v=89"></script>
-  <script src="/js/avatar.js?v=89"></script>
-  <script src="/js/quests.js?v=89"></script>
+  <script src="/js/core.js?v=90"></script>
+  <script src="/js/ai.js?v=90"></script>
+  <script src="/js/sound.js?v=90"></script>
+  <script src="/js/i18n.js?v=90"></script>
+  <script src="/js/avatar.js?v=90"></script>
+  <script src="/js/quests.js?v=90"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v8.9",
+        version: "v9.0",
         date: "2026-12-22",
         items: [
-          "<strong>修复残局工坊与分享棋局载入状态隔离 Bug</strong>：从双棋盘/3D/对战/镜像/限时模式直接打开残局或分享链接时，自动停止旧定时器、退出多盘视图并清理残留棋盘特效。",
-          "<strong>修复实时观战与回放播放器黑洞（<code>🕳</code>）显示缺失 Bug</strong>：观战与回放棋盘现完整支持渲染引力黑洞方块，回放进度条同步支持中英双语。"
+          "<strong>v9.0 里程碑 · 修复 3 项分享与榜单渲染 Bug</strong>：修复英文模式下打开排行榜表头与规则被中文覆盖的 Bug，现 5 大榜单表头与规则完整中英双语实时联动。",
+          "<strong>修复战绩 PNG 海报与 Emoji 战报黑洞/障碍渲染 Bug</strong>：分享海报现正确绘制深紫宇宙黑洞（<code>🕳</code>）并支持英文底部摘要；Emoji 战报准确区分空位（<code>⬜</code>）、石块（<code>⬛</code>）与黑洞（<code>🕳️</code>）且支持中英双语。"
         ]
       };
 
@@ -8232,7 +8232,7 @@
               ctx.fillStyle = cellBg;
               ctx.fill();
             } else {
-              const col = getTileCssColors(tile.value);
+              const col = tile.value === -2 ? { bg: "#312e81", fg: "#f5d0fe" } : getTileCssColors(tile.value);
               // Tactile 3D card shadow base
               drawRoundRect(ctx, cx, cy, cellSize, cellSize, 9);
               ctx.fillStyle = col.bg;
@@ -8246,7 +8246,7 @@
               ctx.fillRect(cx, cy, cellSize, 1.5);
               ctx.restore();
 
-              const text = tile.value === -1 ? "■" : String(tile.value);
+              const text = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : String(tile.value));
               const scale = 4 / N;
               let fontSize = Math.round(40 * scale);
               if (text.length === 3) fontSize = Math.round(34 * scale);
@@ -8267,7 +8267,12 @@
         ctx.font = `600 13px ${fontSans}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(`本局最大方块 ${state.maxTile.toLocaleString()} · 共走 ${state.moves.toLocaleString()} 步`, W / 2, H - 36);
+        ctx.fillText(
+          currentLang === "en"
+            ? `Max Tile ${state.maxTile.toLocaleString()} · ${state.moves.toLocaleString()} Moves`
+            : `本局最大方块 ${state.maxTile.toLocaleString()} · 共走 ${state.moves.toLocaleString()} 步`,
+          W / 2, H - 36
+        );
         return canvas;
       }
 
@@ -8275,7 +8280,9 @@
         const canvas = await renderSharePosterCanvas();
         lastShareDataUrl = canvas.toDataURL("image/png");
         elSharePreviewImg.src = lastShareDataUrl;
-        elShareTip.textContent = "右键或长按图片也可直接复制 / 保存";
+        elShareTip.textContent = currentLang === "en"
+          ? "Right-click or long-press the card to copy / save PNG"
+          : "右键或长按图片也可直接复制 / 保存";
         lastShareBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 
         if (lastShareBlob && navigator.share && navigator.canShare) {
@@ -8409,30 +8416,56 @@
         const elDailyCalBox = document.getElementById("dailyCalBox");
         if (elDailyCalBox) elDailyCalBox.style.display = isDaily ? "block" : "none";
 
+        const isEn = currentLang === "en";
+        const stdHead = isEn
+          ? '<tr><th style="width:42px;">Rank</th><th>Player / Title</th><th>Score</th><th>Max</th><th style="width:62px;">Friend</th></tr>'
+          : '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
         if (isSpeed) {
-          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>步数</th><th>得分</th><th style="width:62px;">好友</th></tr>';
-          elLbRulesBox.innerHTML = `<strong>极速死局榜规则：</strong><br />
+          elLbTableHead.innerHTML = isEn
+            ? '<tr><th style="width:42px;">Rank</th><th>Player / Title</th><th>Moves</th><th>Score</th><th style="width:62px;">Friend</th></tr>'
+            : '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>步数</th><th>得分</th><th style="width:62px;">好友</th></tr>';
+          elLbRulesBox.innerHTML = isEn
+            ? `<strong>Speed-Death Rules:</strong><br />
+            1. Play pure manual <strong>Speed-Death</strong> until a genuine Game Over (at least 14 moves on 4×4).<br />
+            2. Ranked by <strong>fewest moves</strong> first (tie-breaker: lower score).`
+            : `<strong>极速死局榜规则：</strong><br />
             1. 需开启顶部<strong>「极速死局」</strong>模式，纯手动从开局玩至<strong>真正死局（无路可走）</strong>方可上榜。<br />
             2. 榜单按<strong>步数从少到多</strong>排名（同步数按分数从低到高），自动授予专属荣誉称号（4×4 棋盘极限至少 14 步）。<br />
             3. 点击任意玩家右侧「+ 好友」即可加为好友，勾选「仅看好友」可查看好友圈排名。`;
         } else if (isWeekly) {
-          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
-          elLbRulesBox.innerHTML = `<strong>本周赛季榜规则：</strong><br />
+          elLbTableHead.innerHTML = stdHead;
+          elLbRulesBox.innerHTML = isEn
+            ? `<strong>Weekly Season Rules:</strong><br />
+            1. Resets every Monday at 00:00; keeps each player's highest score of the week.<br />
+            2. All pure manual <strong>Classic</strong> & <strong>Daily Challenge</strong> submissions sync here automatically!`
+            : `<strong>本周赛季榜规则：</strong><br />
             1. 每周一零点自动开启新赛季，同周内每人自动保留最高分。<br />
             2. 所有<strong>常规纯手打</strong>与<strong>每日挑战</strong>上榜成绩均会自动同步计入本周赛季榜！`;
         } else if (isDaily) {
-          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
-          elLbRulesBox.innerHTML = `<strong>每日挑战榜规则：</strong><br />
+          elLbTableHead.innerHTML = stdHead;
+          elLbRulesBox.innerHTML = isEn
+            ? `<strong>Daily Challenge Rules:</strong><br />
+            1. Global identical daily seed — <strong>pure manual, no assist</strong>. Today's runs submit to Today's Rank.<br />
+            2. Click any past date on the calendar to inspect archives or practice past seeds.`
+            : `<strong>每日挑战榜规则：</strong><br />
             1. 每日基于确定性随机种子生成全球一致的出块序列，<strong>纯手打、禁辅助</strong>，当日成绩可提交至今日挑战榜。<br />
             2. 点击上方日历任意历史日期可查阅往期全服日榜，并点击「挑战此日种子」重温该日种子（历史日期为练习局，不提交当日榜）。`;
         } else if (isBlitz) {
-          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
-          elLbRulesBox.innerHTML = `<strong>60 秒限时冲刺榜规则：</strong><br />
+          elLbTableHead.innerHTML = stdHead;
+          elLbRulesBox.innerHTML = isEn
+            ? `<strong>60s Time Blitz Rules:</strong><br />
+            1. Enter <strong>Time Blitz → 60s Lightning Blitz</strong> (pure manual, no assist) and score as high as possible.<br />
+            2. Ranked by highest 60-second score once time expires or Game Over.`
+            : `<strong>60 秒限时冲刺榜规则：</strong><br />
             1. 需从主页进入<strong>「限时冲刺 → 60 秒闪电冲刺」</strong>，纯手打、禁辅助，在 60 秒内拼手速冲分。<br />
             2. 榜单按 60 秒内取得的<strong>分数</strong>降序排列，时间归零或死局后即可提交上榜。`;
         } else {
-          elLbTableHead.innerHTML = '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
-          elLbRulesBox.innerHTML = `<strong>常规高分榜规则：</strong><br />
+          elLbTableHead.innerHTML = stdHead;
+          elLbRulesBox.innerHTML = isEn
+            ? `<strong>Classic Leaderboard Rules:</strong><br />
+            1. Only <strong>pure manual Classic Ranked</strong> runs qualify (Assist / Endgame / Arcade modes excluded).<br />
+            2. Ranked by <strong>Score</strong> descending (tie-breaker: Max Tile). Click "+ Friend" to add friends.`
+            : `<strong>常规高分榜规则：</strong><br />
             1. 仅限<strong>常规 / 竞技模式纯手动</strong>对局可提交上榜（残局挑战、趣味模式及非纯手动对局不参与常规榜）。<br />
             2. 榜单按<strong>分数</strong>降序排列（同分按最大方块排序），前 10 名及高阶方块自动授予专属荣誉称号。<br />
             3. 点击右侧「+ 好友」可一键加好友，勾选「仅看好友」可切换好友内部排名。`;
@@ -12165,13 +12198,18 @@
       if (elCopyTextReportBtn) {
         elCopyTextReportBtn.addEventListener("click", async () => {
           const mat = getValueMatrix();
-          const emojiFor = (v) => v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
+          const emojiFor = (v) => v === -2 ? "🕳️" : v === -1 ? "⬛" : v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
           const gridLines = mat.map(row => row.map(emojiFor).join("")).join("\n");
-          const modeTxt = elGameModeChip ? elGameModeChip.textContent : "经典 2048";
-          const report = `🎮 2048 战报 · ${modeTxt}\n🏆 得分：${state.score.toLocaleString()} | 最大块：${state.maxTile} | 步数：${state.moves}\n${gridLines}\n🔗 来挑战我：${location.origin}${location.pathname}`;
+          const isEn = currentLang === "en";
+          const modeTxt = elGameModeChip ? elGameModeChip.textContent : (isEn ? "Classic 2048" : "经典 2048");
+          const report = isEn
+            ? `🎮 2048 Report · ${modeTxt}\n🏆 Score: ${state.score.toLocaleString()} | Max: ${state.maxTile} | Moves: ${state.moves}\n${gridLines}\n🔗 Play: ${location.origin}${location.pathname}`
+            : `🎮 2048 战报 · ${modeTxt}\n🏆 得分：${state.score.toLocaleString()} | 最大块：${state.maxTile} | 步数：${state.moves}\n${gridLines}\n🔗 来挑战我：${location.origin}${location.pathname}`;
           try {
             await navigator.clipboard.writeText(report);
-            elShareTip.textContent = "已复制 Emoji 文字战报！可直接粘贴发到微信 / QQ / Telegram 群聊。";
+            elShareTip.textContent = isEn
+              ? "Emoji Report copied! Paste anywhere to share your board."
+              : "已复制 Emoji 文字战报！可直接粘贴发到微信 / QQ / Telegram 群聊。";
           } catch {
             elShareTip.textContent = report;
           }
@@ -14461,6 +14499,7 @@
         updateMilestoneProgressBar();
         if (typeof renderModeHud === "function") renderModeHud();
         if (typeof renderArcadeBestBadges === "function") renderArcadeBestBadges();
+        if (typeof updateLbTabsAndRules === "function") updateLbTabsAndRules();
         if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
       }
 

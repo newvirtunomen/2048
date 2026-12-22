@@ -1,4 +1,4 @@
-const CACHE_NAME = "game2048-static-v89";
+const CACHE_NAME = "game2048-static-v90";
 const STATIC_ASSETS = [
   "/icon.svg",
   "/manifest.json",
