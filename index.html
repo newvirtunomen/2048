@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.0</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.1</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=90"></script>
-  <script src="/js/ai.js?v=90"></script>
-  <script src="/js/sound.js?v=90"></script>
-  <script src="/js/i18n.js?v=90"></script>
-  <script src="/js/avatar.js?v=90"></script>
-  <script src="/js/quests.js?v=90"></script>
+  <script src="/js/core.js?v=91"></script>
+  <script src="/js/ai.js?v=91"></script>
+  <script src="/js/sound.js?v=91"></script>
+  <script src="/js/i18n.js?v=91"></script>
+  <script src="/js/avatar.js?v=91"></script>
+  <script src="/js/quests.js?v=91"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.0",
+        version: "v9.1",
         date: "2026-12-22",
         items: [
-          "<strong>v9.0 里程碑 · 修复 3 项分享与榜单渲染 Bug</strong>：修复英文模式下打开排行榜表头与规则被中文覆盖的 Bug，现 5 大榜单表头与规则完整中英双语实时联动。",
-          "<strong>修复战绩 PNG 海报与 Emoji 战报黑洞/障碍渲染 Bug</strong>：分享海报现正确绘制深紫宇宙黑洞（<code>🕳</code>）并支持英文底部摘要；Emoji 战报准确区分空位（<code>⬜</code>）、石块（<code>⬛</code>）与黑洞（<code>🕳️</code>）且支持中英双语。"
+          "<strong>修复数据统计漏算 4 大新创意玩法的 Bug</strong>：「各模式对局统计」现完整计入引力黑洞、连锁充能、幸运金块与量子跃迁对局数，并与 9 项模式分布条全面支持中英双语。",
+          "<strong>6 级综合段位系统 & 排行榜「我的排名」全双语化</strong>：青铜新秀 → 星耀神话 6 大段位卡、2048 达成次数/连击单位与「我的当前排名」提示全部随 EN / 中文即时切换。"
         ]
       };
 
@@ -7767,13 +7767,14 @@
 
       function computePlayerTier(bestScore, bestTile) {
         const sc = Number(bestScore || 0), mt = Number(bestTile || 2);
+        const isEn = currentLang === "en";
         const tiers = [
-          { name: "青铜新秀", cls: "", needScore: 0, needTile: 2 },
-          { name: "白银棋手", cls: "tier-silver", needScore: 5000, needTile: 512 },
-          { name: "黄金大师", cls: "tier-gold", needScore: 15000, needTile: 1024 },
-          { name: "铂金宗师", cls: "tier-purple", needScore: 35000, needTile: 2048 },
-          { name: "钻石传奇", cls: "tier-crimson", needScore: 80000, needTile: 4096 },
-          { name: "星耀神话", cls: "tier-legend", needScore: 180000, needTile: 8192 }
+          { name: isEn ? "Bronze Novice" : "青铜新秀", cls: "", needScore: 0, needTile: 2 },
+          { name: isEn ? "Silver Tactician" : "白银棋手", cls: "tier-silver", needScore: 5000, needTile: 512 },
+          { name: isEn ? "Gold Master" : "黄金大师", cls: "tier-gold", needScore: 15000, needTile: 1024 },
+          { name: isEn ? "Platinum Grandmaster" : "铂金宗师", cls: "tier-purple", needScore: 35000, needTile: 2048 },
+          { name: isEn ? "Diamond Legend" : "钻石传奇", cls: "tier-crimson", needScore: 80000, needTile: 4096 },
+          { name: isEn ? "Mythic Star" : "星耀神话", cls: "tier-legend", needScore: 180000, needTile: 8192 }
         ];
         let idx = 0;
         for (let i = 1; i < tiers.length; i++) {
@@ -7789,12 +7790,13 @@
 
       function refreshStatsModalContent() {
         const finishedGames = analytics.games;
+        const isEn = currentLang === "en";
         const elTierCard = document.getElementById("statsTierCard");
         if (elTierCard) {
           const tr = computePlayerTier(state.bestScore, state.bestTile);
           elTierCard.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:12.5px;font-weight:700;">当前综合段位：<span class="honor-badge ${tr.cls}">${tr.name}</span></span>
-            <span style="font-size:11.5px;color:var(--text-muted);">${tr.nextName ? `距「${tr.nextName}」${tr.pct}%` : "已达最高段位 🏆"}</span>
+            <span style="font-size:12.5px;font-weight:700;">${isEn ? "Current Tier: " : "当前综合段位："}<span class="honor-badge ${tr.cls}">${tr.name}</span></span>
+            <span style="font-size:11.5px;color:var(--text-muted);">${tr.nextName ? (isEn ? `${tr.pct}% to ${tr.nextName}` : `距「${tr.nextName}」${tr.pct}%`) : (isEn ? "Max Tier Reached 🏆" : "已达最高段位 🏆")}</span>
           </div>
           <div class="bar-track"><div class="bar-fill" style="width:${tr.pct}%"></div></div>`;
         }
@@ -7808,7 +7810,7 @@
         document.getElementById("stBestScore").textContent = state.bestScore.toLocaleString();
         document.getElementById("stBestTile").textContent = state.bestTile.toLocaleString();
         document.getElementById("stAvgScore").textContent = avgScore.toLocaleString();
-        document.getElementById("stWins2048").textContent = `${analytics.milestones[2048] || 0} 次`;
+        document.getElementById("stWins2048").textContent = isEn ? String(analytics.milestones[2048] || 0) : `${analytics.milestones[2048] || 0} 次`;
         document.getElementById("stTotalMoves").textContent = analytics.totalMoves.toLocaleString();
         document.getElementById("stCurMoves").textContent = state.moves.toLocaleString();
         document.getElementById("stCurPpm").textContent = ppm;
@@ -7821,7 +7823,7 @@
         const totTimeStr = totSec >= 3600 ? `${(totSec / 3600).toFixed(1)}h` : totSec >= 60 ? `${Math.floor(totSec / 60)}m` : `${totSec}s`;
         document.getElementById("stWinRate").textContent = `${winRate}%`;
         document.getElementById("stMaxGain").textContent = (analytics.maxSingleGain || 0).toLocaleString();
-        document.getElementById("stMaxCombo").textContent = `${analytics.maxCombo || 0} 合并`;
+        document.getElementById("stMaxCombo").textContent = isEn ? `${analytics.maxCombo || 0}x` : `${analytics.maxCombo || 0} 合并`;
         document.getElementById("stTotalMerges").textContent = (analytics.totalMerges || 0).toLocaleString();
         document.getElementById("stHistPpm").textContent = histPpm;
         document.getElementById("stTotalTime").textContent = totTimeStr;
@@ -7831,18 +7833,18 @@
         if (modeWrap) {
           modeWrap.innerHTML = "";
           const mg = analytics.modeGames || {};
-          const arcadeCnt = ["roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt"]
+          const arcadeCnt = ["roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum"]
             .reduce((s, k) => s + Number(mg[k] || 0), 0);
           const modeEntries = [
-            ["经典休闲", mg.normal || 0],
-            ["每日挑战", mg.daily || 0],
-            ["限时冲刺", mg.blitz || 0],
-            ["创意工坊", arcadeCnt],
-            ["大师模式", mg.master || 0],
-            ["障碍模式", mg.obstacle || 0],
-            ["残局模式", mg.endgame || 0],
-            ["极速死局", mg.speeddeath || 0],
-            ["自定义", mg.custom || 0]
+            [isEn ? "Classic" : "经典休闲", mg.normal || 0],
+            [isEn ? "Daily" : "每日挑战", mg.daily || 0],
+            [isEn ? "Blitz" : "限时冲刺", mg.blitz || 0],
+            [isEn ? "Arcade 16" : "创意工坊", arcadeCnt],
+            [isEn ? "Master" : "大师模式", mg.master || 0],
+            [isEn ? "Obstacle" : "障碍模式", mg.obstacle || 0],
+            [isEn ? "Endgame" : "残局模式", mg.endgame || 0],
+            [isEn ? "Speed-Death" : "极速死局", mg.speeddeath || 0],
+            [isEn ? "Custom" : "自定义", mg.custom || 0]
           ];
           const maxM = Math.max(1, ...modeEntries.map(x => x[1]));
           for (const [label, cnt] of modeEntries) {
@@ -8584,10 +8586,15 @@
         const elMyRankLine = document.getElementById("lbMyRankLine");
         if (elMyRankLine) {
           if (myHit) {
+            const isEn = currentLang === "en";
             elMyRankLine.style.display = "block";
             elMyRankLine.textContent = isSpeed
-              ? `我的当前排名：第 #${myHit.globalRank} 名（${myHit.entry.moves} 步 · ${Number(myHit.entry.score || 0).toLocaleString()} 分）`
-              : `我的当前排名：第 #${myHit.globalRank} 名（${Number(myHit.entry.score || 0).toLocaleString()} 分 · 最大 ${myHit.entry.maxTile || 2}）`;
+              ? (isEn
+                ? `My Rank: #${myHit.globalRank} (${myHit.entry.moves} moves · ${Number(myHit.entry.score || 0).toLocaleString()} pts)`
+                : `我的当前排名：第 #${myHit.globalRank} 名（${myHit.entry.moves} 步 · ${Number(myHit.entry.score || 0).toLocaleString()} 分）`)
+              : (isEn
+                ? `My Rank: #${myHit.globalRank} (${Number(myHit.entry.score || 0).toLocaleString()} pts · Max ${myHit.entry.maxTile || 2})`
+                : `我的当前排名：第 #${myHit.globalRank} 名（${Number(myHit.entry.score || 0).toLocaleString()} 分 · 最大 ${myHit.entry.maxTile || 2}）`);
           } else {
             elMyRankLine.style.display = "none";
           }
