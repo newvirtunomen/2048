@@ -389,7 +389,15 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.equal(st.stars, 15 + 20 + 25 + 30 + 40 + 50 + 100);
   assert.ok(html.includes('id="checkInBox"'), "v7.0 check-in box must exist");
   assert.ok(html.includes('id="lbSearchInput"') && html.includes('id="shortcutsModeRuleBox"') && html.includes('lastKeyMoveAt'), "v7.2 lb search, dynamic mode rule card & key-repeat throttle must exist");
-  console.log("[PASS] 23. v7.0-v7.2 7-Day Check-In, LB Search/MyRank, Mode Rule Card & Key-Repeat Throttle verified");
+  assert.equal(i18nMod.t("m_blitz", "en"), "Time Blitz");
+  assert.equal(i18nMod.t("ac_icemelt_t", "en"), "Ice Melt");
+  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 160, "v7.3 i18n dictionary must have 160+ keys");
+  const i18nAttrs = [...html.matchAll(/data-i18n(?:|-placeholder|-title)="([^"]+)"/g)].map(m => m[1]);
+  const missingI18n = i18nAttrs.filter(k => !i18nMod.I18N_MAP.en[k] || !i18nMod.I18N_MAP.zh[k]);
+  assert.equal(missingI18n.length, 0, `All data-i18n* attributes must exist in EN & ZH: ${missingI18n.join(",")}`);
+  assert.ok(i18nAttrs.length >= 100, `Expected 100+ data-i18n* bindings in index.html, got ${i18nAttrs.length}`);
+  assert.ok(html.includes('data-i18n-placeholder="lbSearchPh"') && html.includes('MODE_RULE_TIPS_EN'), "v7.3 bilingual placeholders & EN mode rules must exist");
+  console.log(`[PASS] 23. v7.0-v7.3 Check-In, LB Search, Mode Rules & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

@@ -3751,14 +3751,14 @@
         </button>
 
         <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达" style="grid-column:1 / -1;">
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog">迷雾盲棋</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever">狂热连击</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror">镜像反转</button>
-          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="icemelt">冰霜裂变</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike">肉鸽15遗物</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="items">8大道具</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="battle">1v1对战</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d">3D立体</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fog" data-i18n="qm_fog">迷雾盲棋</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="fever" data-i18n="qm_fever">狂热连击</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="mirror" data-i18n="qm_mirror">镜像反转</button>
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="icemelt" data-i18n="qm_icemelt">冰霜裂变</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike" data-i18n="qm_roguelike">肉鸽15遗物</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="items" data-i18n="qm_items">8大道具</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="battle" data-i18n="qm_battle">1v1对战</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d" data-i18n="qm_cube3d">3D立体</button>
         </div>
 
         <button class="mode-card bento-half" id="startDailyBtn" type="button">
@@ -3779,8 +3779,8 @@
               <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
             </div>
             <div>
-              <div class="mode-card-title">限时冲刺</div>
-              <div class="mode-card-desc">60s 限时榜 / 180s</div>
+              <div class="mode-card-title" data-i18n="m_blitz">限时冲刺</div>
+              <div class="mode-card-desc" data-i18n="m_blitz_desc">60s 限时榜 / 180s</div>
             </div>
           </div>
         </button>
@@ -3811,7 +3811,7 @@
       </div>
 
       <details class="home-fold" id="homeMoreModesFold">
-        <summary><span>更多棋盘模式（大师 3×3~6×6 · 障碍 · 自定义）</span></summary>
+        <summary><span data-i18n="moreModesSummary">更多棋盘模式（大师 3×3~6×6 · 障碍 · 自定义）</span></summary>
         <div class="home-fold-body">
           <div class="home-fold-grid">
             <button class="mode-card bento-half" id="startMasterBtn" type="button">
@@ -3857,20 +3857,20 @@
         <div class="home-fold-body">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <select class="theme-select" id="themeSelect" title="切换皮肤" style="flex:1;">
-              <option value="classic">皮肤：暖纸</option>
-              <option value="minimal">皮肤：素白</option>
-              <option value="sage">皮肤：豆沙绿</option>
-              <option value="dark">皮肤：静谧黑</option>
-              <option value="cyber">皮肤：赛博霓虹</option>
-              <option value="aurora">皮肤：极光幻境</option>
-              <option value="sunset">皮肤：落日熔金</option>
-              <option value="sakura">皮肤：樱花初雪</option>
-              <option value="obsidian">皮肤：黑金奢华</option>
-              <option value="ocean">皮肤：深海星渊</option>
-              <option value="matcha">皮肤：京都抹茶</option>
-              <option value="amber">皮肤：琥珀胶片</option>
-              <option value="custom" id="customThemeOption" style="display:none;">皮肤：自定义</option>
-              <option value="__upload__">＋ 上传自定义皮肤 / 手感设置...</option>
+              <option value="classic" data-i18n="skin_classic">皮肤：暖纸</option>
+              <option value="minimal" data-i18n="skin_minimal">皮肤：素白</option>
+              <option value="sage" data-i18n="skin_sage">皮肤：豆沙绿</option>
+              <option value="dark" data-i18n="skin_dark">皮肤：静谧黑</option>
+              <option value="cyber" data-i18n="skin_cyber">皮肤：赛博霓虹</option>
+              <option value="aurora" data-i18n="skin_aurora">皮肤：极光幻境</option>
+              <option value="sunset" data-i18n="skin_sunset">皮肤：落日熔金</option>
+              <option value="sakura" data-i18n="skin_sakura">皮肤：樱花初雪</option>
+              <option value="obsidian" data-i18n="skin_obsidian">皮肤：黑金奢华</option>
+              <option value="ocean" data-i18n="skin_ocean">皮肤：深海星渊</option>
+              <option value="matcha" data-i18n="skin_matcha">皮肤：京都抹茶</option>
+              <option value="amber" data-i18n="skin_amber">皮肤：琥珀胶片</option>
+              <option value="custom" id="customThemeOption" data-i18n="skin_custom" style="display:none;">皮肤：自定义</option>
+              <option value="__upload__" data-i18n="skin_upload">＋ 上传自定义皮肤 / 手感设置...</option>
             </select>
           </div>
           <div class="skin-swatches" id="skinSwatches">
@@ -3892,7 +3892,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.2</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.3</button>
           </div>
         </div>
       </details>
@@ -3960,7 +3960,7 @@
             <div class="score-val" id="bestVal">0</div>
           </div>
           <div class="score-box">
-            <div class="score-label">最高方块</div>
+            <div class="score-label" data-i18n="maxTileLabel">最高方块</div>
             <div class="score-val" id="bestTileVal">2</div>
           </div>
         </div>
@@ -3992,7 +3992,7 @@
         <span id="endgameBadgeText">自定义 / 特殊模式（不计入常规记录）</span>
         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;cursor:pointer;color:var(--text-strong);font-weight:600;">
           <input type="checkbox" id="endgameAssistToggle" />
-          <span>开启辅助（提示/撤销/彩蛋）</span>
+          <span data-i18n="assistToggleLabel">开启辅助（提示/撤销/彩蛋）</span>
         </label>
       </div>
       <div class="fun-badge" id="funBadge">趣味模式：极速死局 · 当前 0 步 · 目标：用最少步数填满棋盘死掉！</div>
@@ -4018,10 +4018,10 @@
         <div id="milestoneBanner" class="milestone-banner"></div>
 
         <div id="gameOverOverlay" class="board-overlay">
-          <h2>游戏结束</h2>
+          <h2 data-i18n="gameOverTitle">游戏结束</h2>
           <p id="overSummary">得分 0 · 最大方块 2</p>
           <div class="over-submit-row" id="overSubmitRow">
-            <input class="lb-input" id="overNameInput" type="text" maxlength="16" placeholder="输入昵称上榜..." />
+            <input class="lb-input" id="overNameInput" type="text" maxlength="16" placeholder="输入昵称上榜..." data-i18n-placeholder="overNamePh" />
             <button class="btn" id="overSubmitBtn" type="button" style="flex-shrink:0;">上榜</button>
           </div>
           <div class="share-tip" id="overSubmitTip" style="min-height:14px;"></div>
@@ -4036,7 +4036,7 @@
       <div class="extra-stage" id="extraStage"></div>
 
       <div class="footer-note">
-        <span>方向键 / WASD 或滑动移动，合成不设上限。</span>
+        <span data-i18n="gameFooterHint">方向键 / WASD 或滑动移动，合成不设上限。</span>
         <span style="display:inline-flex;gap:12px;flex-shrink:0;">
           <button class="footer-link" id="chatBtn" type="button">客服 / 反馈</button>
         </span>
@@ -4085,7 +4085,7 @@
   <div class="modal-backdrop" id="shareModal">
     <div class="modal-dialog" style="width:min(400px,94vw);">
       <div class="modal-head">
-        <span>分享战绩图片</span>
+        <span data-i18n="shareModalTitle">分享战绩图片</span>
         <button class="modal-close" data-close="shareModal">×</button>
       </div>
       <div class="share-preview-wrap">
@@ -4099,7 +4099,7 @@
         <button class="btn-sec" id="copyTextReportBtn" type="button">复制文字战报</button>
         <button class="btn-sec" id="nativeShareBtn" style="display:none;">系统分享</button>
       </div>
-      <div class="share-tip" id="shareTip">复制棋局链接发给好友，点开链接即可直接从当前盘面继续游玩</div>
+      <div class="share-tip" id="shareTip" data-i18n="shareTipDefault">复制棋局链接发给好友，点开链接即可直接从当前盘面继续游玩</div>
     </div>
   </div>
 
@@ -4107,7 +4107,7 @@
   <div class="modal-backdrop" id="statsModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>数据统计</span>
+        <span data-i18n="statsTitle">数据统计</span>
         <button class="modal-close" data-close="statsModal">×</button>
       </div>
 
@@ -4247,7 +4247,7 @@
   <div class="modal-backdrop" id="skinModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>上传自定义皮肤</span>
+        <span data-i18n="skinModalTitle">上传自定义皮肤</span>
         <button class="modal-close" data-close="skinModal">×</button>
       </div>
 
@@ -4287,9 +4287,9 @@
       </div>
 
       <div class="skin-field-row" style="border-top:1px solid var(--border);padding-top:10px;flex-direction:column;align-items:stretch;gap:8px;">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);">操控手感与无障碍设置</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="skinFeelHead">操控手感与无障碍设置</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
-          <span>滑动灵敏度</span>
+          <span data-i18n="skinSwipeLabel">滑动灵敏度</span>
           <select id="swipeSensSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
             <option value="14">灵敏 (14px)</option>
             <option value="22" selected>标准 (22px)</option>
@@ -4297,7 +4297,7 @@
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
-          <span>滑块动画速度</span>
+          <span data-i18n="skinAnimLabel">滑块动画速度</span>
           <select id="animSpeedSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
             <option value="55">极速 (55ms)</option>
             <option value="95" selected>流畅 (95ms)</option>
@@ -4305,7 +4305,7 @@
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
-          <span>音效音色包</span>
+          <span data-i18n="skinSoundPackLabel">音效音色包</span>
           <select id="soundPackSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
             <option value="classic">经典木琴</option>
             <option value="piano">水晶钢琴</option>
@@ -4315,7 +4315,7 @@
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
           <input id="hcModeToggle" type="checkbox" />
-          <span>高对比清晰数字模式（强光/无障碍友好）</span>
+          <span data-i18n="skinHcLabel">高对比清晰数字模式（强光/无障碍友好）</span>
         </label>
       </div>
 
@@ -4343,7 +4343,7 @@
   <div class="modal-backdrop" id="lbModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>排行榜 <span class="lb-mode-tag" id="lbModeTag">加载中...</span></span>
+        <span><span data-i18n="lbModalTitle">排行榜</span> <span class="lb-mode-tag" id="lbModeTag">加载中...</span></span>
         <button class="modal-close" data-close="lbModal">×</button>
       </div>
 
@@ -4365,15 +4365,15 @@
       </div>
 
       <div class="lb-submit-bar">
-        <input class="lb-input" id="lbNameInput" type="text" maxlength="16" placeholder="输入你的昵称（最多16字）" />
+        <input class="lb-input" id="lbNameInput" type="text" maxlength="16" placeholder="输入你的昵称（最多16字）" data-i18n-placeholder="lbNamePh" />
         <button class="btn" id="lbSubmitBtn" type="button" style="flex-shrink:0;">提交当前成绩</button>
       </div>
       <div class="lb-filter-row" style="flex-wrap:wrap;gap:6px;">
         <div class="share-tip" id="lbStatusTip" style="text-align:left;margin:0;flex:1;min-width:120px;"></div>
-        <input class="lb-input" id="lbSearchInput" type="text" maxlength="16" placeholder="筛昵称..." style="width:104px;padding:4px 8px;font-size:11.5px;" />
+        <input class="lb-input" id="lbSearchInput" type="text" maxlength="16" placeholder="筛昵称..." data-i18n-placeholder="lbSearchPh" style="width:104px;padding:4px 8px;font-size:11.5px;" />
         <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;">
           <input type="checkbox" id="lbFriendsOnlyToggle" autocomplete="off" />
-          <span>仅看好友</span>
+          <span data-i18n="lbFriendsOnly">仅看好友</span>
         </label>
       </div>
       <div id="lbMyRankLine" style="display:none;font-size:11.5px;font-weight:700;color:var(--btn-bg);padding:2px 0;"></div>
@@ -4382,12 +4382,12 @@
         <table class="lb-table">
           <thead id="lbTableHead">
             <tr>
-              <th style="width:46px;">排名</th>
-              <th>昵称</th>
-              <th>分数</th>
-              <th>最大块</th>
-              <th>步数</th>
-              <th>时间</th>
+              <th style="width:46px;" data-i18n="lbThRank">排名</th>
+              <th data-i18n="lbThName">昵称</th>
+              <th data-i18n="lbThScore">分数</th>
+              <th data-i18n="lbThMax">最大块</th>
+              <th data-i18n="lbThMoves">步数</th>
+              <th data-i18n="lbThTime">时间</th>
             </tr>
           </thead>
           <tbody id="lbTableBody">
@@ -4405,7 +4405,7 @@
 
       <div class="modal-actions">
         <button class="btn-sec" id="lbRefreshBtn" type="button">刷新榜单</button>
-        <button class="btn" data-close="lbModal" type="button">关闭</button>
+        <button class="btn" data-close="lbModal" type="button" data-i18n="closeBtn">关闭</button>
       </div>
     </div>
   </div>
@@ -4562,19 +4562,19 @@
   <div class="modal-backdrop" id="shortcutsModal">
     <div class="modal-dialog" style="width:min(380px,92vw);">
       <div class="modal-head">
-        <span>快捷键与当前玩法规则</span>
+        <span data-i18n="shortcutsTitle">快捷键与当前玩法规则</span>
         <button class="modal-close" data-close="shortcutsModal">×</button>
       </div>
       <div id="shortcutsModeRuleBox" style="padding:8px 10px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);font-size:12px;line-height:1.5;color:var(--text-main);"></div>
       <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;align-items:center;">
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">↑ ↓ ← → / WASD</kbd><span>移动并合并方块</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">F</kbd><span>一键切换极简专注模式（Zen Mode）</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Z</kbd><span>撤销上一步（允许辅助时）</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">H</kbd><span>查看智能走法提示（允许辅助时）</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span>快速重开当前对局</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">M</kbd><span>一键开启 / 静音游戏音效</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span>三维 3×3×3 模式 Z 轴跨层合并</span>
-        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span>打开快捷键指南 / 关闭当前弹窗</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">↑ ↓ ← → / WASD</kbd><span data-i18n="sc_move">移动并合并方块</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">F</kbd><span data-i18n="sc_zen">一键切换极简专注模式（Zen Mode）</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Z</kbd><span data-i18n="sc_undo">撤销上一步（允许辅助时）</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">H</kbd><span data-i18n="sc_hint">查看智能走法提示（允许辅助时）</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span data-i18n="sc_restart">快速重开当前对局</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">M</kbd><span data-i18n="sc_mute">一键开启 / 静音游戏音效</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
     </div>
   </div>
@@ -4583,13 +4583,13 @@
   <div class="modal-backdrop" id="questsModal">
     <div class="modal-dialog" style="width:min(440px,94vw);max-height:88vh;overflow-y:auto;">
       <div class="modal-head">
-        <span>每日任务与荣誉称号 <span class="lb-mode-tag" id="questStarBadge">⭐ 0</span></span>
+        <span><span data-i18n="questsTitle">每日任务与荣誉称号</span> <span class="lb-mode-tag" id="questStarBadge">⭐ 0</span></span>
         <button class="modal-close" data-close="questsModal">×</button>
       </div>
       <div id="checkInBox" style="padding:9px 11px;border-radius:11px;background:var(--score-bg);border:1px solid var(--border-subtle);margin:6px 0 10px;display:flex;flex-direction:column;gap:7px;"></div>
       <div style="font-size:12px;color:var(--text-muted);" id="questDayHint">每日零点自动刷新 3 项悬赏任务，真实对局实时累计进度。</div>
       <div id="questListBox" style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px;"></div>
-      <div style="font-size:13px;font-weight:800;color:var(--text-dark);margin-bottom:6px;">荣誉称号图鉴（消耗星辉解锁 · 全服榜单与名片实时展示）</div>
+      <div style="font-size:13px;font-weight:800;color:var(--text-dark);margin-bottom:6px;" data-i18n="titleCatalogHead">荣誉称号图鉴（消耗星辉解锁 · 全服榜单与名片实时展示）</div>
       <div id="titleCatalogGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
       <div class="share-tip" id="questTitleTip" style="text-align:left;min-height:14px;margin-top:6px;"></div>
     </div>
@@ -4599,7 +4599,7 @@
   <div class="modal-backdrop" id="noticeModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>更新公告 <span class="notice-ver-pill" id="noticeVerPill">v2.5</span></span>
+        <span><span data-i18n="noticeTitle">更新公告</span> <span class="notice-ver-pill" id="noticeVerPill">v2.5</span></span>
         <button class="modal-close" data-close="noticeModal">×</button>
       </div>
       <div style="font-size:12px;color:var(--text-muted);" id="noticeDateLine">2026-12-15</div>
@@ -4614,7 +4614,7 @@
   <div class="modal-backdrop" id="chatModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>客服与意见反馈 <span class="lb-mode-tag" id="chatModeTag">AI / 真人</span></span>
+        <span><span data-i18n="chatTitle">客服与意见反馈</span> <span class="lb-mode-tag" id="chatModeTag">AI / 真人</span></span>
         <button class="modal-close" data-close="chatModal">×</button>
       </div>
 
@@ -4672,16 +4672,16 @@
   <div class="modal-backdrop" id="friendsModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>我的好友 <span class="lb-mode-tag" id="friendsModeTag">好友圈</span></span>
+        <span><span data-i18n="friendsTitle">我的好友</span> <span class="lb-mode-tag" id="friendsModeTag" data-i18n="friendsTag">好友圈</span></span>
         <button class="modal-close" data-close="friendsModal">×</button>
       </div>
 
       <div class="lb-submit-bar">
-        <input class="lb-input" id="friendAddInput" type="text" maxlength="16" placeholder="输入好友昵称添加..." />
+        <input class="lb-input" id="friendAddInput" type="text" maxlength="16" placeholder="输入好友昵称添加..." data-i18n-placeholder="friendAddPh" />
         <button class="btn" id="friendAddBtn" type="button" style="flex-shrink:0;">添加好友</button>
       </div>
       <div class="lb-submit-bar" style="margin-top:4px;">
-        <input class="lb-input" id="playerSearchInput" type="text" maxlength="16" placeholder="全服搜玩家（留空看活跃榜单玩家）..." />
+        <input class="lb-input" id="playerSearchInput" type="text" maxlength="16" placeholder="全服搜玩家（留空看活跃榜单玩家）..." data-i18n-placeholder="playerSearchPh" />
         <button class="btn-sec" id="playerSearchBtn" type="button" style="flex-shrink:0;">全服搜索</button>
       </div>
       <div id="playerSearchResults" style="display:none;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;padding:6px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);"></div>
@@ -4693,7 +4693,7 @@
         <button class="btn-sec" id="friendsOpenPlazaBtn" type="button">玩家广场</button>
         <button class="btn-sec" id="friendsInviteBtn" type="button">复制邀请链接</button>
         <button class="btn-sec" id="friendsOpenLbBtn" type="button">看好友排行榜</button>
-        <button class="btn" data-close="friendsModal" type="button">关闭</button>
+        <button class="btn" data-close="friendsModal" type="button" data-i18n="closeBtn">关闭</button>
       </div>
     </div>
   </div>
@@ -4731,7 +4731,7 @@
   <div class="modal-backdrop" id="spectateModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>实时观战 <span class="lb-mode-tag" id="specHeadTag">大厅</span></span>
+        <span><span data-i18n="specTitle">实时观战</span> <span class="lb-mode-tag" id="specHeadTag">大厅</span></span>
         <button class="modal-close" data-close="spectateModal">×</button>
       </div>
 
@@ -4739,7 +4739,7 @@
         <div class="spec-meta-bar">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
             <input type="checkbox" id="specAllowToggle" checked />
-            <span>允许他人观战我的对局</span>
+            <span data-i18n="specAllowLabel">允许他人观战我的对局</span>
           </label>
           <button class="btn-sec" id="specRefreshBtn" type="button" style="padding:4px 10px;font-size:12px;">刷新大厅</button>
         </div>
@@ -4789,7 +4789,7 @@
   <div class="modal-backdrop" id="replayModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>对局回放 <span class="lb-mode-tag" id="replayHeadTag">当前对局</span></span>
+        <span><span data-i18n="replayTitle">对局回放</span> <span class="lb-mode-tag" id="replayHeadTag">当前对局</span></span>
         <button class="modal-close" data-close="replayModal">×</button>
       </div>
 
@@ -4906,63 +4906,63 @@
   <div class="modal-backdrop" id="arcadeHubModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>创意工坊 <span class="lb-mode-tag">12 大扩展玩法</span></span>
+        <span><span data-i18n="arcadeTitle">创意工坊</span> <span class="lb-mode-tag" data-i18n="arcadeTag">12 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
       <div class="lb-tabs" id="arcadeFilterTabs" style="grid-template-columns:repeat(4,1fr);">
-        <button class="lb-tab active" type="button" data-arcade-cat="all">全部 (12)</button>
-        <button class="lb-tab" type="button" data-arcade-cat="boost">爽感增益</button>
-        <button class="lb-tab" type="button" data-arcade-cat="brain">脑力机制</button>
-        <button class="lb-tab" type="button" data-arcade-cat="multi">多盘/对战</button>
+        <button class="lb-tab active" type="button" data-arcade-cat="all" data-i18n="cat_all">全部 (12)</button>
+        <button class="lb-tab" type="button" data-arcade-cat="boost" data-i18n="cat_boost">爽感增益</button>
+        <button class="lb-tab" type="button" data-arcade-cat="brain" data-i18n="cat_brain">脑力机制</button>
+        <button class="lb-tab" type="button" data-arcade-cat="multi" data-i18n="cat_multi">多盘/对战</button>
       </div>
       <div class="arcade-grid">
         <button class="arcade-card" type="button" data-arcade-mode="roguelike">
-          <div class="arcade-card-head"><span>Roguelike 模式</span><span class="lb-mode-tag">15 款遗物</span></div>
-          <p>每达分数节点 3 选 1 随机强力增益：免死凤凰盾、连击暴击、镜像复制、至尊起手！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_roguelike_t">Roguelike 模式</span><span class="lb-mode-tag" data-i18n="ac_roguelike_tag">15 款遗物</span></div>
+          <p data-i18n="ac_roguelike_d">每达分数节点 3 选 1 随机强力增益：免死凤凰盾、连击暴击、镜像复制、至尊起手！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="items">
-          <div class="arcade-card-head"><span>道具模式</span><span class="lb-mode-tag">8 大道具</span></div>
-          <p>主动使用消除、交换、冻结、翻倍、十字爆破、蛇形整理、清小块与全盘跃升扭转战局。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_items_t">道具模式</span><span class="lb-mode-tag" data-i18n="ac_items_tag">8 大道具</span></div>
+          <p data-i18n="ac_items_d">主动使用消除、交换、冻结、翻倍、十字爆破、蛇形整理、清小块与全盘跃升扭转战局。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="dual">
-          <div class="arcade-card-head"><span>双棋盘模式</span><span class="lb-mode-tag">双盘联动</span></div>
-          <p>一次滑动同时控制左右两个 4×4 棋盘，统筹全局冲击双倍高分！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_dual_t">双棋盘模式</span><span class="lb-mode-tag" data-i18n="ac_dual_tag">双盘联动</span></div>
+          <p data-i18n="ac_dual_d">一次滑动同时控制左右两个 4×4 棋盘，统筹全局冲击双倍高分！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="gravity">
-          <div class="arcade-card-head"><span>重力模式</span><span class="lb-mode-tag">方向变换</span></div>
-          <p>每 5 步自动切换重力方向，棋子自动向重力侧坠落并触发连环合并。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_gravity_t">重力模式</span><span class="lb-mode-tag" data-i18n="ac_gravity_tag">方向变换</span></div>
+          <p data-i18n="ac_gravity_d">每 5 步自动切换重力方向，棋子自动向重力侧坠落并触发连环合并。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="goal">
-          <div class="arcade-card-head"><span>目标模式</span><span class="lb-mode-tag">组合闯关</span></div>
-          <p>不仅拼高分，更需逐关完成指定数字组合（如双 64、128+64）赢取加成！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_goal_t">目标模式</span><span class="lb-mode-tag" data-i18n="ac_goal_tag">组合闯关</span></div>
+          <p data-i18n="ac_goal_d">不仅拼高分，更需逐关完成指定数字组合（如双 64、128+64）赢取加成！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="battle">
-          <div class="arcade-card-head"><span>对战模式</span><span class="lb-mode-tag">AI / 真人 1v1</span></div>
-          <p>支持人机对决或真人 1v1 实时联机房间！合成 64+ 向对手发射石块障碍，先卡死对手获胜。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_battle_t">对战模式</span><span class="lb-mode-tag" data-i18n="ac_battle_tag">AI / 真人 1v1</span></div>
+          <p data-i18n="ac_battle_d">支持人机对决或真人 1v1 实时联机房间！合成 64+ 向对手发射石块障碍，先卡死对手获胜。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="fibonacci">
-          <div class="arcade-card-head"><span>Fibonacci 模式</span><span class="lb-mode-tag">斐波那契</span></div>
-          <p>按斐波那契数列规则合并（1+1=2、1+2=3、2+3=5、3+5=8…），全新脑力体验。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_fibonacci_t">Fibonacci 模式</span><span class="lb-mode-tag" data-i18n="ac_fibonacci_tag">斐波那契</span></div>
+          <p data-i18n="ac_fibonacci_d">按斐波那契数列规则合并（1+1=2、1+2=3、2+3=5、3+5=8…），全新脑力体验。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="cube3d">
-          <div class="arcade-card-head"><span>三维模式</span><span class="lb-mode-tag">3×3×3 立体</span></div>
-          <p>在三层立体棋盘中移动，支持方向键平面滑动 + Q/E（或按钮）跨层合并！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_cube3d_t">三维模式</span><span class="lb-mode-tag" data-i18n="ac_cube3d_tag">3×3×3 立体</span></div>
+          <p data-i18n="ac_cube3d_d">在三层立体棋盘中移动，支持方向键平面滑动 + Q/E（或按钮）跨层合并！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="fog">
-          <div class="arcade-card-head"><span>迷雾盲棋模式</span><span class="lb-mode-tag">记忆挑战</span></div>
-          <p>方块静置 2 步后隐入「?」迷雾，考验空间记忆！每 10 步充能透视雷达短暂显形全盘。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_fog_t">迷雾盲棋模式</span><span class="lb-mode-tag" data-i18n="ac_fog_tag">记忆挑战</span></div>
+          <p data-i18n="ac_fog_d">方块静置 2 步后隐入「?」迷雾，考验空间记忆！每 10 步充能透视雷达短暂显形全盘。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="fever">
-          <div class="arcade-card-head"><span>狂热连击模式</span><span class="lb-mode-tag">×2.5 暴走</span></div>
-          <p>连续合并蓄满狂热能量条，触发 8 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_fever_t">狂热连击模式</span><span class="lb-mode-tag" data-i18n="ac_fever_tag">×2.5 暴走</span></div>
+          <p data-i18n="ac_fever_d">连续合并蓄满狂热能量条，触发 8 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="mirror">
-          <div class="arcade-card-head"><span>镜像反转模式</span><span class="lb-mode-tag">方向颠倒</span></div>
-          <p>每 6 步切换一次镜像空间，方向键与滑动上下左右全部颠倒，考验逆向脑力！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_mirror_t">镜像反转模式</span><span class="lb-mode-tag" data-i18n="ac_mirror_tag">方向颠倒</span></div>
+          <p data-i18n="ac_mirror_d">每 6 步切换一次镜像空间，方向键与滑动上下左右全部颠倒，考验逆向脑力！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="icemelt">
-          <div class="arcade-card-head"><span>冰霜裂变模式</span><span class="lb-mode-tag">破冰加分</span></div>
-          <p>每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可瞬间破冰并获 +150 奖励分！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_icemelt_t">冰霜裂变模式</span><span class="lb-mode-tag" data-i18n="ac_icemelt_tag">破冰加分</span></div>
+          <p data-i18n="ac_icemelt_d">每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可瞬间破冰并获 +150 奖励分！</p>
         </button>
       </div>
     </div>
@@ -4972,22 +4972,22 @@
   <div class="modal-backdrop" id="plazaModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>玩家广场 <span class="lb-mode-tag">全服动态留言墙</span></span>
+        <span><span data-i18n="plazaTitle">玩家广场</span> <span class="lb-mode-tag" data-i18n="plazaTag">全服动态留言墙</span></span>
         <button class="modal-close" data-close="plazaModal">×</button>
       </div>
       <div class="lb-submit-bar">
-        <input class="lb-input" id="plazaTextInput" type="text" maxlength="140" placeholder="分享你的攻略、战绩或向全服玩家打个招呼..." />
+        <input class="lb-input" id="plazaTextInput" type="text" maxlength="140" placeholder="分享你的攻略、战绩或向全服玩家打个招呼..." data-i18n-placeholder="plazaInputPh" />
         <button class="btn" id="plazaPostBtn" type="button" style="flex-shrink:0;">发布</button>
       </div>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
         <input id="plazaAttachStats" type="checkbox" checked />
-        <span>附带我的历史最高分与最高方块勋章</span>
+        <span data-i18n="plazaAttachLabel">附带我的历史最高分与最高方块勋章</span>
       </label>
-      <div class="share-tip" id="plazaTip" style="text-align:left;min-height:14px;">文明发言，自动合规审核；点击任意玩家昵称可查看公开名片或加好友</div>
+      <div class="share-tip" id="plazaTip" style="text-align:left;min-height:14px;" data-i18n="plazaTipDefault">文明发言，自动合规审核；点击任意玩家昵称可查看公开名片或加好友</div>
       <div class="save-slot-list" id="plazaFeedList" style="max-height:46vh;overflow-y:auto;"></div>
       <div class="modal-actions">
         <button class="btn-sec" id="plazaRefreshBtn" type="button">刷新广场</button>
-        <button class="btn" data-close="plazaModal" type="button">关闭</button>
+        <button class="btn" data-close="plazaModal" type="button" data-i18n="closeBtn">关闭</button>
       </div>
     </div>
   </div>
@@ -5148,12 +5148,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=72"></script>
-  <script src="/js/ai.js?v=72"></script>
-  <script src="/js/sound.js?v=72"></script>
-  <script src="/js/i18n.js?v=72"></script>
-  <script src="/js/avatar.js?v=72"></script>
-  <script src="/js/quests.js?v=72"></script>
+  <script src="/js/core.js?v=73"></script>
+  <script src="/js/ai.js?v=73"></script>
+  <script src="/js/sound.js?v=73"></script>
+  <script src="/js/i18n.js?v=73"></script>
+  <script src="/js/avatar.js?v=73"></script>
+  <script src="/js/quests.js?v=73"></script>
   <script>
     (() => {
       "use strict";
@@ -5205,12 +5205,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.2",
-        date: "2026-12-21",
+        version: "v7.3",
+        date: "2026-12-22",
         items: [
-          "<strong>排行榜即时筛选与「我的排名」高亮</strong>：排行榜新增昵称即时过滤框，并在顶部自动提示你当前榜单的全服名次。",
-          "<strong>当前玩法规则速查卡（按 <code>?</code>）</strong>：快捷键指南弹窗升级为「快捷键与当前玩法规则」，自动展示当前所在模式（含全部 12 大创意工坊玩法）的专属机制与技巧。",
-          "<strong>键盘长按防连发抖动保护（65ms 节流）</strong>：长按方向键时更稳更顺滑，避免意外连滑毁局。"
+          "<strong>全站中英双语（EN / 中文）深度升级</strong>：词典扩充至 150+ 词条，支持占位符与动态文本实时切换；切换 EN 后主页、12 大创意工坊卡片、4 个分类标签、5 大排行榜、游戏顶栏、专注模式、快捷键规则卡与各大弹窗全量地道英语展示。",
+          "<strong>动态状态即时双语联动</strong>：游客/登录状态、继续上次对局、本周/今日榜首播报、实时观战状态、音效/震动开关与 17 种模式芯片均在切换语言后秒级刷新。",
+          "<strong>排行榜即时筛选与玩法规则速查</strong>：支持昵称实时过滤与按 <code>?</code> 随时查阅中/英双语当前模式规则。"
         ]
       };
 
@@ -6354,10 +6354,17 @@
         return { text: "潜力玩家", tier: "" };
       }
 
+      function i18nT(key) {
+        return (window.Game2048I18n && typeof window.Game2048I18n.t === "function")
+          ? window.Game2048I18n.t(key, currentLang)
+          : key;
+      }
+
       function refreshHomeOverview() {
+        const isEn = currentLang === "en";
         elHomeBestScore.textContent = state.bestScore.toLocaleString();
         elHomeBestTile.textContent = state.bestTile.toLocaleString();
-        elHomeGamesCount.textContent = `${analytics.games} 局`;
+        elHomeGamesCount.textContent = isEn ? String(analytics.games) : `${analytics.games} 局`;
         const creds = loadSyncCreds();
         const elAcct = document.getElementById("homeAccountStatus");
         const myHonor = getPersonalHonorBadge(state.bestTile, state.bestScore);
@@ -6368,17 +6375,19 @@
         const avHtml = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(getMyAvatar(), 24) + " " : "";
         const swBtn = document.getElementById("homeSwitchAccountBtn");
         if (creds) {
-          elAcct.innerHTML = `${avHtml}已登录：<strong>${escapeHtml(creds.name)}</strong>${honorHtml}`;
-          if (swBtn && currentLang !== "en") swBtn.textContent = "账号 / 头像 / 改名";
+          elAcct.innerHTML = `${avHtml}${i18nT("signedInPrefix")} <strong>${escapeHtml(creds.name)}</strong>${honorHtml}`;
+          if (swBtn) swBtn.textContent = i18nT("manageAccount");
         } else {
-          elAcct.innerHTML = `${avHtml}游客模式${honorHtml}`;
-          if (swBtn && currentLang !== "en") swBtn.textContent = "登录 / 切换";
+          elAcct.innerHTML = `${avHtml}${i18nT("guestMode")}${honorHtml}`;
+          if (swBtn) swBtn.textContent = i18nT("switchAccount");
         }
         if (state.moves > 0 && !state.gameOver) {
-          const modeLabel = state.isCustomEndgame ? "残局挑战"
-            : state.gameMode === "ranked" ? "竞技刷榜"
-            : state.gameMode === "speeddeath" ? "极速死局" : "经典模式";
-          elHomeContinueText.textContent = `继续上次对局（${modeLabel} · ${state.score.toLocaleString()} 分）`;
+          const modeLabel = state.isCustomEndgame ? i18nT("mode_endgame")
+            : state.gameMode === "ranked" ? i18nT("mode_normal_ranked")
+            : state.gameMode === "speeddeath" ? i18nT("m_speed") : i18nT("m_classic");
+          elHomeContinueText.textContent = isEn
+            ? `${i18nT("continuePrefix")} (${modeLabel} · ${state.score.toLocaleString()} pts)`
+            : `继续上次对局（${modeLabel} · ${state.score.toLocaleString()} 分）`;
           elHomeContinueBtn.classList.add("show");
         } else {
           elHomeContinueBtn.classList.remove("show");
@@ -6479,48 +6488,50 @@
         elUndoBtn.disabled = !assistOn || state.undoStack.length === 0;
 
         if (state.gameMode === "master") {
-          elGameModeChip.textContent = `大师 ${state.boardSize}×${state.boardSize}`;
+          elGameModeChip.textContent = `${i18nT("mode_master")} ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "obstacle") {
-          elGameModeChip.textContent = "障碍模式";
+          elGameModeChip.textContent = i18nT("mode_obstacle");
         } else if (state.gameMode === "endgame") {
-          elGameModeChip.textContent = "残局模式";
+          elGameModeChip.textContent = i18nT("mode_endgame");
         } else if (state.gameMode === "roguelike") {
-          elGameModeChip.textContent = "Roguelike";
+          elGameModeChip.textContent = i18nT("mode_roguelike");
         } else if (state.gameMode === "items") {
-          elGameModeChip.textContent = "道具模式";
+          elGameModeChip.textContent = i18nT("mode_items");
         } else if (state.gameMode === "dual") {
-          elGameModeChip.textContent = "双棋盘";
+          elGameModeChip.textContent = i18nT("mode_dual");
         } else if (state.gameMode === "gravity") {
-          elGameModeChip.textContent = "重力模式";
+          elGameModeChip.textContent = i18nT("mode_gravity");
         } else if (state.gameMode === "goal") {
-          elGameModeChip.textContent = "目标模式";
+          elGameModeChip.textContent = i18nT("mode_goal");
         } else if (state.gameMode === "battle") {
-          elGameModeChip.textContent = "人机对战";
+          elGameModeChip.textContent = i18nT("mode_battle");
         } else if (state.gameMode === "pvp") {
-          elGameModeChip.textContent = "真人 1v1";
+          elGameModeChip.textContent = i18nT("mode_pvp");
         } else if (state.gameMode === "fibonacci") {
-          elGameModeChip.textContent = "Fibonacci";
+          elGameModeChip.textContent = i18nT("mode_fibonacci");
         } else if (state.gameMode === "cube3d") {
-          elGameModeChip.textContent = "三维 3×3×3";
+          elGameModeChip.textContent = i18nT("mode_cube3d");
         } else if (state.gameMode === "fog") {
-          elGameModeChip.textContent = "迷雾盲棋";
+          elGameModeChip.textContent = i18nT("mode_fog");
         } else if (state.gameMode === "fever") {
-          elGameModeChip.textContent = "狂热连击";
+          elGameModeChip.textContent = i18nT("mode_fever");
         } else if (state.gameMode === "mirror") {
-          elGameModeChip.textContent = "镜像反转";
+          elGameModeChip.textContent = i18nT("mode_mirror");
         } else if (state.gameMode === "icemelt") {
-          elGameModeChip.textContent = "冰霜裂变";
+          elGameModeChip.textContent = i18nT("mode_icemelt");
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
-          elGameModeChip.textContent = `自定义 ${state.boardSize}×${state.boardSize}`;
+          elGameModeChip.textContent = `${i18nT("mode_custom")} ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
-          elGameModeChip.textContent = `限时 ${state.blitzDurationSec || 60}s`;
+          elGameModeChip.textContent = `${i18nT("mode_blitz")} ${state.blitzDurationSec || 60}s`;
         } else if (isDaily) {
-          elGameModeChip.textContent = "每日挑战";
+          elGameModeChip.textContent = i18nT("mode_daily");
         } else if (isFun) {
-          elGameModeChip.textContent = state.assistEnabledForRun ? "极速死局 · 休闲" : "极速死局 · 冲榜";
-          elFunBadge.textContent = `极速死局 · 当前已走 ${state.moves} 步 · 用最少步数填满棋盘`;
+          elGameModeChip.textContent = state.assistEnabledForRun ? i18nT("mode_speed_casual") : i18nT("mode_speed_ranked");
+          elFunBadge.textContent = currentLang === "en"
+            ? `Speed-Death · ${state.moves} moves · Fill the board to lose in fewest moves`
+            : `极速死局 · 当前已走 ${state.moves} 步 · 用最少步数填满棋盘`;
         } else {
-          elGameModeChip.textContent = state.assistEnabledForRun ? "经典 · 休闲" : "经典 · 冲榜";
+          elGameModeChip.textContent = state.assistEnabledForRun ? i18nT("mode_normal_casual") : i18nT("mode_normal_ranked");
         }
       }
 
@@ -9054,11 +9065,14 @@
 
       elRestartBtn.addEventListener("click", () => { sound.unlock(); resetGame(); });
       elOverlayRestartBtn.addEventListener("click", () => { sound.unlock(); resetGame(); });
+      function syncMuteUI() {
+        if (elMuteBtn) elMuteBtn.textContent = sound.muted ? i18nT("soundOffGame") : i18nT("soundOnGame");
+        if (elHomeMuteBtn) elHomeMuteBtn.textContent = sound.muted ? i18nT("soundOffHome") : i18nT("soundOnHome");
+      }
       function toggleMuteAll() {
         sound.muted = !sound.muted;
         if (!sound.muted) sound.unlock();
-        elMuteBtn.textContent = sound.muted ? "音效关" : "音效开";
-        elHomeMuteBtn.textContent = sound.muted ? "音效：关" : "音效：开";
+        syncMuteUI();
       }
 
       const STORAGE_HAPTIC = "game2048_haptic_v1";
@@ -9072,12 +9086,15 @@
         if (el && msg) el.textContent = msg;
       }
       const elHomeHapticBtn = document.getElementById("homeHapticBtn");
+      function syncHapticUI() {
+        if (elHomeHapticBtn) elHomeHapticBtn.textContent = hapticEnabled ? i18nT("hapticOn") : i18nT("hapticOff");
+      }
       if (elHomeHapticBtn) {
-        elHomeHapticBtn.textContent = hapticEnabled ? "震动：开" : "震动：关";
+        syncHapticUI();
         elHomeHapticBtn.addEventListener("click", () => {
           hapticEnabled = !hapticEnabled;
           localStorage.setItem(STORAGE_HAPTIC, hapticEnabled ? "1" : "0");
-          elHomeHapticBtn.textContent = hapticEnabled ? "震动：开" : "震动：关";
+          syncHapticUI();
           if (hapticEnabled) triggerHaptic(18);
         });
       }
@@ -9104,11 +9121,35 @@
         fibonacci: "斐波那契：按相邻斐波那契数列规则合并（1+1=2、1+2=3、2+3=5、3+5=8…）。",
         cube3d: "三维 3×3×3：方向键控制层内移动，Q / E 或按钮沿 Z 轴跨 3 层立体合并。"
       };
+      const MODE_RULE_TIPS_EN = {
+        normal: "Classic 4×4: Merge matching tiles with no ceiling. Pure manual Ranked runs sync to Daily & Weekly leaderboards.",
+        daily: "Daily Challenge: Global identical seed, pure manual play — compete on today's Daily Rank & build your streak.",
+        blitz: "Time Blitz: Score as high as possible before the countdown ends; 60s Blitz has its own dedicated leaderboard.",
+        speeddeath: "Speed-Death: Fill the board and reach Game Over in the fewest possible moves!",
+        roguelike: "Roguelike (15 Relics): Pick 1 of 3 random relics at score milestones (Phoenix Shield, Combo Frenzy, Mirror Twin…).",
+        items: "Items Mode (8 Items): Use Remove, Swap, Freeze, Double, Cross Bomb, Snake Sort, Purge & Upgrade All to turn the tide.",
+        fog: "Fog of War: Idle tiles hide under '?' after 2 moves; every 10 moves charges Radar to reveal the board briefly.",
+        fever: "Fever Combo: Chain consecutive merges to fill the Fever bar and trigger 8 golden moves of ×2.5 merge score!",
+        mirror: "Mirror Chaos: Every 6 moves flips Mirror Space, inverting all swipe and arrow controls!",
+        icemelt: "Ice Melt: Every 7 moves freezes a tile; merge adjacent to it to shatter the ice for +150 bonus points!",
+        dual: "Dual Boards: Control both left and right 4×4 boards with every single move — keep both alive!",
+        gravity: "Gravity Shift: Gravity rotates every 5 moves, pulling tiles automatically into chain merges.",
+        goal: "Goal Rush: Reach target tile combos (e.g. dual 64, 128+64) stage by stage for bonus points.",
+        battle: "Battle vs AI: Merge 64+ tiles to send stone obstacles to the AI board — trap it first to win!",
+        pvp: "1v1 Live PvP: Share a room code to duel a friend in real time — pure manual fair play.",
+        fibonacci: "Fibonacci: Merge adjacent Fibonacci numbers (1+1=2, 1+2=3, 2+3=5, 3+5=8…).",
+        cube3d: "3D Cube (3×3×3): Arrow keys move within layers; Q / E (or buttons) merge across all 3 Z-layers."
+      };
       function refreshShortcutsModeRule() {
         const box = document.getElementById("shortcutsModeRuleBox");
         if (!box) return;
-        const tip = MODE_RULE_TIPS[state.gameMode] || "合并相同数字，合成不设上限；点击右上角模式标签可随时切换玩法。";
-        box.innerHTML = `<strong>当前玩法说明：</strong>${escapeHtml(tip)}`;
+        const isEn = currentLang === "en";
+        const tip = isEn
+          ? (MODE_RULE_TIPS_EN[state.gameMode] || "Merge matching tiles with no ceiling; click the top-right mode chip to switch modes anytime.")
+          : (MODE_RULE_TIPS[state.gameMode] || "合并相同数字，合成不设上限；点击右上角模式标签可随时切换玩法。");
+        box.innerHTML = isEn
+          ? `<strong>Current Mode Guide: </strong>${escapeHtml(tip)}`
+          : `<strong>当前玩法说明：</strong>${escapeHtml(tip)}`;
       }
       let lastKeyMoveAt = 0;
 
@@ -10463,11 +10504,13 @@
         if (!elLiveStatusPill || !elLiveStatusText) return;
         elLiveStatusPill.classList.toggle("off", !allowSpectate);
         if (!allowSpectate) {
-          elLiveStatusText.textContent = "隐私模式";
+          elLiveStatusText.textContent = i18nT("livePrivate");
         } else if (lastBroadcastViewers > 0) {
-          elLiveStatusText.textContent = `公开 · ${lastBroadcastViewers}人观战`;
+          elLiveStatusText.textContent = currentLang === "en"
+            ? `Live · ${lastBroadcastViewers} watching`
+            : `公开 · ${lastBroadcastViewers}人观战`;
         } else {
-          elLiveStatusText.textContent = "公开对局";
+          elLiveStatusText.textContent = i18nT("livePublic");
         }
       }
 
@@ -11504,7 +11547,7 @@
         const on = typeof force === "boolean" ? force : !document.body.classList.contains("zen-mode");
         document.body.classList.toggle("zen-mode", on);
         const btn = document.getElementById("zenModeBtn");
-        if (btn) btn.textContent = on ? "退出专注" : "专注";
+        if (btn) btn.textContent = on ? i18nT("zenOn") : i18nT("zenOff");
       }
       const elZenModeBtn = document.getElementById("zenModeBtn");
       if (elZenModeBtn) elZenModeBtn.addEventListener("click", () => toggleZenMode());
@@ -13610,6 +13653,14 @@
       function applyLangUI(lang) {
         currentLang = window.Game2048I18n.applyLangToDOM(lang);
         localStorage.setItem("game2048_lang_v1", currentLang);
+        refreshHomeOverview();
+        updateFunModeUI();
+        syncMuteUI();
+        syncHapticUI();
+        syncLiveStatusUI();
+        toggleZenMode(document.body.classList.contains("zen-mode"));
+        refreshShortcutsModeRule();
+        if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
       }
 
       document.getElementById("langToggleBtn").addEventListener("click", () => {
@@ -13716,11 +13767,12 @@
           const wTop = rw && rw.ok && Array.isArray(rw.entries) && rw.entries[0];
           const dTop = rd && rd.ok && Array.isArray(rd.entries) && rd.entries[0];
           const parts = [];
+          const isEn = currentLang === "en";
           if (wTop) {
-            parts.push(`<span>🏆 本周榜首：<button type="button" class="player-name-btn" data-champ-name="${escapeHtml(wTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(wTop.name)}</button> (${Number(wTop.score || 0).toLocaleString()}分)</span>`);
+            parts.push(`<span>🏆 ${i18nT("weeklyChamp")} <button type="button" class="player-name-btn" data-champ-name="${escapeHtml(wTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(wTop.name)}</button> (${Number(wTop.score || 0).toLocaleString()}${isEn ? " pts" : "分"})</span>`);
           }
           if (dTop) {
-            parts.push(`<span>🔥 今日榜首：<button type="button" class="player-name-btn" data-champ-name="${escapeHtml(dTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(dTop.name)}</button> (${Number(dTop.score || 0).toLocaleString()}分)</span>`);
+            parts.push(`<span>🔥 ${i18nT("dailyChamp")} <button type="button" class="player-name-btn" data-champ-name="${escapeHtml(dTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(dTop.name)}</button> (${Number(dTop.score || 0).toLocaleString()}${isEn ? " pts" : "分"})</span>`);
           }
           if (!parts.length) { bar.style.display = "none"; return; }
           bar.innerHTML = parts.join("");
