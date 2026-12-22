@@ -3229,6 +3229,30 @@
     .board-stage.board-danger {
       animation: dangerPulse 1.6s ease-in-out infinite;
     }
+    .swipe-dir-pill {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.62);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 18;
+    }
+    .swipe-dir-pill.show {
+      opacity: 0.92;
+      transform: translateX(-50%) scale(1);
+    }
+    .swipe-dir-pill.mirror {
+      background: rgba(126, 34, 206, 0.85);
+    }
 
     .board-stage.item-target-mode .tile { cursor: crosshair; pointer-events: auto; }
 
@@ -3938,7 +3962,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.7</button>
           </div>
         </div>
       </details>
@@ -4063,6 +4087,7 @@
         <div id="screenFlash" class="screen-flash"></div>
         <div id="grandSplash" class="grand-splash">2048!</div>
         <div id="milestoneBanner" class="milestone-banner"></div>
+        <div id="swipeDirPill" class="swipe-dir-pill" aria-hidden="true"></div>
 
         <div id="gameOverOverlay" class="board-overlay">
           <h2 data-i18n="gameOverTitle">游戏结束</h2>
@@ -4622,6 +4647,7 @@
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">H</kbd><span data-i18n="sc_hint">查看智能走法提示（允许辅助时）</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">R</kbd><span data-i18n="sc_restart">快速重开当前对局</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">M</kbd><span data-i18n="sc_mute">一键开启 / 静音游戏音效</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">L</kbd><span data-i18n="sc_lb">一键打开全服与本周排行榜</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
@@ -5197,12 +5223,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=76"></script>
-  <script src="/js/ai.js?v=76"></script>
-  <script src="/js/sound.js?v=76"></script>
-  <script src="/js/i18n.js?v=76"></script>
-  <script src="/js/avatar.js?v=76"></script>
-  <script src="/js/quests.js?v=76"></script>
+  <script src="/js/core.js?v=77"></script>
+  <script src="/js/ai.js?v=77"></script>
+  <script src="/js/sound.js?v=77"></script>
+  <script src="/js/i18n.js?v=77"></script>
+  <script src="/js/avatar.js?v=77"></script>
+  <script src="/js/quests.js?v=77"></script>
   <script>
     (() => {
       "use strict";
@@ -5254,12 +5280,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.6",
+        version: "v7.7",
         date: "2026-12-22",
         items: [
-          "<strong>棋盘濒死警报呼吸光环</strong>：当剩余空格 ≤ 2 格且尚未结束时（极速死局除外），棋盘边缘自动浮现柔和红光呼吸提醒，关键时刻助力极限翻盘。",
-          "<strong>结算页一键「查看榜单」</strong>：游戏结束浮层新增直达榜单按钮，打完即可秒看当前全服与本周名次。",
-          "<strong>12 大创意工坊 HUD 与个人最佳徽章全双语化</strong>：肉鸽、8 大道具、迷雾雷达、狂热连击、镜像反转、冰霜裂变、重力与目标闯关的对局 HUD 及卡片最佳纪录全部支持中英即时切换。"
+          "<strong>棋盘滑动方向微光反馈</strong>：每次有效移动在棋盘顶部闪现方向箭头，镜像反转模式下亮起紫光提示实际反向滑动，手感更清晰。",
+          "<strong>七日连签礼盒与每日任务双语化</strong>：每日任务弹窗中的七日连签天数、领取按钮与悬赏奖励标签全部支持中英即时切换。",
+          "<strong>新增 <code>L</code> 键速开排行榜</strong>：对局中按 <code>L</code> 可一键打开全服与本周排行榜，并已同步收录至快捷键指南。"
         ]
       };
 
@@ -6654,6 +6680,20 @@
         if (isStandardRecordMode()) autoSyncProfileSilently();
       }
 
+      let swipeDirTimer = null;
+      function flashSwipeDir(dir) {
+        if (state.aiRunning) return;
+        const pill = document.getElementById("swipeDirPill");
+        if (!pill) return;
+        const arrows = ["↑", "↓", "←", "→", "⇪", "⇩"];
+        const isMirror = state.gameMode === "mirror" && state.mirrorInverted;
+        pill.textContent = isMirror ? `🔮 ${arrows[dir] || ""}` : (arrows[dir] || "");
+        pill.classList.toggle("mirror", Boolean(isMirror));
+        pill.classList.add("show");
+        clearTimeout(swipeDirTimer);
+        swipeDirTimer = setTimeout(() => pill.classList.remove("show"), 260);
+      }
+
       function executeMove(dir) {
         if (state.gameOver) return false;
         hideHint();
@@ -6753,6 +6793,7 @@
         }
 
         if (!moved) return false;
+        flashSwipeDir(dir);
 
         // Tick down frozen & fog reveal turns after a valid move
         for (let r = 0; r < N; r++) {
@@ -9036,14 +9077,15 @@
         const tipEl = document.getElementById("questTitleTip");
         if (starEl) starEl.textContent = `⭐ ${questState.stars}`;
         const ciBox = document.getElementById("checkInBox");
+        const isEn = currentLang === "en";
         if (ciBox && window.Game2048Quests && window.Game2048Quests.CHECKIN_REWARDS) {
           const checkedToday = questState.lastCheckInDay === dk;
           const streak = Number(questState.checkInStreak || 0);
           const dayIdx = checkedToday ? ((streak - 1) % 7) : (streak % 7);
           const rewards = window.Game2048Quests.CHECKIN_REWARDS;
           ciBox.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:12.5px;font-weight:800;">七日连签礼盒 <span style="font-weight:500;color:var(--text-muted);">（已连签 ${streak} 天）</span></span>
-            <button type="button" class="btn" id="claimCheckInBtn" style="padding:4px 10px;font-size:11.5px;" ${checkedToday ? "disabled" : ""}>${checkedToday ? "今日已签 ✓" : `签到 +${rewards[dayIdx]}⭐`}</button>
+            <span style="font-size:12.5px;font-weight:800;">${isEn ? "7-Day Check-In Streak" : "七日连签礼盒"} <span style="font-weight:500;color:var(--text-muted);">${isEn ? `(${streak}d streak)` : `（已连签 ${streak} 天）`}</span></span>
+            <button type="button" class="btn" id="claimCheckInBtn" style="padding:4px 10px;font-size:11.5px;" ${checkedToday ? "disabled" : ""}>${checkedToday ? (isEn ? "Checked ✓" : "今日已签 ✓") : (isEn ? `Claim +${rewards[dayIdx]}⭐` : `签到 +${rewards[dayIdx]}⭐`)}</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10.5px;">
             ${rewards.map((rw, i) => {
@@ -9065,13 +9107,20 @@
                 questState = res.state;
                 saveQuestState();
                 sound.playCelebration(res.streak % 7 === 0);
-                showMilestoneBanner(`签到成功！连续第 ${res.streak} 天，获得 +${res.reward} ⭐ 星辉！`, res.streak % 7 === 0);
+                showMilestoneBanner(
+                  isEn
+                    ? `Checked in! Day ${res.streak} streak — earned +${res.reward} ⭐!`
+                    : `签到成功！连续第 ${res.streak} 天，获得 +${res.reward} ⭐ 星辉！`,
+                  res.streak % 7 === 0
+                );
                 renderQuestsModal();
               }
             });
           }
         }
-        if (hintEl) hintEl.textContent = `今日悬赏（${dk}）· 零点自动刷新，真实游玩自动累计进度与发放星辉。`;
+        if (hintEl) hintEl.textContent = isEn
+          ? `Daily Bounties (${dk}) · Resets at midnight; real games track progress automatically.`
+          : `今日悬赏（${dk}）· 零点自动刷新，真实游玩自动累计进度与发放星辉。`;
         if (listEl) {
           const quests = window.Game2048Quests.getDailyQuestsForDay(dk);
           listEl.innerHTML = quests.map(q => {
@@ -9081,7 +9130,7 @@
             return `<div class="save-slot-card" style="flex-direction:column;align-items:stretch;gap:6px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <strong style="font-size:13px;">${escapeHtml(q.title)}</strong>
-                <span class="lb-mode-tag" style="${done ? "background:rgba(16,185,129,0.16);color:#065f46;" : ""}">${done ? "✓ 已领 +" + q.reward + "⭐" : "奖励 +" + q.reward + "⭐"}</span>
+                <span class="lb-mode-tag" style="${done ? "background:rgba(16,185,129,0.16);color:#065f46;" : ""}">${done ? (isEn ? "✓ Claimed +" : "✓ 已领 +") + q.reward + "⭐" : (isEn ? "Reward +" : "奖励 +") + q.reward + "⭐"}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(q.desc)}（${cur} / ${q.target}）</div>
               <div style="height:6px;border-radius:99px;background:var(--bg-subtle);overflow:hidden;">
@@ -9323,6 +9372,7 @@
         const key = e.key.toLowerCase();
         if (key === "f" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleZenMode(); return; }
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
+        if (key === "l" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("lbBtn").click(); return; }
         if (key === "r" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sound.unlock(); resetGame(); return; }
         if (e.altKey && key === "a") {
           if (!isAssistFeaturesAllowed()) return;
@@ -12814,6 +12864,7 @@
             }
           }
           if (!moved) return false;
+        flashSwipeDir(dir);
           spawnCube3dTile(c3.cube);
           state.moves++;
           state.score += gained;

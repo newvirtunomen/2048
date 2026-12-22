@@ -396,8 +396,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const missingI18n = i18nAttrs.filter(k => !i18nMod.I18N_MAP.en[k] || !i18nMod.I18N_MAP.zh[k]);
   assert.equal(missingI18n.length, 0, `All data-i18n* attributes must exist in EN & ZH: ${missingI18n.join(",")}`);
   assert.ok(i18nAttrs.length >= 100, `Expected 100+ data-i18n* bindings in index.html, got ${i18nAttrs.length}`);
-  assert.ok(html.includes('data-i18n-placeholder="lbSearchPh"') && html.includes('MODE_RULE_TIPS_EN') && html.includes('id="homeShuffleThemeBtn"') && html.includes('function refreshHomeDailyDesc()') && html.includes('id="runTimerPill"') && html.includes('id="overInsightsRow"') && html.includes('tile-king') && html.includes('board-danger') && html.includes('id="overlayLbBtn"') && html.includes('MIRROR INVERTED'), "v7.3-v7.6 features must exist");
-  console.log(`[PASS] 23. v7.0-v7.6 Danger Pulse, Overlay Rank, Crown Tile, Insights, Timer & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  assert.ok(html.includes('data-i18n-placeholder="lbSearchPh"') && html.includes('MODE_RULE_TIPS_EN') && html.includes('id="homeShuffleThemeBtn"') && html.includes('function refreshHomeDailyDesc()') && html.includes('id="runTimerPill"') && html.includes('id="overInsightsRow"') && html.includes('tile-king') && html.includes('board-danger') && html.includes('id="overlayLbBtn"') && html.includes('MIRROR INVERTED') && html.includes('id="swipeDirPill"') && html.includes('7-Day Check-In Streak'), "v7.3-v7.7 features must exist");
+  console.log(`[PASS] 23. v7.0-v7.7 Swipe Feedback, Bilingual Check-In, L-Rank, Danger Pulse & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
