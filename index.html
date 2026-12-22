@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.7</button>
           </div>
         </div>
       </details>
@@ -4993,7 +4993,7 @@
             <input type="checkbox" id="specAllowToggle" checked />
             <span data-i18n="specAllowLabel">允许他人观战我的对局</span>
           </label>
-          <button class="btn-sec" id="specRefreshBtn" type="button" style="padding:4px 10px;font-size:12px;">刷新大厅</button>
+          <button class="btn-sec" id="specRefreshBtn" data-i18n="specRefreshBtn" type="button" style="padding:4px 10px;font-size:12px;">刷新大厅</button>
         </div>
         <div class="save-slot-list" id="specRoomsList" style="max-height:46vh;overflow-y:auto;"></div>
         <div class="share-tip" id="specLobbyTip" style="text-align:left;min-height:14px;">进入任意正在进行的对局即可实时围观棋盘与喝彩互动</div>
@@ -5030,8 +5030,8 @@
         </div>
 
         <div class="modal-actions">
-          <button class="btn-sec" id="specBackLobbyBtn" type="button">← 返回大厅</button>
-          <button class="btn" data-close="spectateModal" type="button">关闭</button>
+          <button class="btn-sec" id="specBackLobbyBtn" data-i18n="specBackLobbyBtn" type="button">← 返回大厅</button>
+          <button class="btn" data-close="spectateModal" data-i18n="closeBtn" type="button">关闭</button>
         </div>
       </div>
     </div>
@@ -5422,12 +5422,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=96"></script>
-  <script src="/js/ai.js?v=96"></script>
-  <script src="/js/sound.js?v=96"></script>
-  <script src="/js/i18n.js?v=96"></script>
-  <script src="/js/avatar.js?v=96"></script>
-  <script src="/js/quests.js?v=96"></script>
+  <script src="/js/core.js?v=97"></script>
+  <script src="/js/ai.js?v=97"></script>
+  <script src="/js/sound.js?v=97"></script>
+  <script src="/js/i18n.js?v=97"></script>
+  <script src="/js/avatar.js?v=97"></script>
+  <script src="/js/quests.js?v=97"></script>
   <script>
     (() => {
       "use strict";
@@ -5479,11 +5479,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.6",
+        version: "v9.7",
         date: "2026-12-22",
         items: [
-          "<strong>修复 AI 逐帧复盘在「引力黑洞」等后期出现负值方块的模式中绕过校验的 Bug</strong>：现扫描全部回放帧校验合法性，并将 AI 复盘准确度、失误定位报告与导出提示全面升级为 EN / 中文双语。",
-          "<strong>修复玩家广场点赞卡死与连点重发 Bug</strong>：点赞接口失败自动恢复按钮可点状态，发帖按钮新增防连点锁、支持输入框回车快捷发送，全弹窗文案支持双语。"
+          "<strong>新增 4 台 24/7 实时对弈 AI 观战机器人（<code>bots.py</code>）</strong>：<code>Alpha-2048</code>（蛇形冲榜 AI）、<code>Corner-Sage</code>（稳健单调 AI）、<code>Blitz-Bot</code>（极速连合 AI）、<code>Speed-Reaper</code>（反 2048 速死 AI）全天候在观战大厅真实对弈并支持喝彩互动；明确标注 <code>🤖 AI BOT</code> 徽章，绝不进入人类排行榜、绝不伪造人类数据。",
+          "<strong>修复主页「观战·N」按钮在英文模式下被中文覆盖的 Bug</strong>：实时观战大厅与直播间全面适配 EN / 中文双语，且人类对局始终优先排在机器人表演赛之前。"
         ]
       };
 
@@ -11306,28 +11306,44 @@
         specWatchPollTimer = null;
       }
 
+      function formatHomeSpectateText(count) {
+        const n = Number(count || 0);
+        if (currentLang === "en") return n > 0 ? `Live · ${n}` : "Live";
+        return n > 0 ? `观战·${n}` : "观战";
+      }
+
       function renderSpecRooms(rooms) {
+        const isEn = currentLang === "en";
         if (elHomeSpectateLabel) {
-          elHomeSpectateLabel.textContent = rooms.length > 0 ? `观战·${rooms.length}` : "观战";
+          elHomeSpectateLabel.textContent = formatHomeSpectateText(rooms.length);
         }
         if (!rooms || rooms.length === 0) {
-          elSpecRoomsList.innerHTML = '<div class="lb-empty">当前暂无其他正在进行的公开对局。开始一局游戏并保持「允许他人观战」，好友就能实时围观你！</div>';
+          elSpecRoomsList.innerHTML = `<div class="lb-empty">${isEn ? 'No live rooms right now. Start a game with "Allow spectate" enabled so friends can watch live!' : "当前暂无其他正在进行的公开对局。开始一局游戏并保持「允许他人观战」，好友就能实时围观你！"}</div>`;
           return;
         }
         elSpecRoomsList.innerHTML = rooms.map(r => {
           const isMe = r.roomId === LIVE_ROOM_ID;
+          const isBot = Boolean(r.isBot);
           const honor = getPersonalHonorBadge(Number(r.maxTile || 2), Number(r.score || 0));
           const modeLabel = formatLiveModeLabel(r.mode, r.isEndgame);
-          const statusTxt = r.gameOver ? "已结束" : (r.agoSec <= 5 ? "刚刚落子" : `${r.agoSec}秒前活跃`);
+          const botTag = isBot
+            ? `<span class="lb-mode-tag" style="background:rgba(99,102,241,0.16);color:#4338ca;font-weight:700;">🤖 ${isEn ? (r.botStyle || "AI BOT") : (r.botStyleZh || "AI 机器人")}</span>`
+            : `<span class="honor-badge ${honor.tier}">${honor.text}</span>`;
+          const statusTxt = r.gameOver
+            ? (isEn ? "Ended" : "已结束")
+            : (r.agoSec <= 5 ? (isEn ? "Just moved" : "刚刚落子") : (isEn ? `${r.agoSec}s ago` : `${r.agoSec}秒前活跃`));
+          const metaTxt = isEn
+            ? `${modeLabel} · Score ${Number(r.score || 0).toLocaleString()} · Max ${Number(r.maxTile || 2).toLocaleString()} · ${Number(r.moves || 0)} moves · ${Number(r.viewersCount || 0)} watching · ${statusTxt}`
+            : `${modeLabel} · 分数 ${Number(r.score || 0).toLocaleString()} · 最大 ${Number(r.maxTile || 2).toLocaleString()} · ${Number(r.moves || 0)} 步 · ${Number(r.viewersCount || 0)} 人观战 · ${statusTxt}`;
           return `<div class="friend-card">
             <div class="save-slot-info">
               <div class="save-slot-title">
-                ${escapeHtml(r.name)}${isMe ? ' <span style="font-size:11px;color:var(--text-muted);">（我自己）</span>' : ""}
-                <span class="honor-badge ${honor.tier}">${honor.text}</span>
+                ${isBot ? "🤖 " : ""}${escapeHtml(r.name)}${isMe ? ` <span style="font-size:11px;color:var(--text-muted);">${isEn ? "(You)" : "（我自己）"}</span>` : ""}
+                ${botTag}
               </div>
-              <div class="save-slot-meta">${modeLabel} · 分数 ${Number(r.score || 0).toLocaleString()} · 最大 ${Number(r.maxTile || 2).toLocaleString()} · ${Number(r.moves || 0)} 步 · ${Number(r.viewersCount || 0)} 人观战 · ${statusTxt}</div>
+              <div class="save-slot-meta">${metaTxt}</div>
             </div>
-            <button class="btn" data-watch-room="${escapeHtml(r.roomId)}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">围观</button>
+            <button class="btn" data-watch-room="${escapeHtml(r.roomId)}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">${isEn ? "Watch" : "围观"}</button>
           </div>`;
         }).join("");
 
@@ -11339,15 +11355,23 @@
       }
 
       async function fetchSpecLobby(silent = false) {
+        const isEn = currentLang === "en";
         try {
           const res = await apiFetch("/api/live/rooms", { cache: "no-store" }, { retries: 1, timeoutMs: 6000 });
           const data = await res.json();
           if (res.ok && data && data.ok) {
-            renderSpecRooms(data.rooms || []);
-            if (!silent) elSpecLobbyTip.textContent = `当前共有 ${(data.rooms || []).length} 场公开对局在线，每 5 秒自动刷新`;
+            const list = data.rooms || [];
+            const botCnt = list.filter(x => x.isBot).length;
+            const humanCnt = list.length - botCnt;
+            renderSpecRooms(list);
+            if (!silent) {
+              elSpecLobbyTip.textContent = isEn
+                ? `${list.length} live rooms (${humanCnt} players · ${botCnt} AI Bots) · Auto-refreshes every 5s`
+                : `当前共有 ${list.length} 场公开对局在线（真人 ${humanCnt} · AI 机器人 ${botCnt}），每 5 秒自动刷新`;
+            }
           }
         } catch {
-          if (!silent) elSpecLobbyTip.textContent = "观战大厅暂时无法连接，请稍后重试。";
+          if (!silent) elSpecLobbyTip.textContent = isEn ? "Cannot reach Live Spectate lobby right now." : "观战大厅暂时无法连接，请稍后重试。";
         }
       }
 
@@ -11356,8 +11380,7 @@
           const res = await apiFetch("/api/live/rooms", { cache: "no-store" }, { retries: 0, timeoutMs: 4000 });
           const data = await res.json();
           if (res.ok && data && data.ok && elHomeSpectateLabel) {
-            const n = (data.rooms || []).length;
-            elHomeSpectateLabel.textContent = n > 0 ? `观战·${n}` : "观战";
+            elHomeSpectateLabel.textContent = formatHomeSpectateText((data.rooms || []).length);
           }
         } catch {}
       }
@@ -11431,12 +11454,15 @@
             return;
           }
           const rm = data.room;
-          elSpecHeadTag.textContent = rm.gameOver ? "已结束" : "直播中";
+          const isEn = currentLang === "en";
+          elSpecHeadTag.textContent = rm.gameOver ? (isEn ? "Ended" : "已结束") : (rm.isBot ? (isEn ? "AI LIVE" : "AI 直播") : (isEn ? "LIVE" : "直播中"));
           elSpecWatchDot.style.background = rm.gameOver ? "#f59e0b" : "#10b981";
           elSpecWatchDot.style.animation = rm.gameOver ? "none" : "livePulse 1.8s ease-out infinite";
-          elSpecWatchName.textContent = rm.name || "匿名玩家";
-          elSpecWatchMode.textContent = formatLiveModeLabel(rm.mode, rm.isEndgame);
-          elSpecWatchViewers.textContent = `${Number(rm.viewersCount || 0)} 人观战`;
+          elSpecWatchName.textContent = (rm.isBot ? "🤖 " : "") + (rm.name || (isEn ? "Anonymous" : "匿名玩家"));
+          elSpecWatchMode.textContent = rm.isBot
+            ? (isEn ? (rm.botStyle || "AI BOT") : (rm.botStyleZh || "AI 机器人"))
+            : formatLiveModeLabel(rm.mode, rm.isEndgame);
+          elSpecWatchViewers.textContent = isEn ? `${Number(rm.viewersCount || 0)} watching` : `${Number(rm.viewersCount || 0)} 人观战`;
           elSpecWatchScore.textContent = Number(rm.score || 0).toLocaleString();
           elSpecWatchMax.textContent = Number(rm.maxTile || 2).toLocaleString();
           elSpecWatchMoves.textContent = Number(rm.moves || 0).toLocaleString();

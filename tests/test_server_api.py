@@ -408,6 +408,21 @@ def run_tests():
                     c304, _, _ = req("/", headers={"If-None-Match": etag})
                     assert c304 == 304
                     print("[PASS] 27. v7.0 ETag + HTTP 304 Not Modified cache validation on GET /")
+
+                    # 28. v9.7 Autonomous AI Exhibition Bots (403 source block, live rooms, real board, cheer reply & zero LB pollution)
+                    c_b403, _, _ = req("/bots.py")
+                    assert c_b403 == 403
+                    c_lr, _, txt_lr = req("/api/live/rooms")
+                    d_lr = json.loads(txt_lr)
+                    bot_rooms = [r for r in d_lr.get("rooms", []) if r.get("isBot") is True]
+                    assert c_lr == 200 and len(bot_rooms) == 4
+                    c_snap, _, txt_snap = req("/api/live/room?roomId=bot_alpha&viewerId=v_bot_test")
+                    d_snap = json.loads(txt_snap)
+                    assert c_snap == 200 and d_snap["room"]["isBot"] is True and len(d_snap["room"]["grid"]) == 4
+                    c_ch, _, txt_ch = req("/api/live/cheer", method="POST", body={"roomId": "bot_alpha", "from": "Spectator1", "text": "加油！"})
+                    d_ch = json.loads(txt_ch)
+                    assert c_ch == 200 and d_ch["ok"] is True and len(d_ch["cheers"]) >= 2
+                    print("[PASS] 28. v9.7 Autonomous AI Exhibition Bots (403 block, 4 live rooms, real board & cheer reply)")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

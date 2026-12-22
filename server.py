@@ -21,9 +21,11 @@ from urllib.parse import parse_qs, urlparse
 
 from db import GameDatabase
 import moderation
+import bots
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB = GameDatabase(os.path.join(BASE_DIR, "game2048.db"))
+BOT_ARENA = bots.BotArenaManager()
 LB_FILE = os.path.join(BASE_DIR, "leaderboard.json")
 LB_SPEEDDEATH_FILE = os.path.join(BASE_DIR, "leaderboard_speeddeath.json")
 LB_DAILY_FILE = os.path.join(BASE_DIR, "leaderboard_daily.json")
@@ -54,7 +56,7 @@ MAX_PVP_ROOMS = 80
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
-    "server.py", "db.py", "moderation.py", "sensitive_words.txt",
+    "server.py", "db.py", "moderation.py", "bots.py", "sensitive_words.txt",
     "watchdog.pyw", "watchdog.py", "test_telegram.py",
     "start_server.bat", "stop_server.bat",
     ".env", ".env.example", "profiles.json", "feedback.json",
@@ -1833,6 +1835,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "name": r["name"],
                     "mode": r["mode"],
                     "isEndgame": r["isEndgame"],
+                    "isBot": False,
                     "score": r["score"],
                     "maxTile": r["maxTile"],
                     "moves": r["moves"],
@@ -1840,7 +1843,8 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "viewersCount": len(r["viewers"]),
                     "agoSec": max(0, int(now - r["updatedAt"])),
                 })
-        rooms.sort(key=lambda x: (-x["viewersCount"], -x["score"], x["agoSec"]))
+        rooms.extend(BOT_ARENA.get_room_summaries(now))
+        rooms.sort(key=lambda x: (bool(x.get("isBot", False)), -x["viewersCount"], -x["score"], x["agoSec"]))
         self.send_json(200, {"ok": True, "rooms": rooms})
 
     def handle_live_room_get(self, room_id, viewer_id):
@@ -1848,6 +1852,11 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"ok": False, "error": "缺少房间号"})
             return
         now = time.time()
+        if BOT_ARENA.has_room(room_id):
+            snap = BOT_ARENA.get_room_snapshot(room_id, viewer_id, now)
+            if snap:
+                self.send_json(200, {"ok": True, "room": snap})
+                return
         with LOCK:
             self.prune_live_games_locked(now)
             room = LIVE_GAMES.get(room_id)
@@ -1861,6 +1870,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "name": room["name"],
                 "mode": room["mode"],
                 "isEndgame": room["isEndgame"],
+                "isBot": False,
                 "score": room["score"],
                 "maxTile": room["maxTile"],
                 "moves": room["moves"],
@@ -1969,6 +1979,11 @@ class GameHandler(SimpleHTTPRequestHandler):
             return
 
         now = time.time()
+        if BOT_ARENA.has_room(room_id):
+            cheers = BOT_ARENA.add_cheer(room_id, sender, text, now)
+            if cheers is not None:
+                self.send_json(200, {"ok": True, "cheers": cheers})
+                return
         with LOCK:
             self.prune_live_games_locked(now)
             room = LIVE_GAMES.get(room_id)
@@ -2435,6 +2450,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             "feedbackCount": len(fbs) if isinstance(fbs, list) else 0,
             "supportSessionsCount": len(supp.get("sessions") or {}),
             "activeLiveRooms": live_rooms,
+            "activeBotRooms": BOT_ARENA.count(),
             "activePvpRooms": pvp_rooms,
             "uptimeSec": int(time.time() - STARTED_AT),
         }
@@ -2751,6 +2767,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8248
     bind = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1"
     threading.Thread(target=telegram_reply_poller, daemon=True).start()
+    BOT_ARENA.start_background_loop()
     server = RobustThreadingHTTPServer((bind, port), GameHandler)
     write_log(f"2048 server listening on http://{bind}:{port}")
     try:
