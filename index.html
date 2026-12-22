@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.2</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=91"></script>
-  <script src="/js/ai.js?v=91"></script>
-  <script src="/js/sound.js?v=91"></script>
-  <script src="/js/i18n.js?v=91"></script>
-  <script src="/js/avatar.js?v=91"></script>
-  <script src="/js/quests.js?v=91"></script>
+  <script src="/js/core.js?v=92"></script>
+  <script src="/js/ai.js?v=92"></script>
+  <script src="/js/sound.js?v=92"></script>
+  <script src="/js/i18n.js?v=92"></script>
+  <script src="/js/avatar.js?v=92"></script>
+  <script src="/js/quests.js?v=92"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.1",
+        version: "v9.2",
         date: "2026-12-22",
         items: [
-          "<strong>修复数据统计漏算 4 大新创意玩法的 Bug</strong>：「各模式对局统计」现完整计入引力黑洞、连锁充能、幸运金块与量子跃迁对局数，并与 9 项模式分布条全面支持中英双语。",
-          "<strong>6 级综合段位系统 & 排行榜「我的排名」全双语化</strong>：青铜新秀 → 星耀神话 6 大段位卡、2048 达成次数/连击单位与「我的当前排名」提示全部随 EN / 中文即时切换。"
+          "<strong>玩家公开名片升级：全双语 + 一键「⚔️ 同种子约战」</strong>：点开任意玩家名片即可一键发起同种子切磋链接，名片全部指标与按钮同步支持 EN / 中文。",
+          "<strong>修复每日挑战日历在英文模式下被中文覆盖的 Bug</strong>：连胜胶囊、今日/历史日榜标题与「挑战今日种子 / 练手历史种子」按钮现完整支持双语实时联动。"
         ]
       };
 
@@ -8718,14 +8718,17 @@
         selectedDailyLbDay = activeDay || todayKey;
         const hist = (analytics && analytics.dailyHistory) || {};
         const { streak, total } = computeDailyStreak();
-        if (streakEl) streakEl.textContent = `🔥 连胜 ${streak} 天 · 累计 ${total} 天`;
+        const isEn = currentLang === "en";
+        if (streakEl) streakEl.textContent = isEn ? `🔥 ${streak}d Streak · ${total}d Total` : `🔥 连胜 ${streak} 天 · 累计 ${total} 天`;
         if (titleEl) {
           titleEl.textContent = selectedDailyLbDay === todayKey
-            ? `今日榜单 (${selectedDailyLbDay})`
-            : `历史日榜 (${selectedDailyLbDay})`;
+            ? (isEn ? `Today's Rank (${selectedDailyLbDay})` : `今日榜单 (${selectedDailyLbDay})`)
+            : (isEn ? `Archive Rank (${selectedDailyLbDay})` : `历史日榜 (${selectedDailyLbDay})`);
         }
         if (playBtn) {
-          playBtn.textContent = selectedDailyLbDay === todayKey ? "挑战今日种子" : `练手 ${selectedDailyLbDay.slice(5)} 种子`;
+          playBtn.textContent = selectedDailyLbDay === todayKey
+            ? (isEn ? "Play Today's Seed" : "挑战今日种子")
+            : (isEn ? `Practice ${selectedDailyLbDay.slice(5)}` : `练手 ${selectedDailyLbDay.slice(5)} 种子`);
         }
         grid.innerHTML = "";
         for (let i = 13; i >= 0; i--) {
@@ -9285,25 +9288,27 @@
           const isMe = creds && creds.name && creds.name.toLowerCase() === String(p.name).toLowerCase();
           const isFriend = friendSet.has(String(p.name).toLowerCase());
           const tier = computePlayerTier(p.bestScore, p.bestTile);
+          const isEn = currentLang === "en";
           body.innerHTML = `
             <div style="display:flex;align-items:center;gap:12px;">
               ${av}
               <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
                 <div style="font-size:17px;font-weight:800;color:var(--text-dark);">${escapeHtml(p.name)}</div>
-                <div>${honorBadgeHtml} <span class="honor-badge ${tier.cls}">${tier.name}</span> ${p.hasAccount ? '<span class="lb-mode-tag">云端账号</span>' : '<span class="lb-mode-tag">榜单玩家</span>'}</div>
+                <div>${honorBadgeHtml} <span class="honor-badge ${tier.cls}">${tier.name}</span> ${p.hasAccount ? `<span class="lb-mode-tag">${isEn ? "Cloud Account" : "云端账号"}</span>` : `<span class="lb-mode-tag">${isEn ? "Ranked Player" : "榜单玩家"}</span>`}</div>
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div class="home-stat-pill"><span>历史最高分</span><strong>${Number(p.bestScore || 0).toLocaleString()}</strong></div>
-              <div class="home-stat-pill"><span>历史最高块</span><strong>${Number(p.bestTile || 2).toLocaleString()}</strong></div>
-              <div class="home-stat-pill"><span>常规对局 / 打卡</span><strong>${Number(p.games || 0)} 局 · ${Number(p.dailyDays || 0)} 天</strong></div>
-              <div class="home-stat-pill"><span>极速死局纪录</span><strong>${p.bestSpeedMoves ? p.bestSpeedMoves + " 步" : "暂无"}</strong></div>
+              <div class="home-stat-pill"><span>${isEn ? "Best Score" : "历史最高分"}</span><strong>${Number(p.bestScore || 0).toLocaleString()}</strong></div>
+              <div class="home-stat-pill"><span>${isEn ? "Max Tile" : "历史最高块"}</span><strong>${Number(p.bestTile || 2).toLocaleString()}</strong></div>
+              <div class="home-stat-pill"><span>${isEn ? "Games / Daily" : "常规对局 / 打卡"}</span><strong>${isEn ? `${Number(p.games || 0)} · ${Number(p.dailyDays || 0)}d` : `${Number(p.games || 0)} 局 · ${Number(p.dailyDays || 0)} 天`}</strong></div>
+              <div class="home-stat-pill"><span>${isEn ? "Speed-Death Best" : "极速死局纪录"}</span><strong>${p.bestSpeedMoves ? (isEn ? p.bestSpeedMoves + " moves" : p.bestSpeedMoves + " 步") : (isEn ? "None" : "暂无")}</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${isMe ? "" : `<button class="btn" id="profileCardAddFriendBtn" type="button" style="flex:1;">${isFriend ? "已是好友（点击移除）" : "+ 加为好友"}</button>`}
-              <button class="btn-sec" id="profileCardCopyLinkBtn" type="button" style="flex:1;">复制名片链接</button>
+              ${isMe ? "" : `<button class="btn" id="profileCardAddFriendBtn" type="button" style="flex:1;">${isFriend ? (isEn ? "Friends (Remove)" : "已是好友（点击移除）") : (isEn ? "+ Add Friend" : "+ 加为好友")}</button>`}
+              ${isMe ? "" : `<button class="btn-sec" id="profileCardDuelBtn" type="button" style="flex:1;">${isEn ? "⚔️ Same-Seed Duel" : "⚔️ 同种子约战"}</button>`}
+              <button class="btn-sec" id="profileCardCopyLinkBtn" type="button" style="flex:1;">${isEn ? "Copy Profile Link" : "复制名片链接"}</button>
             </div>
-            <div class="share-tip" id="profileCardTip" style="margin:0;min-height:12px;">${isMe ? "这是你自己的公开名片，可复制链接分享给好友" : ""}</div>
+            <div class="share-tip" id="profileCardTip" style="margin:0;min-height:12px;">${isMe ? (isEn ? "This is your public profile card — share the link with friends!" : "这是你自己的公开名片，可复制链接分享给好友") : ""}</div>
           `;
           const afBtn = document.getElementById("profileCardAddFriendBtn");
           if (afBtn) {
@@ -9313,6 +9318,22 @@
               openPlayerProfileCard(p.name);
             });
           }
+          const dlBtn = document.getElementById("profileCardDuelBtn");
+          if (dlBtn) {
+            dlBtn.addEventListener("click", async () => {
+              const tip = document.getElementById("profileCardTip");
+              const seed = "duel-" + Math.random().toString(36).slice(2, 8);
+              const who = getCurrentPlayerDisplayName();
+              const tgt = Math.max(0, Number(state.bestScore || 0));
+              const url = `${location.origin}${location.pathname}?seed=${encodeURIComponent(seed)}&challenger=${encodeURIComponent(who)}&target=${tgt}`;
+              try {
+                await navigator.clipboard.writeText(url);
+                if (tip) tip.textContent = isEn ? `Duel link copied! Send it to ${p.name} to play the exact same seed.` : `已复制同种子约战链接！发给 ${p.name} 即可挑战完全相同的出块序列。`;
+              } catch {
+                if (tip) tip.textContent = url;
+              }
+            });
+          }
           const cpBtn = document.getElementById("profileCardCopyLinkBtn");
           if (cpBtn) {
             cpBtn.addEventListener("click", async () => {
@@ -9320,9 +9341,9 @@
               const url = `${location.origin}${location.pathname}?player=${encodeURIComponent(p.name)}`;
               try {
                 await navigator.clipboard.writeText(url);
-                if (tip) tip.textContent = "已复制玩家名片链接！点开链接可直接查看该玩家生涯档案。";
+                if (tip) tip.textContent = isEn ? "Profile link copied! Friends can view this player's stats directly." : "已复制玩家名片链接！点开链接可直接查看该玩家生涯档案。";
               } catch {
-                if (tip) tip.textContent = `名片链接：${url}`;
+                if (tip) tip.textContent = url;
               }
               trackEvent("share_action", "profile_card", p.name, 1);
             });
