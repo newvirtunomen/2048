@@ -265,6 +265,7 @@ class ExhibitionBot:
         self.last_reply_at = 0.0
         self.game_over_at = 0.0
         self.next_move_at = 0.0
+        self.announced_milestones = set()
         self.reset_board()
         # Warm-up a few authentic opening moves so the board isn't blank on cold start
         for _ in range(self.rng.randint(8, 22)):
@@ -287,7 +288,17 @@ class ExhibitionBot:
         self.max_tile = max(self.grid[r][c] for r in range(4) for c in range(4))
         self.game_over = False
         self.game_over_at = 0.0
+        self.announced_milestones = set()
         self.updated_at = time.time()
+
+    def _emit_bot_event(self, text):
+        self.cheers.append({
+            "id": uuid.uuid4().hex[:8],
+            "from": f"🤖 {self.name}",
+            "text": text,
+            "time": datetime.datetime.now().strftime("%H:%M:%S"),
+        })
+        self.cheers = self.cheers[-12:]
 
     def step_once(self, now):
         if self.game_over:
@@ -306,9 +317,17 @@ class ExhibitionBot:
         self.moves += 1
         self._spawn_tile()
         self.max_tile = max(self.grid[r][c] for r in range(4) for c in range(4))
+        for m in (128, 256, 512, 1024, 2048):
+            if self.max_tile >= m and m not in self.announced_milestones:
+                self.announced_milestones.add(m)
+                self._emit_bot_event(f"🎉 刚刚合成 {m} 方块！（当前得分 {self.score:,}）")
         self.game_over = not has_any_moves(self.grid)
         if self.game_over:
             self.game_over_at = now
+            if self.strategy == "anti":
+                self._emit_bot_event(f"💀 极速锁盘完成！共走 {self.moves} 步，8 秒后开启新局")
+            else:
+                self._emit_bot_event(f"🏁 本局结束：{self.score:,} 分 · 最大 {self.max_tile}，8 秒后开新局")
         self.updated_at = now
         return True
 
