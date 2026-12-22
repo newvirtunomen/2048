@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.8</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=87"></script>
-  <script src="/js/ai.js?v=87"></script>
-  <script src="/js/sound.js?v=87"></script>
-  <script src="/js/i18n.js?v=87"></script>
-  <script src="/js/avatar.js?v=87"></script>
-  <script src="/js/quests.js?v=87"></script>
+  <script src="/js/core.js?v=88"></script>
+  <script src="/js/ai.js?v=88"></script>
+  <script src="/js/sound.js?v=88"></script>
+  <script src="/js/i18n.js?v=88"></script>
+  <script src="/js/avatar.js?v=88"></script>
+  <script src="/js/quests.js?v=88"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v8.7",
+        version: "v8.8",
         date: "2026-12-22",
         items: [
-          "<strong>修复 5 项核心稳定性与边界 Bug</strong>：修复切出镜像模式/濒死状态后边框特效残留、修复对战切出后后台定时器未停、修复迷雾模式下撤销后方块全部变问号（<code>fogRevealTurns</code> 丢失）并补全撤销后 HUD 同步。",
-          "<strong>修复存档槽位模式名错显并全面双语化</strong>：3 个手动存档槽位现准确显示全部 16 大创意玩法与大师/障碍等真实模式名称，并支持中英双语切换。"
+          "<strong>修复 4 项深层存档与状态恢复 Bug</strong>：修复读取/刷新自动存档时全部 16 大创意玩法被错置为「经典模式」的问题；修复刷新休闲局后辅助开关（<code>assistEnabledForRun</code>）丢失；修复读档时迷雾方块变问号及旧对战/限时定时器未停止。",
+          "<strong>限时冲刺 HUD 与结束横幅双语化</strong>：60s / 180s 限时冲刺倒计时 HUD 与时间到提示全面支持中英双语。"
         ]
       };
 
@@ -7370,10 +7370,11 @@
         if (state.gameMode !== "blitz") return;
         const left = Math.max(0, Number(state.blitzLeftSec || 0));
         const urgent = left <= 10;
+        const isEn = currentLang === "en";
         elModeHudBar.classList.add("show");
         elModeHudBar.innerHTML = `<div class="hud-row">
-          <span class="hud-chip" style="${urgent ? "background:rgba(220,38,38,0.16);color:#b91c1c;border-color:rgba(220,38,38,0.45);" : ""}">⏱ 剩余 ${left.toFixed(1)} 秒</span>
-          <span style="font-size:12px;color:var(--text-muted);">${state.blitzDurationSec === 60 ? "60秒闪电冲刺（计入限时榜）" : "180秒极限竞速"}</span>
+          <span class="hud-chip" style="${urgent ? "background:rgba(220,38,38,0.16);color:#b91c1c;border-color:rgba(220,38,38,0.45);" : ""}">${isEn ? `⏱ ${left.toFixed(1)}s left` : `⏱ 剩余 ${left.toFixed(1)} 秒`}</span>
+          <span style="font-size:12px;color:var(--text-muted);">${state.blitzDurationSec === 60 ? (isEn ? "60s Lightning Blitz (Ranked)" : "60秒闪电冲刺（计入限时榜）") : (isEn ? "180s Endurance Rush" : "180秒极限竞速")}</span>
         </div>`;
       }
       function startBlitzTimer() {
@@ -7394,7 +7395,12 @@
             state.gameOver = true;
             finalizeRunAnalytics();
             sound.playCelebration(false);
-            showMilestoneBanner(`时间到！限时冲刺最终得分 ${state.score.toLocaleString()}`, true);
+            showMilestoneBanner(
+              currentLang === "en"
+                ? `Time's Up! Blitz Final Score: ${state.score.toLocaleString()}`
+                : `时间到！限时冲刺最终得分 ${state.score.toLocaleString()}`,
+              true
+            );
             showGameOver();
           }
         }, 100);
@@ -9836,6 +9842,7 @@
           dirCounts: state.dirCounts.slice(),
           gameMode: state.gameMode,
           isCustomEndgame: state.isCustomEndgame,
+          assistEnabledForRun: Boolean(state.assistEnabledForRun),
           usedAssistThisRun: state.usedAssistThisRun,
           submittedThisRun: state.submittedThisRun,
           gameOver: state.gameOver,
@@ -9852,6 +9859,9 @@
 
       function applySnapshot(snap, fromManualSlot = false) {
         if (!snap || !Array.isArray(snap.matrix) || snap.matrix.length < 3 || snap.matrix.length > 6) return false;
+        stopBlitzTimer();
+        if (typeof stopBattleLoop === "function") stopBattleLoop();
+        elBoardStage.classList.remove("mirror-active", "board-danger");
         const N = snap.matrix.length;
         rebuildGridBg(N);
         setHiddenAi(false);
@@ -9865,7 +9875,12 @@
           for (let c = 0; c < N; c++) {
             const val = Number((snap.matrix[r] && snap.matrix[r][c]) || 0);
             if (val !== 0) {
-              state.grid[r][c] = { id: state.nextTileId++, value: val, r, c, isNew: false, justMerged: false };
+              state.grid[r][c] = {
+                id: state.nextTileId++,
+                value: val, r, c,
+                isNew: false, justMerged: false,
+                frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0
+              };
               if (val === -1) obs++;
               else if (val > curMax) curMax = val;
             }
@@ -9882,7 +9897,12 @@
         state.moves = Number(snap.moves || 0);
         state.mergeMoves = Number(snap.mergeMoves || 0);
         state.dirCounts = Array.isArray(snap.dirCounts) && snap.dirCounts.length === 4 ? snap.dirCounts.map(Number) : [0, 0, 0, 0];
-        state.gameMode = ["normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom"].includes(snap.gameMode) ? snap.gameMode : "normal";
+        const validRestoreModes = new Set([
+          "normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom",
+          "roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum"
+        ]);
+        state.gameMode = validRestoreModes.has(snap.gameMode) ? snap.gameMode : "normal";
+        state.assistEnabledForRun = snap.assistEnabledForRun !== undefined ? Boolean(snap.assistEnabledForRun) : Boolean(snap.usedAssistThisRun);
         state.undoStack = [];
         state.isCustomEndgame = Boolean(snap.isCustomEndgame);
         state.usedAssistThisRun = Boolean(snap.usedAssistThisRun);
@@ -9896,8 +9916,11 @@
         state.replayFrames = [];
         recordReplayFrame(-1);
 
+        elBoardStage.style.display = "";
+        elExtraStage.classList.remove("show");
         elEndgameBadge.classList.toggle("show", state.isCustomEndgame);
         updateFunModeUI();
+        if (typeof renderModeHud === "function") renderModeHud();
         elGameOverOverlay.classList.toggle("active", state.gameOver);
         renderBoard();
         updateScoresUI(0);
