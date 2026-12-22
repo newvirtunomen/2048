@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.0</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.1</button>
           </div>
         </div>
       </details>
@@ -5278,7 +5278,7 @@
   <div class="modal-backdrop" id="roguelikeModal">
     <div class="modal-dialog" style="width:min(420px,94vw);">
       <div class="modal-head">
-        <span>肉鸽升级 · 选择 1 项增益 <span class="lb-mode-tag" id="rogueTierTag">Lv.1</span></span>
+        <span><span data-i18n="rogueModalTitle">肉鸽升级 · 选择 1 项增益</span> <span class="lb-mode-tag" id="rogueTierTag">Lv.1</span></span>
       </div>
       <div class="share-tip" id="rogueSubtitle" style="text-align:left;">分数突破阶段目标！请从以下 3 项随机增益中选择 1 项立即生效：</div>
       <div class="rogue-cards" id="rogueCardList"></div>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=100"></script>
-  <script src="/js/ai.js?v=100"></script>
-  <script src="/js/sound.js?v=100"></script>
-  <script src="/js/i18n.js?v=100"></script>
-  <script src="/js/avatar.js?v=100"></script>
-  <script src="/js/quests.js?v=100"></script>
+  <script src="/js/core.js?v=101"></script>
+  <script src="/js/ai.js?v=101"></script>
+  <script src="/js/sound.js?v=101"></script>
+  <script src="/js/i18n.js?v=101"></script>
+  <script src="/js/avatar.js?v=101"></script>
+  <script src="/js/quests.js?v=101"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.0",
+        version: "v10.1",
         date: "2026-12-22",
         items: [
-          "<strong>v10.0 里程碑上线 · 新增 <code>V</code> 键一键直达实时观战与 AI 机器人大厅</strong>：随时按 <code>V</code> 键即可围观 4 台 24/7 真实对弈 AI 机器人或在线真人玩家，并已收录至快捷键指南。",
-          "<strong>修复客服快捷提问残留过时模式名 & 快捷键皮肤数过时 Bug</strong>：移除旧版「竞技刷榜模式」文案、更新为 15 套精选皮肤说明，并补全 AI 客服 / 真人客服 / 好友私聊输入框的 EN / 中文双语绑定（全站达 352 词条 / 245 处绑定）。"
+          "<strong>修复 Roguelike 遗物三选一误触遮罩 / Esc 导致本级遗物永久丢失的 Bug</strong>：强制锁定三选一弹窗不可误关，并新增键盘 <code>1 / 2 / 3</code> 快捷选遗物与双语提示。",
+          "<strong>修复弹窗关闭后后台轮询 / 回放未即时停止的资源泄漏 Bug</strong>：统一经由 <code>closeModalElement()</code> 在关闭观战、客服、私聊、回放弹窗时立即清理对应定时器。"
         ]
       };
 
@@ -8362,15 +8362,26 @@
         }
       });
 
-      // Modal closing helpers
+      // Modal closing helpers (centralized cleanup + mandatory Roguelike guard)
+      function closeModalElement(modalEl) {
+        if (!modalEl) return false;
+        if (modalEl.id === "roguelikeModal") return false;
+        modalEl.classList.remove("open");
+        if (modalEl.id === "spectateModal" && typeof stopSpectatePolling === "function") stopSpectatePolling();
+        if (modalEl.id === "chatModal" && typeof stopHumanPolling === "function") stopHumanPolling();
+        if (modalEl.id === "friendChatModal" && typeof stopDmPolling === "function") stopDmPolling();
+        if (modalEl.id === "replayModal" && typeof stopReplayPlayback === "function") stopReplayPlayback();
+        return true;
+      }
+
       document.querySelectorAll("[data-close]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+          closeModalElement(document.getElementById(btn.getAttribute("data-close")));
         });
       });
       document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
         backdrop.addEventListener("click", (e) => {
-          if (e.target === backdrop) backdrop.classList.remove("open");
+          if (e.target === backdrop) closeModalElement(backdrop);
         });
       });
 
@@ -9796,8 +9807,12 @@
       let lastKeyMoveAt = 0;
 
       window.addEventListener("keydown", (e) => {
-        // Ignore game shortcuts while a modal is open or on Home screen (except Esc)
+        // Ignore game shortcuts while a modal is open or on Home screen (except Esc & Roguelike 1/2/3)
         const openModal = document.querySelector(".modal-backdrop.open");
+        if (openModal && openModal.id === "roguelikeModal" && (e.key === "1" || e.key === "2" || e.key === "3")) {
+          const card = openModal.querySelector(`[data-rg-idx="${Number(e.key) - 1}"]`);
+          if (card) { e.preventDefault(); card.click(); return; }
+        }
         if (e.key === "Escape") {
           const activeEl = document.activeElement;
           if (activeEl && (activeEl.id === "arcadeSearchInput" || activeEl.id === "lbSearchInput") && activeEl.value) {
@@ -9805,7 +9820,7 @@
             activeEl.dispatchEvent(new Event("input"));
             return;
           }
-          if (openModal) { openModal.classList.remove("open"); return; }
+          if (openModal) { closeModalElement(openModal); return; }
           if (document.body.classList.contains("zen-mode")) { toggleZenMode(false); return; }
         }
         const tag = (e.target && e.target.tagName || "").toUpperCase();
@@ -12620,17 +12635,20 @@
           const relic = picks[0];
           if (relic) {
             relic.apply();
-            showMilestoneBanner(`AI 自动选择增益：${relic.title}`, false);
+            showMilestoneBanner(currentLang === "en" ? `AI Picked Relic: ${relic.title}` : `AI 自动选择增益：${relic.title}`, false);
           }
           renderModeHud();
           return;
         }
+        const isEnRg = currentLang === "en";
         document.getElementById("rogueTierTag").textContent = `Lv.${state.rogueLevel}`;
-        document.getElementById("rogueSubtitle").textContent = `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项立即生效（下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
+        document.getElementById("rogueSubtitle").textContent = isEnRg
+          ? `Score milestone reached! Pick 1 of 3 relics (keys 1 / 2 / 3 · next tier at ${state.rogueNextScore.toLocaleString()} pts):`
+          : `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项（支持按 1 / 2 / 3 键 · 下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
         const wrap = document.getElementById("rogueCardList");
         wrap.innerHTML = picks.map((p, idx) =>
           `<button class="rogue-card" type="button" data-rg-idx="${idx}">
-            <strong>${escapeHtml(p.title)}</strong>
+            <strong>[${idx + 1}] ${escapeHtml(p.title)}</strong>
             <span>${escapeHtml(p.desc)}</span>
           </button>`
         ).join("");
@@ -12641,7 +12659,7 @@
             if (relic) {
               relic.apply();
               sound.playCelebration(false);
-              showMilestoneBanner(`已获得增益：${relic.title}`, false);
+              showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${relic.title}` : `已获得增益：${relic.title}`, false);
             }
             renderModeHud();
           });
