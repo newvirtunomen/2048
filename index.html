@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.2</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.3</button>
           </div>
         </div>
       </details>
@@ -5421,12 +5421,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=92"></script>
-  <script src="/js/ai.js?v=92"></script>
-  <script src="/js/sound.js?v=92"></script>
-  <script src="/js/i18n.js?v=92"></script>
-  <script src="/js/avatar.js?v=92"></script>
-  <script src="/js/quests.js?v=92"></script>
+  <script src="/js/core.js?v=93"></script>
+  <script src="/js/ai.js?v=93"></script>
+  <script src="/js/sound.js?v=93"></script>
+  <script src="/js/i18n.js?v=93"></script>
+  <script src="/js/avatar.js?v=93"></script>
+  <script src="/js/quests.js?v=93"></script>
   <script>
     (() => {
       "use strict";
@@ -5478,11 +5478,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.2",
+        version: "v9.3",
         date: "2026-12-22",
         items: [
-          "<strong>玩家公开名片升级：全双语 + 一键「⚔️ 同种子约战」</strong>：点开任意玩家名片即可一键发起同种子切磋链接，名片全部指标与按钮同步支持 EN / 中文。",
-          "<strong>修复每日挑战日历在英文模式下被中文覆盖的 Bug</strong>：连胜胶囊、今日/历史日榜标题与「挑战今日种子 / 练手历史种子」按钮现完整支持双语实时联动。"
+          "<strong>修复主页/榜单/名片荣誉徽章在英文模式下残留中文的 Bug</strong>：个人与榜单全套 14 项荣誉徽章（如 <code>新手棋手 → Rookie</code>、<code>2048 征服者 → 2048 Conqueror</code>、<code>殿堂霸主 → Grand Champion</code>）现随 EN / 中文即时切换。",
+          "<strong>好友列表全双语化 + 点击昵称直达公开名片</strong>：好友列表现支持中英双语，点击任意好友昵称可直接打开公开生涯名片并一键发起同种子约战。"
         ]
       };
 
@@ -6656,33 +6656,35 @@
       }
 
       function getPersonalHonorBadge(bestTile, bestScore) {
-        if (bestTile >= 8192) return { text: "神话筑梦者", tier: "tier-purple" };
-        if (bestTile >= 4096) return { text: "极境突破者", tier: "tier-gold" };
-        if (bestTile >= 2048) return { text: "2048 征服者", tier: "tier-gold" };
-        if (bestTile >= 1024) return { text: "千阶新星", tier: "tier-silver" };
-        if (bestScore >= 5000) return { text: "进阶棋手", tier: "tier-bronze" };
-        return { text: "新手棋手", tier: "" };
+        const isEn = currentLang === "en";
+        if (bestTile >= 8192) return { text: isEn ? "Mythic Builder" : "神话筑梦者", tier: "tier-purple" };
+        if (bestTile >= 4096) return { text: isEn ? "Limit Breaker" : "极境突破者", tier: "tier-gold" };
+        if (bestTile >= 2048) return { text: isEn ? "2048 Conqueror" : "2048 征服者", tier: "tier-gold" };
+        if (bestTile >= 1024) return { text: isEn ? "1024 Rising Star" : "千阶新星", tier: "tier-silver" };
+        if (bestScore >= 5000) return { text: isEn ? "Skilled Player" : "进阶棋手", tier: "tier-bronze" };
+        return { text: isEn ? "Rookie" : "新手棋手", tier: "" };
       }
 
       function getLeaderboardHonor(rank, entry, isSpeed) {
         const mt = Number(entry.maxTile || 2);
         const mv = Number(entry.moves || 999);
+        const isEn = currentLang === "en";
         if (isSpeed) {
-          if (rank === 1) return { text: "速死之神", tier: "tier-crimson" };
-          if (rank === 2) return { text: "暴毙宗师", tier: "tier-purple" };
-          if (rank === 3) return { text: "极速终结者", tier: "tier-bronze" };
-          if (mv <= 25) return { text: "天选卡死王", tier: "tier-gold" };
-          return { text: "死局挑战者", tier: "" };
+          if (rank === 1) return { text: isEn ? "Speed-Death God" : "速死之神", tier: "tier-crimson" };
+          if (rank === 2) return { text: isEn ? "Blitz Demise" : "暴毙宗师", tier: "tier-purple" };
+          if (rank === 3) return { text: isEn ? "Swift Finisher" : "极速终结者", tier: "tier-bronze" };
+          if (mv <= 25) return { text: isEn ? "Lockout King" : "天选卡死王", tier: "tier-gold" };
+          return { text: isEn ? "Speed Challenger" : "死局挑战者", tier: "" };
         }
-        if (rank === 1) return { text: "殿堂霸主", tier: "tier-gold" };
-        if (rank === 2) return { text: "传奇宗师", tier: "tier-silver" };
-        if (rank === 3) return { text: "荣耀大师", tier: "tier-bronze" };
-        if (rank <= 10) return { text: "榜上名将", tier: "tier-purple" };
-        if (mt >= 8192) return { text: "神话筑梦者", tier: "tier-purple" };
-        if (mt >= 4096) return { text: "极境突破者", tier: "tier-gold" };
-        if (mt >= 2048) return { text: "2048 征服者", tier: "tier-gold" };
-        if (mt >= 1024) return { text: "千阶新星", tier: "tier-silver" };
-        return { text: "潜力玩家", tier: "" };
+        if (rank === 1) return { text: isEn ? "Grand Champion" : "殿堂霸主", tier: "tier-gold" };
+        if (rank === 2) return { text: isEn ? "Grandmaster" : "传奇宗师", tier: "tier-silver" };
+        if (rank === 3) return { text: isEn ? "Honor Master" : "荣耀大师", tier: "tier-bronze" };
+        if (rank <= 10) return { text: isEn ? "Top 10 Ace" : "榜上名将", tier: "tier-purple" };
+        if (mt >= 8192) return { text: isEn ? "Mythic Builder" : "神话筑梦者", tier: "tier-purple" };
+        if (mt >= 4096) return { text: isEn ? "Limit Breaker" : "极境突破者", tier: "tier-gold" };
+        if (mt >= 2048) return { text: isEn ? "2048 Conqueror" : "2048 征服者", tier: "tier-gold" };
+        if (mt >= 1024) return { text: isEn ? "1024 Rising Star" : "千阶新星", tier: "tier-silver" };
+        return { text: isEn ? "Rising Player" : "潜力玩家", tier: "" };
       }
 
       function i18nT(key) {
@@ -10623,23 +10625,27 @@
       }
 
       function renderFriendsList(friends) {
+        const isEn = currentLang === "en";
         if (!friends || friends.length === 0) {
-          elFriendsListWrap.innerHTML = '<div class="lb-empty">还没有添加好友，可在上方输入昵称或在排行榜中直接点击「+ 好友」添加！</div>';
+          elFriendsListWrap.innerHTML = `<div class="lb-empty">${isEn ? 'No friends yet — enter a nickname above or click "+ Friend" on the leaderboard!' : '还没有添加好友，可在上方输入昵称或在排行榜中直接点击「+ 好友」添加！'}</div>`;
           return;
         }
         elFriendsListWrap.innerHTML = friends.map(f => {
           const honor = getPersonalHonorBadge(Number(f.bestTile || 2), Number(f.bestScore || 0));
           return `<div class="friend-card">
             <div class="save-slot-info">
-              <div class="save-slot-title">${escapeHtml(f.name)} <span class="honor-badge ${honor.tier}">${honor.text}</span></div>
-              <div class="save-slot-meta">最高分 ${Number(f.bestScore || 0).toLocaleString()} · 最高块 ${Number(f.bestTile || 2).toLocaleString()}${f.games ? ` · ${f.games} 局` : ""}</div>
+              <div class="save-slot-title"><button type="button" class="player-name-btn" data-friend-profile="${escapeHtml(f.name)}" style="font-weight:800;font-size:13.5px;">${escapeHtml(f.name)}</button> <span class="honor-badge ${honor.tier}">${honor.text}</span></div>
+              <div class="save-slot-meta">${isEn ? `Best ${Number(f.bestScore || 0).toLocaleString()} · Max ${Number(f.bestTile || 2).toLocaleString()}${f.games ? ` · ${f.games} games` : ""}` : `最高分 ${Number(f.bestScore || 0).toLocaleString()} · 最高块 ${Number(f.bestTile || 2).toLocaleString()}${f.games ? ` · ${f.games} 局` : ""}`}</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button class="btn" data-chat-friend="${escapeHtml(f.name)}" type="button" style="padding:5px 9px;font-size:12px;">聊天</button>
-              <button class="btn-sec" data-remove-friend="${escapeHtml(f.name)}" type="button" style="padding:5px 9px;font-size:12px;">移除</button>
+              <button class="btn" data-chat-friend="${escapeHtml(f.name)}" type="button" style="padding:5px 9px;font-size:12px;">${isEn ? "Chat" : "聊天"}</button>
+              <button class="btn-sec" data-remove-friend="${escapeHtml(f.name)}" type="button" style="padding:5px 9px;font-size:12px;">${isEn ? "Remove" : "移除"}</button>
             </div>
           </div>`;
         }).join("");
+        elFriendsListWrap.querySelectorAll("[data-friend-profile]").forEach(btn => {
+          btn.addEventListener("click", () => openPlayerProfileCard(btn.getAttribute("data-friend-profile")));
+        });
 
         elFriendsListWrap.querySelectorAll("[data-chat-friend]").forEach(btn => {
           btn.addEventListener("click", () => {
