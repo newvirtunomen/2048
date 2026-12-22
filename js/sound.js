@@ -8,7 +8,8 @@
     classic: { name: "经典木琴", slideWave: "triangle", mergeWave: "sine", baseFreq: 260, pitchMult: 1.26, dur: 0.1 },
     piano:   { name: "水晶钢琴", slideWave: "sine",     mergeWave: "triangle", baseFreq: 310, pitchMult: 1.18, dur: 0.16 },
     arcade:  { name: "8-bit 复古街机", slideWave: "square", mergeWave: "square", baseFreq: 220, pitchMult: 1.38, dur: 0.085 },
-    cyber:   { name: "赛博合成器", slideWave: "sawtooth", mergeWave: "sawtooth", baseFreq: 240, pitchMult: 1.32, dur: 0.11 }
+    cyber:   { name: "赛博合成器", slideWave: "sawtooth", mergeWave: "sawtooth", baseFreq: 240, pitchMult: 1.32, dur: 0.11 },
+    lofi:    { name: "柔和 Lo-Fi", slideWave: "sine",     mergeWave: "sine",     baseFreq: 196, pitchMult: 1.12, dur: 0.19 }
   };
 
   class SoundEngine {

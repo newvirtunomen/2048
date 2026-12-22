@@ -362,7 +362,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('data-theme="ocean"') && html.includes('data-theme="matcha"') && html.includes('data-theme="amber"') && html.includes('function computePlayerTier') && html.includes('id="copyTextReportBtn"'), "v6.9 3 new themes, 6-tier rank & emoji text report must exist");
   const se = new soundMod.SoundEngine();
   assert.equal(se.setPack("arcade"), "arcade");
-  assert.equal(Object.keys(soundMod.SOUND_PACKS).length, 4);
+  assert.equal(se.setPack("lofi"), "lofi");
+  assert.equal(Object.keys(soundMod.SOUND_PACKS).length, 5);
   console.log("[PASS] 22. v6.4-v6.9 Replay Analyzer, 12 Titles, 12 Arcade Modes, 12 Themes, 6-Tier Rank, Emoji Report & Sound Packs verified");
 }
 
@@ -396,9 +397,9 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const missingI18n = i18nAttrs.filter(k => !i18nMod.I18N_MAP.en[k] || !i18nMod.I18N_MAP.zh[k]);
   assert.equal(missingI18n.length, 0, `All data-i18n* attributes must exist in EN & ZH: ${missingI18n.join(",")}`);
   assert.ok(i18nAttrs.length >= 100, `Expected 100+ data-i18n* bindings in index.html, got ${i18nAttrs.length}`);
-  assert.ok(html.includes('data-i18n-placeholder="lbSearchPh"') && html.includes('MODE_RULE_TIPS_EN') && html.includes('id="homeShuffleThemeBtn"') && html.includes('function refreshHomeDailyDesc()') && html.includes('id="runTimerPill"') && html.includes('id="overInsightsRow"') && html.includes('tile-king') && html.includes('board-danger') && html.includes('id="overlayLbBtn"') && html.includes('MIRROR INVERTED') && html.includes('id="swipeDirPill"') && html.includes('7-Day Check-In Streak') && html.includes('data-i18n="sc_theme"') && html.includes('data-i18n="authModalTitle"') && html.includes('data-arcade-mode="blackhole"') && html.includes('v-blackhole') && html.includes('data-arcade-mode="chainsurge"') && html.includes('surgePulseCharge') && html.includes('data-arcade-mode="goldenrush"') && html.includes('data-theme="lavender"') && html.includes('data-theme="nord"') && html.includes('data-theme="espresso"') && html.includes('data-arcade-mode="quantum"') && html.includes('id="arcadeSearchInput"') && html.includes('id="arcadeRandomBtn"') && html.includes('id="arcadeExplorerLine"'), "v7.3-v8.3 features must exist");
-  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 300, "v8.3 i18n dictionary must exceed 300 keys");
-  console.log(`[PASS] 23. v7.0-v8.3 Surprise Me Random Mode, Explorer Bar, 16 Arcade Modes, 15 Themes & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  assert.ok(html.includes('data-i18n-placeholder="lbSearchPh"') && html.includes('MODE_RULE_TIPS_EN') && html.includes('id="homeShuffleThemeBtn"') && html.includes('function refreshHomeDailyDesc()') && html.includes('id="runTimerPill"') && html.includes('id="overInsightsRow"') && html.includes('tile-king') && html.includes('board-danger') && html.includes('id="overlayLbBtn"') && html.includes('MIRROR INVERTED') && html.includes('id="swipeDirPill"') && html.includes('7-Day Check-In Streak') && html.includes('data-i18n="sc_theme"') && html.includes('data-i18n="authModalTitle"') && html.includes('data-arcade-mode="blackhole"') && html.includes('v-blackhole') && html.includes('data-arcade-mode="chainsurge"') && html.includes('surgePulseCharge') && html.includes('data-arcade-mode="goldenrush"') && html.includes('data-theme="lavender"') && html.includes('data-theme="nord"') && html.includes('data-theme="espresso"') && html.includes('data-arcade-mode="quantum"') && html.includes('id="arcadeSearchInput"') && html.includes('id="arcadeRandomBtn"') && html.includes('id="arcadeExplorerLine"') && html.includes('STORAGE_FAV_ARCADE') && html.includes('value="lofi"'), "v7.3-v8.4 features must exist");
+  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 300, "v8.4 i18n dictionary must exceed 300 keys");
+  console.log(`[PASS] 23. v7.0-v8.4 Lo-Fi Sound Pack (5), Arcade Favorites, Moves+Timer & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
