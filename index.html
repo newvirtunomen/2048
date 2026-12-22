@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.8</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=107"></script>
-  <script src="/js/ai.js?v=107"></script>
-  <script src="/js/sound.js?v=107"></script>
-  <script src="/js/i18n.js?v=107"></script>
-  <script src="/js/avatar.js?v=107"></script>
-  <script src="/js/quests.js?v=107"></script>
+  <script src="/js/core.js?v=108"></script>
+  <script src="/js/ai.js?v=108"></script>
+  <script src="/js/sound.js?v=108"></script>
+  <script src="/js/i18n.js?v=108"></script>
+  <script src="/js/avatar.js?v=108"></script>
+  <script src="/js/quests.js?v=108"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.7",
+        version: "v10.8",
         date: "2026-12-22",
         items: [
-          "<strong>修复 PWA 离线缓存因 <code>?v=</code> 查询串未命中的 Bug（<code>sw.js</code>）</strong>：预缓存首页 <code>/</code>、跳过跨源请求，并在断网时通过 <code>ignoreSearch: true</code> 精准命中全部 6 个前端模块与首页兜底，真正实现离线畅玩。",
-          "<strong>修复英文模式下无法输入「确认注销」注销账号的 Bug</strong>：永久注销现同时支持输入 <code>确认注销</code> 或 <code>DELETE</code>，改名、头像上传与账号注销提示全面双语化。"
+          "<strong>修复全服玩家搜索可误加自己为好友的 Bug + 全双语化</strong>：检索结果遇到当前账号时显示「我自己 / You」标签，在线状态、最高分与按钮全面支持 EN / 中文。",
+          "<strong>加固本地 JSON 备份导入安全性与容错能力</strong>：新增 4MB 体积上限保护与逐条写入容错（单条超大皮肤触发配额限制不再中断其余存档恢复），备份提示同步双语化。"
         ]
       };
 
@@ -9648,6 +9648,7 @@
       const elExportBackupBtn = document.getElementById("exportBackupBtn");
       if (elExportBackupBtn) {
         elExportBackupBtn.addEventListener("click", () => {
+          const isEnBk = currentLang === "en";
           const tip = document.getElementById("backupTip");
           const dump = { exportedAt: new Date().toISOString(), app: "2048", items: {} };
           for (let i = 0; i < localStorage.length; i++) {
@@ -9663,34 +9664,43 @@
           a.download = `2048-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          if (tip) tip.textContent = `已导出 ${Object.keys(dump.items).length} 项本地数据（不含账号口令，安全可分享备份）。`;
+          const totalItems = Object.keys(dump.items).length;
+          if (tip) tip.textContent = isEnBk
+            ? `Exported ${totalItems} local data entries (PIN excluded for safety).`
+            : `已导出 ${totalItems} 项本地数据（不含账号口令，安全可分享备份）。`;
         });
       }
 
       const elImportBackupInput = document.getElementById("importBackupInput");
       if (elImportBackupInput) {
         elImportBackupInput.addEventListener("change", async (e) => {
+          const isEnBk = currentLang === "en";
           const file = e.target.files && e.target.files[0];
           e.target.value = "";
           const tip = document.getElementById("backupTip");
           if (!file) return;
+          if (file.size > 4 * 1024 * 1024) {
+            if (tip) tip.textContent = isEnBk ? "Backup file too large (max 4 MB)." : "备份文件过大（上限 4 MB）。";
+            return;
+          }
           try {
             const text = await file.text();
             const parsed = JSON.parse(text);
             if (!parsed || parsed.app !== "2048" || !parsed.items || typeof parsed.items !== "object") {
-              throw new Error("不是有效的 2048 备份文件");
+              throw new Error(isEnBk ? "Invalid 2048 backup file." : "不是有效的 2048 备份文件");
             }
             let cnt = 0;
             for (const [k, v] of Object.entries(parsed.items)) {
               if ((k.startsWith("game2048_") || k.startsWith("cyber2048_")) && k !== STORAGE_SYNC_CREDS && typeof v === "string") {
-                localStorage.setItem(k, v);
-                cnt++;
+                try { localStorage.setItem(k, v); cnt++; } catch {}
               }
             }
-            if (tip) tip.textContent = `已恢复 ${cnt} 项本地数据，正在刷新页面生效...`;
+            if (tip) tip.textContent = isEnBk
+              ? `Restored ${cnt} local entries — reloading page...`
+              : `已恢复 ${cnt} 项本地数据，正在刷新页面生效...`;
             setTimeout(() => location.reload(), 700);
           } catch (err) {
-            if (tip) tip.textContent = (err && err.message) || "备份文件格式无效。";
+            if (tip) tip.textContent = (err && err.message) || (isEnBk ? "Invalid backup JSON format." : "备份文件格式无效。");
           }
         });
       }
@@ -11020,32 +11030,40 @@
       const elPlayerSearchResults = document.getElementById("playerSearchResults");
       async function runGlobalPlayerSearch() {
         if (!elPlayerSearchResults) return;
+        const isEn = currentLang === "en";
         const q = (elPlayerSearchInput ? elPlayerSearchInput.value : "").trim();
         elPlayerSearchResults.style.display = "flex";
-        elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">正在全服检索玩家...</div>';
+        elPlayerSearchResults.innerHTML = `<div class="lb-empty" style="padding:8px;">${isEn ? "Searching global players..." : "正在全服检索玩家..."}</div>`;
         try {
           const res = await apiFetch(`/api/players/search?q=${encodeURIComponent(q)}`, { cache: "no-store" }, { retries: 1 });
           const data = await res.json();
           if (!res.ok || !data || !data.ok) {
-            elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">搜索失败，请稍后重试</div>';
+            elPlayerSearchResults.innerHTML = `<div class="lb-empty" style="padding:8px;">${isEn ? "Search failed. Please try again." : "搜索失败，请稍后重试"}</div>`;
             return;
           }
           const list = data.players || [];
           if (!list.length) {
-            elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">未找到匹配的注册或榜单玩家</div>';
+            elPlayerSearchResults.innerHTML = `<div class="lb-empty" style="padding:8px;">${isEn ? "No matching registered or ranked players found." : "未找到匹配的注册或榜单玩家"}</div>`;
             return;
           }
           const fSet = getFriendSetLower();
+          const creds = loadSyncCreds();
+          const myLower = creds && creds.name ? creds.name.toLowerCase() : "";
           elPlayerSearchResults.innerHTML = list.map(p => {
             const av = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(p.avatar || "tile2048", 24) : "";
-            const isF = fSet.has(String(p.name).toLowerCase());
-            const onlineDot = p.online ? '<span style="color:#10b981;font-weight:700;font-size:11px;">● 在线</span>' : "";
+            const pLower = String(p.name || "").toLowerCase();
+            const isMe = Boolean(myLower && pLower === myLower);
+            const isF = fSet.has(pLower);
+            const onlineDot = p.online ? `<span style="color:#10b981;font-weight:700;font-size:11px;">● ${isEn ? "Online" : "在线"}</span>` : "";
+            const actionEl = isMe
+              ? `<span style="font-size:11px;color:var(--text-muted);flex-shrink:0;">${isEn ? "You" : "我自己"}</span>`
+              : `<button type="button" class="btn-sec" data-search-add="${escapeHtml(p.name)}" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" ${isF ? "disabled" : ""}>${isF ? (isEn ? "Added" : "已加") : (isEn ? "+ Friend" : "+ 好友")}</button>`;
             return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:8px;background:var(--card-bg);">
               <button type="button" class="player-name-btn" data-search-profile="${escapeHtml(p.name)}" style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;min-width:0;">
                 ${av}<span>${escapeHtml(p.name)}</span>${onlineDot}
-                <span style="font-size:11px;color:var(--text-muted);font-weight:500;">最高 ${Number(p.bestScore || 0).toLocaleString()}</span>
+                <span style="font-size:11px;color:var(--text-muted);font-weight:500;">${isEn ? "Best" : "最高"} ${Number(p.bestScore || 0).toLocaleString()}</span>
               </button>
-              <button type="button" class="btn-sec" data-search-add="${escapeHtml(p.name)}" style="padding:3px 8px;font-size:11.5px;flex-shrink:0;" ${isF ? "disabled" : ""}>${isF ? "已加" : "+ 好友"}</button>
+              ${actionEl}
             </div>`;
           }).join("");
           elPlayerSearchResults.querySelectorAll("[data-search-profile]").forEach(b => {
@@ -11056,12 +11074,12 @@
               const nm = b.getAttribute("data-search-add");
               const updated = await toggleFriendByName(nm, "add", elFriendsTip);
               renderFriendsList(updated);
-              b.textContent = "已加";
+              b.textContent = currentLang === "en" ? "Added" : "已加";
               b.disabled = true;
             });
           });
         } catch {
-          elPlayerSearchResults.innerHTML = '<div class="lb-empty" style="padding:8px;">网络异常，暂无法搜索</div>';
+          elPlayerSearchResults.innerHTML = `<div class="lb-empty" style="padding:8px;">${isEn ? "Network error. Cannot search right now." : "网络异常，暂无法搜索"}</div>`;
         }
       }
       if (elPlayerSearchBtn) elPlayerSearchBtn.addEventListener("click", runGlobalPlayerSearch);
