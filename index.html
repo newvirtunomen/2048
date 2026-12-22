@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.9</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=108"></script>
-  <script src="/js/ai.js?v=108"></script>
-  <script src="/js/sound.js?v=108"></script>
-  <script src="/js/i18n.js?v=108"></script>
-  <script src="/js/avatar.js?v=108"></script>
-  <script src="/js/quests.js?v=108"></script>
+  <script src="/js/core.js?v=109"></script>
+  <script src="/js/ai.js?v=109"></script>
+  <script src="/js/sound.js?v=109"></script>
+  <script src="/js/i18n.js?v=109"></script>
+  <script src="/js/avatar.js?v=109"></script>
+  <script src="/js/quests.js?v=109"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.8",
+        version: "v10.9",
         date: "2026-12-22",
         items: [
-          "<strong>修复全服玩家搜索可误加自己为好友的 Bug + 全双语化</strong>：检索结果遇到当前账号时显示「我自己 / You」标签，在线状态、最高分与按钮全面支持 EN / 中文。",
-          "<strong>加固本地 JSON 备份导入安全性与容错能力</strong>：新增 4MB 体积上限保护与逐条写入容错（单条超大皮肤触发配额限制不再中断其余存档恢复），备份提示同步双语化。"
+          "<strong>修复今日榜自动提交遗漏玩家佩戴荣誉称号的 Bug</strong>：结算自动上今日榜现完整附带 <code>title</code> 荣誉称号，并将结算页「上榜 / 上死局榜」按钮与自动上榜提示升级为 EN / 中文双语。",
+          "<strong>升级全域 <code>V</code>（实时观战与 AI 机器人大厅）与 <code>L</code>（排行榜）快捷键</strong>：现于主页与对局页均可一键直达。"
         ]
       };
 
@@ -7274,7 +7274,9 @@
         } else {
           overSubmitRow.style.display = "flex";
           overNameInput.value = localStorage.getItem(STORAGE_LB_NAME) || "";
-          document.getElementById("overSubmitBtn").textContent = isFun ? "上死局榜" : "上榜";
+          document.getElementById("overSubmitBtn").textContent = isFun
+            ? (isEn ? "Submit Speed" : "上死局榜")
+            : (isEn ? "Submit Score" : "上榜");
           document.getElementById("overSubmitBtn").disabled = false;
         }
         elGameOverOverlay.classList.add("active");
@@ -7293,6 +7295,7 @@
               board: "daily",
               name: autoName,
               avatar: getMyAvatar(),
+              title: (typeof getEquippedTitleId === "function") ? getEquippedTitleId() : "",
               score: state.score,
               maxTile: state.maxTile,
               moves: state.moves,
@@ -7305,10 +7308,18 @@
                 state.submittedThisRun = true;
                 document.getElementById("overSubmitBtn").disabled = true;
               }
+              const enAuto = currentLang === "en";
               overSubmitTip.textContent = d.rank
-                ? `已自动计入今日榜（第 ${d.rank} 名，同日自动保留最高分）！`
-                : "已自动计入今日榜！";
-              showMilestoneBanner(`今日成绩 ${state.score.toLocaleString()} 分已自动上今日榜！`, false);
+                ? (enAuto
+                    ? `Auto-posted to Daily Board (Rank #${d.rank}, best score kept)!`
+                    : `已自动计入今日榜（第 ${d.rank} 名，同日自动保留最高分）！`)
+                : (enAuto ? "Auto-posted to Daily Board!" : "已自动计入今日榜！");
+              showMilestoneBanner(
+                enAuto
+                  ? `Today's score (${state.score.toLocaleString()}) auto-posted to Daily Board!`
+                  : `今日成绩 ${state.score.toLocaleString()} 分已自动上今日榜！`,
+                false
+              );
             }
           }).catch(() => {});
         }
@@ -9860,14 +9871,16 @@
           document.getElementById("shortcutsModal").classList.add("open");
           return;
         }
+        const key = e.key.toLowerCase();
+        if (!openModal && !isTyping && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          if (key === "v") { e.preventDefault(); if (typeof openSpectateModal === "function") openSpectateModal(); return; }
+          if (key === "l") { e.preventDefault(); document.getElementById("lbBtn").click(); return; }
+        }
         if (openModal || isTyping || !elGameView.classList.contains("active")) return;
 
-        const key = e.key.toLowerCase();
         if (key === "f" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleZenMode(); return; }
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
-        if (key === "l" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("lbBtn").click(); return; }
         if (key === "p" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("saveBtn").click(); return; }
-        if (key === "v" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (typeof openSpectateModal === "function") openSpectateModal(); return; }
         if (key === "t" && !e.altKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault();
           const pool = ["classic", "minimal", "sage", "dark", "cyber", "aurora", "sunset", "sakura", "obsidian", "ocean", "matcha", "amber", "lavender", "nord", "espresso"];
