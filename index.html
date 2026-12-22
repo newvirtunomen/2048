@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.7</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=106"></script>
-  <script src="/js/ai.js?v=106"></script>
-  <script src="/js/sound.js?v=106"></script>
-  <script src="/js/i18n.js?v=106"></script>
-  <script src="/js/avatar.js?v=106"></script>
-  <script src="/js/quests.js?v=106"></script>
+  <script src="/js/core.js?v=107"></script>
+  <script src="/js/ai.js?v=107"></script>
+  <script src="/js/sound.js?v=107"></script>
+  <script src="/js/i18n.js?v=107"></script>
+  <script src="/js/avatar.js?v=107"></script>
+  <script src="/js/quests.js?v=107"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.6",
+        version: "v10.7",
         date: "2026-12-22",
         items: [
-          "<strong>修复连锁充能与量子跃迁里程碑进度条滞后 Bug</strong>：脉冲翻倍同步更新 <code>state.maxTile</code>，并在两个模式跃升后即时刷新 <code>updateMilestoneProgressBar()</code>；补齐黑洞方块字段一致性。",
-          "<strong>镜像反转、冰霜裂变与幸运金块局内播报全双语升级</strong>：空间反转、寒潮冰封、破冰加分与幸运金块降临提示全面适配 EN / 中文双语。"
+          "<strong>修复 PWA 离线缓存因 <code>?v=</code> 查询串未命中的 Bug（<code>sw.js</code>）</strong>：预缓存首页 <code>/</code>、跳过跨源请求，并在断网时通过 <code>ignoreSearch: true</code> 精准命中全部 6 个前端模块与首页兜底，真正实现离线畅玩。",
+          "<strong>修复英文模式下无法输入「确认注销」注销账号的 Bug</strong>：永久注销现同时支持输入 <code>确认注销</code> 或 <code>DELETE</code>，改名、头像上传与账号注销提示全面双语化。"
         ]
       };
 
@@ -10248,13 +10248,14 @@
           const file = e.target.files && e.target.files[0];
           e.target.value = "";
           if (!file || !window.Game2048Avatar) return;
+          const isEnAv = currentLang === "en";
           const tip = document.getElementById("avatarTip");
-          if (tip) tip.textContent = "正在裁剪压缩头像...";
+          if (tip) tip.textContent = isEnAv ? "Cropping & compressing avatar..." : "正在裁剪压缩头像...";
           try {
             const dataUri = await window.Game2048Avatar.compressImageFileToAvatar(file, 128);
             await saveSelectedAvatar(dataUri);
           } catch (err) {
-            if (tip) tip.textContent = (err && err.message) || "上传头像失败。";
+            if (tip) tip.textContent = (err && err.message) || (isEnAv ? "Failed to upload avatar." : "上传头像失败。");
           }
         });
       }
@@ -10262,18 +10263,19 @@
       const elRenameSubmitBtn = document.getElementById("renameSubmitBtn");
       if (elRenameSubmitBtn) {
         elRenameSubmitBtn.addEventListener("click", async () => {
+          const isEnRn = currentLang === "en";
           const creds = loadSyncCreds();
           const input = document.getElementById("renameNewNameInput");
           const tip = document.getElementById("renameTip");
           if (!creds) {
-            if (tip) tip.textContent = "请先登录后再改名。";
+            if (tip) tip.textContent = isEnRn ? "Please sign in first before renaming." : "请先登录后再改名。";
             return;
           }
           const newName = (input.value || "").trim();
-          if (!newName) { if (tip) tip.textContent = "请输入新昵称。"; return; }
-          if (newName === creds.name) { if (tip) tip.textContent = "新昵称与当前相同。"; return; }
+          if (!newName) { if (tip) tip.textContent = isEnRn ? "Please enter a new nickname." : "请输入新昵称。"; return; }
+          if (newName === creds.name) { if (tip) tip.textContent = isEnRn ? "New nickname is identical to current." : "新昵称与当前相同。"; return; }
           elRenameSubmitBtn.disabled = true;
-          if (tip) tip.textContent = "正在校验合规性并迁移全服数据...";
+          if (tip) tip.textContent = isEnRn ? "Validating & migrating global records..." : "正在校验合规性并迁移全服数据...";
           try {
             const res = await apiFetch("/api/profile/rename", {
               method: "POST",
@@ -10289,12 +10291,14 @@
               elOverNameInput.value = data.newName;
               input.value = "";
               refreshHomeOverview();
-              if (tip) tip.textContent = `改名成功！已更名为「${data.newName}」并同步全服榜单与好友。`;
+              if (tip) tip.textContent = isEnRn
+                ? `Renamed to "${data.newName}" and synced across leaderboards & friends!`
+                : `改名成功！已更名为「${data.newName}」并同步全服榜单与好友。`;
             } else {
-              if (tip) tip.textContent = (data && data.error) || "改名失败，请检查昵称。";
+              if (tip) tip.textContent = (data && data.error) || (isEnRn ? "Rename failed. Please check nickname." : "改名失败，请检查昵称。");
             }
           } catch {
-            if (tip) tip.textContent = "网络异常，改名失败。";
+            if (tip) tip.textContent = isEnRn ? "Network error. Rename failed." : "网络异常，改名失败。";
           } finally {
             elRenameSubmitBtn.disabled = false;
           }
@@ -10304,19 +10308,21 @@
       const elDeleteAccountBtn = document.getElementById("deleteAccountBtn");
       if (elDeleteAccountBtn) {
         elDeleteAccountBtn.addEventListener("click", async () => {
+          const isEnDel = currentLang === "en";
           const creds = loadSyncCreds();
           const input = document.getElementById("deleteConfirmInput");
           const tip = document.getElementById("deleteAccountTip");
           if (!creds) {
-            if (tip) tip.textContent = "当前未登录账号。";
+            if (tip) tip.textContent = isEnDel ? "Not signed in." : "当前未登录账号。";
             return;
           }
-          if ((input.value || "").trim() !== "确认注销") {
-            if (tip) tip.textContent = "请先准确输入「确认注销」四个字。";
+          const rawConfirm = (input.value || "").trim();
+          if (rawConfirm !== "确认注销" && rawConfirm.toUpperCase() !== "DELETE") {
+            if (tip) tip.textContent = isEnDel ? 'Please type "DELETE" to confirm permanent deletion.' : "请先准确输入「确认注销」或 DELETE。";
             return;
           }
           elDeleteAccountBtn.disabled = true;
-          if (tip) tip.textContent = "正在永久注销并清除全服数据...";
+          if (tip) tip.textContent = isEnDel ? "Permanently deleting account & cloud data..." : "正在永久注销并清除全服数据...";
           try {
             const res = await apiFetch("/api/profile/delete", {
               method: "POST",
@@ -10334,12 +10340,12 @@
               input.value = "";
               elAuthModal.classList.remove("open");
               refreshHomeOverview();
-              showMilestoneBanner(`账号「${data.deletedName}」已永久注销`, false);
+              showMilestoneBanner(isEnDel ? `Account "${data.deletedName}" permanently deleted.` : `账号「${data.deletedName}」已永久注销`, false);
             } else {
-              if (tip) tip.textContent = (data && data.error) || "注销失败，请核对账号口令。";
+              if (tip) tip.textContent = (data && data.error) || (isEnDel ? "Deletion failed. Verify your PIN." : "注销失败，请核对账号口令。");
             }
           } catch {
-            if (tip) tip.textContent = "网络异常，注销失败。";
+            if (tip) tip.textContent = isEnDel ? "Network error. Deletion failed." : "网络异常，注销失败。";
           } finally {
             elDeleteAccountBtn.disabled = false;
           }
