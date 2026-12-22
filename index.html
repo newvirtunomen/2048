@@ -3948,14 +3948,15 @@
               <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
             </div>
             <div>
-              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 15 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽15遗物 · 8大道具 · 迷雾盲棋 · 狂热连击等</div>
+              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 16 大扩展玩法</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">量子跃迁 · 幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽15遗物 · 8大道具 · 迷雾盲棋等</div>
             </div>
           </div>
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
         <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达" style="grid-column:1 / -1;">
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="quantum" data-i18n="qm_quantum">量子跃迁</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="goldenrush" data-i18n="qm_goldenrush">幸运金块</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="chainsurge" data-i18n="qm_chainsurge">连锁充能</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="blackhole" data-i18n="qm_blackhole">引力黑洞</button>
@@ -4107,7 +4108,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v8.2</button>
           </div>
         </div>
       </details>
@@ -5128,11 +5129,12 @@
   <div class="modal-backdrop" id="arcadeHubModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span><span data-i18n="arcadeTitle">创意工坊</span> <span class="lb-mode-tag" data-i18n="arcadeTag">15 大扩展玩法</span></span>
+        <span><span data-i18n="arcadeTitle">创意工坊</span> <span class="lb-mode-tag" data-i18n="arcadeTag">16 大扩展玩法</span></span>
         <button class="modal-close" data-close="arcadeHubModal">×</button>
       </div>
+      <input class="lb-input" id="arcadeSearchInput" type="text" maxlength="24" placeholder="搜索 16 大玩法（如：量子、黑洞、肉鸽、3D）..." data-i18n-placeholder="arcadeSearchPh" style="margin-bottom:6px;padding:6px 10px;font-size:12px;" />
       <div class="lb-tabs" id="arcadeFilterTabs" style="grid-template-columns:repeat(4,1fr);">
-        <button class="lb-tab active" type="button" data-arcade-cat="all" data-i18n="cat_all">全部 (15)</button>
+        <button class="lb-tab active" type="button" data-arcade-cat="all" data-i18n="cat_all">全部 (16)</button>
         <button class="lb-tab" type="button" data-arcade-cat="boost" data-i18n="cat_boost">爽感增益</button>
         <button class="lb-tab" type="button" data-arcade-cat="brain" data-i18n="cat_brain">脑力机制</button>
         <button class="lb-tab" type="button" data-arcade-cat="multi" data-i18n="cat_multi">多盘/对战</button>
@@ -5197,6 +5199,10 @@
         <button class="arcade-card" type="button" data-arcade-mode="goldenrush">
           <div class="arcade-card-head"><span data-i18n="ac_goldenrush_t">幸运金块模式</span><span class="lb-mode-tag" data-i18n="ac_goldenrush_tag">×3 暴击大奖</span></div>
           <p data-i18n="ac_goldenrush_d">每 6 步随机点金 1 块方块持续 5 回合，趁金光消散前将其合并即可触发 ×3 黄金暴击大奖！</p>
+        </button>
+        <button class="arcade-card" type="button" data-arcade-mode="quantum">
+          <div class="arcade-card-head"><span data-i18n="ac_quantum_t">量子跃迁模式</span><span class="lb-mode-tag" data-i18n="ac_quantum_tag">隔空瞬合</span></div>
+          <p data-i18n="ac_quantum_d">每走 6 步量子充能满格，自动将盘面任意位置的最高一对相同数字隔空跃迁合并升级！</p>
         </button>
       </div>
     </div>
@@ -5382,12 +5388,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=81"></script>
-  <script src="/js/ai.js?v=81"></script>
-  <script src="/js/sound.js?v=81"></script>
-  <script src="/js/i18n.js?v=81"></script>
-  <script src="/js/avatar.js?v=81"></script>
-  <script src="/js/quests.js?v=81"></script>
+  <script src="/js/core.js?v=82"></script>
+  <script src="/js/ai.js?v=82"></script>
+  <script src="/js/sound.js?v=82"></script>
+  <script src="/js/i18n.js?v=82"></script>
+  <script src="/js/avatar.js?v=82"></script>
+  <script src="/js/quests.js?v=82"></script>
   <script>
     (() => {
       "use strict";
@@ -5439,11 +5445,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v8.1",
+        version: "v8.2",
         date: "2026-12-22",
         items: [
-          "<strong>新增第 15 大创意玩法：幸运金块模式（Golden Rush）</strong>：每走 6 步随机点金 1 块方块持续 5 回合，在金光消散前将其合并即可触发 <strong>×3 黄金暴击大奖</strong>！",
-          "<strong>新增 3 套高颜值皮肤（共 15 套精选主题）</strong>：新增「薰衣草梦境（Lavender）」「北欧极夜（Nord）」「焦糖拿铁（Espresso）」，支持色块切换、随机换肤与局内 <code>T</code> 键实时轮换。"
+          "<strong>新增第 16 大创意玩法：量子跃迁模式（Quantum Leap）</strong>：每走 6 步自动将盘面任意位置的<strong>最高一对相同数字隔空跃迁合并</strong>，无视距离与阻挡，策略布阵超解压！",
+          "<strong>创意工坊即时搜索框 + 305 组双语词条</strong>：16 大扩展玩法新增中/英关键字即时过滤，输入「量子」「黑洞」「3D」「pvp」秒级定位。"
         ]
       };
 
@@ -6503,7 +6509,7 @@
       }
 
       const STORAGE_ARCADE_BESTS = "game2048_arcade_bests_v1";
-      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush"]);
+      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum"]);
       function loadArcadeBests() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ARCADE_BESTS) || "{}") || {}; } catch { return {}; }
       }
@@ -6794,6 +6800,8 @@
           elGameModeChip.textContent = i18nT("mode_chainsurge");
         } else if (state.gameMode === "goldenrush") {
           elGameModeChip.textContent = i18nT("mode_goldenrush");
+        } else if (state.gameMode === "quantum") {
+          elGameModeChip.textContent = i18nT("mode_quantum");
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `${i18nT("mode_custom")} ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
@@ -9517,6 +9525,7 @@
         blackhole: "引力黑洞：每 7 步在空位开启 4 回合宇宙黑洞（🕳），滑入黑洞的方块会被吞噬清场并获 ×2 奖励分！",
         chainsurge: "连锁充能：单步 2 次以上合并叠加最高 ×4.0 得分倍率；每 3 次连合自动释放脉冲将最小方块翻倍！",
         goldenrush: "幸运金块：每 6 步随机点金 1 块方块持续 5 回合，在金光消散前将其合并即可触发 ×3 黄金暴击大奖！",
+        quantum: "量子跃迁：每走 6 步量子核心充能满格，自动将盘面任意位置的最高一对相同数字隔空跃迁合并升级！",
         dual: "双棋盘联动：一次操作同时控制左右两个 4×4 棋盘，统筹双盘冲总分。",
         gravity: "动态重力：每 5 步切换重力方向，方块自动向重力侧坠落并触发连锁合并。",
         goal: "组合目标：逐关完成指定数字组合（如双 64、128+64）赢取通关奖励分。",
@@ -9539,6 +9548,7 @@
         blackhole: "Black Hole: Opens a cosmic Black Hole (🕳) for 4 turns every 7 moves — slide unwanted tiles into it to clear clutter for ×2 points!",
         chainsurge: "Chain Surge: Multi-merges escalate your multiplier up to ×4.0! Every 3 multi-merges auto-doubles the smallest tile on the board.",
         goldenrush: "Golden Rush: Turns a random tile Golden for 5 turns every 6 moves — merge it before it fades for a ×3 score jackpot!",
+        quantum: "Quantum Leap: Every 6 moves teleports and merges the highest pair of matching tiles anywhere on the board!",
         dual: "Dual Boards: Control both left and right 4×4 boards with every single move — keep both alive!",
         gravity: "Gravity Shift: Gravity rotates every 5 moves, pulling tiles automatically into chain merges.",
         goal: "Goal Rush: Reach target tile combos (e.g. dual 64, 128+64) stage by stage for bonus points.",
@@ -12699,6 +12709,45 @@
             }
           }
           renderModeHud();
+        } else if (state.gameMode === "quantum") {
+          state.quantumCountdown = (state.quantumCountdown || 6) - 1;
+          if (state.quantumCountdown <= 0) {
+            state.quantumCountdown = 6;
+            const N = state.boardSize || 4;
+            const byVal = new Map();
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+              const t = state.grid[r][c];
+              if (t && t.value > 0) {
+                if (!byVal.has(t.value)) byVal.set(t.value, []);
+                byVal.get(t.value).push(t);
+              }
+            }
+            let bestVal = 0;
+            for (const [v, arr] of byVal.entries()) {
+              if (arr.length >= 2 && v > bestVal) bestVal = v;
+            }
+            if (bestVal > 0) {
+              const pair = byVal.get(bestVal);
+              const keep = pair[0], drop = pair[1];
+              const newVal = bestVal * 2;
+              state.grid[drop.r][drop.c] = null;
+              keep.value = newVal;
+              keep.justMerged = true;
+              state.score += newVal;
+              if (newVal > state.maxTile) state.maxTile = newVal;
+              state.quantumLeaps = (state.quantumLeaps || 0) + 1;
+              updateScoresUI(newVal);
+              sound.playCelebration(newVal >= 512);
+              showMilestoneBanner(
+                currentLang === "en"
+                  ? `⚛️ Quantum Leap! Two ${bestVal}s warped into ${newVal}!`
+                  : `⚛️ 量子跃迁！两块 ${bestVal} 隔空瞬合为 ${newVal}！`,
+                newVal >= 512
+              );
+              renderBoard();
+            }
+          }
+          renderModeHud();
         }
       }
 
@@ -12720,7 +12769,7 @@
 
       function renderModeHud() {
         const m = state.gameMode;
-        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush"].includes(m)) {
+        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum"].includes(m)) {
           elModeHudBar.classList.remove("show");
           elModeHudBar.innerHTML = "";
           return;
@@ -12828,6 +12877,11 @@
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip" style="${golds.length ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${golds.length ? (isEn ? `✨ Golden Tile Active (${golds[0].goldenTurns}t)` : `✨ 幸运金块生效（余 ${golds[0].goldenTurns} 步）`) : (isEn ? `Next Golden Tile in ${state.goldCountdown || 6}` : `${state.goldCountdown || 6} 步后随机点金`)}</span>
             <span class="hud-chip">${isEn ? `×3 Jackpots: ${state.goldenHits || 0}` : `×3 黄金暴击：${state.goldenHits || 0} 次`}</span>
+          </div>`;
+        } else if (m === "quantum") {
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip" style="background:rgba(6,182,212,0.16);color:#0e7490;border-color:#06b6d4;">${isEn ? `⚛️ Quantum Warp in ${state.quantumCountdown || 6} moves` : `⚛️ ${state.quantumCountdown || 6} 步后触发隔空跃迁合并`}</span>
+            <span class="hud-chip">${isEn ? `Warps: ${state.quantumLeaps || 0}` : `已跃迁：${state.quantumLeaps || 0} 次`}</span>
           </div>`;
         }
       }
@@ -13268,6 +13322,9 @@
         } else if (state.gameMode === "goldenrush") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.goldCountdown = 6; state.goldenHits = 0;
+        } else if (state.gameMode === "quantum") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.quantumCountdown = 6; state.quantumLeaps = 0;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);
@@ -13492,19 +13549,28 @@
       // Wire Arcade Hub modal & category filters
       const ARCADE_CATS = {
         boost: new Set(["roguelike", "items", "fever", "chainsurge", "goldenrush"]),
-        brain: new Set(["fog", "mirror", "icemelt", "blackhole", "gravity", "goal", "fibonacci"]),
+        brain: new Set(["fog", "mirror", "icemelt", "blackhole", "quantum", "gravity", "goal", "fibonacci"]),
         multi: new Set(["dual", "battle", "cube3d"])
       };
+      let activeArcadeCat = "all";
+      function filterArcadeCards() {
+        const q = (document.getElementById("arcadeSearchInput")?.value || "").trim().toLowerCase();
+        document.querySelectorAll("#arcadeHubModal .arcade-card").forEach(card => {
+          const m = card.getAttribute("data-arcade-mode") || "";
+          const catOk = activeArcadeCat === "all" || (ARCADE_CATS[activeArcadeCat] && ARCADE_CATS[activeArcadeCat].has(m));
+          const qOk = !q || m.includes(q) || (card.textContent || "").toLowerCase().includes(q);
+          card.style.display = (catOk && qOk) ? "" : "none";
+        });
+      }
       document.querySelectorAll("[data-arcade-cat]").forEach(tab => {
         tab.addEventListener("click", () => {
-          const cat = tab.getAttribute("data-arcade-cat");
+          activeArcadeCat = tab.getAttribute("data-arcade-cat");
           document.querySelectorAll("[data-arcade-cat]").forEach(t => t.classList.toggle("active", t === tab));
-          document.querySelectorAll("#arcadeHubModal .arcade-card").forEach(card => {
-            const m = card.getAttribute("data-arcade-mode");
-            card.style.display = (cat === "all" || (ARCADE_CATS[cat] && ARCADE_CATS[cat].has(m))) ? "" : "none";
-          });
+          filterArcadeCards();
         });
       });
+      const elArcadeSearchInput = document.getElementById("arcadeSearchInput");
+      if (elArcadeSearchInput) elArcadeSearchInput.addEventListener("input", filterArcadeCards);
       document.getElementById("startArcadeBtn").addEventListener("click", () => {
         sound.unlock();
         renderArcadeBestBadges();
