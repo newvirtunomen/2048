@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.9</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.0</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=109"></script>
-  <script src="/js/ai.js?v=109"></script>
-  <script src="/js/sound.js?v=109"></script>
-  <script src="/js/i18n.js?v=109"></script>
-  <script src="/js/avatar.js?v=109"></script>
-  <script src="/js/quests.js?v=109"></script>
+  <script src="/js/core.js?v=110"></script>
+  <script src="/js/ai.js?v=110"></script>
+  <script src="/js/sound.js?v=110"></script>
+  <script src="/js/i18n.js?v=110"></script>
+  <script src="/js/avatar.js?v=110"></script>
+  <script src="/js/quests.js?v=110"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.9",
+        version: "v11.0",
         date: "2026-12-22",
         items: [
-          "<strong>修复今日榜自动提交遗漏玩家佩戴荣誉称号的 Bug</strong>：结算自动上今日榜现完整附带 <code>title</code> 荣誉称号，并将结算页「上榜 / 上死局榜」按钮与自动上榜提示升级为 EN / 中文双语。",
-          "<strong>升级全域 <code>V</code>（实时观战与 AI 机器人大厅）与 <code>L</code>（排行榜）快捷键</strong>：现于主页与对局页均可一键直达。"
+          "<strong>修复排行榜服务端 400/403/429 业务拒绝误触发离线本地兜底的 Bug</strong>：敏感词拦截、参数校验失败或限流时不再误写本地榜单，而是直接展示服务端明确提示。",
+          "<strong>自定义皮肤上传新增 10 MB 体积上限防护 + 皮肤与上榜提示全双语化</strong>：防止误选超大图片卡顿，上榜校验、名次播报与皮肤状态提示全面支持 EN / 中文双语。"
         ]
       };
 
@@ -5855,14 +5855,20 @@
       });
 
       elSkinImgInput.addEventListener("change", async (e) => {
+        const isEnSk = currentLang === "en";
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          elSkinStatusTip.textContent = isEnSk ? "Image too large (max 10 MB)." : "图片过大（上限 10 MB），请更换较小图片。";
+          elSkinImgInput.value = "";
+          return;
+        }
         try {
           draftSkin.bgImage = await compressImageFile(file);
           syncSkinModalUI();
-          elSkinStatusTip.textContent = "图片已加载，点击「保存并应用」即可生效。";
+          elSkinStatusTip.textContent = isEnSk ? 'Image loaded! Click "Save & Apply" to activate.' : "图片已加载，点击「保存并应用」即可生效。";
         } catch {
-          elSkinStatusTip.textContent = "图片读取失败，请更换 JPG / PNG / WebP 图片。";
+          elSkinStatusTip.textContent = isEnSk ? "Failed to read image. Try JPG / PNG / WebP." : "图片读取失败，请更换 JPG / PNG / WebP 图片。";
         }
         elSkinImgInput.value = "";
       });
@@ -5870,7 +5876,7 @@
       elClearSkinImgBtn.addEventListener("click", () => {
         draftSkin.bgImage = "";
         syncSkinModalUI();
-        elSkinStatusTip.textContent = "已清除背景图。";
+        elSkinStatusTip.textContent = currentLang === "en" ? "Background image cleared." : "已清除背景图。";
       });
 
       elSkinUseOnBoard.addEventListener("change", (e) => { draftSkin.useOnBoard = e.target.checked; });
@@ -8861,34 +8867,35 @@
       }
 
       async function submitScoreToLeaderboard(rawName, tipEl, board = state.gameMode) {
+        const isEn = currentLang === "en";
         const isSpeed = board === "speeddeath";
         if (state.isCustomEndgame) {
-          tipEl.textContent = "残局模式成绩不计入排行榜。";
+          tipEl.textContent = isEn ? "Endgame / Custom runs are not eligible for leaderboards." : "残局模式成绩不计入排行榜。";
           return false;
         }
         if (state.usedAssistThisRun) {
-          tipEl.textContent = "仅限纯手动对局可提交上榜。";
+          tipEl.textContent = isEn ? "Only pure manual runs can be submitted." : "仅限纯手动对局可提交上榜。";
           return false;
         }
         if (isSpeed) {
           if (state.gameMode !== "speeddeath" || !state.gameOver) {
-            tipEl.textContent = "请先在极速死局模式走入死局后再提交。";
+            tipEl.textContent = isEn ? "Finish a Speed-Death lockout first before submitting." : "请先在极速死局模式走入死局后再提交。";
             return false;
           }
           if (state.moves < 14) {
-            tipEl.textContent = "有效死局至少需要 14 步。";
+            tipEl.textContent = isEn ? "A valid Speed-Death run requires at least 14 moves." : "有效死局至少需要 14 步。";
             return false;
           }
         } else if (state.score <= 0) {
-          tipEl.textContent = "请先游玩获得分数后再提交。";
+          tipEl.textContent = isEn ? "Play and earn points before submitting." : "请先游玩获得分数后再提交。";
           return false;
         }
         if (state.submittedThisRun) {
-          tipEl.textContent = "本局成绩已提交过，开启新一局可再次冲榜。";
+          tipEl.textContent = isEn ? "Score already submitted for this run. Start a new game to submit again." : "本局成绩已提交过，开启新一局可再次冲榜。";
           return false;
         }
 
-        const name = (rawName || "").trim().slice(0, 16) || "匿名玩家";
+        const name = (rawName || "").trim().slice(0, 16) || (isEn ? "Anonymous" : "匿名玩家");
         localStorage.setItem(STORAGE_LB_NAME, name);
         elLbNameInput.value = name;
         elOverNameInput.value = name;
@@ -8912,13 +8919,19 @@
             body: JSON.stringify(payload)
           }, { retries: 1 });
           const data = await res.json();
+          if (res.status === 400 || res.status === 403 || res.status === 429) {
+            tipEl.textContent = (data && data.error) || (isEn ? "Submission rejected by server." : "提交被服务端拒绝，请检查输入。");
+            return false;
+          }
           if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
           state.submittedThisRun = true;
           if (data.entry && data.entry.id) rememberMyEntryId(data.entry.id);
           if (activeLbBoard === board) renderLeaderboardTable(data.entries || [], "online", board);
           tipEl.textContent = data.rank
-            ? `上榜成功！当前${isSpeed ? "极速死局榜" : "高分榜"}第 ${data.rank} 名。`
-            : "已提交成绩！";
+            ? (isEn
+                ? `Submitted! Ranked #${data.rank} on ${isSpeed ? "Speed-Death" : "High Score"} Board.`
+                : `上榜成功！当前${isSpeed ? "极速死局榜" : "高分榜"}第 ${data.rank} 名。`)
+            : (isEn ? "Score submitted!" : "已提交成绩！");
           return true;
         } catch {
           const now = new Date();
