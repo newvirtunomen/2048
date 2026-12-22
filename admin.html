@@ -198,7 +198,7 @@
             ["高分榜 / 死局榜", `${pt.leaderboardNormalCount || 0} / ${pt.leaderboardSpeedCount || 0}`],
             ["每日榜归档天数", `${pt.dailyDaysCount || 0} 天`],
             ["社区工坊关卡", a.workshopCount || 0],
-            ["实时观战 / 1v1 PvP", `${pt.activeLiveRooms || 0} / ${pt.activePvpRooms || 0}`],
+            ["真人观战 / AI 机器人 / PvP", `${pt.activeLiveRooms || 0} / ${pt.activeBotRooms || 0} / ${pt.activePvpRooms || 0}`],
             ["意见反馈 / 客服会话", `${pt.feedbackCount || 0} / ${pt.supportSessionsCount || 0}`],
             ["分享率 / 报错数", `${a.shareStats.shareRatePct}% / ${a.errors.total}`]
           ].map(([k, v]) => `<div class="kpi"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");

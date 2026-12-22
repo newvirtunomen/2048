@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.9</button>
           </div>
         </div>
       </details>
@@ -4479,14 +4479,21 @@
       <div class="editor-hint">可自由组合棋盘大小、出 4 概率、障碍块与数字方块（自定义对局不计入常规榜）</div>
 
       <div class="lb-submit-bar">
-        <input class="lb-input" id="workshopTitleInput" type="text" maxlength="28" placeholder="关卡标题（发布到社区工坊时填写）" />
-        <button class="btn-sec" id="publishWorkshopBtn" type="button" style="flex-shrink:0;">发布到社区</button>
+        <input class="lb-input" id="workshopTitleInput" data-i18n-placeholder="workshopTitlePh" type="text" maxlength="28" placeholder="关卡标题（发布到社区工坊时填写）" />
+        <select class="lb-input" id="workshopGoalSelect" aria-label="Goal Tile" style="width:auto;flex:0 0 auto;padding:6px 8px;font-size:12px;">
+          <option value="256">🎯 256</option>
+          <option value="512">🎯 512</option>
+          <option value="1024">🎯 1024</option>
+          <option value="2048" selected>🎯 2048</option>
+          <option value="4096">🎯 4096</option>
+        </select>
+        <button class="btn-sec" id="publishWorkshopBtn" data-i18n="publishWorkshopBtn" type="button" style="flex-shrink:0;">发布到社区</button>
       </div>
       <div class="share-tip" id="editorWorkshopTip" style="text-align:left;min-height:14px;"></div>
 
       <div class="modal-actions">
-        <button class="btn-sec" data-close="editorModal">取消</button>
-        <button class="btn" id="applyEditorBtn">应用并开始自定义对局</button>
+        <button class="btn-sec" data-close="editorModal" data-i18n="editorCancelBtn">取消</button>
+        <button class="btn" id="applyEditorBtn" data-i18n="applyEditorBtn">应用并开始自定义对局</button>
       </div>
     </div>
   </div>
@@ -5423,12 +5430,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=98"></script>
-  <script src="/js/ai.js?v=98"></script>
-  <script src="/js/sound.js?v=98"></script>
-  <script src="/js/i18n.js?v=98"></script>
-  <script src="/js/avatar.js?v=98"></script>
-  <script src="/js/quests.js?v=98"></script>
+  <script src="/js/core.js?v=99"></script>
+  <script src="/js/ai.js?v=99"></script>
+  <script src="/js/sound.js?v=99"></script>
+  <script src="/js/i18n.js?v=99"></script>
+  <script src="/js/avatar.js?v=99"></script>
+  <script src="/js/quests.js?v=99"></script>
   <script>
     (() => {
       "use strict";
@@ -5480,11 +5487,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.8",
+        version: "v9.9",
         date: "2026-12-22",
         items: [
-          "<strong>新增 3 档具名 AI 陪练机器人 + PvP 大厅一键匹配 AI 陪练</strong>：对战模式可选 <code>🤖 Novice-Bot</code>（轻松）、<code>🤖 Corner-Sage</code>（标准）、<code>🤖 Alpha-2048</code>（大师极速）；1v1 联机大厅无人在线时可一键秒开 AI 陪练对战。",
-          "<strong>修复 3 处交互与计数 Bug</strong>：修复对战模式漏计「创意工坊探索」每日任务进度、修复 PvP 大厅连点创建重复房间的并发锁缺失，并让切换中英文时主页「观战·N / Live · N」按钮即时同步。"
+          "<strong>修复自定义关卡投稿 2 处真实 Bug + 新增目标方块选择器</strong>：修复 3×3 棋盘投稿被硬编码 2048 目标导致理论无法通关的 Bug，新增 <code>🎯 256 ~ 4096</code> 目标方块选择（3×3 自动安全上限）与防连点锁，自定义编辑器按钮全面双语化。",
+          "<strong>升级 `/admin` 数据后台透明指标</strong>：将「真人观战 / AI 机器人 / PvP」三项实时房间数独立分列展示，确保机器人与真实人类统计完全隔离。"
         ]
       };
 
@@ -14607,12 +14614,19 @@
       // Community Workshop (Publish & Play SQLite-backed levels)
       let activeWorkshopLevelId = "";
 
-      document.getElementById("publishWorkshopBtn").addEventListener("click", async () => {
+      const elPublishWorkshopBtn = document.getElementById("publishWorkshopBtn");
+      elPublishWorkshopBtn.addEventListener("click", async () => {
+        if (elPublishWorkshopBtn.disabled) return;
+        const isEn = currentLang === "en";
         const titleEl = document.getElementById("workshopTitleInput");
+        const goalEl = document.getElementById("workshopGoalSelect");
         const tipEl = document.getElementById("editorWorkshopTip");
         const title = (titleEl.value || "").trim();
-        if (!title) { tipEl.textContent = "请先为你的关卡起一个标题。"; return; }
-        tipEl.textContent = "正在发布到社区工坊...";
+        if (!title) { tipEl.textContent = isEn ? "Please enter a level title first." : "请先为你的关卡起一个标题。"; return; }
+        let goalTile = Number((goalEl && goalEl.value) || 2048);
+        if (editorSize === 3 && goalTile > 512) goalTile = 256;
+        elPublishWorkshopBtn.disabled = true;
+        tipEl.textContent = isEn ? "Publishing to Community Workshop..." : "正在发布到社区工坊...";
         try {
           const res = await apiFetch("/api/workshop", {
             method: "POST",
@@ -14621,21 +14635,25 @@
               author: getCurrentPlayerDisplayName(),
               title,
               spawn4Prob: editorProb4,
-              goalTile: 2048,
+              goalTile,
               matrix: editorMatrix
             })
           }, { retries: 1 });
           const data = await res.json();
           if (res.ok && data && data.ok) {
             titleEl.value = "";
-            tipEl.textContent = `发布成功！「${data.level.title}」已上线至「残局模式 → 玩家社区工坊」。`;
+            tipEl.textContent = isEn
+              ? `Published "${data.level.title}" (Goal ${goalTile}) to Endgame → Community Workshop!`
+              : `发布成功！「${data.level.title}」（目标 ${goalTile}）已上线至「残局模式 → 玩家社区工坊」。`;
             trackEvent("feature_use", "workshop_publish", `${editorSize}x${editorSize}`, 1);
             if (typeof unlockAchievement === "function") unlockAchievement("workshop_play");
           } else {
-            tipEl.textContent = (data && data.error) || "发布失败，请稍后再试。";
+            tipEl.textContent = (data && data.error) || (isEn ? "Publish failed. Please try again." : "发布失败，请稍后再试。");
           }
         } catch {
-          tipEl.textContent = "网络异常，发布失败。";
+          tipEl.textContent = isEn ? "Network error. Publish failed." : "网络异常，发布失败。";
+        } finally {
+          elPublishWorkshopBtn.disabled = false;
         }
       });
 
