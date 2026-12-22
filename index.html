@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v10.6</button>
           </div>
         </div>
       </details>
@@ -5431,12 +5431,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=105"></script>
-  <script src="/js/ai.js?v=105"></script>
-  <script src="/js/sound.js?v=105"></script>
-  <script src="/js/i18n.js?v=105"></script>
-  <script src="/js/avatar.js?v=105"></script>
-  <script src="/js/quests.js?v=105"></script>
+  <script src="/js/core.js?v=106"></script>
+  <script src="/js/ai.js?v=106"></script>
+  <script src="/js/sound.js?v=106"></script>
+  <script src="/js/i18n.js?v=106"></script>
+  <script src="/js/avatar.js?v=106"></script>
+  <script src="/js/quests.js?v=106"></script>
   <script>
     (() => {
       "use strict";
@@ -5488,11 +5488,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v10.5",
+        version: "v10.6",
         date: "2026-12-22",
         items: [
-          "<strong>修复狂热连击（Fever）暴走光晕切模式残留 Bug</strong>：重开或载入自定义盘面时同步清除 <code>fever-active</code> 特效类，彻底杜绝特效串台。",
-          "<strong>双棋盘模式新增终局「再来一局」按钮 + 多棋盘/重力/目标/迷雾/狂热全双语升级</strong>：双棋盘、人机对战、1v1 PvP 舞台及 4 大创意模式局内播报全面支持 EN / 中文双语。"
+          "<strong>修复连锁充能与量子跃迁里程碑进度条滞后 Bug</strong>：脉冲翻倍同步更新 <code>state.maxTile</code>，并在两个模式跃升后即时刷新 <code>updateMilestoneProgressBar()</code>；补齐黑洞方块字段一致性。",
+          "<strong>镜像反转、冰霜裂变与幸运金块局内播报全双语升级</strong>：空间反转、寒潮冰封、破冰加分与幸运金块降临提示全面适配 EN / 中文双语。"
         ]
       };
 
@@ -13066,11 +13066,17 @@
             state.mirrorCountdown = 6;
             elBoardStage.classList.toggle("mirror-active", state.mirrorInverted);
             sound.playSlide();
-            showMilestoneBanner(state.mirrorInverted ? "🔮 镜像空间开启！方向键与滑动上下左右颠倒！" : "✨ 空间恢复正常方向！", false);
+            showMilestoneBanner(
+              state.mirrorInverted
+                ? (currentLang === "en" ? "🔮 Mirror Space Active! Controls are inverted!" : "🔮 镜像空间开启！方向键与滑动上下左右颠倒！")
+                : (currentLang === "en" ? "✨ Controls restored to normal!" : "✨ 空间恢复正常方向！"),
+              false
+            );
           }
           renderModeHud();
         } else if (state.gameMode === "icemelt") {
           const N = state.boardSize || 4;
+          const isEnIce = currentLang === "en";
           let broken = 0;
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
             const t = state.grid[r][c];
@@ -13087,7 +13093,7 @@
             state.score += bonus;
             updateScoresUI(bonus);
             sound.playCelebration(false);
-            showMilestoneBanner(`❄️ 破冰成功（${broken} 块）！奖励 +${bonus} 分`, false);
+            showMilestoneBanner(isEnIce ? `❄️ Shattered ${broken} frozen tile(s)! +${bonus} pts` : `❄️ 破冰成功（${broken} 块）！奖励 +${bonus} 分`, false);
             renderBoard();
           }
           state.iceCountdown--;
@@ -13097,7 +13103,12 @@
             if (cands.length) {
               const pick = cands[Math.floor(Math.random() * cands.length)];
               pick.frozenTurns = 3;
-              showMilestoneBanner(`❄️ 寒潮来袭！方块 ${pick.value} 被冰封 3 回合（相邻合并可破冰）`, false);
+              showMilestoneBanner(
+                isEnIce
+                  ? `❄️ Cold Snap! Tile ${pick.value} frozen for 3 turns (merge next to it to shatter)`
+                  : `❄️ 寒潮来袭！方块 ${pick.value} 被冰封 3 回合（相邻合并可破冰）`,
+                false
+              );
               renderBoard();
             }
           }
@@ -13122,7 +13133,7 @@
               }
               if (empties.length > 0) {
                 const [br, bc] = empties[Math.floor(Math.random() * empties.length)];
-                state.grid[br][bc] = { id: state.nextTileId++, value: -2, r: br, c: bc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 0 };
+                state.grid[br][bc] = { id: state.nextTileId++, value: -2, r: br, c: bc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 0, goldenTurns: 0 };
                 state.bhTurnsLeft = 4;
                 sound.playSlide();
                 showMilestoneBanner(
@@ -13151,6 +13162,8 @@
               const oldV = smallest.value;
               smallest.value = oldV * 2;
               smallest.justMerged = true;
+              if (smallest.value > state.maxTile) state.maxTile = smallest.value;
+              updateMilestoneProgressBar();
               sound.playCelebration(false);
               showMilestoneBanner(
                 currentLang === "en"
@@ -13176,6 +13189,12 @@
               const pick = cands[Math.floor(Math.random() * cands.length)];
               pick.goldenTurns = 5;
               sound.playSlide();
+              showMilestoneBanner(
+                currentLang === "en"
+                  ? `✨ Golden Tile (${pick.value})! Merge within 5 turns for ×3 pts!`
+                  : `✨ 幸运金块降临（${pick.value}）！5 回合内合并享 ×3 暴击分！`,
+                false
+              );
               renderBoard();
             }
           }
@@ -13208,6 +13227,7 @@
               if (newVal > state.maxTile) state.maxTile = newVal;
               state.quantumLeaps = (state.quantumLeaps || 0) + 1;
               updateScoresUI(newVal);
+              updateMilestoneProgressBar();
               sound.playCelebration(newVal >= 512);
               showMilestoneBanner(
                 currentLang === "en"
