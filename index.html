@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.8</button>
           </div>
         </div>
       </details>
@@ -5404,30 +5404,31 @@
   <div class="modal-backdrop" id="pvpModal" role="dialog" aria-modal="true">
     <div class="modal-dialog" style="width:min(410px,94vw);">
       <div class="modal-head">
-        <span>真人 1v1 实时障碍对战 <span class="lb-mode-tag">PvP 联机</span></span>
+        <span><span data-i18n="pvpModalTitle">真人 1v1 实时障碍对战</span> <span class="lb-mode-tag" data-i18n="pvpModalTag">PvP 联机</span></span>
         <button class="modal-close" data-close="pvpModal" aria-label="关闭">×</button>
       </div>
-      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;">
-        与好友或在线玩家实时同屏对决：合成 <strong>64 / 128</strong> 向对手投放 6 回合临时障碍，合成 <strong>256+</strong> 投放永久石块障碍！
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;" data-i18n="pvpModalDesc">
+        与好友或在线玩家实时同屏对决：合成 64 / 128 向对手投放 6 回合临时障碍，合成 256+ 投放永久石块障碍！
       </p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn" id="pvpCreateBtn" type="button">创建好友房间</button>
-        <button class="btn-sec" id="pvpQuickBtn" type="button">一键快速匹配</button>
+        <button class="btn" id="pvpCreateBtn" data-i18n="pvpCreateBtn" type="button">创建好友房间</button>
+        <button class="btn-sec" id="pvpQuickBtn" data-i18n="pvpQuickBtn" type="button">一键快速匹配</button>
       </div>
       <div class="lb-submit-bar">
-        <input class="lb-input" id="pvpJoinCodeInput" type="text" maxlength="6" placeholder="输入 4 位房间码（如 K7M2）" style="text-transform:uppercase;" />
-        <button class="btn-sec" id="pvpJoinBtn" type="button" style="flex-shrink:0;">加入房间</button>
+        <input class="lb-input" id="pvpJoinCodeInput" data-i18n-placeholder="pvpJoinPh" type="text" maxlength="6" placeholder="输入 4 位房间码（如 K7M2）" style="text-transform:uppercase;" />
+        <button class="btn-sec" id="pvpJoinBtn" data-i18n="pvpJoinBtn" type="button" style="flex-shrink:0;">加入房间</button>
       </div>
+      <button class="btn-sec" id="pvpPlayBotBtn" data-i18n="pvpPlayBotBtn" type="button" style="width:100%;margin-top:2px;">🤖 无人在线？一键匹配 AI 陪练机器人</button>
       <div class="share-tip" id="pvpLobbyTip" style="text-align:left;min-height:16px;">创建房间后可复制专属邀请链接发给好友，点开链接直接进房开战！</div>
     </div>
   </div>
 
-  <script src="/js/core.js?v=97"></script>
-  <script src="/js/ai.js?v=97"></script>
-  <script src="/js/sound.js?v=97"></script>
-  <script src="/js/i18n.js?v=97"></script>
-  <script src="/js/avatar.js?v=97"></script>
-  <script src="/js/quests.js?v=97"></script>
+  <script src="/js/core.js?v=98"></script>
+  <script src="/js/ai.js?v=98"></script>
+  <script src="/js/sound.js?v=98"></script>
+  <script src="/js/i18n.js?v=98"></script>
+  <script src="/js/avatar.js?v=98"></script>
+  <script src="/js/quests.js?v=98"></script>
   <script>
     (() => {
       "use strict";
@@ -5479,11 +5480,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.7",
+        version: "v9.8",
         date: "2026-12-22",
         items: [
-          "<strong>新增 4 台 24/7 实时对弈 AI 观战机器人（<code>bots.py</code>）</strong>：<code>Alpha-2048</code>（蛇形冲榜 AI）、<code>Corner-Sage</code>（稳健单调 AI）、<code>Blitz-Bot</code>（极速连合 AI）、<code>Speed-Reaper</code>（反 2048 速死 AI）全天候在观战大厅真实对弈并支持喝彩互动；明确标注 <code>🤖 AI BOT</code> 徽章，绝不进入人类排行榜、绝不伪造人类数据。",
-          "<strong>修复主页「观战·N」按钮在英文模式下被中文覆盖的 Bug</strong>：实时观战大厅与直播间全面适配 EN / 中文双语，且人类对局始终优先排在机器人表演赛之前。"
+          "<strong>新增 3 档具名 AI 陪练机器人 + PvP 大厅一键匹配 AI 陪练</strong>：对战模式可选 <code>🤖 Novice-Bot</code>（轻松）、<code>🤖 Corner-Sage</code>（标准）、<code>🤖 Alpha-2048</code>（大师极速）；1v1 联机大厅无人在线时可一键秒开 AI 陪练对战。",
+          "<strong>修复 3 处交互与计数 Bug</strong>：修复对战模式漏计「创意工坊探索」每日任务进度、修复 PvP 大厅连点创建重复房间的并发锁缺失，并让切换中英文时主页「观战·N / Live · N」按钮即时同步。"
         ]
       };
 
@@ -11306,8 +11307,11 @@
         specWatchPollTimer = null;
       }
 
+      let lastKnownLiveCount = 0;
+
       function formatHomeSpectateText(count) {
         const n = Number(count || 0);
+        lastKnownLiveCount = n;
         if (currentLang === "en") return n > 0 ? `Live · ${n}` : "Live";
         return n > 0 ? `观战·${n}` : "观战";
       }
@@ -13409,7 +13413,7 @@
               ${renderMiniGridHtml(b.matP, b.prevP)}
             </div>
             <div class="mini-board-card">
-              <div class="mini-board-head"><span>AI 对手</span><span>${b.scoreAi.toLocaleString()} 分</span></div>
+              <div class="mini-board-head"><span>${escapeHtml(b.botName || "🤖 Corner-Sage")}</span><span>${b.scoreAi.toLocaleString()} ${currentLang === "en" ? "pts" : "分"}</span></div>
               ${renderMiniGridHtml(b.matAi, b.prevAi)}
             </div>
           </div>
@@ -13717,10 +13721,19 @@
           elModeHudBar.classList.remove("show");
           renderExtraStage();
         } else if (state.gameMode === "battle") {
+          const botPreset = BATTLE_BOT_PRESETS[activeBattleBotId] || BATTLE_BOT_PRESETS.sage;
+          const isEnB = currentLang === "en";
           const matP = makeEmptyMat(4), matAi = makeEmptyMat(4);
           spawnMatTile(matP); spawnMatTile(matP);
           spawnMatTile(matAi); spawnMatTile(matAi);
-          extraState = { matP, matAi, prevP: null, prevAi: null, obsP: {}, obsAi: {}, scoreP: 0, scoreAi: 0, statusText: "激战中", lastLog: "开战！合成 64+ 即可向 AI 对手棋盘发射障碍块！" };
+          extraState = {
+            matP, matAi, prevP: null, prevAi: null, obsP: {}, obsAi: {}, scoreP: 0, scoreAi: 0,
+            botName: botPreset.name,
+            statusText: isEnB ? "Live Duel" : "激战中",
+            lastLog: isEnB
+              ? `Match vs ${botPreset.name}! Merge 64+ to launch obstacles at the bot!`
+              : `开战！对手 ${botPreset.name} · 合成 64+ 即可向对手发射障碍块！`
+          };
           elModeHudBar.classList.remove("show");
           renderExtraStage();
           battleTimer = setInterval(() => {
@@ -13728,11 +13741,14 @@
               stopBattleLoop(); return;
             }
             const b = extraState;
+            const enNow = currentLang === "en";
             const res = solver.findBestMoveGeneral(b.matAi, { battleAttack: true });
             if (res.bestDir === -1) {
               state.gameOver = true; stopBattleLoop();
-              b.statusText = "我方胜利！";
-              b.lastLog = `AI 对手已被卡死！我方大获全胜（${b.scoreP} vs ${b.scoreAi}）！`;
+              b.statusText = enNow ? "Victory!" : "我方胜利！";
+              b.lastLog = enNow
+                ? `${b.botName} locked out! You win (${b.scoreP} vs ${b.scoreAi})!`
+                : `${b.botName} 已被卡死！我方大获全胜（${b.scoreP} vs ${b.scoreAi}）！`;
               sound.playCelebration(true);
               launchGrandCelebration("VICTORY!");
               renderExtraStage();
@@ -13740,19 +13756,23 @@
             }
             const mv = moveMat(b.matAi, res.bestDir, b.obsAi);
             b.scoreAi += mv.gained;
-            if (mv.maxMerged >= 64) {
+            if (mv.maxMerged >= botPreset.attackThreshold) {
               const perm = mv.maxMerged >= 256;
               if (sendBattleObstacle(b.matP, b.obsP, perm)) {
-                b.lastLog = `警告：AI 合成 ${mv.maxMerged} → 向我方投放了 1 块${perm ? "永久" : "临时"}障碍！`;
+                b.lastLog = enNow
+                  ? `Alert: ${b.botName} merged ${mv.maxMerged} → sent 1 ${perm ? "permanent" : "temp"} obstacle!`
+                  : `警告：${b.botName} 合成 ${mv.maxMerged} → 向我方投放了 1 块${perm ? "永久" : "临时"}障碍！`;
               }
             }
             if (!hasMatMoves(b.matP)) {
               state.gameOver = true; stopBattleLoop();
-              b.statusText = "我方败北";
-              b.lastLog = `我方棋盘已无路可走，AI 获胜（${b.scoreP} vs ${b.scoreAi}）`;
+              b.statusText = enNow ? "Defeat" : "我方败北";
+              b.lastLog = enNow
+                ? `No moves left — ${b.botName} wins (${b.scoreP} vs ${b.scoreAi})`
+                : `我方棋盘已无路可走，${b.botName} 获胜（${b.scoreP} vs ${b.scoreAi}）`;
             }
             renderExtraStage();
-          }, 1350);
+          }, botPreset.tickMs);
         } else if (state.gameMode === "pvp") {
           elExtraStage.innerHTML = `<div class="share-tip" style="padding:24px 0;">请在对战大厅创建房间、快速匹配或输入 4 位房间码开始 1v1 对战。</div>`;
           document.getElementById("pvpModal").classList.add("open");
@@ -13877,9 +13897,35 @@
         }, 1000);
       }
 
+      const BATTLE_BOT_PRESETS = {
+        novice: { id: "novice", name: "🤖 Novice-Bot", tickMs: 2100, attackThreshold: 128 },
+        sage: { id: "sage", name: "🤖 Corner-Sage", tickMs: 1350, attackThreshold: 64 },
+        alpha: { id: "alpha", name: "🤖 Alpha-2048", tickMs: 850, attackThreshold: 64 }
+      };
+      let activeBattleBotId = "sage";
+      let pvpLobbyBusy = false;
+
+      function startBattleVsBot(botId = "sage") {
+        activeBattleBotId = BATTLE_BOT_PRESETS[botId] ? botId : "sage";
+        document.getElementById("pvpModal").classList.remove("open");
+        state.gameMode = "battle";
+        state.boardSize = 4;
+        state.spawn4Prob = 0.1;
+        state.obstacleCount = 0;
+        state.puzzleGoal = 0;
+        if (typeof pushDailyQuestProgress === "function") pushDailyQuestProgress({ addArcadePlays: 1 });
+        showView("game");
+        resetGame();
+      }
+
       async function pvpCreateOrMatch(quickMatch = false) {
+        if (pvpLobbyBusy) return;
+        pvpLobbyBusy = true;
+        const isEn = currentLang === "en";
         const tip = document.getElementById("pvpLobbyTip");
-        tip.textContent = quickMatch ? "正在寻找在线匹配对手..." : "正在创建对战房间...";
+        tip.textContent = quickMatch
+          ? (isEn ? "Searching for an online opponent..." : "正在寻找在线匹配对手...")
+          : (isEn ? "Creating PvP room..." : "正在创建对战房间...");
         try {
           const res = await apiFetch("/api/pvp/create", {
             method: "POST",
@@ -13892,18 +13938,23 @@
             if (typeof unlockAchievement === "function") unlockAchievement("pvp_play");
             enterPvpRoom(data.room);
           } else {
-            tip.textContent = (data && data.error) || "创建房间失败，请稍后重试。";
+            tip.textContent = (data && data.error) || (isEn ? "Failed to create room. Please try again." : "创建房间失败，请稍后重试。");
           }
         } catch {
-          tip.textContent = "网络异常，无法连接联机服务器。";
+          tip.textContent = isEn ? "Network error. Cannot reach PvP server." : "网络异常，无法连接联机服务器。";
+        } finally {
+          pvpLobbyBusy = false;
         }
       }
 
       async function pvpJoinByCode(rawCode) {
+        if (pvpLobbyBusy) return;
+        const isEn = currentLang === "en";
         const code = String(rawCode || "").trim().toUpperCase();
         const tip = document.getElementById("pvpLobbyTip");
-        if (code.length < 4) { tip.textContent = "请输入 4 位房间码。"; return; }
-        tip.textContent = `正在加入房间 ${code}...`;
+        if (code.length < 4) { tip.textContent = isEn ? "Please enter a 4-character room code." : "请输入 4 位房间码。"; return; }
+        pvpLobbyBusy = true;
+        tip.textContent = isEn ? `Joining room ${code}...` : `正在加入房间 ${code}...`;
         try {
           const res = await apiFetch("/api/pvp/join", {
             method: "POST",
@@ -13916,16 +13967,20 @@
             if (typeof unlockAchievement === "function") unlockAchievement("pvp_play");
             enterPvpRoom(data.room);
           } else {
-            tip.textContent = (data && data.error) || "加入失败，请核对房间码。";
+            tip.textContent = (data && data.error) || (isEn ? "Join failed. Please verify the room code." : "加入失败，请核对房间码。");
           }
         } catch {
-          tip.textContent = "网络异常，加入房间失败。";
+          tip.textContent = isEn ? "Network error. Failed to join room." : "网络异常，加入房间失败。";
+        } finally {
+          pvpLobbyBusy = false;
         }
       }
 
       document.getElementById("pvpCreateBtn").addEventListener("click", () => pvpCreateOrMatch(false));
       document.getElementById("pvpQuickBtn").addEventListener("click", () => pvpCreateOrMatch(true));
       document.getElementById("pvpJoinBtn").addEventListener("click", () => pvpJoinByCode(document.getElementById("pvpJoinCodeInput").value));
+      const elPvpPlayBotBtn = document.getElementById("pvpPlayBotBtn");
+      if (elPvpPlayBotBtn) elPvpPlayBotBtn.addEventListener("click", () => startBattleVsBot("sage"));
       document.getElementById("pvpJoinCodeInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter") { e.preventDefault(); pvpJoinByCode(e.target.value); }
       });
@@ -14015,22 +14070,32 @@
           const mode = btn.getAttribute("data-arcade-mode");
           document.getElementById("arcadeHubModal").classList.remove("open");
           if (mode === "battle") {
-            openModePicker("对战模式 · 选择对手", [
+            const isEn = currentLang === "en";
+            openModePicker(isEn ? "Battle Mode · Choose Opponent" : "对战模式 · 选择对手", [
               {
-                title: "真人 1v1 实时障碍对战（联机）",
-                desc: "创建 4 位房间码邀请好友，或一键快速匹配在线真人对手！",
+                title: isEn ? "1v1 Live Obstacle Duel (Online PvP)" : "真人 1v1 实时障碍对战（联机）",
+                desc: isEn ? "Create a 4-char room code to invite a friend, or Quick Match online!" : "创建 4 位房间码邀请好友，或一键快速匹配在线真人对手！",
                 onSelect: () => {
-                  document.getElementById("pvpLobbyTip").textContent = "创建房间后可复制专属邀请链接发给好友，点开链接直接进房开战！";
+                  document.getElementById("pvpLobbyTip").textContent = isEn
+                    ? "Create a room to copy an invite link, or jump straight into an AI sparring match!"
+                    : "创建房间后可复制专属邀请链接发给好友，点开链接直接进房开战！";
                   document.getElementById("pvpModal").classList.add("open");
                 }
               },
               {
-                title: "人机障碍对战（vs AI）",
-                desc: "单人随时与实时 AI 对手同屏互发障碍对决",
-                onSelect: () => {
-                  state.gameMode = "battle"; state.boardSize = 4; state.spawn4Prob = 0.1; state.obstacleCount = 0; state.puzzleGoal = 0;
-                  showView("game"); resetGame();
-                }
+                title: isEn ? "🤖 Novice-Bot (Easy Sparring · 2.1s)" : "🤖 Novice-Bot 轻松陪练（慢速 · 128 发障）",
+                desc: isEn ? "Friendly pace — great for learning obstacle duel timing" : "柔和节奏，适合新手熟悉障碍互发节奏",
+                onSelect: () => startBattleVsBot("novice")
+              },
+              {
+                title: isEn ? "🤖 Corner-Sage (Standard · 1.35s)" : "🤖 Corner-Sage 战术陪练（标准节奏）",
+                desc: isEn ? "Balanced AI sparring partner with steady 64+ attacks" : "均衡战术机器人，稳定合成 64+ 互发障碍",
+                onSelect: () => startBattleVsBot("sage")
+              },
+              {
+                title: isEn ? "🤖 Alpha-2048 (Master · 0.85s)" : "🤖 Alpha-2048 大师陪练（极速压迫）",
+                desc: isEn ? "High-speed master bot — relentless obstacle pressure!" : "高频速攻大师级陪练，持续高压障碍轰炸！",
+                onSelect: () => startBattleVsBot("alpha")
               }
             ]);
             return;
@@ -14701,6 +14766,9 @@
         if (typeof updateLbTabsAndRules === "function") updateLbTabsAndRules();
         if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
         if (typeof refreshHomeQuestsBtn === "function") refreshHomeQuestsBtn();
+        if (elHomeSpectateLabel && typeof formatHomeSpectateText === "function") {
+          elHomeSpectateLabel.textContent = formatHomeSpectateText(lastKnownLiveCount);
+        }
       }
 
       document.getElementById("langToggleBtn").addEventListener("click", () => {
