@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v9.5</button>
           </div>
         </div>
       </details>
@@ -5128,11 +5128,11 @@
         <button class="modal-close" data-close="puzzleModal" aria-label="关闭">×</button>
       </div>
       <div class="lb-tabs">
-        <button class="lb-tab active" id="pzTabOfficial" type="button">官方精选残局</button>
-        <button class="lb-tab" id="pzTabWorkshop" type="button">玩家社区工坊</button>
+        <button class="lb-tab active" id="pzTabOfficial" data-i18n="pzTabOfficial" type="button">官方精选残局</button>
+        <button class="lb-tab" id="pzTabWorkshop" data-i18n="pzTabWorkshop" type="button">玩家社区工坊</button>
       </div>
       <div class="save-slot-list" id="puzzleList" style="max-height:54vh;overflow-y:auto;"></div>
-      <div class="share-tip" id="puzzleFooterTip" style="text-align:left;">每关均有专属目标方块，达成目标即刻通关解锁成就！你也可在「自定义模式」发布关卡到社区。</div>
+      <div class="share-tip" id="puzzleFooterTip" data-i18n="puzzleFooterTip" style="text-align:left;">每关均有专属目标方块，达成目标即刻通关解锁成就！你也可在「自定义模式」发布关卡到社区。</div>
     </div>
   </div>
 
@@ -5422,12 +5422,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=94"></script>
-  <script src="/js/ai.js?v=94"></script>
-  <script src="/js/sound.js?v=94"></script>
-  <script src="/js/i18n.js?v=94"></script>
-  <script src="/js/avatar.js?v=94"></script>
-  <script src="/js/quests.js?v=94"></script>
+  <script src="/js/core.js?v=95"></script>
+  <script src="/js/ai.js?v=95"></script>
+  <script src="/js/sound.js?v=95"></script>
+  <script src="/js/i18n.js?v=95"></script>
+  <script src="/js/avatar.js?v=95"></script>
+  <script src="/js/quests.js?v=95"></script>
   <script>
     (() => {
       "use strict";
@@ -5479,11 +5479,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v9.4",
+        version: "v9.5",
         date: "2026-12-22",
         items: [
-          "<strong>修复主页「每日任务 ⭐N」按钮在英文模式下被中文覆盖的 Bug</strong>：并将 10 项每日悬赏任务、12 款可佩戴荣誉称号（主页 / 榜单 / 名片 / 商店）及排行榜操作列升级为全双语。",
-          "<strong>成就殿堂全双语化 + 新增「全部 / 已解锁 / 未解锁」筛选栏</strong>：20 项成就解锁横幅与殿堂卡片全面适配中英文，一键筛选待攻克成就。"
+          "<strong>修复残局与社区工坊 2 处真实状态 Bug</strong>：切换玩官方残局时自动清空 <code>activeWorkshopLevelId</code>（避免误给旧工坊关卡记通关）并重置弹窗标签状态；修复社区工坊点赞接口失败时按钮永久卡死的 Bug。",
+          "<strong>官方残局通关进度追踪 + 全双语化</strong>：本地持久化记录 6 大官方残局通关徽章（<code>已通关 X / 6 关</code>），官方残局、社区工坊及对局顶部大师/障碍/残局/自定义徽标全面支持 EN / 中文。"
         ]
       };
 
@@ -6777,36 +6777,47 @@
         const isSpecial = state.isCustomEndgame || state.gameMode === "master" || state.gameMode === "obstacle" || state.gameMode === "endgame" || state.gameMode === "custom";
         const assistOn = isAssistFeaturesAllowed();
 
+        const isEn = currentLang === "en";
         elFunBadge.classList.toggle("show", isFun);
         elRankedBadge.classList.toggle("show", isRankedRun);
         if (isRankedRun) {
+          const todayKeyStr = state.dailyDateKey || (window.Game2048Core ? window.Game2048Core.getTodayKey() : "");
+          const isHistDaily = Boolean(state.dailyDateKey && window.Game2048Core && state.dailyDateKey !== window.Game2048Core.getTodayKey());
           elRankedBadge.textContent = isDaily
-            ? ((state.dailyDateKey && window.Game2048Core && state.dailyDateKey !== window.Game2048Core.getTodayKey())
-                ? `每日挑战 · 历史种子练习 (${state.dailyDateKey}) · 仅今日种子计入今日榜`
-                : `每日挑战 (${state.dailyDateKey || (window.Game2048Core ? window.Game2048Core.getTodayKey() : "")}) · 全球同种子，纯手打冲今日榜`)
+            ? (isHistDaily
+                ? (isEn ? `Daily Practice (${state.dailyDateKey}) · Only today's seed counts for Daily Board` : `每日挑战 · 历史种子练习 (${state.dailyDateKey}) · 仅今日种子计入今日榜`)
+                : (isEn ? `Daily Challenge (${todayKeyStr}) · Global Seed, Pure Ranked` : `每日挑战 (${todayKeyStr}) · 全球同种子，纯手打冲今日榜`))
             : isBlitz60
-              ? "60 秒限时冲刺榜模式（纯手打 · 已禁用 AI、提示与撤销）"
+              ? (isEn ? "60s Time Blitz Ranked (Pure Manual · No AI/Hint/Undo)" : "60 秒限时冲刺榜模式（纯手打 · 已禁用 AI、提示与撤销）")
               : isPvp
-                ? "真人 1v1 公平竞技（已禁用 AI、提示与撤销）"
+                ? (isEn ? "1v1 Live PvP Fair Match (No AI/Hint/Undo)" : "真人 1v1 公平竞技（已禁用 AI、提示与撤销）")
                 : (isFun
-                  ? "冲榜模式 · 已关闭辅助功能，纯手动冲击极速死局榜"
-                  : "冲榜模式 · 已关闭辅助功能，纯手动冲击全服高分榜");
+                  ? (isEn ? "Ranked Speed-Death · Pure Manual Run" : "冲榜模式 · 已关闭辅助功能，纯手动冲击极速死局榜")
+                  : (isEn ? "Ranked Classic · Pure Manual Run" : "冲榜模式 · 已关闭辅助功能，纯手动冲击全服高分榜"));
         }
         elEndgameBadge.classList.toggle("show", isSpecial);
         if (elEndgameAssistToggle) elEndgameAssistToggle.checked = Boolean(state.endgameAssistEnabled);
 
         if (isSpecial && elEndgameBadgeText) {
           if (state.gameMode === "master") {
-            elEndgameBadgeText.textContent = `大师模式 ${state.boardSize}×${state.boardSize}（不计常规榜）`;
+            elEndgameBadgeText.textContent = isEn
+              ? `Master ${state.boardSize}×${state.boardSize} (Unranked)`
+              : `大师模式 ${state.boardSize}×${state.boardSize}（不计常规榜）`;
           } else if (state.gameMode === "obstacle") {
-            elEndgameBadgeText.textContent = `障碍模式 ${state.boardSize}×${state.boardSize}（${state.obstacleCount} 障碍块）`;
+            elEndgameBadgeText.textContent = isEn
+              ? `Obstacle ${state.boardSize}×${state.boardSize} (${state.obstacleCount} rocks)`
+              : `障碍模式 ${state.boardSize}×${state.boardSize}（${state.obstacleCount} 障碍块）`;
           } else if (state.gameMode === "endgame") {
             elEndgameBadgeText.textContent = state.puzzleGoal
-              ? `残局：${state.puzzleTitle} · 目标合成 ${state.puzzleGoal}${state.puzzleWon ? "（已通关）" : ""}`
-              : "残局挑战模式";
+              ? (isEn
+                  ? `Puzzle: ${state.puzzleTitle} · Goal ${state.puzzleGoal}${state.puzzleWon ? " (Cleared)" : ""}`
+                  : `残局：${state.puzzleTitle} · 目标合成 ${state.puzzleGoal}${state.puzzleWon ? "（已通关）" : ""}`)
+              : (isEn ? "Endgame Puzzle" : "残局挑战模式");
           } else {
             const p4 = Math.round((state.spawn4Prob ?? 0.1) * 100);
-            elEndgameBadgeText.textContent = `自定义 ${state.boardSize}×${state.boardSize} · 出4概率 ${p4}%`;
+            elEndgameBadgeText.textContent = isEn
+              ? `Custom ${state.boardSize}×${state.boardSize} · 4-Spawn ${p4}%`
+              : `自定义 ${state.boardSize}×${state.boardSize} · 出4概率 ${p4}%`;
           }
         }
 
@@ -7147,10 +7158,14 @@
         // Check Endgame Puzzle goal completion
         if (state.gameMode === "endgame" && state.puzzleGoal > 0 && !state.puzzleWon && state.maxTile >= state.puzzleGoal) {
           state.puzzleWon = true;
+          if (typeof markOfficialPuzzleCleared === "function" && activeOfficialPuzzleId) {
+            markOfficialPuzzleCleared(activeOfficialPuzzleId);
+          }
           updateFunModeUI();
-          showMilestoneBanner(`残局通关！成功达成 ${state.puzzleGoal}！`, true);
+          const isEnWin = currentLang === "en";
+          showMilestoneBanner(isEnWin ? `Puzzle Cleared! Reached ${state.puzzleGoal}!` : `残局通关！成功达成 ${state.puzzleGoal}！`, true);
           sound.playCelebration(true);
-          launchGrandCelebration("通关!");
+          launchGrandCelebration(isEnWin ? "CLEAR!" : "通关!");
           if (typeof trackEvent === "function") trackEvent("challenge_complete", activeWorkshopLevelId ? "workshop" : "endgame", state.puzzleTitle, state.moves);
           if (activeWorkshopLevelId) {
             fetch("/api/workshop/stat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: activeWorkshopLevelId, cleared: true }) }).catch(() => {});
@@ -11930,10 +11945,22 @@
         { id: "workshop_play", title: "工坊探险", titleEn: "Workshop Explorer", desc: "游玩或发布一个玩家社区工坊关卡", descEn: "Play or publish a Community Workshop level" }
       ];
 
+      const STORAGE_PUZZLE_CLEARS = "game2048_puzzle_clears_v1";
+      let activeOfficialPuzzleId = "";
+      function getClearedOfficialPuzzles() {
+        try { return new Set(JSON.parse(localStorage.getItem(STORAGE_PUZZLE_CLEARS) || "[]")); } catch { return new Set(); }
+      }
+      function markOfficialPuzzleCleared(pzId) {
+        if (!pzId) return;
+        const set = getClearedOfficialPuzzles();
+        set.add(pzId);
+        try { localStorage.setItem(STORAGE_PUZZLE_CLEARS, JSON.stringify([...set])); } catch {}
+      }
+
       const ENDGAME_PUZZLES = [
         {
-          id: "pz_near2048", title: "2048 临门一脚", diff: "入门", goal: 2048,
-          desc: "4×4 · 经典蛇形收尾，几步合成 2048",
+          id: "pz_near2048", title: "2048 临门一脚", titleEn: "One Step to 2048", diff: "入门", diffEn: "Easy", goal: 2048,
+          desc: "4×4 · 经典蛇形收尾，几步合成 2048", descEn: "4×4 · Classic snake finish — forge 2048 in a few moves",
           matrix: [
             [1024, 1024, 256, 128],
             [  32,   64, 128,  64],
@@ -11942,8 +11969,8 @@
           ]
         },
         {
-          id: "pz_double1024", title: "双 1024 绝境逢生", diff: "进阶", goal: 2048,
-          desc: "4×4 · 空格仅剩 2 格，精准腾挪合出 2048",
+          id: "pz_double1024", title: "双 1024 绝境逢生", titleEn: "Twin 1024 Clutch", diff: "进阶", diffEn: "Medium", goal: 2048,
+          desc: "4×4 · 空格仅剩 2 格，精准腾挪合出 2048", descEn: "4×4 · Only 2 empty cells left — weave precisely to 2048",
           matrix: [
             [1024, 512, 256, 128],
             [  16,  32,  64, 128],
@@ -11952,8 +11979,8 @@
           ]
         },
         {
-          id: "pz_snake4096", title: "4096 蛇形冲击", diff: "困难", goal: 4096,
-          desc: "4×4 · 长链级联，一路推平冲击 4096",
+          id: "pz_snake4096", title: "4096 蛇形冲击", titleEn: "4096 Cascade Rush", diff: "困难", diffEn: "Hard", goal: 4096,
+          desc: "4×4 · 长链级联，一路推平冲击 4096", descEn: "4×4 · Long chain cascade straight to 4096",
           matrix: [
             [2048, 1024, 512, 256],
             [  16,   32,  64, 128],
@@ -11962,8 +11989,8 @@
           ]
         },
         {
-          id: "pz_obs1024", title: "障碍突围 1024", diff: "困难", goal: 1024,
-          desc: "4×4 · 中央双障碍封锁，绕行合成 1024",
+          id: "pz_obs1024", title: "障碍突围 1024", titleEn: "Obstacle Breakout 1024", diff: "困难", diffEn: "Hard", goal: 1024,
+          desc: "4×4 · 中央双障碍封锁，绕行合成 1024", descEn: "4×4 · Dual center rocks — route around to reach 1024",
           matrix: [
             [512, 256, 128, 64],
             [ 16,  -1,  -1, 64],
@@ -11972,8 +11999,8 @@
           ]
         },
         {
-          id: "pz_mini256", title: "3×3 终极 256", diff: "大师", goal: 256,
-          desc: "3×3 · 九宫格寸土必争，合成 256",
+          id: "pz_mini256", title: "3×3 终极 256", titleEn: "3×3 Tight 256", diff: "大师", diffEn: "Master", goal: 256,
+          desc: "3×3 · 九宫格寸土必争，合成 256", descEn: "3×3 · Every cell counts — forge 256 on the mini board",
           matrix: [
             [128, 64, 32],
             [  8, 16, 16],
@@ -11981,8 +12008,8 @@
           ]
         },
         {
-          id: "pz_5x5_4096", title: "5×5 巨盘 4096", diff: "史诗", goal: 4096,
-          desc: "5×5 · 大棋盘高阶收割，直冲 4096",
+          id: "pz_5x5_4096", title: "5×5 巨盘 4096", titleEn: "5×5 Grand 4096", diff: "史诗", diffEn: "Epic", goal: 4096,
+          desc: "5×5 · 大棋盘高阶收割，直冲 4096", descEn: "5×5 · High-tier harvest straight to 4096",
           matrix: [
             [2048, 1024, 512, 256, 128],
             [   8,   16,  32,  64, 128],
@@ -12172,33 +12199,53 @@
       });
 
       // Endgame Puzzles Modal
-      document.getElementById("startEndgamePuzzleBtn").addEventListener("click", () => {
-        sound.unlock();
+      function renderOfficialPuzzlesTab() {
+        const isEn = currentLang === "en";
+        const tabOff = document.getElementById("pzTabOfficial");
+        const tabWs = document.getElementById("pzTabWorkshop");
+        if (tabOff) tabOff.classList.add("active");
+        if (tabWs) tabWs.classList.remove("active");
+        const clearedSet = getClearedOfficialPuzzles();
+        const clearedCount = ENDGAME_PUZZLES.filter(p => clearedSet.has(p.id)).length;
         const wrap = document.getElementById("puzzleList");
-        wrap.innerHTML = ENDGAME_PUZZLES.map((pz, idx) =>
-          `<div class="friend-card">
+        const headerBar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-muted);">
+          <span>${isEn ? `Official Progress: ${clearedCount} / ${ENDGAME_PUZZLES.length} cleared` : `官方残局进度：已通关 ${clearedCount} / ${ENDGAME_PUZZLES.length} 关`}</span>
+        </div>`;
+        wrap.innerHTML = headerBar + ENDGAME_PUZZLES.map((pz, idx) => {
+          const done = clearedSet.has(pz.id);
+          const pTitle = isEn ? (pz.titleEn || pz.title) : pz.title;
+          const pDiff = isEn ? (pz.diffEn || pz.diff) : pz.diff;
+          const pDesc = isEn ? (pz.descEn || pz.desc) : pz.desc;
+          return `<div class="friend-card">
             <div class="save-slot-info">
-              <div class="save-slot-title">${escapeHtml(pz.title)} <span class="lb-mode-tag">${escapeHtml(pz.diff)} · 目标 ${pz.goal}</span></div>
-              <div class="save-slot-meta">${escapeHtml(pz.desc)}</div>
+              <div class="save-slot-title">${escapeHtml(pTitle)} <span class="lb-mode-tag">${escapeHtml(pDiff)} · ${isEn ? "Goal" : "目标"} ${pz.goal}</span>${done ? ` <span class="lb-mode-tag" style="background:rgba(16,185,129,0.16);color:#065f46;">${isEn ? "✓ Cleared" : "✓ 已通关"}</span>` : ""}</div>
+              <div class="save-slot-meta">${escapeHtml(pDesc)}</div>
             </div>
-            <button class="btn" data-pz-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">挑战</button>
-          </div>`
-        ).join("");
+            <button class="btn" data-pz-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">${isEn ? (done ? "Replay" : "Play") : (done ? "重玩" : "挑战")}</button>
+          </div>`;
+        }).join("");
         wrap.querySelectorAll("[data-pz-idx]").forEach(btn => {
           btn.addEventListener("click", () => {
             const pz = ENDGAME_PUZZLES[Number(btn.getAttribute("data-pz-idx"))];
             if (!pz) return;
+            activeWorkshopLevelId = "";
+            activeOfficialPuzzleId = pz.id;
             document.getElementById("puzzleModal").classList.remove("open");
             loadCustomMatrix(pz.matrix, {
               mode: "endgame",
               spawn4Prob: 0.1,
               puzzleGoal: pz.goal,
-              puzzleTitle: pz.title,
+              puzzleTitle: currentLang === "en" ? (pz.titleEn || pz.title) : pz.title,
               isCustomEndgame: true
             });
             showView("game");
           });
         });
+      }
+
+      document.getElementById("startEndgamePuzzleBtn").addEventListener("click", () => {
+        sound.unlock();
+        renderOfficialPuzzlesTab();
         document.getElementById("puzzleModal").classList.add("open");
       });
 
@@ -14487,34 +14534,35 @@
 
       async function renderWorkshopLevelsTab(sortBy = workshopSortBy) {
         workshopSortBy = sortBy === "new" ? "new" : "hot";
+        const isEn = currentLang === "en";
         const wrap = document.getElementById("puzzleList");
-        wrap.innerHTML = '<div class="lb-empty">正在加载社区工坊关卡...</div>';
+        wrap.innerHTML = `<div class="lb-empty">${isEn ? "Loading Community Workshop levels..." : "正在加载社区工坊关卡..."}</div>`;
         trackEvent("feature_use", "workshop_browse", workshopSortBy, 1);
         try {
           const res = await apiFetch(`/api/workshop?sort=${encodeURIComponent(workshopSortBy)}`, { cache: "no-store" }, { retries: 1 });
           const data = await res.json();
           const levels = (res.ok && data && data.ok && Array.isArray(data.levels)) ? data.levels : [];
           const sortBar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
-            <span style="font-size:12px;color:var(--text-muted);">共 ${levels.length} 个玩家投稿关卡</span>
+            <span style="font-size:12px;color:var(--text-muted);">${isEn ? `${levels.length} community levels` : `共 ${levels.length} 个玩家投稿关卡`}</span>
             <div style="display:flex;gap:6px;">
-              <button class="${workshopSortBy === "hot" ? "btn" : "btn-sec"}" id="wsSortHotBtn" type="button" style="padding:3px 9px;font-size:11.5px;">最热</button>
-              <button class="${workshopSortBy === "new" ? "btn" : "btn-sec"}" id="wsSortNewBtn" type="button" style="padding:3px 9px;font-size:11.5px;">最新</button>
+              <button class="${workshopSortBy === "hot" ? "btn" : "btn-sec"}" id="wsSortHotBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Hot" : "最热"}</button>
+              <button class="${workshopSortBy === "new" ? "btn" : "btn-sec"}" id="wsSortNewBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Newest" : "最新"}</button>
             </div>
           </div>`;
           if (!levels.length) {
-            wrap.innerHTML = sortBar + '<div class="lb-empty">社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！</div>';
+            wrap.innerHTML = sortBar + `<div class="lb-empty">${isEn ? "No community levels yet. Design a board in Custom mode and click Publish to be the first creator!" : "社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！"}</div>`;
           } else {
             const likedSet = getLikedWorkshopSet();
             wrap.innerHTML = sortBar + levels.map((lv, idx) => {
               const liked = likedSet.has(lv.id);
               return `<div class="friend-card">
                 <div class="save-slot-info">
-                  <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · 目标 ${lv.goalTile}</span></div>
-                  <div class="save-slot-meta">作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} · 通关 ${lv.clears} · 👍 ${Number(lv.likes || 0)}</div>
+                  <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · ${isEn ? "Goal" : "目标"} ${lv.goalTile}</span></div>
+                  <div class="save-slot-meta">${isEn ? `By ${escapeHtml(lv.author)} · Plays ${lv.plays} · Clears ${lv.clears} · 👍 ${Number(lv.likes || 0)}` : `作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} · 通关 ${lv.clears} · 👍 ${Number(lv.likes || 0)}`}</div>
                 </div>
                 <div style="display:flex;gap:5px;flex-shrink:0;">
                   <button class="${liked ? "btn" : "btn-sec"}" data-ws-like="${lv.id}" type="button" style="padding:6px 8px;font-size:11.5px;">👍 ${Number(lv.likes || 0)}</button>
-                  <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;">挑战</button>
+                  <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;">${isEn ? "Play" : "挑战"}</button>
                 </div>
               </div>`;
             }).join("");
@@ -14540,14 +14588,19 @@
                   likedSet.add(lid);
                   localStorage.setItem(STORAGE_WS_LIKED, JSON.stringify([...likedSet]));
                   renderWorkshopLevelsTab(workshopSortBy);
+                } else {
+                  btn.disabled = false;
                 }
-              } catch {}
+              } catch {
+                btn.disabled = false;
+              }
             });
           });
           wrap.querySelectorAll("[data-ws-idx]").forEach(btn => {
             btn.addEventListener("click", () => {
               const lv = levels[Number(btn.getAttribute("data-ws-idx"))];
               if (!lv) return;
+              activeOfficialPuzzleId = "";
               activeWorkshopLevelId = lv.id;
               document.getElementById("puzzleModal").classList.remove("open");
               trackEvent("challenge_start", "workshop", lv.id, 1);
@@ -14568,14 +14621,12 @@
             });
           });
         } catch {
-          wrap.innerHTML = '<div class="lb-empty">社区工坊加载失败，请稍后重试。</div>';
+          wrap.innerHTML = `<div class="lb-empty">${isEn ? "Failed to load Community Workshop. Please try again." : "社区工坊加载失败，请稍后重试。"}</div>`;
         }
       }
 
       document.getElementById("pzTabOfficial").addEventListener("click", () => {
-        document.getElementById("pzTabOfficial").classList.add("active");
-        document.getElementById("pzTabWorkshop").classList.remove("active");
-        document.getElementById("startEndgamePuzzleBtn").click();
+        renderOfficialPuzzlesTab();
       });
       document.getElementById("pzTabWorkshop").addEventListener("click", () => {
         document.getElementById("pzTabWorkshop").classList.add("active");
