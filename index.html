@@ -3222,6 +3222,13 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35), 0 8px 24px rgba(239, 68, 68, 0.16); }
+      50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.65), 0 10px 28px rgba(239, 68, 68, 0.28); }
+    }
+    .board-stage.board-danger {
+      animation: dangerPulse 1.6s ease-in-out infinite;
+    }
 
     .board-stage.item-target-mode .tile { cursor: crosshair; pointer-events: auto; }
 
@@ -3931,7 +3938,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.6</button>
           </div>
         </div>
       </details>
@@ -4069,6 +4076,7 @@
           <div style="display:flex;gap:8px;margin-top:2px;flex-wrap:wrap;justify-content:center;">
             <button class="btn-sec" id="overlayReplayBtn">回放本局</button>
             <button class="btn-sec" id="overlayShareBtn">分享战绩图</button>
+            <button class="btn-sec" id="overlayLbBtn" type="button">查看榜单</button>
             <button class="btn" id="overlayRestartBtn">再来一局</button>
           </div>
         </div>
@@ -5189,12 +5197,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=75"></script>
-  <script src="/js/ai.js?v=75"></script>
-  <script src="/js/sound.js?v=75"></script>
-  <script src="/js/i18n.js?v=75"></script>
-  <script src="/js/avatar.js?v=75"></script>
-  <script src="/js/quests.js?v=75"></script>
+  <script src="/js/core.js?v=76"></script>
+  <script src="/js/ai.js?v=76"></script>
+  <script src="/js/sound.js?v=76"></script>
+  <script src="/js/i18n.js?v=76"></script>
+  <script src="/js/avatar.js?v=76"></script>
+  <script src="/js/quests.js?v=76"></script>
   <script>
     (() => {
       "use strict";
@@ -5246,12 +5254,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.5",
+        version: "v7.6",
         date: "2026-12-22",
         items: [
-          "<strong>最大方块皇冠星标（<code>★</code>）</strong>：当盘面出现 ≥ 64 的最高方块时，自动为其点亮金色星标与微光边框，高速滑动时一眼锁定核心锚点。",
-          "<strong>对局结束效率洞察卡 + 实时计时器</strong>：进度条右侧新增 <code>00:00</code> 实时用时显示；结算浮层新增真实「单步效率（分/步）」「对局用时」「平均手速（步/分）」三项数据徽章。",
-          "<strong>全模式选择器完整英化</strong>：限时冲刺（60s / 180s）、大师多尺寸（3×3 / 5×5 / 6×6）与障碍难度选择器全部支持中英双语。"
+          "<strong>棋盘濒死警报呼吸光环</strong>：当剩余空格 ≤ 2 格且尚未结束时（极速死局除外），棋盘边缘自动浮现柔和红光呼吸提醒，关键时刻助力极限翻盘。",
+          "<strong>结算页一键「查看榜单」</strong>：游戏结束浮层新增直达榜单按钮，打完即可秒看当前全服与本周名次。",
+          "<strong>12 大创意工坊 HUD 与个人最佳徽章全双语化</strong>：肉鸽、8 大道具、迷雾雷达、狂热连击、镜像反转、冰霜裂变、重力与目标闯关的对局 HUD 及卡片最佳纪录全部支持中英即时切换。"
         ]
       };
 
@@ -6190,14 +6198,20 @@
 
         let kingTileId = -1;
         let kingMaxVal = 63;
+        let emptyCells = 0;
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const t = state.grid[r][c];
-            if (t && t.value > kingMaxVal && !isTileFogHidden(t)) {
+            if (!t) { emptyCells++; continue; }
+            if (t.value > kingMaxVal && !isTileFogHidden(t)) {
               kingMaxVal = t.value;
               kingTileId = t.id;
             }
           }
+        }
+        if (elBoardStage) {
+          const isDanger = !state.gameOver && state.moves > 0 && emptyCells <= 2 && state.gameMode !== "speeddeath";
+          elBoardStage.classList.toggle("board-danger", isDanger);
         }
 
         for (let r = 0; r < N; r++) {
@@ -6328,7 +6342,9 @@
               line.className = "arcade-best-line";
               card.appendChild(line);
             }
-            line.textContent = `个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
+            line.textContent = currentLang === "en"
+              ? `Best: ${Number(rec.score).toLocaleString()} pts · Max ${Number(rec.maxTile || 2)}`
+              : `个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
           } else if (line) {
             line.remove();
           }
@@ -9191,6 +9207,14 @@
 
       elRestartBtn.addEventListener("click", () => { sound.unlock(); resetGame(); });
       elOverlayRestartBtn.addEventListener("click", () => { sound.unlock(); resetGame(); });
+      const elOverlayLbBtn = document.getElementById("overlayLbBtn");
+      if (elOverlayLbBtn) {
+        elOverlayLbBtn.addEventListener("click", () => {
+          sound.unlock();
+          if (typeof openLeaderboardModal === "function") openLeaderboardModal();
+          else document.getElementById("lbBtn").click();
+        });
+      }
       function syncMuteUI() {
         if (elMuteBtn) elMuteBtn.textContent = sound.muted ? i18nT("soundOffGame") : i18nT("soundOnGame");
         if (elHomeMuteBtn) elHomeMuteBtn.textContent = sound.muted ? i18nT("soundOffHome") : i18nT("soundOnHome");
@@ -12356,59 +12380,68 @@
           return;
         }
         elModeHudBar.classList.add("show");
+        const isEn = currentLang === "en";
         if (m === "roguelike") {
           const mult = ((state.rogueScoreMult || 1) * (state.rogueBurstLeft > 0 ? 1.5 : 1)).toFixed(2);
-          const shieldTxt = (state.rogueShields || 0) > 0 ? ` · 凤凰盾×${state.rogueShields}` : "";
-          const comboTxt = state.rogueComboFrenzy ? " · 连击暴击" : "";
+          const shieldTxt = (state.rogueShields || 0) > 0 ? (isEn ? ` · Shield×${state.rogueShields}` : ` · 凤凰盾×${state.rogueShields}`) : "";
+          const comboTxt = state.rogueComboFrenzy ? (isEn ? " · Combo Crit" : " · 连击暴击") : "";
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">肉鸽 Lv.${state.rogueLevel} · 下次选卡 ${state.rogueNextScore.toLocaleString()} 分</span>
-            <span class="hud-chip">倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""}${shieldTxt}${comboTxt}</span>
+            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} · Next Relic ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel} · 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
+            <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""}`}${shieldTxt}${comboTxt}</span>
           </div>`;
         } else if (m === "items") {
-          const tip = state.armedItem === "clear" ? "请点击棋盘上任意方块将其消除"
-            : state.armedItem === "bomb" ? "请点击中心方块引爆十字范围（含上下左右）"
-            : state.armedItem === "double" ? "请点击棋盘上任意方块将其数值翻倍"
-            : state.armedItem === "freeze" ? "请点击棋盘上任意方块冻结/解冻（3回合）"
-            : state.armedItem === "swap" ? (state.swapFirst ? "请点击第 2 个方块完成交换" : "请依次点击 2 个方块交换位置")
-            : "点选道具释放（整理/清小块/跃升点击即瞬发 · 每 1000 分自动补给）";
+          const tip = isEn
+            ? (state.armedItem === "clear" ? "Click any tile on the board to remove it"
+              : state.armedItem === "bomb" ? "Click a center tile to detonate a cross blast"
+              : state.armedItem === "double" ? "Click any tile to double its value"
+              : state.armedItem === "freeze" ? "Click any tile to freeze/unfreeze (3 turns)"
+              : state.armedItem === "swap" ? (state.swapFirst ? "Click the 2nd tile to complete swap" : "Click 2 tiles to swap positions")
+              : "Pick an item to use (Sort/Purge/Upgrade fire instantly · +1 supply every 1,000 pts)")
+            : (state.armedItem === "clear" ? "请点击棋盘上任意方块将其消除"
+              : state.armedItem === "bomb" ? "请点击中心方块引爆十字范围（含上下左右）"
+              : state.armedItem === "double" ? "请点击棋盘上任意方块将其数值翻倍"
+              : state.armedItem === "freeze" ? "请点击棋盘上任意方块冻结/解冻（3回合）"
+              : state.armedItem === "swap" ? (state.swapFirst ? "请点击第 2 个方块完成交换" : "请依次点击 2 个方块交换位置")
+              : "点选道具释放（整理/清小块/跃升点击即瞬发 · 每 1000 分自动补给）");
           elModeHudBar.innerHTML = `<div class="item-btn-row" style="flex-wrap:wrap;gap:5px;">
-            <button class="item-btn${state.armedItem === "clear" ? " armed" : ""}" data-arm="clear" ${(state.items.clear || 0) <= 0 ? "disabled" : ""}>消除 ×${state.items.clear || 0}</button>
-            <button class="item-btn${state.armedItem === "swap" ? " armed" : ""}" data-arm="swap" ${(state.items.swap || 0) <= 0 ? "disabled" : ""}>交换 ×${state.items.swap || 0}</button>
-            <button class="item-btn${state.armedItem === "freeze" ? " armed" : ""}" data-arm="freeze" ${(state.items.freeze || 0) <= 0 ? "disabled" : ""}>冻结 ×${state.items.freeze || 0}</button>
-            <button class="item-btn${state.armedItem === "double" ? " armed" : ""}" data-arm="double" ${(state.items.double || 0) <= 0 ? "disabled" : ""}>翻倍 ×${state.items.double || 0}</button>
-            <button class="item-btn${state.armedItem === "bomb" ? " armed" : ""}" data-arm="bomb" ${(state.items.bomb || 0) <= 0 ? "disabled" : ""}>爆破 ×${state.items.bomb || 0}</button>
-            <button class="item-btn" data-arm="shuffle" ${(state.items.shuffle || 0) <= 0 ? "disabled" : ""}>整理 ×${state.items.shuffle || 0}</button>
-            <button class="item-btn" data-arm="purge" ${(state.items.purge || 0) <= 0 ? "disabled" : ""}>清小块 ×${state.items.purge || 0}</button>
-            <button class="item-btn" data-arm="upgrade_all" ${(state.items.upgrade_all || 0) <= 0 ? "disabled" : ""}>跃升 ×${state.items.upgrade_all || 0}</button>
+            <button class="item-btn${state.armedItem === "clear" ? " armed" : ""}" data-arm="clear" ${(state.items.clear || 0) <= 0 ? "disabled" : ""}>${isEn ? "Clear" : "消除"} ×${state.items.clear || 0}</button>
+            <button class="item-btn${state.armedItem === "swap" ? " armed" : ""}" data-arm="swap" ${(state.items.swap || 0) <= 0 ? "disabled" : ""}>${isEn ? "Swap" : "交换"} ×${state.items.swap || 0}</button>
+            <button class="item-btn${state.armedItem === "freeze" ? " armed" : ""}" data-arm="freeze" ${(state.items.freeze || 0) <= 0 ? "disabled" : ""}>${isEn ? "Freeze" : "冻结"} ×${state.items.freeze || 0}</button>
+            <button class="item-btn${state.armedItem === "double" ? " armed" : ""}" data-arm="double" ${(state.items.double || 0) <= 0 ? "disabled" : ""}>${isEn ? "Double" : "翻倍"} ×${state.items.double || 0}</button>
+            <button class="item-btn${state.armedItem === "bomb" ? " armed" : ""}" data-arm="bomb" ${(state.items.bomb || 0) <= 0 ? "disabled" : ""}>${isEn ? "Bomb" : "爆破"} ×${state.items.bomb || 0}</button>
+            <button class="item-btn" data-arm="shuffle" ${(state.items.shuffle || 0) <= 0 ? "disabled" : ""}>${isEn ? "Sort" : "整理"} ×${state.items.shuffle || 0}</button>
+            <button class="item-btn" data-arm="purge" ${(state.items.purge || 0) <= 0 ? "disabled" : ""}>${isEn ? "Purge" : "清小块"} ×${state.items.purge || 0}</button>
+            <button class="item-btn" data-arm="upgrade_all" ${(state.items.upgrade_all || 0) <= 0 ? "disabled" : ""}>${isEn ? "Upgrade" : "跃升"} ×${state.items.upgrade_all || 0}</button>
           </div><div style="font-size:11.5px;color:var(--text-muted);text-align:center;">${tip}</div>`;
           elModeHudBar.querySelectorAll("[data-arm]").forEach(b => {
             b.addEventListener("click", () => armItem(b.getAttribute("data-arm")));
           });
         } else if (m === "gravity") {
+          const gDirEn = ["↑ Up", "↓ Down", "← Left", "→ Right"][state.gravityDir] || "";
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">当前重力：${DIR_LABELS[state.gravityDir]}</span>
-            <span class="hud-chip">${state.gravityCountdown} 步后自动切换方向</span>
+            <span class="hud-chip">${isEn ? `Gravity: ${gDirEn}` : `当前重力：${DIR_LABELS[state.gravityDir]}`}</span>
+            <span class="hud-chip">${isEn ? `Shifts in ${state.gravityCountdown} moves` : `${state.gravityCountdown} 步后自动切换方向`}</span>
           </div>`;
         } else if (m === "goal") {
           const st = getCurrentGoalStage();
           const chips = st.reqs.map(req => {
             const cur = countBoardValue(req.val);
             const ok = cur >= req.count;
-            return `<span class="hud-chip${ok ? " done" : ""}">${req.val}：${Math.min(cur, req.count)}/${req.count}${ok ? " ✓" : ""}</span>`;
+            return `<span class="hud-chip${ok ? " done" : ""}">${req.val}: ${Math.min(cur, req.count)}/${req.count}${ok ? " ✓" : ""}</span>`;
           }).join("");
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <strong>${st.title}组合目标（+${st.bonus}分）</strong>
+            <strong>${isEn ? `Stage Goal (+${st.bonus} pts)` : `${st.title}组合目标（+${st.bonus}分）`}</strong>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">${chips}</div>
           </div>`;
         } else if (m === "fibonacci") {
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">斐波那契规则</span>
+            <span class="hud-chip">${isEn ? "Fibonacci Rule" : "斐波那契规则"}</span>
             <span style="font-size:11.5px;color:var(--text-muted);">1+1=2 · 1+2=3 · 2+3=5 · 3+5=8 · 5+8=13 · 8+13=21…</span>
           </div>`;
         } else if (m === "fog") {
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">迷雾盲棋 · ${state.fogRadarActive ? "雷达透视中..." : "静置 2 步隐身"}</span>
-            <button class="item-btn" id="fogRadarBtn" type="button" ${(state.fogRadarCharges || 0) <= 0 || state.fogRadarActive ? "disabled" : ""}>透视雷达 ×${state.fogRadarCharges || 0}</button>
+            <span class="hud-chip">${isEn ? `Fog of War · ${state.fogRadarActive ? "Radar Active…" : "Hides after 2 idle moves"}` : `迷雾盲棋 · ${state.fogRadarActive ? "雷达透视中..." : "静置 2 步隐身"}`}</span>
+            <button class="item-btn" id="fogRadarBtn" type="button" ${(state.fogRadarCharges || 0) <= 0 || state.fogRadarActive ? "disabled" : ""}>${isEn ? "Radar" : "透视雷达"} ×${state.fogRadarCharges || 0}</button>
           </div>`;
           const rb = document.getElementById("fogRadarBtn");
           if (rb) rb.addEventListener("click", triggerFogRadar);
@@ -12416,19 +12449,19 @@
           const active = (state.feverLeft || 0) > 0;
           const pct = active ? Math.round((state.feverLeft / 8) * 100) : Math.round(state.feverCharge || 0);
           elModeHudBar.innerHTML = `<div class="hud-row" style="width:100%;">
-            <span class="hud-chip" style="${active ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${active ? `🔥 狂热暴走 ×2.5（余 ${state.feverLeft} 步）` : `狂热能量 ${pct}%`}</span>
+            <span class="hud-chip" style="${active ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${active ? (isEn ? `🔥 FEVER ×2.5 (${state.feverLeft} moves left)` : `🔥 狂热暴走 ×2.5（余 ${state.feverLeft} 步）`) : (isEn ? `Fever Charge ${pct}%` : `狂热能量 ${pct}%`)}</span>
             <div class="fever-bar-track"><div class="fever-bar-fill" style="width:${pct}%"></div></div>
           </div>`;
         } else if (m === "mirror") {
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="${state.mirrorInverted ? "background:rgba(168,85,247,0.18);color:#7e22ce;border-color:#a855f7;" : ""}">${state.mirrorInverted ? "🔮 镜像颠倒中（↑↔↓ ←↔→）" : "正常方向"}</span>
-            <span class="hud-chip">${state.mirrorCountdown || 6} 步后切换空间</span>
+            <span class="hud-chip" style="${state.mirrorInverted ? "background:rgba(168,85,247,0.18);color:#7e22ce;border-color:#a855f7;" : ""}">${state.mirrorInverted ? (isEn ? "🔮 MIRROR INVERTED (↑↔↓ ←↔→)" : "🔮 镜像颠倒中（↑↔↓ ←↔→）") : (isEn ? "Normal Controls" : "正常方向")}</span>
+            <span class="hud-chip">${isEn ? `Flips in ${state.mirrorCountdown || 6} moves` : `${state.mirrorCountdown || 6} 步后切换空间`}</span>
           </div>`;
         } else if (m === "icemelt") {
           const iced = state.grid.flat().filter(t => t && t.frozenTurns > 0).length;
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">❄️ 冰封方块：${iced} 块</span>
-            <span class="hud-chip">${state.iceCountdown || 7} 步后下次寒潮 · 相邻合并破冰 +150</span>
+            <span class="hud-chip">${isEn ? `❄️ Frozen Tiles: ${iced}` : `❄️ 冰封方块：${iced} 块`}</span>
+            <span class="hud-chip">${isEn ? `Next freeze in ${state.iceCountdown || 7} · Adjacent merge +150` : `${state.iceCountdown || 7} 步后下次寒潮 · 相邻合并破冰 +150`}</span>
           </div>`;
         }
       }
@@ -13790,6 +13823,8 @@
         refreshShortcutsModeRule();
         if (typeof refreshHomeDailyDesc === "function") refreshHomeDailyDesc();
         updateMilestoneProgressBar();
+        if (typeof renderModeHud === "function") renderModeHud();
+        if (typeof renderArcadeBestBadges === "function") renderArcadeBestBadges();
         if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
       }
 
