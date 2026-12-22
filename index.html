@@ -3888,11 +3888,12 @@
             <button class="skin-swatch" data-skin="amber" title="琥珀胶片" style="background:linear-gradient(135deg,#1c140e,#f59e0b);"></button>
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding-top:2px;">
+            <button class="footer-link" id="homeShuffleThemeBtn" type="button">随机换肤</button>
             <button class="footer-link" id="homeMuteBtn" type="button">音效：开</button>
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.3</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v7.4</button>
           </div>
         </div>
       </details>
@@ -4291,26 +4292,26 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
           <span data-i18n="skinSwipeLabel">滑动灵敏度</span>
           <select id="swipeSensSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
-            <option value="14">灵敏 (14px)</option>
-            <option value="22" selected>标准 (22px)</option>
-            <option value="36">防误触 (36px)</option>
+            <option value="14" data-i18n="swipeFast">灵敏 (14px)</option>
+            <option value="22" selected data-i18n="swipeNormal">标准 (22px)</option>
+            <option value="36" data-i18n="swipeSafe">防误触 (36px)</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
           <span data-i18n="skinAnimLabel">滑块动画速度</span>
           <select id="animSpeedSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
-            <option value="55">极速 (55ms)</option>
-            <option value="95" selected>流畅 (95ms)</option>
-            <option value="145">舒缓 (145ms)</option>
+            <option value="55" data-i18n="animFast">极速 (55ms)</option>
+            <option value="95" selected data-i18n="animNormal">流畅 (95ms)</option>
+            <option value="145" data-i18n="animSlow">舒缓 (145ms)</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
           <span data-i18n="skinSoundPackLabel">音效音色包</span>
           <select id="soundPackSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
-            <option value="classic">经典木琴</option>
-            <option value="piano">水晶钢琴</option>
-            <option value="arcade">8-bit 复古街机</option>
-            <option value="cyber">赛博合成器</option>
+            <option value="classic" data-i18n="packClassic">经典木琴</option>
+            <option value="piano" data-i18n="packPiano">水晶钢琴</option>
+            <option value="arcade" data-i18n="packArcade">8-bit 复古街机</option>
+            <option value="cyber" data-i18n="packCyber">赛博合成器</option>
           </select>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
@@ -4872,7 +4873,7 @@
   <div class="modal-backdrop" id="puzzleModal" role="dialog" aria-modal="true">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>残局与社区工坊</span>
+        <span data-i18n="puzzleModalTitle">残局与社区工坊</span>
         <button class="modal-close" data-close="puzzleModal" aria-label="关闭">×</button>
       </div>
       <div class="lb-tabs">
@@ -4888,7 +4889,7 @@
   <div class="modal-backdrop" id="achievementsModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>成就殿堂 <span class="lb-mode-tag" id="achProgressTag">0 / 16</span></span>
+        <span><span data-i18n="achModalTitle">成就殿堂</span> <span class="lb-mode-tag" id="achProgressTag">0 / 16</span></span>
         <button class="modal-close" data-close="achievementsModal">×</button>
       </div>
       <div class="ach-summary-bar">
@@ -5148,12 +5149,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=73"></script>
-  <script src="/js/ai.js?v=73"></script>
-  <script src="/js/sound.js?v=73"></script>
-  <script src="/js/i18n.js?v=73"></script>
-  <script src="/js/avatar.js?v=73"></script>
-  <script src="/js/quests.js?v=73"></script>
+  <script src="/js/core.js?v=74"></script>
+  <script src="/js/ai.js?v=74"></script>
+  <script src="/js/sound.js?v=74"></script>
+  <script src="/js/i18n.js?v=74"></script>
+  <script src="/js/avatar.js?v=74"></script>
+  <script src="/js/quests.js?v=74"></script>
   <script>
     (() => {
       "use strict";
@@ -5205,12 +5206,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v7.3",
+        version: "v7.4",
         date: "2026-12-22",
         items: [
-          "<strong>全站中英双语（EN / 中文）深度升级</strong>：词典扩充至 150+ 词条，支持占位符与动态文本实时切换；切换 EN 后主页、12 大创意工坊卡片、4 个分类标签、5 大排行榜、游戏顶栏、专注模式、快捷键规则卡与各大弹窗全量地道英语展示。",
-          "<strong>动态状态即时双语联动</strong>：游客/登录状态、继续上次对局、本周/今日榜首播报、实时观战状态、音效/震动开关与 17 种模式芯片均在切换语言后秒级刷新。",
-          "<strong>排行榜即时筛选与玩法规则速查</strong>：支持昵称实时过滤与按 <code>?</code> 随时查阅中/英双语当前模式规则。"
+          "<strong>英语模式（EN）全流程收官升级</strong>：开局冲榜/休闲选择弹窗、限时冲刺选项、对局里程碑进度条、智能走法提示、游戏结束结算摘要、每日挑战日期副标题及全部手感/音效下拉选项均实现完整中英切换。",
+          "<strong>撤销步数实时计数</strong>：休闲与工坊模式下，「撤销」按钮实时显示当前可回退步数（如 <code>撤销 (5)</code> / <code>Undo (5)</code>）。",
+          "<strong>一键「随机换肤」</strong>：主页主题设置区新增「随机换肤 / Random Theme」，一键轮换体验全部 12 套精选皮肤。"
         ]
       };
 
@@ -6283,19 +6284,26 @@
         const txtEl = document.getElementById("milestoneProgText");
         const fillEl = document.getElementById("milestoneProgFill");
         if (!txtEl || !fillEl) return;
+        const isEn = currentLang === "en";
         if (state.bestScore > 0 && isStandardRecordMode()) {
           if (state.score >= state.bestScore) {
-            txtEl.textContent = `🏆 已破个人纪录！当前领先 +${(state.score - state.bestScore).toLocaleString()} 分`;
+            txtEl.textContent = isEn
+              ? `🏆 New Personal Best! +${(state.score - state.bestScore).toLocaleString()} pts`
+              : `🏆 已破个人纪录！当前领先 +${(state.score - state.bestScore).toLocaleString()} 分`;
             fillEl.style.width = "100%";
           } else {
             const pct = Math.min(100, Math.round((state.score / state.bestScore) * 100));
-            txtEl.textContent = `距个人最高纪录 ${state.bestScore.toLocaleString()} · ${pct}%`;
+            txtEl.textContent = isEn
+              ? `Personal Best ${state.bestScore.toLocaleString()} · ${pct}%`
+              : `距个人最高纪录 ${state.bestScore.toLocaleString()} · ${pct}%`;
             fillEl.style.width = `${pct}%`;
           }
         } else {
           const nextGoal = state.maxTile < 128 ? 128 : state.maxTile < 512 ? 512 : state.maxTile < 2048 ? 2048 : state.maxTile * 2;
           const pct = Math.min(100, Math.max(4, Math.round((Math.log2(Math.max(2, state.maxTile)) / Math.log2(nextGoal)) * 100)));
-          txtEl.textContent = `当前最大 ${state.maxTile} → 冲刺目标 ${nextGoal} (${pct}%)`;
+          txtEl.textContent = isEn
+            ? `Max ${state.maxTile} → Target ${nextGoal} (${pct}%)`
+            : `当前最大 ${state.maxTile} → 冲刺目标 ${nextGoal} (${pct}%)`;
           fillEl.style.width = `${pct}%`;
         }
       }
@@ -6486,6 +6494,8 @@
           elSecretDrawer.classList.remove("visible");
         }
         elUndoBtn.disabled = !assistOn || state.undoStack.length === 0;
+        const uBase = i18nT("undo");
+        elUndoBtn.textContent = (assistOn && state.undoStack.length > 0) ? `${uBase} (${state.undoStack.length})` : uBase;
 
         if (state.gameMode === "master") {
           elGameModeChip.textContent = `${i18nT("mode_master")} ${state.boardSize}×${state.boardSize}`;
@@ -6702,6 +6712,7 @@
           state.undoStack.push(preMoveSnap);
           if (state.undoStack.length > 20) state.undoStack.shift();
           elUndoBtn.disabled = false;
+          elUndoBtn.textContent = `${i18nT("undo")} (${state.undoStack.length})`;
         }
 
         state.moves++;
@@ -6805,21 +6816,26 @@
         finalizeRunAnalytics();
 
         const isFun = state.gameMode === "speeddeath";
+        const isEn = currentLang === "en";
         const overTitleEl = elGameOverOverlay.querySelector("h2");
         if (isFun) {
-          overTitleEl.textContent = `仅用 ${state.moves} 步达成死局！`;
-          elOverSummary.textContent = `极速死局完成 · 得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()}`;
+          overTitleEl.textContent = isEn ? `Lost in ${state.moves} Moves!` : `仅用 ${state.moves} 步达成死局！`;
+          elOverSummary.textContent = isEn
+            ? `Speed-Death Complete · Score ${state.score.toLocaleString()} · Max Tile ${state.maxTile.toLocaleString()}`
+            : `极速死局完成 · 得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()}`;
           if (state.moves <= 35) {
-            showMilestoneBanner(`💀 仅用 ${state.moves} 步极速暴毙！`, true);
+            showMilestoneBanner(isEn ? `💀 Speed-Death in just ${state.moves} moves!` : `💀 仅用 ${state.moves} 步极速暴毙！`, true);
             sound.playCelebration(true);
             launchGrandCelebration();
           } else {
-            showMilestoneBanner(`💀 ${state.moves} 步达成死局，快去极速死局榜看看排名！`, false);
+            showMilestoneBanner(isEn ? `💀 Finished in ${state.moves} moves — check the Speed-Death rank!` : `💀 ${state.moves} 步达成死局，快去极速死局榜看看排名！`, false);
           }
         } else {
-          overTitleEl.textContent = "游戏结束";
-          const modeNote = state.isCustomEndgame ? "（残局模式，未计入常规记录）" : "";
-          elOverSummary.textContent = `得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()} · 共 ${state.moves} 步${modeNote}`;
+          overTitleEl.textContent = isEn ? "Game Over" : "游戏结束";
+          const modeNote = state.isCustomEndgame ? (isEn ? " (Custom/Endgame)" : "（残局模式，未计入常规记录）") : "";
+          elOverSummary.textContent = isEn
+            ? `Score ${state.score.toLocaleString()} · Max Tile ${state.maxTile.toLocaleString()} · ${state.moves} moves${modeNote}`
+            : `得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()} · 共 ${state.moves} 步${modeNote}`;
         }
 
         const overSubmitRow = document.getElementById("overSubmitRow");
@@ -7153,19 +7169,33 @@
         if (res.bestDir === -1) return;
         state.suggestedDir = res.bestDir;
 
-        const dirTxt = ALL_DIR_LABELS[res.bestDir] || DIR_LABELS[res.bestDir] || "";
-        const reason = state.gameMode === "speeddeath"
-          ? "尽量减少合并与空格，加速达成死局"
-          : state.gameMode === "fibonacci"
-            ? "按斐波那契相邻序列前瞻合成"
-            : state.gameMode === "dual"
-              ? "兼顾左右双棋盘同步存活与高分"
-              : state.gameMode === "cube3d"
-                ? "六方向立体前瞻（含 Z 轴跨层合并）"
-                : state.gameMode === "battle"
-                  ? "优先冲击 64+/256+ 发射障碍压制对手"
-                  : "有利于保持结构稳定并腾出更多空格";
-        elHintText.textContent = `推荐走法：${dirTxt}（${reason}）`;
+        const isEn = currentLang === "en";
+        const dirEnMap = ["↑ Up", "↓ Down", "← Left", "→ Right", "⇪ Layer Up", "⇩ Layer Down"];
+        const dirTxt = isEn ? (dirEnMap[res.bestDir] || "") : (ALL_DIR_LABELS[res.bestDir] || DIR_LABELS[res.bestDir] || "");
+        const reason = isEn
+          ? (state.gameMode === "speeddeath"
+            ? "minimize merges & empty spaces to finish faster"
+            : state.gameMode === "fibonacci"
+              ? "best Fibonacci lookahead merge"
+              : state.gameMode === "dual"
+                ? "keeps both boards balanced & alive"
+                : state.gameMode === "cube3d"
+                  ? "6-way 3D lookahead (including Z-axis merges)"
+                  : state.gameMode === "battle"
+                    ? "prioritizes 64+/256+ obstacle attacks"
+                    : "keeps structure smooth with more open tiles")
+          : (state.gameMode === "speeddeath"
+            ? "尽量减少合并与空格，加速达成死局"
+            : state.gameMode === "fibonacci"
+              ? "按斐波那契相邻序列前瞻合成"
+              : state.gameMode === "dual"
+                ? "兼顾左右双棋盘同步存活与高分"
+                : state.gameMode === "cube3d"
+                  ? "六方向立体前瞻（含 Z 轴跨层合并）"
+                  : state.gameMode === "battle"
+                    ? "优先冲击 64+/256+ 发射障碍压制对手"
+                    : "有利于保持结构稳定并腾出更多空格");
+        elHintText.textContent = isEn ? `Suggested: ${dirTxt} (${reason})` : `推荐走法：${dirTxt}（${reason}）`;
         elHintBar.classList.add("show");
       }
 
@@ -8421,12 +8451,19 @@
 
       function promptLeaderboardAssistChoice(targetMode) {
         const isSpeed = targetMode === "speeddeath";
+        const isEn = currentLang === "en";
         openModePicker(
-          isSpeed ? "进入极速死局 · 是否开启辅助？" : "进入经典模式 · 是否开启辅助？",
+          isEn
+            ? (isSpeed ? "Speed-Death · Ranked or Assist?" : "Classic 2048 · Ranked or Assist?")
+            : (isSpeed ? "进入极速死局 · 是否开启辅助？" : "进入经典模式 · 是否开启辅助？"),
           [
             {
-              title: isSpeed ? "关闭辅助 · 参与极速死局榜" : "关闭辅助 · 参与全服高分榜",
-              desc: "禁用提示、撤销与隐藏彩蛋，纯手动成绩可提交上榜！",
+              title: isEn
+                ? (isSpeed ? "Pure Manual · Ranked Speed-Death" : "Pure Manual · Ranked Leaderboard")
+                : (isSpeed ? "关闭辅助 · 参与极速死局榜" : "关闭辅助 · 参与全服高分榜"),
+              desc: isEn
+                ? "Hints, Undo & Easter Egg disabled — eligible for global leaderboards!"
+                : "禁用提示、撤销与隐藏彩蛋，纯手动成绩可提交上榜！",
               onSelect: () => {
                 state.gameMode = targetMode;
                 state.assistEnabledForRun = false;
@@ -8435,8 +8472,12 @@
               }
             },
             {
-              title: "开启辅助功能 · 自由畅玩（不上榜）",
-              desc: "启用提示、撤销与隐藏彩蛋/算法实验室，本局成绩无法进入排行榜",
+              title: isEn
+                ? "Assist Mode · Casual Play (Unranked)"
+                : "开启辅助功能 · 自由畅玩（不上榜）",
+              desc: isEn
+                ? "Enables Hint, Undo & AI Lab — scores will not enter leaderboards."
+                : "启用提示、撤销与隐藏彩蛋/算法实验室，本局成绩无法进入排行榜",
               onSelect: () => {
                 state.gameMode = targetMode;
                 state.assistEnabledForRun = true;
@@ -8466,8 +8507,26 @@
       });
 
       const elHomeDailyDesc = document.getElementById("homeDailyDesc");
-      if (elHomeDailyDesc && window.Game2048Core) {
-        elHomeDailyDesc.textContent = `全球同种子 (${window.Game2048Core.getTodayKey()}) · 纯手打冲击今日专属榜单`;
+      function refreshHomeDailyDesc() {
+        if (!elHomeDailyDesc || !window.Game2048Core) return;
+        const day = window.Game2048Core.getTodayKey();
+        elHomeDailyDesc.textContent = currentLang === "en"
+          ? `Same seed (${day}) · Daily rank`
+          : `同种子日榜 (${day})`;
+      }
+      refreshHomeDailyDesc();
+
+      const elHomeShuffleThemeBtn = document.getElementById("homeShuffleThemeBtn");
+      if (elHomeShuffleThemeBtn) {
+        elHomeShuffleThemeBtn.addEventListener("click", () => {
+          const pool = ["classic", "minimal", "sage", "dark", "cyber", "aurora", "sunset", "sakura", "obsidian", "ocean", "matcha", "amber"];
+          const cur = document.documentElement.getAttribute("data-theme") || "classic";
+          const others = pool.filter(t => t !== cur);
+          const pick = others[Math.floor(Math.random() * others.length)];
+          applyTheme(pick);
+          sound.unlock();
+          sound.playMerge(64);
+        });
       }
 
       document.getElementById("startSpeedDeathBtn").addEventListener("click", () => {
@@ -13660,6 +13719,8 @@
         syncLiveStatusUI();
         toggleZenMode(document.body.classList.contains("zen-mode"));
         refreshShortcutsModeRule();
+        if (typeof refreshHomeDailyDesc === "function") refreshHomeDailyDesc();
+        updateMilestoneProgressBar();
         if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
       }
 
