@@ -509,7 +509,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.equal(i18nMod.isEnglishLike("zh-TW"), false);
   assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "ja"), "2048 Eternal");
   assert.ok(avatarMod.renderAvatarHtml("panda", 28, "ko").includes('title="Panda"'), "Non-ZH avatar tooltip must fall back to EN");
-  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 141') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('id="tipTabWechat"') && html.includes('id="tipTabKofi"') && html.includes('id="tipTabPaypal"') && html.includes('/wechat-tip.jpg') && html.includes('https://ko-fi.com/newvirtunom') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v14.1 Capacitor bridge, in-app update checker, WeChat+Ko-fi+PayPal tip modal & 6-lang isEnUi() guards must exist");
+  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 150') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('id="tipTabWechat"') && html.includes('id="tipTabKofi"') && html.includes('id="tipTabPaypal"') && html.includes('/wechat-tip.jpg') && html.includes('https://ko-fi.com/newvirtunom') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v15.0 Capacitor bridge, in-app update checker, WeChat+Ko-fi+PayPal tip modal & 6-lang isEnUi() guards must exist");
   const projDir = path.dirname(htmlPath);
   assert.ok(fs.existsSync(path.join(projDir, "icon-192.png")) && fs.existsSync(path.join(projDir, "icon-512.png")) && fs.existsSync(path.join(projDir, "wechat-tip.jpg")) && fs.existsSync(path.join(projDir, "capacitor.config.json")), "v13.9 PNG app icons, WeChat tip QR & capacitor.config.json must exist");
   console.log(`[PASS] 23. v7.0-v13.9 Bug-Fix & Feature Guards + 6-Language i18n (${expectedLangs.join("/")} × ${baseKeys.length} keys, ${i18nAttrs.length} DOM bindings, 0 missing) + In-App Update & WeChat/Ko-fi/PayPal Tip`);
@@ -519,7 +519,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('<title>2048 Arena</title>'), "v14.0 brand title must be 2048 Arena");
   assert.ok(html.includes('<section class="view-section active" id="homeView">'), "v14.0 homeView must be guest-first default active view");
   assert.ok(html.includes('id="homeModuleNav"') && html.includes('id="modPanePlay"') && html.includes('id="modPaneCompete"') && html.includes('id="modPaneLab"') && html.includes('id="modPaneCommunity"') && html.includes('id="modPaneMe"'), "v14.0 5-module Home Lobby IA must exist");
-  assert.ok(html.includes('id="pauseOverlay"') && html.includes('id="pauseGameBtn"') && html.includes('id="cbModeToggle"') && html.includes('value="0" data-i18n="animNone"') && html.includes('window.__handleAndroidBack') && html.includes('IS_PLAY_STORE_BUILD') && html.includes('STORAGE_SESSION_TOKEN') && html.includes('id="exportCloudDataBtn"') && html.includes('submitUgcReport') && html.includes('blockUserByName') && html.includes('new Worker("/js/ai_worker.js?v=141")') && html.includes('id="arenaChartWrap"') && html.includes('id="arenaExportCsvBtn"'), "v14.0-v14.1 UI, a11y, pause, auth, UGC & Web Worker AI Lab hooks must exist");
+  assert.ok(html.includes('id="pauseOverlay"') && html.includes('id="pauseGameBtn"') && html.includes('id="cbModeToggle"') && html.includes('value="0" data-i18n="animNone"') && html.includes('window.__handleAndroidBack') && html.includes('IS_PLAY_STORE_BUILD') && html.includes('STORAGE_SESSION_TOKEN') && html.includes('id="exportCloudDataBtn"') && html.includes('submitUgcReport') && html.includes('blockUserByName') && html.includes('new Worker("/js/ai_worker.js?v=150")') && html.includes('id="arenaChartWrap"') && html.includes('id="arenaExportCsvBtn"'), "v14.0-v15.0 UI, a11y, pause, auth, UGC & Web Worker AI Lab hooks must exist");
   // Seeded UCB1-MCTS reproducibility + Wilson CI correctness
   const sampleBoard = [[512, 256, 128, 64], [8, 16, 32, 64], [4, 2, 0, 0], [0, 0, 0, 0]];
   const m1 = ai.runMctsMove(sampleBoard, 10, 12, core.createSeededRng("ucb1-seed-42"));
@@ -547,6 +547,35 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
     assert.ok(fs.existsSync(path.join(projDir, rel)), `Missing v14.1 build/store script: ${rel}`);
   }
   console.log("[PASS] 25. v14.1 Explainable AI Hints, Worker Replay Post-Mortem, Change Passphrase, PvP Elo, Admin Env Filter & Store/itch.io Scripts verified");
+
+  // 26. v15.0 Modern Geometric Art System: Procedural Infinite Tiles (16384+), 24 Relics, 12 Items, 18 Mode Emblems & Rank Crests
+  const artMod = require("../js/art.js");
+  assert.ok(baseKeys.length >= 531, `Expected 531+ v15.0 i18n keys (incl. AI Lab), got ${baseKeys.length}`);
+  assert.equal(artMod.computeProceduralTileStyle(2).tier, 1);
+  assert.equal(artMod.computeProceduralTileStyle(64).tier, 2);
+  assert.equal(artMod.computeProceduralTileStyle(512).tier, 3);
+  assert.equal(artMod.computeProceduralTileStyle(2048).tier, 4);
+  const p16k = artMod.computeProceduralTileStyle(16384);
+  const p32k = artMod.computeProceduralTileStyle(32768);
+  const p65k = artMod.computeProceduralTileStyle(65536);
+  const p131k = artMod.computeProceduralTileStyle(131072);
+  assert.equal(p16k.tier, 5);
+  assert.equal(p16k.isProcedural, true);
+  assert.notEqual(p16k.bg1, p32k.bg1, "16384 and 32768 must generate distinct procedural palettes");
+  assert.notEqual(p32k.bg1, p65k.bg1, "32768 and 65536 must generate distinct procedural palettes");
+  assert.notEqual(p65k.pattern, p131k.pattern, "65536 and 131072 must generate distinct geometric patterns");
+  for (const st of [p16k, p32k, p65k, p131k]) {
+    assert.ok(st.contrast >= 7.0, `Procedural tile contrast must meet WCAG AAA (>=7.0), got ${st.contrast}`);
+  }
+  assert.equal(Object.keys(artMod.ROGUELIKE_RELIC_ART).length, 24, "All 24 Roguelike relics must have original SVG icons & rarity");
+  assert.equal(Object.keys(artMod.ITEM_ART).length, 12, "All 12 tactical items must have original SVG icons");
+  assert.ok(Object.keys(artMod.MODE_ART).length >= 24, "All 18 creative + core modes must have original emblems");
+  assert.equal(artMod.RANK_CRESTS.length, 6, "All 6 player rank tiers must have geometric crests");
+  assert.ok(artMod.getPodiumMedalSvg(1).includes("<svg") && artMod.getRankCrestSvg(5).includes("<svg"));
+  assert.ok(html.includes('/js/art.js?v=150') && combined.includes('--proc-svg') && combined.includes('rarity-mythic') && combined.includes('data-board-mode'));
+  assert.ok(!combined.includes('backdrop-filter:'), "v15.0 CSS must preserve zero backdrop-filter rule");
+  assert.ok(!combined.includes('background-attachment: fixed'), "v15.0 CSS must preserve zero background-attachment: fixed rule");
+  console.log("[PASS] 26. v15.0 Modern Geometric Art System (Infinite 16384+ WCAG AAA Procedural Tiles, 24 Relics, 12 Items, 18 Mode Emblems, 6 Rank Crests & AI Lab 6-Lang i18n) verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

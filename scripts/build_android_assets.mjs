@@ -63,7 +63,7 @@ async function renderSvgToPngs(svgText, targets) {
           const c = document.createElement('canvas');
           c.width = ${size}; c.height = ${size};
           const ctx = c.getContext('2d');
-          ${square ? `ctx.fillStyle = '#bbada0'; ctx.fillRect(0, 0, ${size}, ${size});` : ""}
+          ${square ? `ctx.fillStyle = '#181614'; ctx.fillRect(0, 0, ${size}, ${size});` : ""}
           ctx.drawImage(img, 0, 0, ${size}, ${size});
           return c.toDataURL('image/png').split(',')[1];
         })()`

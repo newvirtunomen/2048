@@ -3,45 +3,61 @@
      * ========================================================= */
     :root,
     [data-theme="classic"] {
-      --bg-page: #faf8ef;
+      --bg-page: #f6f2ea;
       --bg-surface: #ffffff;
-      --bg-subtle: #f2eee4;
-      --border: #e2dbcc;
-      --text-main: #776e65;
-      --text-strong: #534c45;
-      --text-muted: #9b9288;
-      --board-bg: #bbada0;
-      --cell-bg: rgba(238, 228, 218, 0.38);
-      --score-bg: #bbada0;
-      --score-label: #eee4da;
+      --bg-subtle: #ede7db;
+      --bg-card: var(--bg-surface);
+      --card-bg: var(--bg-surface);
+      --border: #ddd3c2;
+      --border-subtle: var(--border);
+      --text-main: #5f564d;
+      --text-strong: #2c2620;
+      --text-muted: #7c7267;
+      --board-bg: #a99d90;
+      --cell-bg: rgba(246, 242, 234, 0.38);
+      --score-bg: #a99d90;
+      --score-label: #f4efe6;
       --score-fg: #ffffff;
-      --btn-bg: #8f7a66;
-      --btn-hover: #7f6a56;
-      --btn-fg: #f9f6f2;
-      --btn-sec-bg: #e6dfd3;
-      --btn-sec-hover: #dad2c3;
-      --btn-sec-fg: #6b6259;
-      --overlay-bg: rgba(238, 228, 218, 0.85);
-      --accent-ok: #2f6f44;
-      --bar-fill: #8f7a66;
+      --btn-bg: #7e6955;
+      --btn-hover: #6c5947;
+      --btn-fg: #faf7f2;
+      --btn-sec-bg: #e7dfd2;
+      --btn-sec-hover: #dbd1c1;
+      --btn-sec-fg: #4a423a;
+      --overlay-bg: rgba(246, 242, 234, 0.9);
+      --accent-ok: #266b41;
+      --bar-fill: #7e6955;
       --board-size: min(460px, 92vw);
       --cell-gap: 11px;
       --anim-ms: 95ms;
 
-      --t2-bg: #eee4da; --t2-fg: #776e65;
-      --t4-bg: #ede0c8; --t4-fg: #776e65;
-      --t8-bg: #f2b179; --t8-fg: #f9f6f2;
-      --t16-bg: #f59563; --t16-fg: #f9f6f2;
-      --t32-bg: #f67c5f; --t32-fg: #f9f6f2;
-      --t64-bg: #f65e3b; --t64-fg: #f9f6f2;
-      --t128-bg: #edcf72; --t128-fg: #f9f6f2;
-      --t256-bg: #edcc61; --t256-fg: #f9f6f2;
-      --t512-bg: #edc850; --t512-fg: #f9f6f2;
-      --t1024-bg: #edc53f; --t1024-fg: #f9f6f2;
-      --t2048-bg: #edc22e; --t2048-fg: #f9f6f2;
-      --t4096-bg: #3c3a32; --t4096-fg: #f9f6f2;
-      --t8192-bg: #2d4059; --t8192-fg: #f9f6f2;
-      --tsuper-bg: #1f2937; --tsuper-fg: #f9f6f2;
+      /* v15.0 Arena Design System Tokens */
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --ease-snap: cubic-bezier(0.2, 0.85, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --arena-gold: #e2ab27;
+      --arena-terracotta: #df5933;
+      --arena-basalt: #1b1815;
+
+      --t2-bg: #f1e9dd; --t2-fg: #4a423a;
+      --t4-bg: #eadcc4; --t4-fg: #463d34;
+      --t8-bg: #f0ab6e; --t8-fg: #ffffff;
+      --t16-bg: #f28c55; --t16-fg: #ffffff;
+      --t32-bg: #ee6c4d; --t32-fg: #ffffff;
+      --t64-bg: #df4d2e; --t64-fg: #ffffff;
+      --t128-bg: #e7c258; --t128-fg: #ffffff;
+      --t256-bg: #e4b83f; --t256-fg: #ffffff;
+      --t512-bg: #dfa829; --t512-fg: #ffffff;
+      --t1024-bg: #d49617; --t1024-fg: #ffffff;
+      --t2048-bg: #c9860d; --t2048-fg: #fffbeb;
+      --t4096-bg: #2e2924; --t4096-fg: #f8e4b0;
+      --t8192-bg: #1e334d; --t8192-fg: #e0f2fe;
+      --tsuper-bg: #181c29; --tsuper-fg: #f8fafc;
     }
 
     [data-theme="minimal"] {
@@ -4705,4 +4721,648 @@ body.cb-mode .tile-inner[data-cb-tier]::before {
 .ugc-action-btn:hover {
   color: #dc2626;
   border-color: rgba(220, 38, 38, 0.45);
+}
+
+/* =====================================================================
+ * v15.0 — MODERN GEOMETRIC ARENA VISUAL SYSTEM & RESPONSIVE ARCHITECTURE
+ * ===================================================================== */
+
+/* 1. Brand Emblem Monolith (Home Hero & Login Gate) */
+.home-badge.logo-grid,
+.login-gate-emblem {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  padding: 5px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #24201c 0%, #141210 100%);
+  border: 1.5px solid rgba(226, 171, 39, 0.55);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 247, 214, 0.22);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: stretch;
+  gap: 3.5px;
+}
+.login-gate-emblem {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 6px;
+  border-radius: 17px;
+  padding: 6px;
+}
+.home-badge.logo-grid::after,
+.login-gate-emblem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #f3c95b;
+  border: 1.5px solid #161412;
+  border-radius: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+}
+.home-badge.logo-grid span,
+.login-gate-emblem span {
+  display: grid;
+  place-items: center;
+  border-radius: 5.5px;
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1;
+  padding-bottom: 1px;
+  transform: none !important;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+.login-gate-emblem span { font-size: 15.5px; }
+.home-badge.logo-grid span:nth-child(1),
+.login-gate-emblem span:nth-child(1) { background: #f3ede2; color: #2b2520; }
+.home-badge.logo-grid span:nth-child(2),
+.login-gate-emblem span:nth-child(2) { background: #47413a; color: #f5efe4; }
+.home-badge.logo-grid span:nth-child(3),
+.login-gate-emblem span:nth-child(3) { background: #df5933; color: #ffffff; }
+.home-badge.logo-grid span:nth-child(4),
+.login-gate-emblem span:nth-child(4) { background: #e5b32e; color: #181512; }
+
+/* 2. Refined High-Contrast Navigation & Surfaces */
+.home-hero {
+  background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(circle at 96% 8%, rgba(226, 171, 39, 0.14), transparent 46%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%238f7a66' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.home-hero::after {
+  width: 140px;
+  height: 140px;
+  right: -24px;
+  top: -28px;
+  opacity: 0.06;
+  border-radius: 26px;
+}
+.home-module-nav {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.home-mod-tab {
+  color: var(--text-main);
+}
+.home-mod-tab:hover {
+  color: var(--text-strong);
+  background: rgba(128, 128, 128, 0.1);
+}
+.home-mod-tab.active {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+.ai-chart-wrap {
+  background: var(--bg-subtle);
+}
+.modal-dialog {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  animation: modalPop 110ms var(--ease-out);
+}
+.mode-hud-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+/* 3. Progressive 5-Tier Tile Craft & Infinite Procedural Tier 5 */
+.board-stage {
+  position: relative;
+  border: 1.5px solid var(--border);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.17),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 34px rgba(0, 0, 0, 0.12);
+}
+/* Mode-Specific Restrained Architectural Accent Rail on Board Stage */
+.board-stage[data-board-mode]::before {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: var(--stage-accent, transparent);
+  pointer-events: none;
+  z-index: 6;
+  transition: background 200ms ease, left 200ms ease, right 200ms ease;
+}
+.board-stage[data-board-mode="blackhole"]  { --stage-accent: #7c3aed; border-color: rgba(124, 58, 237, 0.45); }
+.board-stage[data-board-mode="quantum"]    { --stage-accent: #06b6d4; border-color: rgba(6, 182, 212, 0.45); }
+.board-stage[data-board-mode="icemelt"]    { --stage-accent: #0ea5e9; border-color: rgba(14, 165, 233, 0.45); }
+.board-stage[data-board-mode="goldenrush"] { --stage-accent: #eab308; border-color: rgba(234, 179, 8, 0.5); }
+.board-stage[data-board-mode="wildcard"]   { --stage-accent: #ec4899; border-color: rgba(236, 72, 153, 0.45); }
+.board-stage[data-board-mode="magnet"]     { --stage-accent: #6366f1; border-color: rgba(99, 102, 241, 0.45); }
+.board-stage[data-board-mode="chainsurge"] { --stage-accent: #0284c7; border-color: rgba(2, 132, 199, 0.45); }
+.board-stage[data-board-mode="fever"]      { --stage-accent: #f97316; border-color: rgba(249, 115, 22, 0.45); }
+.board-stage[data-board-mode="mirror"]     { --stage-accent: #a855f7; border-color: rgba(168, 85, 247, 0.45); }
+.board-stage[data-board-mode="gravity"]    { --stage-accent: #d97706; border-color: rgba(217, 119, 6, 0.42); }
+.board-stage[data-board-mode="roguelike"]  { --stage-accent: #d97706; border-color: rgba(217, 119, 6, 0.45); }
+.board-stage[data-board-mode="items"]      { --stage-accent: #059669; border-color: rgba(5, 150, 105, 0.42); }
+.board-stage[data-board-mode="fog"]        { --stage-accent: #64748b; border-color: rgba(100, 116, 139, 0.5); }
+.board-stage[data-board-mode="fibonacci"]  { --stage-accent: #4f46e5; border-color: rgba(79, 70, 229, 0.42); }
+.board-stage[data-board-mode="normal"]::before { display: none; }
+
+/* Tier 1 (2, 4, 8): Matte Architectural Ceramic */
+.tile[data-art-tier="1"] .tile-inner {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.03) 100%);
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Tier 2 (16–128): Satin Anodized Enamel + Hairline Chamfer */
+.tile[data-art-tier="2"] .tile-inner {
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 5px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Tier 3 (256–1024): Brushed Metallic Alloy + Geometric Corner Reticle */
+.tile[data-art-tier="3"] .tile-inner {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10 22V10h12M78 10h12v12M10 78v12h12M78 90h12V78' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-opacity='0.26'/%3E%3C/svg%3E"),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.16) 100%);
+  background-size: 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1.25px rgba(255, 255, 255, 0.34),
+    0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* Tier 4 (2048–8192): Apex Collector Monoliths with Sacred Geometry Watermarks */
+.tile[data-art-tier="4"] .tile-inner {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,8 92,50 50,92 8,50' fill='none' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.24'/%3E%3Crect x='18' y='18' width='64' height='64' rx='6' fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='0.18'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.24) 100%);
+  background-size: 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1.5px rgba(255, 248, 220, 0.5),
+    0 8px 22px rgba(0, 0, 0, 0.22),
+    0 0 18px rgba(226, 171, 39, 0.36);
+}
+.v-4096 .tile-inner {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='32,10 68,10 90,32 90,68 68,90 32,90 10,68 10,32' fill='none' stroke='%23f8d36a' stroke-width='1.8' stroke-opacity='0.34'/%3E%3C/svg%3E"),
+    linear-gradient(145deg, rgba(248, 211, 106, 0.16) 0%, rgba(0, 0, 0, 0.25) 100%);
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1.5px rgba(248, 211, 106, 0.42),
+    0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.v-8192 .tile-inner {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='39' fill='none' stroke='%2338bdf8' stroke-width='1.6' stroke-opacity='0.36'/%3E%3Cellipse cx='50' cy='50' rx='40' ry='18' transform='rotate(-30 50 50)' fill='none' stroke='%23bae6fd' stroke-width='1.2' stroke-opacity='0.28'/%3E%3C/svg%3E"),
+    linear-gradient(145deg, rgba(56, 189, 248, 0.2) 0%, rgba(0, 0, 0, 0.26) 100%);
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1.5px rgba(125, 211, 252, 0.48),
+    0 8px 24px rgba(14, 165, 233, 0.3);
+}
+
+/* Tier 5 (16384+ & High Fibonacci): Infinite Procedural Geometric Artifact */
+body:not(.cb-mode) .tile-inner.tile-procedural {
+  background-color: var(--proc-bg, #181c29) !important;
+  color: var(--proc-fg, #ffffff) !important;
+  background-image:
+    var(--proc-svg, none),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.2) 0%, transparent 45%, var(--proc-bg2, rgba(0, 0, 0, 0.35)) 100%);
+  background-size: 94% 94%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1.8px var(--proc-border, rgba(255, 255, 255, 0.5)),
+    0 8px 22px rgba(0, 0, 0, 0.28),
+    0 0 18px var(--proc-glow, rgba(129, 140, 248, 0.4));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Original Special-Tile SVG Artwork & Overlays */
+.tile-special-svg {
+  width: 78%;
+  height: 78%;
+  display: block;
+  pointer-events: none;
+}
+.tile-fx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.tile-val-text {
+  position: relative;
+  z-index: 2;
+}
+@keyframes bhOrbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+body:not(.fx-lite):not(.anim-none) .tile-svg-blackhole {
+  animation: bhOrbit 9s linear infinite;
+}
+.v-obstacle .tile-inner {
+  background-color: #363e4a !important;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.36) 100%) !important;
+  box-shadow:
+    inset 0 -5px 0 rgba(15, 23, 42, 0.5),
+    inset 0 0 0 1.5px rgba(148, 163, 184, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.22) !important;
+}
+.tile.tile-fog .tile-inner {
+  background-color: #334155 !important;
+  color: #e2e8f0 !important;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(15, 23, 42, 0.35) 100%);
+  box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.45), inset 0 0 0 1px rgba(148, 163, 184, 0.32);
+}
+.tile.tile-king .tile-inner::after {
+  content: "◆";
+  top: 4px;
+  left: 6px;
+  right: auto;
+  font-size: 9px;
+  color: #fef08a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* 5. Roguelike 4-Tier Rarity Draft Cards & Relic Icons */
+.rogue-cards {
+  gap: 9px;
+}
+.rogue-card {
+  position: relative;
+  padding: 12px 13px 12px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--relic-color, var(--btn-bg));
+  background: var(--bg-subtle);
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 11px;
+  align-items: center;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.rogue-card:hover {
+  transform: translateY(-2px);
+  background: var(--bg-surface);
+  border-color: var(--relic-color, var(--btn-bg));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.rogue-card.rarity-common { --relic-color: #64748b; }
+.rogue-card.rarity-rare   { --relic-color: #2563eb; }
+.rogue-card.rarity-epic   { --relic-color: #7c3aed; }
+.rogue-card.rarity-mythic {
+  --relic-color: #d97706;
+  background-image: linear-gradient(125deg, rgba(245, 158, 11, 0.1) 0%, transparent 55%);
+}
+.rogue-icon-socket {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--relic-bg, rgba(100, 116, 139, 0.14));
+  color: var(--relic-color, var(--text-strong));
+  border: 1px solid var(--relic-color, var(--border));
+  flex-shrink: 0;
+}
+.rogue-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rogue-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rogue-rarity-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: var(--relic-bg, rgba(100, 116, 139, 0.14));
+  color: var(--relic-color, var(--text-strong));
+  border: 1px solid var(--relic-color, transparent);
+  flex-shrink: 0;
+}
+
+/* 6. Tactical Items Deck Icons */
+.item-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 5px;
+  line-height: 1.2;
+}
+.item-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.item-btn.armed .item-ico { color: inherit !important; }
+
+/* 7. Arcade Hub 18 Modes — Wide Architectural Cards + Color-Coded Emblems */
+#arcadeHubModal .modal-dialog {
+  width: min(780px, 95vw);
+}
+.arcade-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 60vh;
+}
+@media (min-width: 720px) {
+  .arcade-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  .arcade-grid { grid-template-columns: 1fr; }
+}
+.arcade-card {
+  position: relative;
+  padding: 12px 12px 11px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--mode-accent, var(--btn-bg));
+  background: var(--bg-subtle);
+  gap: 6px;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.arcade-card:hover {
+  transform: translateY(-2px);
+  background: var(--bg-surface);
+  border-color: var(--mode-accent, var(--btn-bg));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.arcade-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 6px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.arcade-head-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 calc(100% - 36px);
+  min-width: 0;
+}
+.arcade-head-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arcade-card-head .arcade-fav-star {
+  order: 2;
+  flex-shrink: 0;
+}
+.arcade-card-head .lb-mode-tag {
+  order: 3;
+  flex-basis: auto;
+  margin-left: 35px;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  line-height: 1.3;
+}
+
+/* Clean Architectural Quick-Mode Pill Strip (Light & Dark Parity) */
+.home-quick-modes {
+  background: var(--bg-subtle) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 13px;
+  padding: 7px 9px;
+}
+.quick-mode-pill {
+  background: var(--bg-surface) !important;
+  color: var(--text-strong) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.quick-mode-pill.is-new {
+  background: var(--bg-surface) !important;
+  color: var(--text-strong) !important;
+  border-color: rgba(226, 171, 39, 0.72) !important;
+  box-shadow: inset 0 -2px 0 rgba(226, 171, 39, 0.35), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.quick-mode-pill:hover {
+  border-color: var(--btn-bg) !important;
+  transform: translateY(-1px);
+}
+.mode-art-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--mode-accent, var(--btn-bg));
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+.game-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.game-mode-chip .mode-art-badge {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 8. Rank Crests & Podium Medals */
+.rank-crest-svg,
+.podium-medal-svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* 9. TRUE DESKTOP ARENA RESPONSIVE ARCHITECTURE (>= 960px) */
+@media (min-width: 960px) {
+  .container {
+    width: min(940px, 92vw);
+    padding: 20px 0 28px;
+    gap: 14px;
+  }
+
+  #loginView .login-gate-wrap {
+    max-width: 440px;
+    width: 100%;
+    margin: 14px auto;
+  }
+
+  /* Desktop Home Lobby: Architectural Horizontal Hero + Spacious Bento */
+  #homeView .home-hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 26px;
+    gap: 24px;
+  }
+  #homeView .home-hero-top {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #homeView .home-title {
+    white-space: nowrap;
+  }
+  #homeView .home-stats-row {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 310px;
+    max-width: 380px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(92px, 1fr));
+    gap: 10px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    border-left: 1px solid var(--border);
+    padding-left: 22px;
+  }
+  #homeView .home-module-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+  }
+  #homeView .home-mod-tab {
+    flex-direction: row;
+    gap: 7px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  #homeView .home-quick-modes {
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 8px 10px;
+    gap: 7px;
+    border-radius: 13px;
+  }
+  #homeView .mode-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #homeView .mode-card.primary {
+    grid-column: span 1;
+  }
+  #homeView #startArcadeBtn {
+    grid-column: span 1;
+  }
+  #homeView .mod-action-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #homeView #modPaneCompete .mod-action-grid,
+  #homeView #modPaneMe .mod-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Desktop Game Stage: 2-Column Commercial Strategy Split (ZERO Scroll on 1280x800!) */
+  #gameView.active:not(.is-extra-stage) {
+    display: grid;
+    grid-template-columns: var(--board-size) minmax(320px, 1fr);
+    gap: 10px 26px;
+    align-items: start;
+    align-content: start;
+  }
+  #gameView.active:not(.is-extra-stage) .game-top-nav {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  #gameView.active:not(.is-extra-stage) .board-stage {
+    grid-column: 1;
+    grid-row: 2 / span 12;
+    align-self: start;
+  }
+  #gameView.active:not(.is-extra-stage) .footer-note {
+    grid-column: 1;
+    grid-row: 14;
+    padding-top: 2px;
+  }
+  #gameView.active:not(.is-extra-stage) .header,
+  #gameView.active:not(.is-extra-stage) .milestone-prog-bar,
+  #gameView.active:not(.is-extra-stage) .toolbar,
+  #gameView.active:not(.is-extra-stage) .ranked-badge,
+  #gameView.active:not(.is-extra-stage) .endgame-badge,
+  #gameView.active:not(.is-extra-stage) .fun-badge,
+  #gameView.active:not(.is-extra-stage) .mode-hud-bar,
+  #gameView.active:not(.is-extra-stage) .hint-bar,
+  #gameView.active:not(.is-extra-stage) .secret-drawer {
+    grid-column: 2;
+  }
+  #gameView.active:not(.is-extra-stage) .header {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+  #gameView.active:not(.is-extra-stage) .title {
+    font-size: 32px;
+  }
+  #gameView.active:not(.is-extra-stage) .item-btn-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Multi-Board & 3D Modes stay generously wide & centered */
+  #gameView.active.is-extra-stage {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Zen Mode centers the board cleanly */
+  body.zen-mode #gameView.active:not(.is-extra-stage) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: var(--board-size);
+    margin: 0 auto;
+  }
+}
+
+/* Reduced Motion & Instant 0ms Accessibility Parity for v15.0 Additions */
+body.anim-none .tile-svg-blackhole,
+body.fx-lite .tile-svg-blackhole {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-svg-blackhole {
+    animation: none !important;
+  }
 }

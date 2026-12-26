@@ -1,13 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#bbada0"/>
-  <rect x="14" y="14" width="46" height="46" rx="10" fill="#eee4da"/>
-  <rect x="68" y="14" width="46" height="46" rx="10" fill="#ede0c8"/>
-  <rect x="14" y="68" width="46" height="46" rx="10" fill="#f2b179"/>
-  <rect x="68" y="68" width="46" height="46" rx="10" fill="#edc22e"/>
-  <g font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" text-anchor="middle" dominant-baseline="central">
-    <text x="37" y="38" fill="#776e65">2</text>
-    <text x="91" y="38" fill="#776e65">0</text>
-    <text x="37" y="92" fill="#f9f6f2">4</text>
-    <text x="91" y="92" fill="#f9f6f2">8</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="arenaShell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#25211d"/>
+      <stop offset="55%" stop-color="#191614"/>
+      <stop offset="100%" stop-color="#110f0d"/>
+    </linearGradient>
+    <linearGradient id="brassRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3d078" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#c69334" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f3d078" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="t2Fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#faf6ef"/>
+      <stop offset="100%" stop-color="#e5dccd"/>
+    </linearGradient>
+    <linearGradient id="t0Fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e4740"/>
+      <stop offset="100%" stop-color="#312c27"/>
+    </linearGradient>
+    <linearGradient id="t4Fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ec6e47"/>
+      <stop offset="100%" stop-color="#c94624"/>
+    </linearGradient>
+    <linearGradient id="t8Fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7d364"/>
+      <stop offset="55%" stop-color="#e2ab27"/>
+      <stop offset="100%" stop-color="#b97f14"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Basalt Obsidian Squircle -->
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#arenaShell)"/>
+  <!-- Precision Milled Brass Hairline Bevel -->
+  <rect x="22" y="22" width="468" height="468" rx="98" fill="none" stroke="url(#brassRim)" stroke-width="3"/>
+
+  <!-- Architectural Edge Registration Notches -->
+  <path d="M256 26 L256 42 M256 470 L256 486 M26 256 L42 256 M470 256 L486 256" stroke="#d4a644" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Recessed Inner Tray -->
+  <rect x="58" y="58" width="396" height="396" rx="56" fill="#0e0c0b" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.06" stroke-width="2"/>
+
+  <!-- Tile 2: Matte Warm Ivory Porcelain -->
+  <g transform="translate(76 76)">
+    <rect width="168" height="168" rx="30" fill="#c7bcaa"/>
+    <rect width="168" height="159" rx="30" fill="url(#t2Fill)"/>
+    <path d="M22 30 L22 22 L30 22" fill="none" stroke="#8f7a66" stroke-width="3" stroke-opacity="0.45" stroke-linecap="round"/>
+    <text x="84" y="110" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="94" font-weight="900" fill="#2b2520">2</text>
+  </g>
+
+  <!-- Tile 0: Anodized Brushed Basalt Slate -->
+  <g transform="translate(268 76)">
+    <rect width="168" height="168" rx="30" fill="#1e1b18"/>
+    <rect width="168" height="159" rx="30" fill="url(#t0Fill)"/>
+    <rect x="3" y="3" width="162" height="153" rx="27" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+    <path d="M138 22 L146 22 L146 30" fill="none" stroke="#e5b32e" stroke-width="3" stroke-opacity="0.6" stroke-linecap="round"/>
+    <text x="84" y="110" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="94" font-weight="900" fill="#f5efe4">0</text>
+  </g>
+
+  <!-- Tile 4: Kinetic Vermilion Terracotta -->
+  <g transform="translate(76 268)">
+    <rect width="168" height="168" rx="30" fill="#8f2c14"/>
+    <rect width="168" height="159" rx="30" fill="url(#t4Fill)"/>
+    <rect x="3" y="3" width="162" height="153" rx="27" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+    <path d="M22 130 L22 138 L30 138" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.55" stroke-linecap="round"/>
+    <text x="84" y="110" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="94" font-weight="900" fill="#ffffff">4</text>
+  </g>
+
+  <!-- Tile 8: Apex Milled Brass-Gold -->
+  <g transform="translate(268 268)">
+    <rect width="168" height="168" rx="30" fill="#7d5309"/>
+    <rect width="168" height="159" rx="30" fill="url(#t8Fill)"/>
+    <rect x="3" y="3" width="162" height="153" rx="27" fill="none" stroke="#fff7d6" stroke-opacity="0.48" stroke-width="2.5"/>
+    <!-- Subtle Geometric Facet Watermark -->
+    <polygon points="84,18 148,80 84,142 20,80" fill="none" stroke="#181614" stroke-opacity="0.1" stroke-width="2.5"/>
+    <text x="84" y="110" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="94" font-weight="900" fill="#181512">8</text>
+  </g>
+
+  <!-- Center Geometric Arena Keystone Diamond -->
+  <g transform="translate(256 256)">
+    <polygon points="0,-28 28,0 0,28 -28,0" fill="#161412"/>
+    <polygon points="0,-18 18,0 0,18 -18,0" fill="#f3c95b"/>
+    <polygon points="0,-8 8,0 0,8 -8,0" fill="#181614"/>
   </g>
 </svg>

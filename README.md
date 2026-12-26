@@ -1,4 +1,4 @@
-# 2048 Arena (v14.1)
+# 2048 Arena (v15.0)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端（独立 CSS / Web Worker / 6 国语言）与双渠道 Android 原生封装（Direct APK + Google Play AAB）的完整 2048 游戏产品。
 
@@ -16,8 +16,9 @@
   - `js/core.js`：纯规则合并引擎、Fibonacci 规则、Mulberry32 随机种子、`?board=` 棋局编解码
   - `js/ai.js` & `js/ai_worker.js`：独立 **Web Worker AI 实验室** — Expectimax 16 位查表、**真 UCB1-MCTS**、Greedy/Random 固定种子批量评测（均值/中位数/达成率 SVG 对比图 + JSON/CSV 导出），以及带 **95% Wilson 置信区间**与确定性标签的残局蒙特卡洛概率求解器
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器（5 套音色包 + 0%–100% 主音量滑块 + 撤销/护盾专属合成音）
-  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，**6 × 511 词条 + 406 项 DOM 绑定，0 缺失**）
-  - `js/avatar.js`：12 款零外链矢量头像（双语提示）+ 自定义图片裁剪压缩
+  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，**6 × 532 词条 + 428 项 DOM 绑定，0 缺失**）
+  - `js/art.js`：现代几何主义程序化美术与原创矢量引擎 — 5 阶质感方块 + `16384+` 无限黄金角程序化几何纹样（WCAG AAA 自动对比度校验）、黑洞吸积盘/棱镜百搭/冰晶/玄武岩 SVG、24 款四阶稀有度肉鸽遗物、12 大道具图标、18 大模式徽章与 6 阶排位盾徽
+  - `js/avatar.js`：12 款几何徽章矢量头像（双语提示）+ 自定义图片裁剪压缩
   - `js/quests.js`：每日确定性悬赏任务池（12 项）+ 12 款可解锁/佩戴荣誉称号
 - **社交、安全与发行合规**：
   - **PBKDF2-HMAC-SHA256**（120,000 次迭代，无缝自动升级旧 4 位口令）+ 4~16 位强口令 + **服务端会话 Token（`X-Session-Token`）** + 5 次失败防爆破锁定
@@ -29,10 +30,10 @@
 ## 安卓 App（双渠道构建：官网直装 APK & Google Play AAB）
 项目已集成 Capacitor 7 Android 原生工程（`appId: net.terrieradder.game2048`，Target SDK 35，仅请求 `INTERNET` 最小权限，原生拦截物理返回键），支持双渠道永久正式签名打包：
 ```bash
-# 1. 官网直装版（含应用内自动更新与社区全功能）-> 2048-Arena-v14.1-direct-release.apk
+# 1. 官网直装版（含应用内自动更新与社区全功能）-> 2048-Arena-v15.0-direct-release.apk
 python scripts/build_apk.py --flavor direct
 
-# 2. Google Play 商店合规版（移除外部打赏、自更新与打赏图，输出签名 AAB）-> 2048-Arena-v14.1-playStore-release.aab
+# 2. Google Play 商店合规版（移除外部打赏、自更新与打赏图，输出签名 AAB）-> 2048-Arena-v15.0-playStore-release.aab
 python scripts/build_apk.py --flavor playStore --aab
 
 # 3. itch.io 静态网页游戏包 & Google Play 商店宣传图/1080×1920 截图自动生成

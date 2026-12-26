@@ -32,12 +32,12 @@ LATEST_APK_DEST = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 RELEASE_META_DEST = os.path.join(DOWNLOADS_DIR, "app_release.json")
 
 DEFAULT_RELEASE_NOTES = {
-    "zh": "v14.1 升级版：Web Worker 回放逐帧诊断与走势图、局内 AI 走法策略解释、1v1 真人 Elo 排位榜与休闲/排位分离、账号强口令在线升级，以及移动端窄屏视觉打磨。",
-    "zh-TW": "v14.1 升級版：Web Worker 回放逐幀診斷與走勢圖、局內 AI 走法策略解釋、1v1 真人 Elo 排位榜與休閒/排位分離、帳號強密碼線上升級，以及行動端窄屏視覺打磨。",
-    "en": "v14.1 Update: Web Worker replay post-mortem with health sparkline, explainable AI move hints, 1v1 human Elo rankings & Casual/Ranked split, in-app passphrase upgrade, and mobile layout polish.",
-    "ja": "v14.1 更新：Web Worker リプレイ診断＆推移グラフ、戦略説明付きAIヒント、1v1 Eloランキング＆カジュアル/ランク分離、パスワード強化機能。",
-    "ko": "v14.1 업데이트: Web Worker 리플레이 진단 및 추이 그래프, 전략 설명 AI 힌트, 1v1 Elo 랭킹 및 캐주얼/랭크 분리, 암호 업그레이드.",
-    "es": "v14.1: Análisis de repeticiones en Web Worker con gráfico de salud, pistas IA explicadas, ranking Elo 1v1 (amistoso/clasificatorio) y mejora de contraseña.",
+    "zh": "v15.0 美术全面升级：现代几何主义品牌图标与设计系统、5 阶质感方块 + 16384+ 无限程序化高阶美术、18 大创意玩法与 24 款四阶稀有度肉鸽遗物原创 SVG 徽章、升级粒子特效与宽屏双栏策略布局。",
+    "zh-TW": "v15.0 美術全面升級：現代幾何主義品牌圖標與設計系統、5 階質感方塊 + 16384+ 無限程序化高階美術、18 大創意玩法與 24 款四階稀有度肉鴿遺物原創 SVG 徽章、升級粒子特效與寬螢幕雙欄策略佈局。",
+    "en": "v15.0 Visual Overhaul: Modern Geometric brand emblem & unified design system, 5-tier tactile tiles + infinite procedural 16384+ art, original SVG emblems for 18 modes, 12 items & 24 4-rarity Roguelike relics, bespoke Canvas VFX & desktop 2-column arena layout.",
+    "ja": "v15.0 ビジュアル刷新：モダン幾何学ブランド＆統一デザイン、5段階質感タイル＋16384+無限プロシージャル表現、18モード・12アイテム・24遺物オリジナルSVG＆強化VFX。",
+    "ko": "v15.0 비주얼 전면 개편: 모던 기하학 브랜드 디자인, 5단계 타일 및 16384+ 무한 프로시저럴 아트, 18개 모드·12개 아이템·24개 4등급 유물 오리지널 SVG 및 데스크톱 2단 전략 레이아웃.",
+    "es": "v15.0 Rediseño visual total: identidad geométrica moderna, fichas en 5 niveles + arte procedimental infinito 16384+, iconos SVG originales para 18 modos, 12 objetos y 24 reliquias Roguelike.",
 }
 
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="2048 Arena — 多模式数字益智与算法实验室：经典、大师多尺寸、障碍、残局与社区工坊、18大创意玩法、1v1联机、实时观战、Web Worker AI 实验室，支持 6 语言与 Android App。" />
-  <meta name="theme-color" content="#8f7a66" />
+  <meta name="theme-color" content="#181614" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta property="og:title" content="2048 Arena — 经典数字益智与算法实验室" />
@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>2048 Arena</title>
-  <link rel="stylesheet" href="/css/app.css?v=141" />
+  <link rel="stylesheet" href="/css/app.css?v=150" />
 </head>
 <body>
   <div id="a11yLiveRegion" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"></div>
@@ -23,7 +23,7 @@
     <section class="view-section" id="loginView" aria-label="游戏账号登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v14.1</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v15.0</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -115,7 +115,7 @@
         <div class="home-hero-top">
           <div class="home-badge logo-grid" aria-label="2048 Arena"><span>2</span><span>0</span><span>4</span><span>8</span></div>
           <div class="home-title-group">
-            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v14.1</span></h1>
+            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v15.0</span></h1>
             <p class="home-sub">合并相同数字，合成不设上限</p>
           </div>
         </div>
@@ -443,7 +443,7 @@
               <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
               <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
               <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v14.1</button>
+              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v15.0</button>
             </div>
           </div>
         </details>
@@ -1767,9 +1767,9 @@
       </div>
 
       <div class="lb-tabs">
-        <button class="lb-tab active" id="labTabEval" type="button">实时局势与走法</button>
-        <button class="lb-tab" id="labTabArena" type="button">算法竞技场</button>
-        <button class="lb-tab" id="labTabSolver" type="button">残局求解器</button>
+        <button class="lb-tab active" id="labTabEval" data-i18n="labTabEval" type="button">实时局势与走法</button>
+        <button class="lb-tab" id="labTabArena" data-i18n="labTabArena" type="button">算法竞技场</button>
+        <button class="lb-tab" id="labTabSolver" data-i18n="labTabSolver" type="button">残局求解器</button>
       </div>
 
       <!-- Pane 1: Real-time Board Evaluation & Move Coach -->
@@ -1779,10 +1779,10 @@
           <span style="font-size:11px;color:var(--text-muted);">Expectimax 启发评分 · 空格 / 单调性 / 平滑度 / 角落锚定</span>
         </div>
         <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);">
-          <div class="stat-tile"><span>空余格数量</span><strong id="labEmptyVal">-- / 16</strong></div>
-          <div class="stat-tile"><span>数字单调性</span><strong id="labMonoVal">--%</strong></div>
-          <div class="stat-tile"><span>棋盘平滑度</span><strong id="labSmoothVal">--%</strong></div>
-          <div class="stat-tile"><span>最大数字位置</span><strong id="labCornerVal">--</strong></div>
+          <div class="stat-tile"><span data-i18n="labMetricEmpty">空余格数量</span><strong id="labEmptyVal">-- / 16</strong></div>
+          <div class="stat-tile"><span data-i18n="labMetricMono">数字单调性</span><strong id="labMonoVal">--%</strong></div>
+          <div class="stat-tile"><span data-i18n="labMetricSmooth">棋盘平滑度</span><strong id="labSmoothVal">--%</strong></div>
+          <div class="stat-tile"><span data-i18n="labMetricCorner">最大数字位置</span><strong id="labCornerVal">--</strong></div>
         </div>
 
         <div>
@@ -1809,13 +1809,13 @@
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <select class="theme-select" id="arenaRunsSelect" style="padding:3px 6px;font-size:12px;">
-              <option value="2">每算法 2 局</option>
-              <option value="3">每算法 3 局</option>
-              <option value="5" selected>每算法 5 局</option>
-              <option value="10">每算法 10 局</option>
+              <option value="2">×2</option>
+              <option value="3">×3</option>
+              <option value="5" selected>×5</option>
+              <option value="10">×10</option>
             </select>
-            <button class="btn" id="arenaStartBtn" type="button" style="padding:5px 11px;font-size:12px;">开始评测</button>
-            <button class="btn-sec" id="arenaStopBtn" type="button" style="padding:5px 9px;font-size:12px;display:none;">停止</button>
+            <button class="btn" id="arenaStartBtn" data-i18n="labStartBench" type="button" style="padding:5px 11px;font-size:12px;">开始评测</button>
+            <button class="btn-sec" id="arenaStopBtn" data-i18n="labStopBtn" type="button" style="padding:5px 9px;font-size:12px;display:none;">停止</button>
           </div>
         </div>
 
@@ -1834,7 +1834,7 @@
           </label>
         </div>
 
-        <div class="share-tip" id="arenaProgressText" style="text-align:left;min-height:16px;">同随机种子在 Web Worker 后台公平对比各算法均值、中位数、达成率与耗时，不阻塞界面。</div>
+        <div class="share-tip" id="arenaProgressText" data-i18n="labArenaSub" style="text-align:left;min-height:16px;">同随机种子在 Web Worker 后台公平对比各算法均值、中位数、达成率与耗时，不阻塞界面。</div>
 
         <div id="arenaChartWrap" class="ai-chart-wrap" style="display:none;"></div>
 
@@ -1842,17 +1842,17 @@
           <table class="lb-table">
             <thead>
               <tr>
-                <th>算法</th>
-                <th>均值</th>
-                <th>中位数</th>
-                <th>最高分</th>
-                <th>2048率</th>
-                <th>最大块</th>
-                <th>ms/步</th>
+                <th data-i18n="labThAlgo">算法</th>
+                <th data-i18n="labThMean">均值</th>
+                <th data-i18n="labThMedian">中位数</th>
+                <th data-i18n="labThBest">最高分</th>
+                <th data-i18n="labThRate2048">2048率</th>
+                <th data-i18n="labThMaxTile">最大块</th>
+                <th data-i18n="labThMsMove">ms/步</th>
               </tr>
             </thead>
             <tbody id="arenaResultBody">
-              <tr><td colspan="7" class="lb-empty">尚未运行竞技场评测</td></tr>
+              <tr><td colspan="7" class="lb-empty" data-i18n="labEmptyPrompt">尚未运行竞技场评测</td></tr>
             </tbody>
           </table>
         </div>
@@ -1867,7 +1867,7 @@
       <div id="labPaneSolver" style="display:none;flex-direction:column;gap:9px;">
         <div class="spec-meta-bar" style="flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span>目标方块：</span>
+            <span data-i18n="labTargetLbl">目标方块：</span>
             <select class="theme-select" id="solverTargetSelect" style="padding:3px 6px;font-size:12px;">
               <option value="256">256</option>
               <option value="512">512</option>
@@ -1876,16 +1876,16 @@
               <option value="4096">4096</option>
               <option value="8192">8192</option>
             </select>
-            <span>模拟次数：</span>
+            <span data-i18n="labTrialsLbl">模拟次数：</span>
             <select class="theme-select" id="solverTrialsSelect" style="padding:3px 6px;font-size:12px;">
-              <option value="20">20 次</option>
-              <option value="40" selected>40 次</option>
-              <option value="80">80 次</option>
+              <option value="20">20</option>
+              <option value="40" selected>40</option>
+              <option value="80">80</option>
             </select>
           </div>
           <div style="display:flex;gap:6px;">
-            <button class="btn" id="solverRunBtn" type="button" style="padding:5px 11px;font-size:12px;">求解当前棋局</button>
-            <button class="btn-sec" id="solverStopBtn" type="button" style="padding:5px 9px;font-size:12px;display:none;">停止</button>
+            <button class="btn" id="solverRunBtn" data-i18n="labSolveBtn" type="button" style="padding:5px 11px;font-size:12px;">求解当前棋局</button>
+            <button class="btn-sec" id="solverStopBtn" data-i18n="labStopBtn" type="button" style="padding:5px 9px;font-size:12px;display:none;">停止</button>
           </div>
         </div>
 
@@ -1955,12 +1955,13 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=141"></script>
-  <script src="/js/ai.js?v=141"></script>
-  <script src="/js/sound.js?v=141"></script>
-  <script src="/js/i18n.js?v=141"></script>
-  <script src="/js/avatar.js?v=141"></script>
-  <script src="/js/quests.js?v=141"></script>
+  <script src="/js/core.js?v=150"></script>
+  <script src="/js/ai.js?v=150"></script>
+  <script src="/js/sound.js?v=150"></script>
+  <script src="/js/i18n.js?v=150"></script>
+  <script src="/js/art.js?v=150"></script>
+  <script src="/js/avatar.js?v=150"></script>
+  <script src="/js/quests.js?v=150"></script>
   <script>
     (() => {
       "use strict";
@@ -2012,8 +2013,8 @@
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
       const NATIVE_API_ORIGIN = "https://2048.terrier-adder.ts.net";
-      const NATIVE_APP_VERSION_CODE = 141;
-      const NATIVE_APP_VERSION_NAME = "14.1.0";
+      const NATIVE_APP_VERSION_CODE = 150;
+      const NATIVE_APP_VERSION_NAME = "15.0.0";
       const IS_PLAY_STORE_BUILD = Boolean(window.__PLAY_STORE_BUILD__);
       const STORAGE_DISMISSED_APP_VER = "game2048_dismissed_app_ver_v1";
       const IS_CAPACITOR_APP = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
@@ -2066,12 +2067,12 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v14.1",
+        version: "v15.0",
         date: "2026-12-26",
         items: [
-          "<strong>Web Worker 深度复盘 & 可解释 AI 走法提示</strong>：局内提示自动解释空格变化、角落最大块保护与单调性收益；回放 AI 逐帧复盘迁入独立 Web Worker，新增盘面健康度走势 SVG 图与 Top-5 关键失误一键跳转/分叉续玩。",
-          "<strong>1v1 真人 Elo 排位榜 & 休闲/排位模式分离</strong>：联机大厅支持自由切换排位赛（计入 Elo 等级分与胜负纪录）或休闲友谊赛，内置实时真人 Elo 排位榜与名片段位展示。",
-          "<strong>账号强口令在线升级 & 后台真实数据隔离</strong>：支持在账号管理页随时将旧 4 位口令无损升级为 4~16 位强口令（改密自动吊销旧会话）；管理后台支持按线上真实流量（prod）与开发测试（dev）分流查看统计。"
+          "<strong>现代几何主义品牌与全面视觉重构</strong>：全新玄武岩×锻金几何品牌徽章、全站统一设计系统与 12 枚几何徽章头像；桌面端升级宽屏双栏策略布局，道具赛与肉鸽模式一屏尽览无需滚动。",
+          "<strong>5 阶棋盘方块材质 & 无限程序化高阶美术（16384+）</strong>：从哑光陶瓷、阳极釉面、拉丝合金到 2048+ 圣几何镶嵌；16384 及更高无限数字采用黄金角程序化几何纹样引擎（内置 WCAG AAA 自动对比度校验与色盲模式无缝兼容）。",
+          "<strong>18 大创意玩法专属美术、24 款 4 阶稀有度遗物卡牌与升级特效</strong>：原创黑洞吸积盘、炫彩棱镜百搭、冰晶裂纹、玄武岩障碍 SVG 与粒子特效；肉鸽三选一升级普通/稀有/史诗/神话四阶卡牌与遗物图鉴；12 大道具与 18 创意模式全部配备原创几何矢量徽章。"
         ]
       };
 
@@ -2658,31 +2659,54 @@
         const pos = getTileViewportCenter(r, c);
         if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
         const themeMap = {
-          gold: { c1: "#facc15", c2: "#f97316", pKind: "star", cnt: 14 },
-          prism: { c1: "#ec4899", c2: "#06b6d4", pKind: "star", cnt: 18 },
-          ice: { c1: "#38bdf8", c2: "#bae6fd", pKind: "ice", cnt: 14 },
+          gold: { c1: "#facc15", c2: "#f97316", pKind: "star", cnt: 16 },
+          prism: { c1: "#ec4899", c2: "#06b6d4", pKind: "prism", cnt: 20 },
+          ice: { c1: "#38bdf8", c2: "#e0f2fe", pKind: "ice", cnt: 16 },
           fire: { c1: "#ef4444", c2: "#fbbf24", pKind: "spark", cnt: 16 },
           emerald: { c1: "#10b981", c2: "#6ee7b7", pKind: "spark", cnt: 12 },
+          vortex: { c1: "#a855f7", c2: "#38bdf8", pKind: "vortex", cnt: 18 },
+          quantum: { c1: "#06b6d4", c2: "#818cf8", pKind: "prism", cnt: 16 },
+          surge: { c1: "#0284c7", c2: "#38bdf8", pKind: "star", cnt: 14 },
           clear: { c1: "#94a3b8", c2: "#f8fafc", pKind: "spark", cnt: 10 }
         };
         const cfg = themeMap[kind] || themeMap.gold;
         if (label) spawnTilePopup(r, c, label, cfg.c1, 1.05);
         if (!isRichFxEnabled()) return;
-        fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.18, maxRadius: pos.cellSize * 1.15, alpha: 0.85, lineWidth: 3, color: cfg.c1 });
+        fxRipples.push({ x: pos.x, y: pos.y, radius: kind === "vortex" ? pos.cellSize * 0.95 : pos.cellSize * 0.18, maxRadius: kind === "vortex" ? pos.cellSize * 0.12 : pos.cellSize * 1.18, alpha: 0.88, lineWidth: 3, color: cfg.c1 });
+        if (kind === "prism" || kind === "quantum" || kind === "vortex") {
+          fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.1, maxRadius: pos.cellSize * 1.45, alpha: 0.56, lineWidth: 2, color: cfg.c2 });
+        }
         const cap = Math.max(0, 260 - fxParticles.length);
         const n = Math.min(cfg.cnt, cap);
         for (let i = 0; i < n; i++) {
           const ang = (Math.PI * 2 * i) / Math.max(1, n) + (Math.random() - 0.5) * 0.25;
+          if (kind === "vortex") {
+            // Inward-spiraling gravitational accretion particles
+            const startR = pos.cellSize * (0.55 + Math.random() * 0.45);
+            const sx = pos.x + Math.cos(ang) * startR;
+            const sy = pos.y + Math.sin(ang) * startR;
+            fxParticles.push({
+              x: sx, y: sy, px: sx, py: sy,
+              vx: (-Math.cos(ang) * 2.4) - Math.sin(ang) * 2.1,
+              vy: (-Math.sin(ang) * 2.4) + Math.cos(ang) * 2.1,
+              size: 2.6 + Math.random() * 2.4,
+              rot: ang, vrot: 0.28, phase: Math.random() * 6,
+              color: i % 2 === 0 ? cfg.c1 : cfg.c2,
+              alpha: 1, life: 0, maxLife: 22 + Math.floor(Math.random() * 10),
+              kind: "spark", gravity: 0, drag: 0.93
+            });
+            continue;
+          }
           const spd = 2 + Math.random() * 3.8;
           fxParticles.push({
             x: pos.x, y: pos.y, px: pos.x, py: pos.y,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5,
-            size: cfg.pKind === "star" || cfg.pKind === "ice" ? (3.5 + Math.random() * 3) : (2.4 + Math.random() * 2.4),
-            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.22,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.45,
+            size: cfg.pKind === "star" || cfg.pKind === "ice" || cfg.pKind === "prism" ? (3.6 + Math.random() * 3.2) : (2.4 + Math.random() * 2.4),
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.24,
             phase: Math.random() * 6,
             color: i % 2 === 0 ? cfg.c1 : cfg.c2,
             alpha: 1, life: 0, maxLife: 24 + Math.floor(Math.random() * 14),
-            kind: cfg.pKind, gravity: cfg.pKind === "ice" ? 0.03 : 0.08, drag: 0.94
+            kind: cfg.pKind, gravity: cfg.pKind === "ice" ? 0.04 : cfg.pKind === "prism" ? 0.02 : 0.08, drag: 0.94
           });
         }
         startFxLoop();
@@ -3008,12 +3032,30 @@
               fxCtx.rotate(p.rot);
               fxCtx.fillStyle = p.color;
               fxCtx.beginPath();
-              fxCtx.moveTo(0, -p.size * 1.15);
-              fxCtx.lineTo(p.size * 0.72, 0);
-              fxCtx.lineTo(0, p.size * 1.15);
-              fxCtx.lineTo(-p.size * 0.72, 0);
+              fxCtx.moveTo(0, -p.size * 1.25);
+              fxCtx.lineTo(p.size * 0.68, -p.size * 0.2);
+              fxCtx.lineTo(p.size * 0.42, p.size * 1.1);
+              fxCtx.lineTo(-p.size * 0.55, p.size * 0.85);
+              fxCtx.lineTo(-p.size * 0.72, -p.size * 0.15);
               fxCtx.closePath();
               fxCtx.fill();
+              fxCtx.strokeStyle = "#ffffff";
+              fxCtx.lineWidth = 0.8;
+              fxCtx.stroke();
+            } else if (p.kind === "prism") {
+              fxCtx.translate(p.x, p.y);
+              fxCtx.rotate(p.rot);
+              fxCtx.strokeStyle = p.color;
+              fxCtx.lineWidth = 1.6;
+              fxCtx.beginPath();
+              fxCtx.moveTo(0, -p.size * 1.15);
+              fxCtx.lineTo(p.size * 1.15, 0);
+              fxCtx.lineTo(0, p.size * 1.15);
+              fxCtx.lineTo(-p.size * 1.15, 0);
+              fxCtx.closePath();
+              fxCtx.stroke();
+              fxCtx.fillStyle = "#ffffff";
+              fxCtx.fillRect(-p.size * 0.22, -p.size * 0.22, p.size * 0.44, p.size * 0.44);
             } else {
               // 3D tumbling metallic ribbon
               fxCtx.translate(p.x, p.y);
@@ -3226,9 +3268,17 @@
         return Number.isFinite(exp) && exp > 0 ? String(exp) : "";
       }
 
-      function applyTileInnerMeta(inner, tile, fogCls) {
-        const txt = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (tile.value === -3 ? "★" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : String(tile.value)))));
-        inner.textContent = txt;
+      function applyTileInnerMeta(inner, tile, fogCls, tileEl = null) {
+        if (window.Game2048Art && typeof window.Game2048Art.applyTileArt === "function") {
+          window.Game2048Art.applyTileArt(tileEl || inner.parentElement, inner, tile, {
+            fogHidden: Boolean(fogCls),
+            gameMode: state.gameMode,
+            cbMode: document.body.classList.contains("cb-mode")
+          });
+        } else {
+          const txt = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (tile.value === -3 ? "★" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : String(tile.value)))));
+          inner.textContent = txt;
+        }
         inner.classList.toggle("digits-5", !fogCls && tile.value >= 10000 && tile.value < 100000);
         inner.classList.toggle("digits-6", !fogCls && tile.value >= 100000);
         const tier = fogCls ? "?" : getCbTierTag(tile.value);
@@ -3244,8 +3294,8 @@
         el.className = `tile ${tileClassForValue(tile.value)}${tile.isNew ? " tile-new" : ""}${frzCls}${goldCls}${fogCls}`;
         const inner = document.createElement("div");
         inner.className = "tile-inner";
-        applyTileInnerMeta(inner, tile, fogCls);
         el.appendChild(inner);
+        applyTileInnerMeta(inner, tile, fogCls, el);
         el.dataset.tileId = String(tile.id);
         el.addEventListener("click", (e) => {
           if (state.gameMode === "items" && state.armedItem) {
@@ -3314,7 +3364,7 @@
               const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
               const pickCls = (state.swapFirst && state.swapFirst.r === tile.r && state.swapFirst.c === tile.c) ? " tile-swap-pick" : "";
               el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${goldCls}${fogCls}${pickCls}${kingCls}`;
-              applyTileInnerMeta(el.firstChild, tile, fogCls);
+              applyTileInnerMeta(el.firstChild, tile, fogCls, el);
               positionTileEl(el, tile.r, tile.c);
             }
           }
@@ -4004,6 +4054,12 @@
             : `极速死局 · 当前已走 ${state.moves} 步 · 用最少步数填满棋盘`;
         } else {
           elGameModeChip.textContent = state.assistEnabledForRun ? i18nT("mode_normal_casual") : i18nT("mode_normal_ranked");
+        }
+        if (elBoardStage) elBoardStage.dataset.boardMode = state.gameMode || "normal";
+        if (elGameView) elGameView.classList.toggle("is-extra-stage", typeof isExtraStageMode === "function" && isExtraStageMode());
+        if (window.Game2048Art && elGameModeChip) {
+          const chipLabel = elGameModeChip.textContent;
+          elGameModeChip.innerHTML = `${window.Game2048Art.getModeIconHtml(state.gameMode || "normal", 13)}<span>${escapeHtml(chipLabel)}</span>`;
         }
       }
 
@@ -5167,7 +5223,7 @@
         const pct = next
           ? Math.min(99, Math.max(4, Math.round(Math.max(sc / next.needScore, Math.log2(Math.max(2, mt)) / Math.log2(next.needTile)) * 100)))
           : 100;
-        return { name: cur.name, cls: cur.cls, nextName: next ? next.name : "", nextScore: next ? next.needScore : 0, nextTile: next ? next.needTile : 0, pct };
+        return { idx, name: cur.name, cls: cur.cls, nextName: next ? next.name : "", nextScore: next ? next.needScore : 0, nextTile: next ? next.needTile : 0, pct };
       }
 
       function refreshStatsModalContent() {
@@ -5176,8 +5232,9 @@
         const elTierCard = document.getElementById("statsTierCard");
         if (elTierCard) {
           const tr = computePlayerTier(state.bestScore, state.bestTile);
+          const crestSvg = window.Game2048Art ? window.Game2048Art.getRankCrestSvg(tr.idx, 26) : "";
           elTierCard.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:12.5px;font-weight:700;">${isEn ? "Current Tier: " : "当前综合段位："}<span class="honor-badge ${tr.cls}">${tr.name}</span></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;">${crestSvg}${isEn ? "Current Tier: " : "当前综合段位："}<span class="honor-badge ${tr.cls}">${tr.name}</span></span>
             <span style="font-size:11.5px;color:var(--text-muted);">${tr.nextName ? (isEn ? `${tr.pct}% to ${tr.nextName}` : `距「${tr.nextName}」${tr.pct}%`) : (isEn ? "Max Tier Reached 🏆" : "已达最高段位 🏆")}</span>
           </div>
           <div class="bar-track"><div class="bar-fill" style="width:${tr.pct}%"></div></div>`;
@@ -6265,7 +6322,9 @@
         }
 
         elLbTableBody.innerHTML = filtered.map(({ entry: e, globalRank }) => {
-          const rankLabel = globalRank <= 3 ? `#${globalRank}` : String(globalRank);
+          const rankLabel = globalRank <= 3 && window.Game2048Art
+            ? window.Game2048Art.getPodiumMedalSvg(globalRank, 21)
+            : (globalRank <= 3 ? `#${globalRank}` : String(globalRank));
           const isMine = myIds.has(e.id) || (myNameLower && String(e.name || "").trim().toLowerCase() === myNameLower);
           const honor = getLeaderboardHonor(globalRank, e, isSpeed);
           const ename = String(e.name || "匿名玩家");
@@ -10579,7 +10638,7 @@
               elReplayAnalyzeBtn.disabled = true;
               elReplayAnalysisBox.style.display = "flex";
               elReplayAnalysisBox.innerHTML = `<div style="color:var(--text-muted);">${isEn ? "Analyzing replay in Web Worker..." : "正在 Web Worker 后台逐帧复盘诊断..."}</div>`;
-              replayAnalyzeWorker = new Worker("/js/ai_worker.js?v=141");
+              replayAnalyzeWorker = new Worker("/js/ai_worker.js?v=150");
               replayAnalyzeWorker.onmessage = (ev) => {
                 const m = ev.data || {};
                 if (m.type === "done" && m.kind === "replay_analyze") {
@@ -11743,18 +11802,33 @@
         document.getElementById("rogueSubtitle").textContent = isEnRg
           ? `Score milestone reached! Pick 1 of 3 relics (keys 1/2/3 · R to reroll · next tier at ${state.rogueNextScore.toLocaleString()} pts):`
           : `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项（按 1/2/3 键选择 · R 键换一批 · 下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
+        const STORAGE_RELIC_CODEX = "game2048_relic_codex_v1";
+        const loadRelicCodex = () => { try { return new Set(JSON.parse(localStorage.getItem(STORAGE_RELIC_CODEX) || "[]")); } catch { return new Set(); } };
+        const markRelicCodex = (id) => { try { const s = loadRelicCodex(); s.add(id); localStorage.setItem(STORAGE_RELIC_CODEX, JSON.stringify([...s])); } catch {} };
         const wrap = document.getElementById("rogueCardList");
-        wrap.innerHTML = picks.map((p, idx) =>
-          `<button class="rogue-card" type="button" data-rg-idx="${idx}">
-            <strong>[${idx + 1}] ${escapeHtml(getRelicTitle(p))}</strong>
-            <span>${escapeHtml(getRelicDesc(p))}</span>
-          </button>`
-        ).join("");
+        wrap.innerHTML = picks.map((p, idx) => {
+          const rArt = window.Game2048Art ? window.Game2048Art.getRelicArt(p.id) : null;
+          const rarity = rArt ? rArt.rarity : "common";
+          const rMeta = rArt ? rArt.rarityMeta : { zh: "普通", en: "COMMON", color: "#64748b", bg: "rgba(100,116,139,0.13)" };
+          const rBadge = isEnRg ? rMeta.en : rMeta.zh;
+          const iconHtml = rArt ? `<div class="rogue-icon-socket" style="--relic-color:${rMeta.color};--relic-bg:${rMeta.bg};">${rArt.svg}</div>` : "";
+          return `<button class="rogue-card rarity-${rarity}" type="button" data-rg-idx="${idx}" style="--relic-color:${rMeta.color};--relic-bg:${rMeta.bg};">
+            ${iconHtml}
+            <div class="rogue-card-body">
+              <div class="rogue-card-head">
+                <strong>[${idx + 1}] ${escapeHtml(getRelicTitle(p))}</strong>
+                <span class="rogue-rarity-pill">${escapeHtml(rBadge)}</span>
+              </div>
+              <span>${escapeHtml(getRelicDesc(p))}</span>
+            </div>
+          </button>`;
+        }).join("");
         wrap.querySelectorAll("[data-rg-idx]").forEach(btn => {
           btn.addEventListener("click", () => {
             const relic = picks[Number(btn.getAttribute("data-rg-idx"))];
             document.getElementById("roguelikeModal").classList.remove("open");
             if (relic) {
+              markRelicCodex(relic.id);
               relic.apply();
               sound.playCelebration(false);
               showMilestoneBanner(isEnUi() ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
@@ -12437,6 +12511,7 @@
               if (cands.length) {
                 const pick = cands[Math.floor(Math.random() * cands.length)];
                 pick.frozenTurns = 3;
+                spawnTileBurst(pick.r, pick.c, "ice", "❄");
                 showMilestoneBanner(
                   isEnIce
                     ? `❄️ Cold Snap! Tile ${pick.value} frozen for 3 turns (merge next to it to shatter)`
@@ -12470,6 +12545,7 @@
                 const [br, bc] = empties[Math.floor(Math.random() * empties.length)];
                 state.grid[br][bc] = { id: state.nextTileId++, value: -2, r: br, c: bc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 0, goldenTurns: 0 };
                 state.bhTurnsLeft = 4;
+                spawnTileBurst(br, bc, "vortex", "SINGULARITY");
                 sound.playSlide();
                 showMilestoneBanner(
                   isEnUi()
@@ -12497,6 +12573,7 @@
               const oldV = smallest.value;
               smallest.value = oldV * 2;
               smallest.justMerged = true;
+              spawnTileBurst(smallest.r, smallest.c, "surge", `⚡ ${smallest.value}!`);
               if (smallest.value > state.maxTile) state.maxTile = smallest.value;
               recordArcadeBestIfNeeded();
               updateMilestoneProgressBar();
@@ -12529,6 +12606,7 @@
             if (cands.length > 0) {
               const pick = cands[Math.floor(Math.random() * cands.length)];
               pick.goldenTurns = 4;
+              spawnTileBurst(pick.r, pick.c, "gold", "×2.5");
               sound.playSlide();
               showMilestoneBanner(
                 isEnUi()
@@ -12665,6 +12743,7 @@
                 state.wildCountdown = 12;
                 const [wr, wc] = empties[Math.floor(Math.random() * empties.length)];
                 state.grid[wr][wc] = { id: state.nextTileId++, value: -3, r: wr, c: wc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+                spawnTileBurst(wr, wc, "prism", "★ WILD");
                 if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
                 else sound.playCelebration(false);
                 showMilestoneBanner(
@@ -12741,6 +12820,7 @@
                     : `得分倍率 ×${mult} · 最低出块 ${minSpawn}（当前可进阶至 ${getSafeMaxRogueMinSpawn()}，随最大块无限成长）${state.rogueComboFrenzy ? " · 连击暴击 +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · 连锁新星 ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · 爆发剩余 ${state.rogueBurstLeft} 步` : ""}`}</span>
                 </div>
                 ${buffList.length ? `<div class="rogue-bag-line"><span class="rogue-bag-tag passive">${isEn ? "ACQUIRED" : "已获增益"}</span><span>${escapeHtml(buffList.slice(-10).join(" · "))}</span></div>` : ""}
+                <div class="rogue-bag-line"><span class="rogue-bag-tag passive">${isEn ? "RELIC CODEX" : "遗物图鉴"}</span><span>${(() => { try { const n = (JSON.parse(localStorage.getItem("game2048_relic_codex_v1") || "[]") || []).length; return isEn ? `Discovered ${n} / 24 Relics (4 Rarity Tiers)` : `已点亮 ${n} / 24 款遗物（普通 · 稀有 · 史诗 · 神话）`; } catch { return "0 / 24"; } })()}</span></div>
               </div>`
             : "";
           elModeHudBar.innerHTML = `<div class="hud-row">
@@ -12803,7 +12883,8 @@
           const btnsHtml = itemDefs.map(([k, lbl, ttl, hk]) => {
             const cnt = state.items[k] || 0;
             const dis = cnt <= 0 || cdNow > 0;
-            return `<button class="item-btn${state.armedItem === k ? " armed" : ""}" type="button" data-arm="${k}" title="${ttl}" ${dis ? "disabled" : ""}><kbd class="item-hk">${hk}</kbd>${lbl} ×${cnt}</button>`;
+            const ico = window.Game2048Art ? window.Game2048Art.getItemSvg(k, 13) : "";
+            return `<button class="item-btn${state.armedItem === k ? " armed" : ""}" type="button" data-arm="${k}" title="${ttl}" ${dis ? "disabled" : ""}><kbd class="item-hk">${hk}</kbd>${ico}<span>${lbl} ×${cnt}</span></button>`;
           }).join("");
           const cancelHtml = state.armedItem
             ? ` <button class="footer-link" id="cancelArmItemBtn" type="button" style="font-size:11.5px;margin-left:4px;">${isEn ? "✕ Cancel" : "✕ 取消选中"}</button>`
@@ -13838,6 +13919,21 @@
           const isFav = favs.has(m);
           card.classList.toggle("is-fav", isFav);
           const head = card.querySelector(".arcade-card-head");
+          if (window.Game2048Art && m) {
+            const mArt = window.Game2048Art.getModeArt(m);
+            card.style.setProperty("--mode-accent", mArt.color);
+            if (head && !head.querySelector(".mode-art-badge")) {
+              const titleEl = head.firstElementChild;
+              if (titleEl) {
+                const leftWrap = document.createElement("span");
+                leftWrap.className = "arcade-head-left";
+                leftWrap.innerHTML = window.Game2048Art.getModeIconHtml(m, 15);
+                titleEl.classList.add("arcade-head-title");
+                head.insertBefore(leftWrap, titleEl);
+                leftWrap.appendChild(titleEl);
+              }
+            }
+          }
           if (head && !head.querySelector(".arcade-fav-star")) {
             const star = document.createElement("span");
             star.className = "arcade-fav-star";
@@ -14231,7 +14327,7 @@
         // Prefer dedicated Web Worker for zero main-thread jank
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=141");
+            labWorker = new Worker("/js/ai_worker.js?v=150");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeArenaJobId) return;
@@ -14397,7 +14493,7 @@
 
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=141");
+            labWorker = new Worker("/js/ai_worker.js?v=150");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeSolverJobId) return;
@@ -15027,6 +15123,7 @@
           const on = elCbModeToggle.checked;
           localStorage.setItem("game2048_cb_v1", on ? "1" : "0");
           document.body.classList.toggle("cb-mode", on);
+          if (typeof renderBoard === "function") renderBoard();
         });
       }
       syncAnimDuration();

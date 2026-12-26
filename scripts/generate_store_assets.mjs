@@ -29,53 +29,81 @@ const FEATURE_HTML = `<!DOCTYPE html>
   body {
     width: 1024px; height: 500px; overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-    background: linear-gradient(135deg, #1b1713 0%, #3a2e25 48%, #7a5c3e 100%);
-    color: #faf8ef;
+    background:
+      radial-gradient(circle at 82% 20%, rgba(226, 171, 39, 0.22), transparent 46%),
+      radial-gradient(circle at 14% 88%, rgba(223, 89, 51, 0.16), transparent 44%),
+      linear-gradient(135deg, #161412 0%, #221e1a 52%, #181614 100%);
+    color: #f6f2ea;
     display: flex; align-items: center; justify-content: space-between;
     padding: 44px 58px;
+    position: relative;
   }
-  .left { display: flex; flex-direction: column; gap: 18px; max-width: 540px; }
+  body::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23e2ab27' stroke-opacity='0.07' stroke-width='1'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .left { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 18px; max-width: 540px; }
   .brand-row { display: flex; align-items: center; gap: 18px; }
   .logo {
-    width: 78px; height: 78px; border-radius: 18px; background: #bbada0; padding: 7px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    position: relative;
+    width: 82px; height: 82px; border-radius: 20px;
+    background: linear-gradient(145deg, #25211d, #12100e);
+    border: 2px solid rgba(226, 171, 39, 0.65);
+    padding: 7px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.48);
+  }
+  .logo::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 11px; height: 11px; transform: translate(-50%,-50%) rotate(45deg);
+    background: #f3c95b; border: 2px solid #161412; border-radius: 2px;
   }
   .logo span {
     border-radius: 7px; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 20px;
+    font-weight: 900; font-size: 21px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
   }
-  .logo span:nth-child(1) { background: #eee4da; color: #776e65; }
-  .logo span:nth-child(2) { background: #ede0c8; color: #776e65; }
-  .logo span:nth-child(3) { background: #f59563; color: #fff; }
-  .logo span:nth-child(4) { background: #edc22e; color: #fff; }
-  h1 { font-size: 56px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; }
-  .sub { font-size: 21px; color: #e8dfd3; line-height: 1.4; font-weight: 500; }
-  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .logo span:nth-child(1) { background: #f3ede2; color: #2b2520; }
+  .logo span:nth-child(2) { background: #47413a; color: #f5efe4; }
+  .logo span:nth-child(3) { background: #df5933; color: #ffffff; }
+  .logo span:nth-child(4) { background: #e5b32e; color: #181512; }
+  h1 { font-size: 56px; font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; }
+  .ver { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 800; background: rgba(226,171,39,0.2); border: 1px solid rgba(226,171,39,0.55); color: #f7d364; vertical-align: middle; }
+  .sub { font-size: 20px; color: #dfd7cb; line-height: 1.42; font-weight: 500; }
+  .pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
   .pill {
-    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
-    background: rgba(250, 248, 239, 0.14); border: 1px solid rgba(250, 248, 239, 0.28); color: #fef3c7;
+    padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+    background: rgba(246, 242, 234, 0.08); border: 1px solid rgba(226, 171, 39, 0.34); color: #f8e5b0;
   }
   .board {
-    width: 344px; height: 344px; border-radius: 22px; background: #bbada0; padding: 14px;
+    position: relative; z-index: 1;
+    width: 348px; height: 348px; border-radius: 22px;
+    background: #28231e; border: 2px solid rgba(226, 171, 39, 0.36);
+    padding: 14px;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px;
-    box-shadow: 0 22px 48px rgba(0,0,0,0.45); transform: rotate(-2.5deg);
+    box-shadow: 0 24px 56px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+    transform: rotate(-2deg);
   }
   .cell {
     border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 26px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+    font-weight: 900; font-size: 25px;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,0.26), inset 0 0 0 1px rgba(255,255,255,0.16);
   }
-  .c2048 { background: linear-gradient(135deg, #f6d365, #edc22e); color: #fff; font-size: 22px; box-shadow: 0 0 20px rgba(237,194,46,0.55); }
-  .c1024 { background: #edc53f; color: #fff; font-size: 22px; }
-  .c512 { background: #edc850; color: #fff; }
-  .c256 { background: #edcc61; color: #fff; }
-  .c128 { background: #edcf72; color: #fff; }
-  .c64 { background: #f65e3b; color: #fff; }
-  .c32 { background: #f67c5f; color: #fff; }
-  .c16 { background: #f59563; color: #fff; }
-  .c8 { background: #f2b179; color: #fff; }
-  .c4 { background: #ede0c8; color: #776e65; }
-  .c2 { background: #eee4da; color: #776e65; }
-  .c0 { background: rgba(238,228,218,0.35); }
+  .c16384 { background: linear-gradient(140deg, #1b435c, #0f2538); color: #ffffff; font-size: 18px; box-shadow: inset 0 0 0 1.8px #7dd3fc, 0 0 18px rgba(56,189,248,0.45); }
+  .c4096 { background: linear-gradient(145deg, #342d26, #1d1916); color: #f8d36a; font-size: 21px; box-shadow: inset 0 0 0 1.6px rgba(248,211,106,0.5); }
+  .c2048 { background: linear-gradient(135deg, #f7d364, #c9860d); color: #181512; font-size: 21px; box-shadow: 0 0 20px rgba(226,171,39,0.55); }
+  .c1024 { background: #d49617; color: #fff; font-size: 21px; }
+  .c512 { background: #dfa829; color: #fff; }
+  .c256 { background: #e4b83f; color: #fff; }
+  .c128 { background: #e7c258; color: #fff; }
+  .c64 { background: #df4d2e; color: #fff; }
+  .c32 { background: #ee6c4d; color: #fff; }
+  .c16 { background: #f28c55; color: #fff; }
+  .c8 { background: #f0ab6e; color: #fff; }
+  .c4 { background: #eadcc4; color: #463d34; }
+  .c2 { background: #f1e9dd; color: #4a423a; }
+  .c0 { background: rgba(246,242,234,0.06); box-shadow: none; }
 </style></head><body>
   <div class="left">
     <div class="brand-row">
@@ -84,19 +112,19 @@ const FEATURE_HTML = `<!DOCTYPE html>
         <h1>2048 Arena</h1>
       </div>
     </div>
-    <p class="sub">Classic 2048 · 18 Creative Modes · Live 1v1 Elo Duels · Web Worker AI Lab</p>
+    <p class="sub">Modern Geometric 2048 · 18 Creative Modes · 24 Roguelike Relics · 1v1 Elo &amp; AI Lab</p>
     <div class="pills">
-      <span class="pill">100% Free &amp; Zero Ads</span>
+      <span class="pill">100% Free · Zero Ads</span>
+      <span class="pill">Procedural 16384+ Art</span>
       <span class="pill">Offline Ready</span>
       <span class="pill">6 Languages</span>
-      <span class="pill">Colorblind Friendly</span>
     </div>
   </div>
   <div class="board">
-    <div class="cell c2048">2048</div><div class="cell c1024">1024</div><div class="cell c512">512</div><div class="cell c256">256</div>
-    <div class="cell c16">16</div><div class="cell c32">32</div><div class="cell c64">64</div><div class="cell c128">128</div>
-    <div class="cell c8">8</div><div class="cell c4">4</div><div class="cell c2">2</div><div class="cell c0"></div>
-    <div class="cell c2">2</div><div class="cell c0"></div><div class="cell c0"></div><div class="cell c0"></div>
+    <div class="cell c16384">16384</div><div class="cell c4096">4096</div><div class="cell c2048">2048</div><div class="cell c1024">1024</div>
+    <div class="cell c64">64</div><div class="cell c128">128</div><div class="cell c256">256</div><div class="cell c512">512</div>
+    <div class="cell c32">32</div><div class="cell c16">16</div><div class="cell c8">8</div><div class="cell c4">4</div>
+    <div class="cell c2">2</div><div class="cell c2">2</div><div class="cell c0"></div><div class="cell c0"></div>
   </div>
 </body></html>`;
 
