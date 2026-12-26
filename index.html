@@ -3537,6 +3537,77 @@
     }
     .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .hud-chip-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .hud-chip-btn:hover { transform: translateY(-1px); border-color: var(--btn-bg); }
+
+    .rogue-skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .rogue-skill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.72);
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.13s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .rogue-skill-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 5px 14px rgba(234, 88, 12, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .rogue-skill-btn:active:not(:disabled) { transform: scale(0.97); }
+    .rogue-skill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .rogue-bag-tray {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rogue-bag-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rogue-bag-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+    }
+    .rogue-bag-tag.passive {
+      background: rgba(59, 130, 246, 0.14);
+      color: #2563eb;
+    }
+
     .tile.tile-frozen .tile-inner {
       outline: 2.5px solid #38bdf8;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.55), inset 0 0 8px rgba(186, 230, 253, 0.45) !important;
@@ -4211,7 +4282,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.6</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.7</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4337,7 +4408,7 @@
             </div>
             <div>
               <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 18 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">万能百搭 · 磁力聚合 · 量子跃迁 · 幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽15遗物 · 8大道具等</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">万能百搭 · 磁力聚合 · 量子跃迁 · 幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽24遗物 · 12大道具等</div>
             </div>
           </div>
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
@@ -4354,7 +4425,7 @@
           <button class="quick-mode-pill" type="button" data-arcade-mode="fever" data-i18n="qm_fever">狂热连击</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="mirror" data-i18n="qm_mirror">镜像反转</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="icemelt" data-i18n="qm_icemelt">冰霜裂变</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike" data-i18n="qm_roguelike">肉鸽22遗物</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike" data-i18n="qm_roguelike">肉鸽24遗物</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="items" data-i18n="qm_items">12大道具</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="battle" data-i18n="qm_battle">1v1对战</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d" data-i18n="qm_cube3d">3D立体</button>
@@ -4498,7 +4569,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.7</button>
           </div>
         </div>
       </details>
@@ -5613,12 +5684,12 @@
       </div>
       <div class="arcade-grid">
         <button class="arcade-card" type="button" data-arcade-mode="roguelike">
-          <div class="arcade-card-head"><span data-i18n="ac_roguelike_t">Roguelike 模式</span><span class="lb-mode-tag" data-i18n="ac_roguelike_tag">22 款遗物</span></div>
-          <p data-i18n="ac_roguelike_d">每达分数节点 3 选 1 强力增益：免死凤凰盾、炫彩百搭赐福、量子共振、泰坦出16、连锁新星等 22 款遗物！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_roguelike_t">Roguelike 模式</span><span class="lb-mode-tag" data-i18n="ac_roguelike_tag">24 款遗物 · 无限进阶</span></div>
+          <p data-i18n="ac_roguelike_d">凤凰盾支持随时手动点击释放或死局保命！最低出块随最大方块无限阶梯进化，附带选卡刷新与 24 款强力遗物！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="items">
-          <div class="arcade-card-head"><span data-i18n="ac_items_t">道具模式</span><span class="lb-mode-tag" data-i18n="ac_items_tag">12 大道具 · 32 次</span></div>
-          <p data-i18n="ac_items_d">开局即享 32 次补给！灵活运用消除、交换、冻结、翻倍、爆破、复制、减半、整理、清小块、跃升、百搭★与隔空瞬合扭转战局。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_items_t">道具模式</span><span class="lb-mode-tag" data-i18n="ac_items_tag">12 大道具 · 策略补给</span></div>
+          <p data-i18n="ac_items_d">开局 12 种道具各 1 枚（单项上限 3）！按递增分数里程碑与首合 512+ 补给，精准运用消除、交换、冻结、翻倍、爆破、复制、减半、整理、清小块、跃升、百搭★与瞬合。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="dual">
           <div class="arcade-card-head"><span data-i18n="ac_dual_t">双棋盘模式</span><span class="lb-mode-tag" data-i18n="ac_dual_tag">双盘联动</span></div>
@@ -5626,7 +5697,7 @@
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="gravity">
           <div class="arcade-card-head"><span data-i18n="ac_gravity_t">重力模式</span><span class="lb-mode-tag" data-i18n="ac_gravity_tag">方向变换</span></div>
-          <p data-i18n="ac_gravity_d">每 5 步自动切换重力方向，棋子自动向重力侧坠落并触发连环合并。</p>
+          <p data-i18n="ac_gravity_d">每 6 步自动切换重力方向（提前 1 步预警），棋子自动向重力侧坠落并触发连环合并。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="goal">
           <div class="arcade-card-head"><span data-i18n="ac_goal_t">目标模式</span><span class="lb-mode-tag" data-i18n="ac_goal_tag">组合闯关</span></div>
@@ -5646,23 +5717,23 @@
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="fog">
           <div class="arcade-card-head"><span data-i18n="ac_fog_t">迷雾盲棋模式</span><span class="lb-mode-tag" data-i18n="ac_fog_tag">记忆挑战</span></div>
-          <p data-i18n="ac_fog_d">方块静置 2 步后隐入「?」迷雾，考验空间记忆！每 10 步充能透视雷达短暂显形全盘。</p>
+          <p data-i18n="ac_fog_d">方块静置 2 步后隐入「?」迷雾，考验空间记忆！每 15 步充能透视雷达（上限 3 次）短暂显形全盘。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="fever">
           <div class="arcade-card-head"><span data-i18n="ac_fever_t">狂热连击模式</span><span class="lb-mode-tag" data-i18n="ac_fever_tag">×2.5 暴走</span></div>
-          <p data-i18n="ac_fever_d">连续合并蓄满狂热能量条，触发 8 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
+          <p data-i18n="ac_fever_d">连续合并蓄满狂热能量条，触发 6 步金色狂热暴走时刻，所有合并得分 ×2.5 倍！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="mirror">
           <div class="arcade-card-head"><span data-i18n="ac_mirror_t">镜像反转模式</span><span class="lb-mode-tag" data-i18n="ac_mirror_tag">方向颠倒</span></div>
-          <p data-i18n="ac_mirror_d">每 6 步切换一次镜像空间，方向键与滑动上下左右全部颠倒，考验逆向脑力！</p>
+          <p data-i18n="ac_mirror_d">每 6 步切换一次镜像空间（提前 1 步预警），方向键与滑动上下左右全部颠倒，考验逆向脑力！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="icemelt">
           <div class="arcade-card-head"><span data-i18n="ac_icemelt_t">冰霜裂变模式</span><span class="lb-mode-tag" data-i18n="ac_icemelt_tag">破冰加分</span></div>
-          <p data-i18n="ac_icemelt_d">每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可瞬间破冰并获 +150 奖励分！</p>
+          <p data-i18n="ac_icemelt_d">每 7 步寒潮冰封 1 块（空位紧张不强冻防卡死），相邻合并瞬间破冰赢取随块值阶梯放大的高额赏金！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="blackhole">
           <div class="arcade-card-head"><span data-i18n="ac_blackhole_t">引力黑洞模式</span><span class="lb-mode-tag" data-i18n="ac_blackhole_tag">吞噬 ×2 分</span></div>
-          <p data-i18n="ac_blackhole_d">每 7 步随机开启 4 回合引力黑洞，将多余小块滑入黑洞瞬间吞噬清场并获 ×2 奖励分！</p>
+          <p data-i18n="ac_blackhole_d">每 8 步开启 4 回合引力黑洞，滑入杂块瞬间清场并获 ×2 奖励分（最大核心块≥64免疫误吞）！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="chainsurge">
           <div class="arcade-card-head"><span data-i18n="ac_chainsurge_t">连锁充能模式</span><span class="lb-mode-tag" data-i18n="ac_chainsurge_tag">最高 ×4.0</span></div>
@@ -5670,19 +5741,19 @@
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="goldenrush">
           <div class="arcade-card-head"><span data-i18n="ac_goldenrush_t">幸运金块模式</span><span class="lb-mode-tag" data-i18n="ac_goldenrush_tag">×3 暴击大奖</span></div>
-          <p data-i18n="ac_goldenrush_d">每 6 步随机点金 1 块方块持续 5 回合，趁金光消散前将其合并即可触发 ×3 黄金暴击大奖！</p>
+          <p data-i18n="ac_goldenrush_d">每 7 步优先为 ≥4 方块点金持续 5 回合，趁金光消散前将其合并即可触发 ×3 黄金暴击大奖！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="quantum">
           <div class="arcade-card-head"><span data-i18n="ac_quantum_t">量子跃迁模式</span><span class="lb-mode-tag" data-i18n="ac_quantum_tag">隔空瞬合</span></div>
-          <p data-i18n="ac_quantum_d">每走 6 步量子充能满格，自动将盘面任意位置的最高一对相同数字隔空跃迁合并升级！</p>
+          <p data-i18n="ac_quantum_d">每走 8 步量子充能满格（无对子仅需 3 步复充），自动将盘面最高一对相同数字隔空跃迁合并升级！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="magnet">
           <div class="arcade-card-head"><span data-i18n="ac_magnet_t">磁力聚合模式</span><span class="lb-mode-tag" data-i18n="ac_magnet_tag">隔空相吸</span></div>
-          <p data-i18n="ac_magnet_d">每走 4 步触发磁力脉冲，将分散的高阶相同方块瞬间拉到相邻格并赠共振加分，轻松打出连环大合！</p>
+          <p data-i18n="ac_magnet_d">每走 6 步触发磁力脉冲，将分散的高阶相同方块瞬间拉到相邻格并赠战术共振分，轻松打出连环大合！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="wildcard">
           <div class="arcade-card-head"><span data-i18n="ac_wildcard_t">万能百搭模式</span><span class="lb-mode-tag" data-i18n="ac_wildcard_tag">百搭翻倍 ★</span></div>
-          <p data-i18n="ac_wildcard_d">每走 6 步刷新一块炫彩「★」万能方块，撞上任意数字即可直接将其翻倍升级！双星相撞触发星爆奖分！</p>
+          <p data-i18n="ac_wildcard_d">每走 10 步刷新一块炫彩「★」万能方块，撞上任意数字即可直接将其翻倍升级！双星相撞触发星爆奖分！</p>
         </button>
       </div>
     </div>
@@ -5717,6 +5788,7 @@
     <div class="modal-dialog" style="width:min(420px,94vw);">
       <div class="modal-head">
         <span><span data-i18n="rogueModalTitle">肉鸽升级 · 选择 1 项增益</span> <span class="lb-mode-tag" id="rogueTierTag">Lv.1</span></span>
+        <button class="btn-sec" id="rogueRerollBtn" type="button" style="padding:4px 9px;font-size:11.5px;">🎲 换一批 ×2</button>
       </div>
       <div class="share-tip" id="rogueSubtitle" style="text-align:left;">分数突破阶段目标！请从以下 3 项随机增益中选择 1 项立即生效：</div>
       <div class="rogue-cards" id="rogueCardList"></div>
@@ -5869,12 +5941,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=126"></script>
-  <script src="/js/ai.js?v=126"></script>
-  <script src="/js/sound.js?v=126"></script>
-  <script src="/js/i18n.js?v=126"></script>
-  <script src="/js/avatar.js?v=126"></script>
-  <script src="/js/quests.js?v=126"></script>
+  <script src="/js/core.js?v=127"></script>
+  <script src="/js/ai.js?v=127"></script>
+  <script src="/js/sound.js?v=127"></script>
+  <script src="/js/i18n.js?v=127"></script>
+  <script src="/js/avatar.js?v=127"></script>
+  <script src="/js/quests.js?v=127"></script>
   <script>
     (() => {
       "use strict";
@@ -5927,12 +5999,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.6",
+        version: "v12.7",
         date: "2026-12-26",
         items: [
-          "<strong>页面与方块美术全面焕新（零模糊零卡顿）</strong>：修复方块色值简写覆盖 3D 高光的样式 Bug，全面呈现立体陶瓷斜向高光与底部质感厚度边；为 <code>1024+</code> 高阶方块新增 GPU 合成斜向微光泽流光；升级启动页四色宝石魔方徽章、顶部炫彩装饰条与大厅氛围微光；修复大厅快捷玩法胶囊主题配色变量。",
-          "<strong>60fps 多层 Canvas 视觉特效引擎大升级</strong>：新增<strong>能量光弧连线层（<code>fxBeams</code>）</strong>与<strong>棋盘内浮动战报层（<code>fxPopups</code>）</strong>；16+ 合成即享灵动微火花、128+ 释放双环冲击波与原位飘字、连击触发火焰冲击波与方向微震反馈；全部 12 款道具、量子跃迁、磁力牵引与万能百搭融合全面接入专属粒子/冰晶/光弧特效。",
-          "<strong>视觉特效强度自由切换</strong>：在皮肤与手感设置中新增「✨ 绚丽 / 🍃 简约」特效档位（并自动尊重系统减弱动态偏好）。"
+          "<strong>肉鸽凤凰盾升级为「主动可点 + 死局保命」双模技能 & 最低出块无限进阶</strong>：攒到凤凰盾后 HUD 直接亮起 <code>🔥 释放凤凰盾 ×N</code>（随时可点、支持撤回返还，上限 5 层防囤积）；新增 <code>📜 遗物袋</code> 与选卡 <code>🎲 换一批</code>；最低出块解除 16 封顶实现 <code>2→4→8→16→32→64→…</code> 无限动态进阶，并优化后期选卡分数递增曲线（24 款遗物）。",
+          "<strong>道具模式经济体系重做（告别道具泛滥）</strong>：开局调整为 12 种道具各 1 枚（共 12 次），单项堆叠上限 <strong>3</strong> 枚，改为按递增分数里程碑（<code>1,500 → 3,500 → 6,500 → 11,000 → …</code>）与首次合出 <code>512 / 1024 / 2048+</code> 补给，且优先补充已耗空的道具槽位！",
+          "<strong>全模式平衡性与手感巡检升级</strong>：黑洞模式新增最大核心块（≥64）防误吞保护；冰霜裂变空位紧张时不强冻防死局且破冰赏金随块值放大；重力/镜像提前 1 步醒目预警；百搭(10步)/量子(8步+空对3步复充)/磁力(6步)/金块(7步优先≥4)/狂热(6步)/迷雾(15步上限3)节奏全面调优，人机对战新增永久障碍数量上限防止卡死。"
         ]
       };
 
@@ -6019,18 +6091,21 @@
         undoUsedThisRun: false,
         // Arcade single-board mode states
         rogueLevel: 0,
-        rogueNextScore: 300,
+        rogueNextScore: 400,
         rogueScoreMult: 1,
         rogueMinSpawn: 2,
         rogueBurstLeft: 0,
         rogueNovaStacks: 0,
+        rogueRerolls: 2,
         rogueBuffNames: [],
-        items: { clear: 4, swap: 4, freeze: 3, double: 3, bomb: 2, clone: 2, halve: 2, shuffle: 3, purge: 3, upgrade_all: 2, wild_drop: 2, warp_merge: 2 },
+        items: { clear: 1, swap: 1, freeze: 1, double: 1, bomb: 1, clone: 1, halve: 1, shuffle: 1, purge: 1, upgrade_all: 1, wild_drop: 1, warp_merge: 1 },
         armedItem: "",
         swapFirst: null,
-        itemNextBonusScore: 800,
+        itemNextBonusScore: 1500,
+        itemSupplyTier: 0,
+        itemBestMilestone: 256,
         gravityDir: 1,
-        gravityCountdown: 5,
+        gravityCountdown: 6,
         goalStageIdx: 0,
         grid: Array.from({ length: 4 }, () => Array(4).fill(null)),
         nextTileId: 1,
@@ -7179,12 +7254,9 @@
         let val = rand() < prob4 ? 4 : 2;
         if (state.gameMode === "fibonacci") {
           val = rand() < 0.85 ? 1 : 2;
-        } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 16) {
-          val = rand() < 0.85 ? 16 : 32;
-        } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 8) {
-          val = rand() < 0.85 ? 8 : 16;
-        } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 4) {
-          val = rand() < 0.85 ? 4 : 8;
+        } else if (state.gameMode === "roguelike" && (state.rogueMinSpawn || 2) >= 4) {
+          const baseMin = Math.max(4, Number(state.rogueMinSpawn || 4));
+          val = rand() < 0.85 ? baseMin : baseMin * 2;
         }
         const tile = {
           id: state.nextTileId++,
@@ -7218,18 +7290,21 @@
       function captureModeState() {
         return {
           rogueLevel: state.rogueLevel || 0,
-          rogueNextScore: state.rogueNextScore || 300,
+          rogueNextScore: state.rogueNextScore || 400,
           rogueScoreMult: state.rogueScoreMult || 1,
           rogueMinSpawn: state.rogueMinSpawn || 2,
           rogueBurstLeft: state.rogueBurstLeft || 0,
           rogueShields: state.rogueShields || 0,
           rogueComboFrenzy: Boolean(state.rogueComboFrenzy),
           rogueNovaStacks: state.rogueNovaStacks || 0,
+          rogueRerolls: state.rogueRerolls ?? 2,
           rogueBuffNames: Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames.slice() : [],
           items: state.items ? Object.assign({}, state.items) : null,
-          itemNextBonusScore: state.itemNextBonusScore || 1000,
+          itemNextBonusScore: state.itemNextBonusScore || 1500,
+          itemSupplyTier: state.itemSupplyTier || 0,
+          itemBestMilestone: state.itemBestMilestone || 256,
           gravityDir: state.gravityDir ?? 1,
-          gravityCountdown: state.gravityCountdown ?? 5,
+          gravityCountdown: state.gravityCountdown ?? 6,
           goalStageIdx: state.goalStageIdx || 0,
           fogRadarCharges: state.fogRadarCharges ?? 2,
           feverCharge: state.feverCharge || 0,
@@ -7237,18 +7312,18 @@
           mirrorInverted: Boolean(state.mirrorInverted),
           mirrorCountdown: state.mirrorCountdown ?? 6,
           iceCountdown: state.iceCountdown ?? 7,
-          bhCountdown: state.bhCountdown ?? 7,
+          bhCountdown: state.bhCountdown ?? 8,
           bhTurnsLeft: state.bhTurnsLeft || 0,
           bhAbsorbed: state.bhAbsorbed || 0,
           surgeTier: state.surgeTier || 0,
           surgePulseCharge: state.surgePulseCharge || 0,
-          goldCountdown: state.goldCountdown ?? 6,
+          goldCountdown: state.goldCountdown ?? 7,
           goldenHits: state.goldenHits || 0,
-          quantumCountdown: state.quantumCountdown ?? 6,
+          quantumCountdown: state.quantumCountdown ?? 8,
           quantumLeaps: state.quantumLeaps || 0,
-          magnetCountdown: state.magnetCountdown ?? 4,
+          magnetCountdown: state.magnetCountdown ?? 6,
           magnetPulls: state.magnetPulls || 0,
-          wildCountdown: state.wildCountdown ?? 6,
+          wildCountdown: state.wildCountdown ?? 10,
           wildMerges: state.wildMerges || 0
         };
       }
@@ -7256,21 +7331,24 @@
       function restoreModeState(ms) {
         if (!ms || typeof ms !== "object") return;
         state.rogueLevel = Number(ms.rogueLevel || 0);
-        state.rogueNextScore = Number(ms.rogueNextScore || 300);
+        state.rogueNextScore = Number(ms.rogueNextScore || 400);
         state.rogueScoreMult = Number(ms.rogueScoreMult || 1);
         state.rogueMinSpawn = Number(ms.rogueMinSpawn || 2);
         state.rogueBurstLeft = Number(ms.rogueBurstLeft || 0);
         state.rogueShields = Number(ms.rogueShields || 0);
         state.rogueComboFrenzy = Boolean(ms.rogueComboFrenzy);
         state.rogueNovaStacks = Number(ms.rogueNovaStacks || 0);
+        state.rogueRerolls = ms.rogueRerolls !== undefined ? Number(ms.rogueRerolls) : 2;
         state.rogueBuffNames = Array.isArray(ms.rogueBuffNames) ? ms.rogueBuffNames.slice(0, 40) : [];
         if (ms.items && typeof ms.items === "object") state.items = Object.assign({}, ms.items);
-        state.itemNextBonusScore = Number(ms.itemNextBonusScore || 1000);
+        state.itemNextBonusScore = Number(ms.itemNextBonusScore || 1500);
+        state.itemSupplyTier = Number(ms.itemSupplyTier || 0);
+        state.itemBestMilestone = Number(ms.itemBestMilestone || 256);
         state.armedItem = "";
         state.swapFirst = null;
         if (elBoardStage) elBoardStage.classList.remove("item-target-mode");
         state.gravityDir = Number(ms.gravityDir ?? 1);
-        state.gravityCountdown = Number(ms.gravityCountdown ?? 5);
+        state.gravityCountdown = Number(ms.gravityCountdown ?? 6);
         state.goalStageIdx = Number(ms.goalStageIdx || 0);
         state.fogRadarCharges = Number(ms.fogRadarCharges ?? 2);
         state.fogRadarActive = false;
@@ -7279,18 +7357,18 @@
         state.mirrorInverted = Boolean(ms.mirrorInverted);
         state.mirrorCountdown = Number(ms.mirrorCountdown ?? 6);
         state.iceCountdown = Number(ms.iceCountdown ?? 7);
-        state.bhCountdown = Number(ms.bhCountdown ?? 7);
+        state.bhCountdown = Number(ms.bhCountdown ?? 8);
         state.bhTurnsLeft = Number(ms.bhTurnsLeft || 0);
         state.bhAbsorbed = Number(ms.bhAbsorbed || 0);
         state.surgeTier = Number(ms.surgeTier || 0);
         state.surgePulseCharge = Number(ms.surgePulseCharge || 0);
-        state.goldCountdown = Number(ms.goldCountdown ?? 6);
+        state.goldCountdown = Number(ms.goldCountdown ?? 7);
         state.goldenHits = Number(ms.goldenHits || 0);
-        state.quantumCountdown = Number(ms.quantumCountdown ?? 6);
+        state.quantumCountdown = Number(ms.quantumCountdown ?? 8);
         state.quantumLeaps = Number(ms.quantumLeaps || 0);
-        state.magnetCountdown = Number(ms.magnetCountdown ?? 4);
+        state.magnetCountdown = Number(ms.magnetCountdown ?? 6);
         state.magnetPulls = Number(ms.magnetPulls || 0);
-        state.wildCountdown = Number(ms.wildCountdown ?? 6);
+        state.wildCountdown = Number(ms.wildCountdown ?? 10);
         state.wildMerges = Number(ms.wildMerges || 0);
         if (elBoardStage) {
           elBoardStage.classList.toggle("mirror-active", state.gameMode === "mirror" && state.mirrorInverted);
@@ -7906,12 +7984,15 @@
             const nextR = nr + vec.dr, nextC = nc + vec.dc;
             const targetCell = (nextR >= 0 && nextR < N && nextC >= 0 && nextC < N) ? state.grid[nextR][nextC] : null;
             if (targetCell && targetCell.value === -2) {
-              state.grid[r][c] = null;
-              ghostTiles.push({ id: tile.id, targetR: nextR, targetC: nextC });
-              moved = true;
-              gained += Math.max(0, tile.value) * 2;
-              state.bhAbsorbed = (state.bhAbsorbed || 0) + 1;
-              continue;
+              const isProtectedKing = tile.value >= 64 && tile.value >= state.maxTile;
+              if (!isProtectedKing) {
+                state.grid[r][c] = null;
+                ghostTiles.push({ id: tile.id, targetR: nextR, targetC: nextC });
+                moved = true;
+                gained += Math.max(0, tile.value) * 2;
+                state.bhAbsorbed = (state.bhAbsorbed || 0) + 1;
+                continue;
+              }
             }
             const mergeVal = (targetCell && !targetCell.frozenTurns && !merged[nextR][nextC])
               ? getMergeResult(tile.value, targetCell.value)
@@ -10966,22 +11047,22 @@
         daily: "每日挑战：全球同随机种子，纯手打、禁辅助，冲击当日专属榜单与连胜打卡。",
         blitz: "限时冲刺：倒计时内拼手速狂飙高分，60 秒纯手打可冲击独立「限时榜」。",
         speeddeath: "极速死局：用最少步数把 4×4 棋盘填满至无路可走（至少 14 步）即可冲死局榜。",
-        roguelike: "肉鸽模式：每突破分数节点 3 选 1 强力遗物（共 22 款，含凤凰盾、炫彩百搭赐福、量子共振、泰坦出16、连锁新星等）。",
-        items: "道具模式：开局 32 次充沛补给！12 大道具（消除/交换/冻结/翻倍/爆破/复制/减半/整理/清小块/跃升/百搭★/隔空瞬合），每 800 分或合 128+ 自动补给。",
-        fog: "迷雾盲棋：方块静置 2 步后隐入「?」迷雾，每 10 步充能透视雷达短暂显形全盘。",
-        fever: "狂热连击：连续合并蓄满能量条，触发 8 步金色狂热暴走（合并得分 ×2.5 倍）。",
-        mirror: "镜像反转：每 6 步颠倒方向键与滑动（↑↔↓、←↔→），考验逆向反应。",
-        icemelt: "冰霜裂变：每 7 步寒潮冰封 1 块方块，在其相邻位置完成合并即可破冰并获 +150 奖励分。",
-        blackhole: "引力黑洞：每 7 步在空位开启 4 回合宇宙黑洞（🕳），滑入黑洞的方块会被吞噬清场并获 ×2 奖励分！",
+        roguelike: "肉鸽模式：24 款遗物无限成长！凤凰盾支持手动点击主动释放或死局自动保命；最低出块随最大方块不断翻倍进化（2→4→8→16→32→64…），支持选卡刷新。",
+        items: "道具模式：开局 12 大道具各 1 枚（单项上限 3）；按递增分数里程碑（1500/3500/6500…）与首合 512/1024/2048+ 自动补给，优先填补空槽！",
+        fog: "迷雾盲棋：方块静置 2 步后隐入「?」迷雾，每 15 步充能透视雷达（上限 3 次）短暂显形全盘。",
+        fever: "狂热连击：连续合并蓄满能量条，触发 6 步金色狂热暴走（合并得分 ×2.5 倍）。",
+        mirror: "镜像反转：每 6 步颠倒方向键与滑动（提前 1 步预警），考验逆向反应。",
+        icemelt: "冰霜裂变：每 7 步寒潮冰封 1 块（空位紧张不强冻），相邻合并瞬间破冰赢取随块值放大的奖励分。",
+        blackhole: "引力黑洞：每 8 步在空位开启 4 回合宇宙黑洞（🕳），滑入杂块清场获 ×2 奖励分（最大核心块≥64免疫误吞）！",
         chainsurge: "连锁充能：单步 2 次以上合并叠加最高 ×4.0 得分倍率；每 3 次连合自动释放脉冲将最小方块翻倍！",
-        goldenrush: "幸运金块：每 6 步随机点金 1 块方块持续 5 回合，在金光消散前将其合并即可触发 ×3 黄金暴击大奖！",
-        quantum: "量子跃迁：每走 6 步量子核心充能满格，自动将盘面任意位置的最高一对相同数字隔空跃迁合并升级！",
-        magnet: "磁力聚合：每走 4 步触发磁力脉冲，将分散的高阶相同方块（或最大双块）隔空吸引到相邻格并赠送共振加分！",
-        wildcard: "万能百搭：每走 6 步刷新一块炫彩「★」万能方块，滑向任意数字即可瞬间翻倍升级；双「★」相撞合 64 并赠 +256 分！",
+        goldenrush: "幸运金块：每 7 步优先为 ≥4 方块点金持续 5 回合，趁金光消散前合并触发 ×3 黄金暴击大奖！",
+        quantum: "量子跃迁：每走 8 步量子核心充能满格（无对子仅需 3 步复充），自动将盘面最高一对相同数字隔空合并升级！",
+        magnet: "磁力聚合：每走 6 步触发磁力脉冲，将分散的高阶相同方块（或最大双块）隔空吸引到相邻格并赠战术共振分！",
+        wildcard: "万能百搭：每走 10 步刷新一块炫彩「★」万能方块，滑向任意数字即可瞬间翻倍升级；双「★」相撞合 64 并赠 +256 分！",
         dual: "双棋盘联动：一次操作同时控制左右两个 4×4 棋盘，统筹双盘冲总分。",
-        gravity: "动态重力：每 5 步切换重力方向，方块自动向重力侧坠落并触发连锁合并。",
+        gravity: "动态重力：每 6 步切换重力方向（提前 1 步预警），方块自动向重力侧坠落并触发连锁合并。",
         goal: "组合目标：逐关完成指定数字组合（如双 64、128+64）赢取通关奖励分。",
-        battle: "人机障碍对战：合成 64+ 向对手发射临时障碍，合成 256+ 发射永久障碍。",
+        battle: "人机障碍对战：合成 64+ 发射临时障碍，256+ 发射永久障碍（同盘最多 3 块/永久最多 2 块防卡死）。",
         pvp: "真人 1v1 联机：创建 4 位房号或快速匹配，合成 64+/256+ 向真实对手互发障碍！",
         fibonacci: "斐波那契：按相邻斐波那契数列规则合并（1+1=2、1+2=3、2+3=5、3+5=8…）。",
         cube3d: "三维 3×3×3：方向键控制层内移动，Q / E 或按钮沿 Z 轴跨 3 层立体合并。"
@@ -10991,22 +11072,22 @@
         daily: "Daily Challenge: Global identical seed, pure manual play — compete on today's Daily Rank & build your streak.",
         blitz: "Time Blitz: Score as high as possible before the countdown ends; 60s Blitz has its own dedicated leaderboard.",
         speeddeath: "Speed-Death: Fill the board and reach Game Over in the fewest possible moves!",
-        roguelike: "Roguelike (22 Relics): Pick 1 of 3 relics at score milestones (Phoenix Shield, Wildcard Blessing, Quantum Fuse, Titan Spawn, Chain Nova…).",
-        items: "Items Mode (12 Items · 32 charges): Clear, Swap, Freeze, Double, Bomb, Clone, Halve, Sort, Purge, Upgrade, Wild★ & Warp Merge (+1 supply every 800 pts or 128+ merge).",
-        fog: "Fog of War: Idle tiles hide under '?' after 2 moves; every 10 moves charges Radar to reveal the board briefly.",
-        fever: "Fever Combo: Chain consecutive merges to fill the Fever bar and trigger 8 golden moves of ×2.5 merge score!",
-        mirror: "Mirror Chaos: Every 6 moves flips Mirror Space, inverting all swipe and arrow controls!",
-        icemelt: "Ice Melt: Every 7 moves freezes a tile; merge adjacent to it to shatter the ice for +150 bonus points!",
-        blackhole: "Black Hole: Opens a cosmic Black Hole (🕳) for 4 turns every 7 moves — slide unwanted tiles into it to clear clutter for ×2 points!",
+        roguelike: "Roguelike (24 Relics · Infinite Scaling): Click Phoenix Shield anytime to clear & sort (max 5, or keep for auto-revive); minimum spawn scales endlessly (2→4→8→16→32→64…) with draft rerolls!",
+        items: "Items Mode (12 Tactical Items · 1 each, cap 3): Earn supplies at escalating score milestones (1.5k / 3.5k / 6.5k…) & first-time 512 / 1024 / 2048+ breakthroughs — empty slots refill first!",
+        fog: "Fog of War: Idle tiles hide under '?' after 2 moves; every 15 moves charges Radar (max 3) to reveal the board briefly.",
+        fever: "Fever Combo: Chain consecutive merges to fill the Fever bar and trigger 6 golden moves of ×2.5 merge score!",
+        mirror: "Mirror Chaos: Every 6 moves flips Mirror Space (with a 1-move warning), inverting all swipe and arrow controls!",
+        icemelt: "Ice Melt: Every 7 moves freezes a tile (skips when board is cramped); merge adjacent to shatter for scaling bonus points!",
+        blackhole: "Black Hole: Opens a cosmic Black Hole (🕳) for 4 turns every 8 moves — clear clutter for ×2 pts (your ≥64 King tile is protected from accidental swallow)!",
         chainsurge: "Chain Surge: Multi-merges escalate your multiplier up to ×4.0! Every 3 multi-merges auto-doubles the smallest tile on the board.",
-        goldenrush: "Golden Rush: Turns a random tile Golden for 5 turns every 6 moves — merge it before it fades for a ×3 score jackpot!",
-        quantum: "Quantum Leap: Every 6 moves teleports and merges the highest pair of matching tiles anywhere on the board!",
-        magnet: "Magnet Pull: Every 4 moves snaps matching high tiles (or top 2 tiles) side-by-side with a resonance bonus!",
-        wildcard: "Wildcard Prism: Every 6 moves spawns a prismatic ★ Wildcard that merges with ANY tile to double it! Two ★ fuse into 64 (+256 bonus)!",
+        goldenrush: "Golden Rush: Every 7 moves turns a ≥4 tile Golden for 5 turns — merge it before it fades for a ×3 score jackpot!",
+        quantum: "Quantum Leap: Every 8 moves teleports and merges the highest pair of matching tiles anywhere on the board (recharges in 3 if no pair exists)!",
+        magnet: "Magnet Pull: Every 6 moves snaps matching high tiles (or top 2 tiles) side-by-side with a tactical resonance bonus!",
+        wildcard: "Wildcard Prism: Every 10 moves spawns a prismatic ★ Wildcard that merges with ANY tile to double it! Two ★ fuse into 64 (+256 bonus)!",
         dual: "Dual Boards: Control both left and right 4×4 boards with every single move — keep both alive!",
-        gravity: "Gravity Shift: Gravity rotates every 5 moves, pulling tiles automatically into chain merges.",
+        gravity: "Gravity Shift: Gravity rotates every 6 moves (with a 1-move warning), pulling tiles automatically into chain merges.",
         goal: "Goal Rush: Reach target tile combos (e.g. dual 64, 128+64) stage by stage for bonus points.",
-        battle: "Battle vs AI: Merge 64+ tiles to send stone obstacles to the AI board — trap it first to win!",
+        battle: "Battle vs AI: Merge 64+ for temp obstacles, 256+ for permanent stones (capped at 3 total / 2 permanent for fair play)!",
         pvp: "1v1 Live PvP: Share a room code to duel a friend in real time — pure manual fair play.",
         fibonacci: "Fibonacci: Merge adjacent Fibonacci numbers (1+1=2, 1+2=3, 2+3=5, 3+5=8…).",
         cube3d: "3D Cube (3×3×3): Arrow keys move within layers; Q / E (or buttons) merge across all 3 Z-layers."
@@ -11030,6 +11111,10 @@
         if (openModal && openModal.id === "roguelikeModal" && (e.key === "1" || e.key === "2" || e.key === "3")) {
           const card = openModal.querySelector(`[data-rg-idx="${Number(e.key) - 1}"]`);
           if (card) { e.preventDefault(); card.click(); return; }
+        }
+        if (openModal && openModal.id === "roguelikeModal" && (e.key === "r" || e.key === "R")) {
+          const rBtn = document.getElementById("rogueRerollBtn");
+          if (rBtn && !rBtn.disabled) { e.preventDefault(); rBtn.click(); return; }
         }
         if (openModal && openModal.id === "replayModal" && elReplayPanePlayer && elReplayPanePlayer.style.display !== "none") {
           if (e.key === " " || e.key === "Spacebar") {
@@ -14160,7 +14245,61 @@
         return EXTRA_STAGE_MODES.includes(state.gameMode);
       }
 
-      // ---- A. ROGUELIKE RELICS ----
+      // ---- A. ROGUELIKE RELICS (24 Relics · Dual-Mode Phoenix Shield · Infinite Min-Spawn) ----
+      let rogueBagExpanded = false;
+      let lastRoguePickIds = [];
+
+      function getSafeMaxRogueMinSpawn() {
+        const top = Math.max(64, Number(state.maxTile || 0));
+        const exp = Math.max(4, Math.floor(Math.log2(top)) - 2);
+        return Math.pow(2, exp);
+      }
+      function getSafeNextRogueMinSpawn(minTarget = 4) {
+        const cur = Math.max(2, Number(state.rogueMinSpawn || 2));
+        const maxSafe = getSafeMaxRogueMinSpawn();
+        const next = Math.max(minTarget, cur * 2);
+        return Math.min(maxSafe, next);
+      }
+      function ascendRogueMinSpawn(minTarget = 4, upgradeBoardBelow = false) {
+        const prev = Math.max(2, Number(state.rogueMinSpawn || 2));
+        const next = getSafeNextRogueMinSpawn(minTarget);
+        if (next > prev) {
+          state.rogueMinSpawn = next;
+          state.rogueBuffNames = (state.rogueBuffNames || []).filter(n => !/^最低出\d+$/.test(n));
+          state.rogueBuffNames.push(`最低出${next}`);
+        }
+        if (upgradeBoardBelow && (state.rogueMinSpawn || 2) >= 4) {
+          const floorVal = state.rogueMinSpawn;
+          let upgraded = 0;
+          for (const row of state.grid) for (const t of row) {
+            if (t && t.value > 0 && t.value < floorVal) {
+              t.value = floorVal;
+              t.justMerged = true;
+              upgraded++;
+            }
+          }
+          if (upgraded > 0) {
+            state.maxTile = Math.max(state.maxTile, floorVal);
+            renderBoard();
+            recordArcadeBestIfNeeded();
+            updateMilestoneProgressBar();
+          }
+        }
+        return state.rogueMinSpawn;
+      }
+
+      const ROGUE_MAX_SHIELDS = 5;
+      function addRoguePhoenixShield(tagName = "凤凰盾") {
+        if ((state.rogueShields || 0) < ROGUE_MAX_SHIELDS) {
+          state.rogueShields = (state.rogueShields || 0) + 1;
+          state.rogueBuffNames.push(tagName);
+          return true;
+        }
+        state.rogueScoreMult = Number((state.rogueScoreMult + 0.25).toFixed(2));
+        state.rogueBuffNames.push("护盾满转+25%");
+        return false;
+      }
+
       const ROGUELIKE_RELICS = [
         {
           id: "gold_mult", title: "黄金倍率", titleEn: "Golden Multiplier",
@@ -14169,16 +14308,22 @@
         },
         {
           id: "high_spawn", title: "高阶起手", titleEn: "High Spawn",
-          desc: "之后新生成的方块最低为 4（不再出 2）", descEn: "New spawns are at least 4 (no more 2s)",
-          apply: () => { state.rogueMinSpawn = 4; state.rogueBuffNames.push("最低出4"); }
+          desc: () => `新方块最低出块阶梯跃升：${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)}（可随最大块无限进阶！）`,
+          descEn: () => `Raise minimum new tile spawn: ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)} (scales infinitely with max tile!)`,
+          apply: () => { ascendRogueMinSpawn(4, false); }
         },
         {
           id: "purge_small", title: "净化冲击", titleEn: "Purge Wave",
-          desc: "立即消除棋盘上所有数值 ≤ 4 的最小方块", descEn: "Instantly remove all tiles ≤ 4 from the board",
+          desc: () => `立即消除棋盘上所有数值 ≤ ${Math.max(4, state.rogueMinSpawn || 2)} 的低阶杂块（至少保留 2 块）`,
+          descEn: () => `Instantly remove low tiles ≤ ${Math.max(4, state.rogueMinSpawn || 2)} (keeps at least 2 tiles)`,
           apply: () => {
-            const N = state.boardSize;
-            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-              if (state.grid[r][c] && state.grid[r][c].value > 0 && state.grid[r][c].value <= 4) state.grid[r][c] = null;
+            const thresh = Math.max(4, Number(state.rogueMinSpawn || 2));
+            const allPos = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
+            const maxDrop = Math.max(0, allPos.length - 2);
+            let dropped = 0;
+            for (const t of allPos) {
+              if (dropped >= maxDrop) break;
+              if (t.value <= thresh) { state.grid[t.r][t.c] = null; dropped++; }
             }
             if (!state.grid.flat().some(Boolean)) { spawnRandomTile(); spawnRandomTile(); }
             renderBoard();
@@ -14242,8 +14387,9 @@
         },
         {
           id: "super_spawn", title: "至尊起手", titleEn: "Elite Spawn",
-          desc: "之后新生成的方块最低为 8（大幅提速冲高分）！", descEn: "New spawns are at least 8 for rapid scaling!",
-          apply: () => { state.rogueMinSpawn = Math.max(state.rogueMinSpawn || 2, 8); state.rogueBuffNames.push("最低出8"); }
+          desc: () => `最低出块跃升 ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(8)}，并将盘面所有更小方块一键拉升至 ${getSafeNextRogueMinSpawn(8)}！`,
+          descEn: () => `Raise min spawn ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(8)} & upgrade all smaller board tiles to ${getSafeNextRogueMinSpawn(8)}!`,
+          apply: () => { ascendRogueMinSpawn(8, true); }
         },
         {
           id: "mirror_twin", title: "镜像复制", titleEn: "Mirror Twin",
@@ -14285,10 +14431,12 @@
         },
         {
           id: "midas_touch", title: "点石成金", titleEn: "Midas Touch",
-          desc: "立即将棋盘上所有数值 ≤ 8 的方块全部翻倍跃升！", descEn: "Instantly double every tile ≤ 8 on the board!",
+          desc: () => `立即将棋盘上所有数值 ≤ ${Math.max(8, (state.rogueMinSpawn || 2) * 2)} 的方块全部翻倍跃升！`,
+          descEn: () => `Instantly double every tile ≤ ${Math.max(8, (state.rogueMinSpawn || 2) * 2)} on the board!`,
           apply: () => {
+            const cap = Math.max(8, (state.rogueMinSpawn || 2) * 2);
             for (const row of state.grid) for (const t of row) {
-              if (t && t.value > 0 && t.value <= 8) {
+              if (t && t.value > 0 && t.value <= cap) {
                 t.value *= 2;
                 t.justMerged = true;
                 state.maxTile = Math.max(state.maxTile, t.value);
@@ -14312,8 +14460,9 @@
         },
         {
           id: "phoenix_shield", title: "不死凤凰", titleEn: "Phoenix Shield",
-          desc: "获得 1 层免死护盾：死局瞬间自动清 4 块+蛇形重排起死回生！", descEn: "Gain 1 revive shield: auto-clears 4 tiles + snake-sorts on lockout!",
-          apply: () => { state.rogueShields = (state.rogueShields || 0) + 1; state.rogueBuffNames.push("凤凰盾"); }
+          desc: "获得 1 层凤凰盾（上限 5 层，满层转 +25% 倍率）：随时可点 HUD 主动清 4 小块+重排，留着死局自动保命！",
+          descEn: "Gain 1 Phoenix Shield (cap 5; overflow → +25% mult): click HUD anytime to clear 4 & sort, or save for auto-revive!",
+          apply: () => { addRoguePhoenixShield("凤凰盾"); }
         },
         {
           id: "combo_frenzy", title: "连击大师", titleEn: "Combo Frenzy",
@@ -14413,8 +14562,13 @@
         },
         {
           id: "titan_spawn", title: "泰坦降临", titleEn: "Titan Spawn",
-          desc: "之后新生成的方块最低为 16（16/32 起跳，后期冲分神器）！", descEn: "New spawns are at least 16 (16/32 drops for explosive late-game scaling)!",
-          apply: () => { state.rogueMinSpawn = Math.max(state.rogueMinSpawn || 2, 16); state.rogueBuffNames.push("最低出16"); }
+          desc: () => `最低出块直跃 ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(16)}（16/32/64+ 无限进阶）+ 得分倍率永久 +15%！`,
+          descEn: () => `Boost min spawn ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(16)} (infinite scaling!) + permanent +15% score mult!`,
+          apply: () => {
+            ascendRogueMinSpawn(16, false);
+            state.rogueScoreMult = Number((state.rogueScoreMult + 0.15).toFixed(2));
+            state.rogueBuffNames.push("泰坦+15%");
+          }
         },
         {
           id: "chain_nova", title: "连锁新星", titleEn: "Chain Nova",
@@ -14434,14 +14588,57 @@
         },
         {
           id: "double_shield", title: "圣光双盾", titleEn: "Twin Aegis",
-          desc: "获得 1 层免死凤凰盾 + 清理 2 块最小杂块 + 得分倍率永久 +20%！", descEn: "+1 Phoenix Shield + clears 2 smallest tiles + permanent +20% score multiplier!",
+          desc: "获得 1 层主动/保命凤凰盾 + 清理 2 块最小杂块 + 得分倍率永久 +20%！",
+          descEn: "+1 Active/Revive Phoenix Shield + clears 2 smallest tiles + permanent +20% score mult!",
           apply: () => {
-            state.rogueShields = (state.rogueShields || 0) + 1;
+            addRoguePhoenixShield("圣光盾+20%");
             state.rogueScoreMult = Number((state.rogueScoreMult + 0.2).toFixed(2));
-            state.rogueBuffNames.push("圣光盾+20%");
             const smalls = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
             for (const t of smalls.slice(0, Math.max(0, Math.min(2, smalls.length - 1)))) state.grid[t.r][t.c] = null;
             renderBoard();
+          }
+        },
+        {
+          id: "fate_dice", title: "命运骰子", titleEn: "Fate Dice",
+          desc: "获得 +3 次选卡「🎲 换一批」机会，并立即将盘面次大（或最大）方块翻倍！",
+          descEn: "+3 Draft Rerolls (🎲) and instantly doubles your 2nd-highest (or highest) tile!",
+          apply: () => {
+            state.rogueRerolls = (state.rogueRerolls ?? 2) + 3;
+            state.rogueBuffNames.push("骰子+3");
+            const sorted = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => b.value - a.value);
+            const target = sorted.length >= 2 ? sorted[1] : sorted[0];
+            if (target) {
+              target.value *= 2;
+              target.justMerged = true;
+              state.maxTile = Math.max(state.maxTile, target.value);
+              renderBoard();
+              recordArcadeBestIfNeeded();
+              updateMilestoneProgressBar();
+            }
+          }
+        },
+        {
+          id: "phoenix_ember", title: "涅槃余烬", titleEn: "Phoenix Ember",
+          desc: () => {
+            const cur = state.rogueMinSpawn || 2;
+            const nxt = getSafeNextRogueMinSpawn(4);
+            return nxt > cur
+              ? `获得 1 层主动/保命凤凰盾 + 最低出块跃升 ${cur} → ${nxt} + 倍率永久 +10%！`
+              : `获得 1 层主动/保命凤凰盾 + 得分倍率永久 +35%（火力全开）！`;
+          },
+          descEn: () => {
+            const cur = state.rogueMinSpawn || 2;
+            const nxt = getSafeNextRogueMinSpawn(4);
+            return nxt > cur
+              ? `+1 Active/Revive Phoenix Shield + min spawn ${cur} → ${nxt} + permanent +10% mult!`
+              : `+1 Active/Revive Phoenix Shield + permanent +35% score multiplier!`;
+          },
+          apply: () => {
+            addRoguePhoenixShield("涅槃余烬");
+            const prev = state.rogueMinSpawn || 2;
+            const next = ascendRogueMinSpawn(4, false);
+            const bonusMult = next > prev ? 0.10 : 0.35;
+            state.rogueScoreMult = Number((state.rogueScoreMult + bonusMult).toFixed(2));
           }
         }
       ];
@@ -14450,7 +14647,8 @@
         return currentLang === "en" ? (r.titleEn || r.title) : r.title;
       }
       function getRelicDesc(r) {
-        return currentLang === "en" ? (r.descEn || r.desc) : r.desc;
+        const raw = currentLang === "en" ? (r.descEn || r.desc) : r.desc;
+        return typeof raw === "function" ? raw() : raw;
       }
 
       function snakeSortBoard() {
@@ -14474,43 +14672,82 @@
         renderBoard();
       }
 
-      function triggerRoguePhoenixShield() {
+      function triggerRoguePhoenixShield(isManual = false) {
+        if (state.gameOver || state.gameMode !== "roguelike" || (state.rogueShields || 0) <= 0) return false;
+        if (isManual) {
+          const rgModal = document.getElementById("roguelikeModal");
+          if (rgModal && rgModal.classList.contains("open")) return false;
+          pushItemUndoSnapshot();
+        }
         state.rogueShields = Math.max(0, (state.rogueShields || 0) - 1);
         const list = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
         for (const t of list.slice(0, Math.max(0, Math.min(4, list.length - 2)))) {
           state.grid[t.r][t.c] = null;
         }
         snakeSortBoard();
+        if (typeof triggerBoardPulse === "function") triggerBoardPulse(true);
+        if (typeof spawnFireworkShell === "function" && elBoardStage) {
+          const bRect = elBoardStage.getBoundingClientRect();
+          spawnFireworkShell(bRect.left + bRect.width * 0.5, bRect.top + bRect.height * 0.45, 36);
+        }
+        if (typeof spawnTilePopup === "function") {
+          spawnTilePopup(0, 0, isManual ? "🔥 PHOENIX!" : "🔥 REVIVE!", "#fde047", 1.22);
+        }
         sound.playCelebration(true);
+        const left = state.rogueShields || 0;
         showMilestoneBanner(
-          currentLang === "en"
-            ? "🔥 Phoenix Shield Activated! Cleared 4 tiles & snake-sorted — revived!"
-            : "不死凤凰护盾触发！清除杂块并蛇形重排，起死回生！",
+          isManual
+            ? (currentLang === "en"
+                ? `🔥 Phoenix Shield Unleashed! Cleared 4 smallest & snake-sorted (${left} left)`
+                : `🔥 主动释放凤凰盾！清除最小 4 块并完美蛇形重排（剩余 ${left} 层）`)
+            : (currentLang === "en"
+                ? `🔥 Phoenix Shield Revived You! Cleared 4 tiles & snake-sorted (${left} left)`
+                : `🔥 不死凤凰护盾自动保命！清除 4 块并蛇形重排，起死回生（剩余 ${left} 层）`),
           true
         );
         renderModeHud();
+        saveAutoSnapshot();
+        return true;
       }
 
-      function openRoguelikeDraft() {
-        state.rogueLevel++;
-        const steps = [300, 800, 1600, 3000, 5000, 8000, 12000];
-        state.rogueNextScore = state.rogueLevel < steps.length
-          ? steps[state.rogueLevel]
-          : state.rogueNextScore + 4500;
+      function openRoguelikeDraft(isReroll = false) {
+        if (!isReroll) {
+          state.rogueLevel++;
+          if (state.rogueLevel % 3 === 0) {
+            state.rogueRerolls = (state.rogueRerolls ?? 2) + 1;
+          }
+          const steps = [400, 1000, 2000, 3600, 6000, 9500, 14500];
+          const computedNext = state.rogueLevel < steps.length
+            ? steps[state.rogueLevel]
+            : state.rogueNextScore + Math.round((5500 + (state.rogueLevel - 6) * 2000) / 500) * 500;
+          state.rogueNextScore = Math.max(computedNext, Math.ceil((state.score + 1500) / 500) * 500);
+        }
+        const curMin = Math.max(2, Number(state.rogueMinSpawn || 2));
         const pool = ROGUELIKE_RELICS.filter(r => {
-          if (r.id === "high_spawn" && (state.rogueMinSpawn || 2) >= 4) return false;
-          if (r.id === "super_spawn" && (state.rogueMinSpawn || 2) >= 8) return false;
-          if (r.id === "titan_spawn" && ((state.rogueMinSpawn || 2) >= 16 || state.rogueLevel < 2)) return false;
+          if (r.id === "high_spawn" && getSafeNextRogueMinSpawn(4) <= curMin) return false;
+          if (r.id === "super_spawn" && getSafeNextRogueMinSpawn(8) <= curMin) return false;
+          if (r.id === "titan_spawn" && (getSafeNextRogueMinSpawn(16) <= curMin || state.rogueLevel < 2)) return false;
           if (r.id === "combo_frenzy" && state.rogueComboFrenzy) return false;
           return true;
         });
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
+        const shuffleInPlace = (arr) => {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        };
+        let picks;
+        if (isReroll && lastRoguePickIds.length) {
+          const fresh = shuffleInPlace(pool.filter(r => !lastRoguePickIds.includes(r.id)));
+          const fallback = shuffleInPlace(pool.filter(r => lastRoguePickIds.includes(r.id)));
+          picks = fresh.concat(fallback).slice(0, 3);
+        } else {
+          picks = shuffleInPlace(pool.slice()).slice(0, 3);
         }
-        const picks = pool.slice(0, 3);
+        lastRoguePickIds = picks.map(p => p.id);
         if (state.aiRunning) {
-          const prefOrder = ["double_shield", "phoenix_shield", "wild_blessing", "king_double", "quantum_fuse", "snake_sort", "titan_spawn", "super_spawn", "gold_mult", "chain_nova", "combo_frenzy", "gold_blessing", "mirror_twin", "midas_touch", "magnet_rally", "corner_anchor", "purge_small", "high_spawn", "score_jackpot", "burst_15"];
+          const prefOrder = ["phoenix_ember", "double_shield", "phoenix_shield", "wild_blessing", "king_double", "quantum_fuse", "snake_sort", "titan_spawn", "super_spawn", "gold_mult", "chain_nova", "combo_frenzy", "gold_blessing", "fate_dice", "mirror_twin", "midas_touch", "magnet_rally", "corner_anchor", "purge_small", "high_spawn", "score_jackpot", "burst_15"];
           picks.sort((a, b) => {
             const ia = prefOrder.indexOf(a.id);
             const ib = prefOrder.indexOf(b.id);
@@ -14526,9 +14763,22 @@
         }
         const isEnRg = currentLang === "en";
         document.getElementById("rogueTierTag").textContent = `Lv.${state.rogueLevel}`;
+        const rerollsLeft = Math.max(0, Number(state.rogueRerolls ?? 2));
+        const rerollBtn = document.getElementById("rogueRerollBtn");
+        if (rerollBtn) {
+          rerollBtn.textContent = isEnRg ? `🎲 Reroll ×${rerollsLeft}` : `🎲 换一批 ×${rerollsLeft}`;
+          rerollBtn.disabled = rerollsLeft <= 0;
+          rerollBtn.title = isEnRg ? "Refresh 3 relic choices (Key R · +1 every 3 levels)" : "刷新 3 张遗物选项（快捷键 R · 每升 3 级自动 +1）";
+          rerollBtn.onclick = () => {
+            if ((state.rogueRerolls ?? 0) <= 0) return;
+            state.rogueRerolls--;
+            sound.playSlide();
+            openRoguelikeDraft(true);
+          };
+        }
         document.getElementById("rogueSubtitle").textContent = isEnRg
-          ? `Score milestone reached! Pick 1 of 3 relics (keys 1 / 2 / 3 · next tier at ${state.rogueNextScore.toLocaleString()} pts):`
-          : `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项（支持按 1 / 2 / 3 键 · 下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
+          ? `Score milestone reached! Pick 1 of 3 relics (keys 1/2/3 · R to reroll · next tier at ${state.rogueNextScore.toLocaleString()} pts):`
+          : `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项（按 1/2/3 键选择 · R 键换一批 · 下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
         const wrap = document.getElementById("rogueCardList");
         wrap.innerHTML = picks.map((p, idx) =>
           `<button class="rogue-card" type="button" data-rg-idx="${idx}">
@@ -14546,14 +14796,46 @@
               showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
             }
             renderModeHud();
+            saveAutoSnapshot();
           });
         });
         document.getElementById("roguelikeModal").classList.add("open");
       }
 
-      // ---- B. ITEMS MODE (12 Items + Full Undo Support + AI Auto-Item Engine) ----
+      // ---- B. ITEMS MODE (12 Tactical Items · Balanced Supply Economy · Full Undo & AI Engine) ----
       const ALL_ITEM_KEYS = ["clear", "swap", "freeze", "double", "bomb", "clone", "halve", "shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"];
       const INSTANT_ITEM_KEYS = new Set(["shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"]);
+      const ITEM_MAX_STACK = 3;
+      const ITEM_SUPPLY_STEPS = [1500, 3500, 6500, 11000, 17000, 25000];
+      function getNextItemSupplyThreshold(tierIdx) {
+        if (tierIdx < ITEM_SUPPLY_STEPS.length) return ITEM_SUPPLY_STEPS[tierIdx];
+        return 25000 + (tierIdx - ITEM_SUPPLY_STEPS.length + 1) * 10000;
+      }
+      function grantSmartItemSupply(reasonLabelZh, reasonLabelEn) {
+        const emptyKeys = ALL_ITEM_KEYS.filter(k => (state.items[k] || 0) === 0);
+        const lowKeys = ALL_ITEM_KEYS.filter(k => (state.items[k] || 0) < ITEM_MAX_STACK);
+        const pool = emptyKeys.length ? emptyKeys : lowKeys;
+        if (!pool.length) {
+          state.score += 300;
+          updateScoresUI(300);
+          showMilestoneBanner(
+            currentLang === "en"
+              ? `🎁 ${reasonLabelEn}: Inventory full (3/3) → +300 Tactical Bonus!`
+              : `🎁 ${reasonLabelZh}：道具槽全满（3/3），转化为 +300 战术加分！`,
+            false
+          );
+          return null;
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        state.items[pick] = Math.min(ITEM_MAX_STACK, (state.items[pick] || 0) + 1);
+        showMilestoneBanner(
+          currentLang === "en"
+            ? `🎁 ${reasonLabelEn}: ${getItemName(pick)} +1 (${state.items[pick]}/${ITEM_MAX_STACK})`
+            : `🎁 ${reasonLabelZh}：${getItemName(pick)} +1（${state.items[pick]}/${ITEM_MAX_STACK}）`,
+          false
+        );
+        return pick;
+      }
       const ITEM_NAMES = {
         clear: "消除",
         swap: "交换",
@@ -15006,21 +15288,38 @@
 
       function afterArcadeSingleBoardMove(gained, maxMerged) {
         if (state.gameMode === "roguelike") {
+          if (!state.gameOver && state.maxTile >= 512) {
+            const autoFloor = Math.pow(2, Math.max(3, Math.floor(Math.log2(state.maxTile)) - 6));
+            if ((state.rogueMinSpawn || 2) < autoFloor) {
+              state.rogueMinSpawn = autoFloor;
+              state.rogueBuffNames = (state.rogueBuffNames || []).filter(n => !/^最低出\d+$/.test(n));
+              state.rogueBuffNames.push(`最低出${autoFloor}`);
+              showMilestoneBanner(
+                currentLang === "en"
+                  ? `🚀 Floor Evolution! Max tile ${state.maxTile} raised min spawn to ${autoFloor}!`
+                  : `🚀 阶梯进化！最大块达 ${state.maxTile}，最低出块自动跃升至 ${autoFloor}！`,
+                true
+              );
+            }
+          }
           if (!state.gameOver && state.score >= state.rogueNextScore) {
             openRoguelikeDraft();
           }
           renderModeHud();
         } else if (state.gameMode === "items") {
-          if (state.score >= state.itemNextBonusScore || maxMerged >= 128) {
-            if (state.score >= state.itemNextBonusScore) state.itemNextBonusScore += 800;
-            const pick = ALL_ITEM_KEYS[Math.floor(Math.random() * ALL_ITEM_KEYS.length)];
-            state.items[pick] = (state.items[pick] || 0) + 1;
-            showMilestoneBanner(
-              currentLang === "en"
-                ? `🎁 Item Supply: ${getItemName(pick)} +1!`
-                : `🎁 获得道具补给：${getItemName(pick)} +1`,
-              false
-            );
+          let granted = false;
+          if (state.score >= (state.itemNextBonusScore || 1500)) {
+            while (state.score >= (state.itemNextBonusScore || 1500)) {
+              state.itemSupplyTier = (state.itemSupplyTier || 0) + 1;
+              state.itemNextBonusScore = getNextItemSupplyThreshold(state.itemSupplyTier);
+            }
+            grantSmartItemSupply("分数里程碑补给", "Score Supply");
+            granted = true;
+          }
+          const nextMilestone = Math.max(512, (state.itemBestMilestone || 256) * 2);
+          if (!granted && state.maxTile >= nextMilestone) {
+            state.itemBestMilestone = Math.pow(2, Math.floor(Math.log2(state.maxTile)));
+            grantSmartItemSupply(`首合 ${state.itemBestMilestone} 突破补给`, `First ${state.itemBestMilestone} Bonus`);
           }
           renderModeHud();
         } else if (state.gameMode === "gravity") {
@@ -15031,7 +15330,7 @@
             const cycle = [1, 2, 0, 3];
             const nextIdx = (cycle.indexOf(state.gravityDir) + 1) % cycle.length;
             state.gravityDir = cycle[nextIdx];
-            state.gravityCountdown = 5;
+            state.gravityCountdown = 6;
             showMilestoneBanner(isEnG ? `Gravity shifted: ${dirNames[state.gravityDir]}!` : `重力方向切换：${dirNames[state.gravityDir]}！`, false);
           }
           applyGravitySettlePass(state.gravityDir);
@@ -15054,9 +15353,11 @@
         } else if (state.gameMode === "fibonacci") {
           renderModeHud();
         } else if (state.gameMode === "fog") {
-          if (state.moves > 0 && state.moves % 10 === 0) {
-            state.fogRadarCharges = Math.min(5, (state.fogRadarCharges || 0) + 1);
-            showMilestoneBanner(currentLang === "en" ? "Radar Scan charge +1!" : "透视雷达充能 +1！", false);
+          if (state.moves > 0 && state.moves % 15 === 0) {
+            if ((state.fogRadarCharges || 0) < 3) {
+              state.fogRadarCharges = Math.min(3, (state.fogRadarCharges || 0) + 1);
+              showMilestoneBanner(currentLang === "en" ? `Radar Scan charge +1 (${state.fogRadarCharges}/3)!` : `透视雷达充能 +1（${state.fogRadarCharges}/3）！`, false);
+            }
           }
           renderModeHud();
         } else if (state.gameMode === "fever") {
@@ -15069,16 +15370,16 @@
             }
           } else {
             if (gained > 0) {
-              state.feverCharge = Math.min(100, (state.feverCharge || 0) + (maxMerged >= 64 ? 35 : 25));
+              state.feverCharge = Math.min(100, (state.feverCharge || 0) + (maxMerged >= 64 ? 30 : 20));
               if (state.feverCharge >= 100) {
                 state.feverCharge = 0;
-                state.feverLeft = 8;
+                state.feverLeft = 6;
                 elBoardStage.classList.add("fever-active");
                 sound.playCelebration(true);
-                showMilestoneBanner(isEnF ? "🔥 FEVER TIME! Next 8 moves earn ×2.5 merge score!" : "🔥 狂热暴走开启！接下来 8 步合并得分 ×2.5 倍！", true);
+                showMilestoneBanner(isEnF ? "🔥 FEVER TIME! Next 6 moves earn ×2.5 merge score!" : "🔥 狂热暴走开启！接下来 6 步合并得分 ×2.5 倍！", true);
               }
             } else {
-              state.feverCharge = Math.max(0, (state.feverCharge || 0) - 20);
+              state.feverCharge = Math.max(0, (state.feverCharge || 0) - 15);
             }
           }
           renderModeHud();
@@ -15101,18 +15402,22 @@
           const N = state.boardSize || 4;
           const isEnIce = currentLang === "en";
           let broken = 0;
+          let bonus = 0;
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
             const t = state.grid[r][c];
             if (t && t.justMerged) {
               for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
                 const nr = r + dr, nc = c + dc;
                 const nb = (nr >= 0 && nr < N && nc >= 0 && nc < N) ? state.grid[nr][nc] : null;
-                if (nb && nb.frozenTurns > 0) { nb.frozenTurns = 0; broken++; }
+                if (nb && nb.frozenTurns > 0) {
+                  nb.frozenTurns = 0;
+                  broken++;
+                  bonus += Math.max(150, Math.min(800, (nb.value || 0) * 2));
+                }
               }
             }
           }
           if (broken > 0) {
-            const bonus = broken * 150;
             state.score += bonus;
             updateScoresUI(bonus);
             sound.playCelebration(false);
@@ -15121,18 +15426,24 @@
           }
           state.iceCountdown--;
           if (state.iceCountdown <= 0) {
-            state.iceCountdown = 7;
-            const cands = state.grid.flat().filter(t => t && t.value > 0 && t.value < state.maxTile && !t.frozenTurns);
-            if (cands.length) {
-              const pick = cands[Math.floor(Math.random() * cands.length)];
-              pick.frozenTurns = 3;
-              showMilestoneBanner(
-                isEnIce
-                  ? `❄️ Cold Snap! Tile ${pick.value} frozen for 3 turns (merge next to it to shatter)`
-                  : `❄️ 寒潮来袭！方块 ${pick.value} 被冰封 3 回合（相邻合并可破冰）`,
-                false
-              );
-              renderBoard();
+            const emptyCnt = state.grid.flat().filter(t => !t).length;
+            const frozenCnt = state.grid.flat().filter(t => t && t.frozenTurns > 0).length;
+            if (emptyCnt < 2 || frozenCnt >= 2) {
+              state.iceCountdown = 2;
+            } else {
+              state.iceCountdown = 7;
+              const cands = state.grid.flat().filter(t => t && t.value > 0 && t.value < state.maxTile && !t.frozenTurns);
+              if (cands.length) {
+                const pick = cands[Math.floor(Math.random() * cands.length)];
+                pick.frozenTurns = 3;
+                showMilestoneBanner(
+                  isEnIce
+                    ? `❄️ Cold Snap! Tile ${pick.value} frozen for 3 turns (merge next to it to shatter)`
+                    : `❄️ 寒潮来袭！方块 ${pick.value} 被冰封 3 回合（相邻合并可破冰）`,
+                  false
+                );
+                renderBoard();
+              }
             }
           }
           renderModeHud();
@@ -15144,11 +15455,11 @@
               for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
                 if (state.grid[r][c] && state.grid[r][c].value === -2) state.grid[r][c] = null;
               }
-              state.bhCountdown = 7;
+              state.bhCountdown = 8;
               renderBoard();
             }
           } else {
-            state.bhCountdown = (state.bhCountdown || 7) - 1;
+            state.bhCountdown = (state.bhCountdown || 8) - 1;
             if (state.bhCountdown <= 0) {
               const empties = [];
               for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -15161,8 +15472,8 @@
                 sound.playSlide();
                 showMilestoneBanner(
                   currentLang === "en"
-                    ? "🕳 Black Hole opened! Slide unwanted tiles in for ×2 pts!"
-                    : "🕳 引力黑洞开启！滑入多余小块可瞬间吞噬并获 ×2 奖励分！",
+                    ? "🕳 Black Hole opened! Slide clutter in for ×2 pts (King ≥64 protected)!"
+                    : "🕳 引力黑洞开启！滑入杂块清场获 ×2 奖励分（最大核心块≥64防误吞）！",
                   false
                 );
                 renderBoard();
@@ -15199,15 +15510,20 @@
           }
           renderModeHud();
         } else if (state.gameMode === "goldenrush") {
-          state.goldCountdown = (state.goldCountdown || 6) - 1;
+          state.goldCountdown = (state.goldCountdown || 7) - 1;
           if (state.goldCountdown <= 0) {
-            state.goldCountdown = 6;
+            state.goldCountdown = 7;
             const N = state.boardSize || 4;
-            const cands = [];
+            const allCands = [];
+            const highCands = [];
             for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
               const t = state.grid[r][c];
-              if (t && t.value > 0 && !(t.goldenTurns > 0)) cands.push(t);
+              if (t && t.value > 0 && !(t.goldenTurns > 0)) {
+                allCands.push(t);
+                if (t.value >= 4) highCands.push(t);
+              }
             }
+            const cands = highCands.length ? highCands : allCands;
             if (cands.length > 0) {
               const pick = cands[Math.floor(Math.random() * cands.length)];
               pick.goldenTurns = 5;
@@ -15223,9 +15539,8 @@
           }
           renderModeHud();
         } else if (state.gameMode === "quantum") {
-          state.quantumCountdown = (state.quantumCountdown || 6) - 1;
+          state.quantumCountdown = (state.quantumCountdown || 8) - 1;
           if (state.quantumCountdown <= 0) {
-            state.quantumCountdown = 6;
             const N = state.boardSize || 4;
             const byVal = new Map();
             for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -15240,6 +15555,7 @@
               if (arr.length >= 2 && v > bestVal) bestVal = v;
             }
             if (bestVal > 0) {
+              state.quantumCountdown = 8;
               const pair = byVal.get(bestVal);
               const keep = pair[0], drop = pair[1];
               const newVal = bestVal * 2;
@@ -15261,13 +15577,15 @@
                 newVal >= 512
               );
               renderBoard();
+            } else {
+              state.quantumCountdown = 3;
             }
           }
           renderModeHud();
         } else if (state.gameMode === "magnet") {
-          state.magnetCountdown = (state.magnetCountdown || 4) - 1;
+          state.magnetCountdown = (state.magnetCountdown || 6) - 1;
           if (state.magnetCountdown <= 0) {
-            state.magnetCountdown = 4;
+            state.magnetCountdown = 6;
             const N = state.boardSize || 4;
             const adjDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             const getEmptyAdj = (t) => {
@@ -15311,7 +15629,8 @@
               anchor.justMerged = true;
               state.grid[nr][nc] = pulled;
               spawnEnergyBeam(prevPullR, prevPullC, nr, nc, "#6366f1", "#f472b6");
-              const bonus = isExactMatch ? Math.max(16, anchor.value) : Math.max(8, pulled.value);
+              const rawBonus = isExactMatch ? Math.round(anchor.value / 4) : Math.round(pulled.value / 4);
+              const bonus = Math.min(256, Math.max(16, rawBonus));
               state.score += bonus;
               state.magnetPulls = (state.magnetPulls || 0) + 1;
               updateScoresUI(bonus);
@@ -15325,22 +15644,22 @@
                   : (isExactMatch
                       ? `🧲 磁力聚合！两块 ${pulled.value} 隔空相吸贴合（+${bonus} 共振分）！`
                       : `🧲 磁力牵引！${pulled.value} 贴近 ${anchor.value}（+${bonus} 分）！`),
-                bonus >= 256
+                bonus >= 128
               );
               renderBoard();
             }
           }
           renderModeHud();
         } else if (state.gameMode === "wildcard") {
-          state.wildCountdown = (state.wildCountdown || 6) - 1;
+          state.wildCountdown = (state.wildCountdown || 10) - 1;
           if (state.wildCountdown <= 0) {
-            state.wildCountdown = 6;
             const N = state.boardSize || 4;
             const wildCount = state.grid.flat().filter(t => t && t.value === -3).length;
             if (wildCount < 2) {
               const empties = [];
               for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!state.grid[r][c]) empties.push([r, c]);
               if (empties.length) {
+                state.wildCountdown = 10;
                 const [wr, wc] = empties[Math.floor(Math.random() * empties.length)];
                 state.grid[wr][wc] = { id: state.nextTileId++, value: -3, r: wr, c: wc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
                 if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
@@ -15356,7 +15675,7 @@
                 state.wildCountdown = 2;
               }
             } else {
-              state.wildCountdown = 3;
+              state.wildCountdown = 4;
             }
           }
           renderModeHud();
@@ -15390,15 +15709,57 @@
         const isEn = currentLang === "en";
         if (m === "roguelike") {
           const mult = ((state.rogueScoreMult || 1) * (state.rogueBurstLeft > 0 ? 1.5 : 1)).toFixed(2);
-          const shieldTxt = (state.rogueShields || 0) > 0 ? (isEn ? ` · 🛡×${state.rogueShields}` : ` · 凤凰盾×${state.rogueShields}`) : "";
+          const shields = Math.max(0, Number(state.rogueShields || 0));
+          const minSpawn = Math.max(2, Number(state.rogueMinSpawn || 2));
+          const rerolls = Math.max(0, Number(state.rogueRerolls ?? 2));
           const comboTxt = state.rogueComboFrenzy ? (isEn ? " · Combo+50%" : " · 连击暴击") : "";
           const novaTxt = (state.rogueNovaStacks || 0) > 0 ? (isEn ? ` · Nova×${state.rogueNovaStacks}` : ` · 新星×${state.rogueNovaStacks}`) : "";
-          const spawnTxt = (state.rogueMinSpawn || 2) >= 4 ? (isEn ? ` · Min ${state.rogueMinSpawn}` : ` · 最低出${state.rogueMinSpawn}`) : "";
+          const buffList = Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames : [];
+          const skillRowHtml = shields > 0
+            ? `<div class="rogue-skill-row">
+                <button class="rogue-skill-btn" id="rogueUseShieldBtn" type="button">${isEn ? `🔥 Activate Phoenix Shield ×${shields}` : `🔥 释放凤凰盾 ×${shields}`}</button>
+                <span style="font-size:11px;color:var(--text-muted);">${isEn ? "Click to clear 4 & sort (undoable) · or save for auto-revive" : "点击主动清4小块+重排（支持撤回）· 留着死局自动保命"}</span>
+              </div>`
+            : "";
+          const bagTrayHtml = rogueBagExpanded
+            ? `<div class="rogue-bag-tray" id="rogueBagTray">
+                <div class="rogue-bag-line">
+                  <span class="rogue-bag-tag">${isEn ? "ACTIVE / SAVE" : "主动 / 保命"}</span>
+                  <span>${isEn
+                    ? `🔥 Phoenix Shield ×${shields} (${shields > 0 ? "click orange button above anytime, or auto-triggers on Game Over" : "earn from Phoenix / Twin Aegis / Ember relics"}) · 🎲 Draft Rerolls ×${rerolls} (click Reroll on draft modal, +1 every 3 levels)`
+                    : `🔥 凤凰盾 ×${shields}（${shields > 0 ? "可随时点上方按钮主动释放，或留着死局自动保命" : "选卡可获「不死凤凰 / 圣光双盾 / 涅槃余烬」"}） · 🎲 选卡换一批 ×${rerolls}（升级三选一时点击刷新，每3级自动+1）`}</span>
+                </div>
+                <div class="rogue-bag-line">
+                  <span class="rogue-bag-tag passive">${isEn ? "PASSIVE ALWAYS-ON" : "被动常驻生效"}</span>
+                  <span>${isEn
+                    ? `Score Mult ×${mult} · Min New Spawn ${minSpawn} (auto-scales up to ${getSafeMaxRogueMinSpawn()} via relics & 512+ milestones)${state.rogueComboFrenzy ? " · Multi-Merge +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · Chain Nova ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · Surge ${state.rogueBurstLeft} moves left` : ""}`
+                    : `得分倍率 ×${mult} · 最低出块 ${minSpawn}（当前可进阶至 ${getSafeMaxRogueMinSpawn()}，随最大块无限成长）${state.rogueComboFrenzy ? " · 连击暴击 +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · 连锁新星 ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · 爆发剩余 ${state.rogueBurstLeft} 步` : ""}`}</span>
+                </div>
+                ${buffList.length ? `<div class="rogue-bag-line"><span class="rogue-bag-tag passive">${isEn ? "ACQUIRED" : "已获增益"}</span><span>${escapeHtml(buffList.slice(-10).join(" · "))}</span></div>` : ""}
+              </div>`
+            : "";
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} (22 Pool) · Next ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel}（22遗物池）· 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
-            <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""}`}${shieldTxt}${comboTxt}${novaTxt}${spawnTxt}</span>
-          </div>`;
+            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} (24 Pool) · Next ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel}（24遗物池）· 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
+            <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""} · Min ${minSpawn}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""} · 最低出${minSpawn}`}${comboTxt}${novaTxt}</span>
+            <button class="hud-chip hud-chip-btn" id="rogueBagToggleBtn" type="button">${isEn ? `📜 Relic Bag (${buffList.length}) ${rogueBagExpanded ? "▲" : "▼"}` : `📜 遗物袋 (${buffList.length}) ${rogueBagExpanded ? "▲" : "▼"}`}</button>
+          </div>${skillRowHtml}${bagTrayHtml}`;
+          const shieldBtn = document.getElementById("rogueUseShieldBtn");
+          if (shieldBtn) {
+            shieldBtn.addEventListener("click", () => {
+              sound.unlock();
+              triggerRoguePhoenixShield(true);
+            });
+          }
+          const bagBtn = document.getElementById("rogueBagToggleBtn");
+          if (bagBtn) {
+            bagBtn.addEventListener("click", () => {
+              rogueBagExpanded = !rogueBagExpanded;
+              renderModeHud();
+            });
+          }
         } else if (m === "items") {
+          const nextSup = Number(state.itemNextBonusScore || 1500).toLocaleString();
+          const nextMile = Math.max(512, (state.itemBestMilestone || 256) * 2);
           const tip = isEn
             ? (state.armedItem === "clear" ? "Click any tile on the board to remove it"
               : state.armedItem === "bomb" ? "Click a center tile to detonate a 5-cell cross blast"
@@ -15407,7 +15768,7 @@
               : state.armedItem === "halve" ? "Click any tile ≥ 4 to split its value in half"
               : state.armedItem === "freeze" ? "Click any tile to freeze/unfreeze (3 turns)"
               : state.armedItem === "swap" ? (state.swapFirst ? "Click the 2nd tile to complete swap" : "Click 2 tiles to swap positions")
-              : "12 Items · Instant items fire on click · +1 supply every 800 pts or 128+ merge")
+              : `Next Supply: ${nextSup} pts or first ${nextMile} · Max ${ITEM_MAX_STACK}/item (empty slots refill first)`)
             : (state.armedItem === "clear" ? "请点击棋盘上任意方块将其消除"
               : state.armedItem === "bomb" ? "请点击中心方块引爆十字范围（含上下左右）"
               : state.armedItem === "double" ? "请点击棋盘上任意数字方块将其翻倍"
@@ -15415,7 +15776,7 @@
               : state.armedItem === "halve" ? "请点击任意 ≥4 数字方块将其精准减半"
               : state.armedItem === "freeze" ? "请点击棋盘上任意方块冻结/解冻（3回合）"
               : state.armedItem === "swap" ? (state.swapFirst ? "请点击第 2 个方块完成交换" : "请依次点击 2 个方块交换位置")
-              : "12 大道具（整理/清小块/跃升/百搭★/瞬合点击即瞬发 · 每 800 分或合 128+ 自动补给）");
+              : `下次补给：${nextSup} 分或首合 ${nextMile} · 单项上限 ${ITEM_MAX_STACK}（优先补空槽）`);
           const itemDefs = [
             ["clear", isEn ? "Clear" : "消除", isEn ? "Remove 1 tile" : "点击消除单个方块"],
             ["swap", isEn ? "Swap" : "交换", isEn ? "Swap 2 tiles" : "点击交换 2 个方块位置"],
@@ -15445,9 +15806,10 @@
           if (cancelBtn) cancelBtn.addEventListener("click", () => armItem(""));
         } else if (m === "gravity") {
           const gDirEn = ["↑ Up", "↓ Down", "← Left", "→ Right"][state.gravityDir] || "";
+          const gWarn = (state.gravityCountdown || 6) <= 1;
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip">${isEn ? `Gravity: ${gDirEn}` : `当前重力：${DIR_LABELS[state.gravityDir]}`}</span>
-            <span class="hud-chip">${isEn ? `Shifts in ${state.gravityCountdown} moves` : `${state.gravityCountdown} 步后自动切换方向`}</span>
+            <span class="hud-chip" style="${gWarn ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${gWarn ? (isEn ? "⚠️ Shifts on NEXT move!" : "⚠️ 下一步切换重力！") : (isEn ? `Shifts in ${state.gravityCountdown} moves` : `${state.gravityCountdown} 步后自动切换方向`)}</span>
           </div>`;
         } else if (m === "goal") {
           const st = getCurrentGoalStage();
@@ -15474,26 +15836,27 @@
           if (rb) rb.addEventListener("click", triggerFogRadar);
         } else if (m === "fever") {
           const active = (state.feverLeft || 0) > 0;
-          const pct = active ? Math.round((state.feverLeft / 8) * 100) : Math.round(state.feverCharge || 0);
+          const pct = active ? Math.round((state.feverLeft / 6) * 100) : Math.round(state.feverCharge || 0);
           elModeHudBar.innerHTML = `<div class="hud-row" style="width:100%;">
             <span class="hud-chip" style="${active ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${active ? (isEn ? `🔥 FEVER ×2.5 (${state.feverLeft} moves left)` : `🔥 狂热暴走 ×2.5（余 ${state.feverLeft} 步）`) : (isEn ? `Fever Charge ${pct}%` : `狂热能量 ${pct}%`)}</span>
             <div class="fever-bar-track"><div class="fever-bar-fill" style="width:${pct}%"></div></div>
           </div>`;
         } else if (m === "mirror") {
+          const mWarn = (state.mirrorCountdown || 6) <= 1;
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip" style="${state.mirrorInverted ? "background:rgba(168,85,247,0.18);color:#7e22ce;border-color:#a855f7;" : ""}">${state.mirrorInverted ? (isEn ? "🔮 MIRROR INVERTED (↑↔↓ ←↔→)" : "🔮 镜像颠倒中（↑↔↓ ←↔→）") : (isEn ? "Normal Controls" : "正常方向")}</span>
-            <span class="hud-chip">${isEn ? `Flips in ${state.mirrorCountdown || 6} moves` : `${state.mirrorCountdown || 6} 步后切换空间`}</span>
+            <span class="hud-chip" style="${mWarn ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${mWarn ? (isEn ? "⚠️ Flips on NEXT move!" : "⚠️ 下一步切换空间！") : (isEn ? `Flips in ${state.mirrorCountdown || 6} moves` : `${state.mirrorCountdown || 6} 步后切换空间`)}</span>
           </div>`;
         } else if (m === "icemelt") {
           const iced = state.grid.flat().filter(t => t && t.frozenTurns > 0).length;
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">${isEn ? `❄️ Frozen Tiles: ${iced}` : `❄️ 冰封方块：${iced} 块`}</span>
-            <span class="hud-chip">${isEn ? `Next freeze in ${state.iceCountdown || 7} · Adjacent merge +150` : `${state.iceCountdown || 7} 步后下次寒潮 · 相邻合并破冰 +150`}</span>
+            <span class="hud-chip">${isEn ? `❄️ Frozen Tiles: ${iced}/2` : `❄️ 冰封方块：${iced}/2 块`}</span>
+            <span class="hud-chip">${isEn ? `Next freeze in ${state.iceCountdown || 7} · Shatter +150~800` : `${state.iceCountdown || 7} 步后寒潮 · 相邻破冰 +150~800`}</span>
           </div>`;
         } else if (m === "blackhole") {
           const active = (state.bhTurnsLeft || 0) > 0;
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="${active ? "background:rgba(124,58,237,0.18);color:#6d28d9;border-color:#8b5cf6;" : ""}">${active ? (isEn ? `🕳 Black Hole Active (${state.bhTurnsLeft} turns)` : `🕳 黑洞开启中（余 ${state.bhTurnsLeft} 步）`) : (isEn ? `🕳 Opens in ${state.bhCountdown || 7} moves` : `🕳 ${state.bhCountdown || 7} 步后开启黑洞`)}</span>
+            <span class="hud-chip" style="${active ? "background:rgba(124,58,237,0.18);color:#6d28d9;border-color:#8b5cf6;" : ""}">${active ? (isEn ? `🕳 Black Hole Active (${state.bhTurnsLeft}t · King≥64 safe)` : `🕳 黑洞开启中（余 ${state.bhTurnsLeft} 步 · ≥64防误吞）`) : (isEn ? `🕳 Opens in ${state.bhCountdown || 8} moves` : `🕳 ${state.bhCountdown || 8} 步后开启黑洞`)}</span>
             <span class="hud-chip">${isEn ? `Absorbed: ${state.bhAbsorbed || 0} (×2 pts)` : `已吞噬：${state.bhAbsorbed || 0} 块（×2 分）`}</span>
           </div>`;
         } else if (m === "chainsurge") {
@@ -15507,23 +15870,23 @@
         } else if (m === "goldenrush") {
           const golds = state.grid.flat().filter(t => t && (t.goldenTurns || 0) > 0);
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="${golds.length ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${golds.length ? (isEn ? `✨ Golden Tile Active (${golds[0].goldenTurns}t)` : `✨ 幸运金块生效（余 ${golds[0].goldenTurns} 步）`) : (isEn ? `Next Golden Tile in ${state.goldCountdown || 6}` : `${state.goldCountdown || 6} 步后随机点金`)}</span>
+            <span class="hud-chip" style="${golds.length ? "background:rgba(245,158,11,0.2);color:#b45309;border-color:#f59e0b;" : ""}">${golds.length ? (isEn ? `✨ Golden Tile Active (${golds[0].goldenTurns}t)` : `✨ 幸运金块生效（余 ${golds[0].goldenTurns} 步）`) : (isEn ? `Next Golden Tile in ${state.goldCountdown || 7}` : `${state.goldCountdown || 7} 步后优先点金 ≥4`)}</span>
             <span class="hud-chip">${isEn ? `×3 Jackpots: ${state.goldenHits || 0}` : `×3 黄金暴击：${state.goldenHits || 0} 次`}</span>
           </div>`;
         } else if (m === "quantum") {
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="background:rgba(6,182,212,0.16);color:#0e7490;border-color:#06b6d4;">${isEn ? `⚛️ Quantum Warp in ${state.quantumCountdown || 6} moves` : `⚛️ ${state.quantumCountdown || 6} 步后触发隔空跃迁合并`}</span>
+            <span class="hud-chip" style="background:rgba(6,182,212,0.16);color:#0e7490;border-color:#06b6d4;">${isEn ? `⚛️ Quantum Warp in ${state.quantumCountdown || 8} moves` : `⚛️ ${state.quantumCountdown || 8} 步后触发隔空跃迁合并`}</span>
             <span class="hud-chip">${isEn ? `Warps: ${state.quantumLeaps || 0}` : `已跃迁：${state.quantumLeaps || 0} 次`}</span>
           </div>`;
         } else if (m === "magnet") {
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="background:rgba(99,102,241,0.16);color:#4338ca;border-color:#6366f1;">${isEn ? `🧲 Magnet Pulse in ${state.magnetCountdown || 4} moves` : `🧲 ${state.magnetCountdown || 4} 步后释放磁力聚合脉冲`}</span>
+            <span class="hud-chip" style="background:rgba(99,102,241,0.16);color:#4338ca;border-color:#6366f1;">${isEn ? `🧲 Magnet Pulse in ${state.magnetCountdown || 6} moves` : `🧲 ${state.magnetCountdown || 6} 步后释放磁力聚合脉冲`}</span>
             <span class="hud-chip">${isEn ? `Pulls: ${state.magnetPulls || 0}` : `已磁吸：${state.magnetPulls || 0} 次`}</span>
           </div>`;
         } else if (m === "wildcard") {
           const onBoard = state.grid.flat().filter(t => t && t.value === -3).length;
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip" style="background:rgba(236,72,153,0.15);color:#be185d;border-color:#ec4899;">${onBoard > 0 ? (isEn ? `🃏 ${onBoard} ★ Wildcard on board! Next in ${state.wildCountdown || 6}` : `🃏 盘面已有 ${onBoard} 块 ★ 百搭 · ${state.wildCountdown || 6} 步后刷新`) : (isEn ? `🃏 Next ★ Wildcard in ${state.wildCountdown || 6} moves` : `🃏 ${state.wildCountdown || 6} 步后刷新 ★ 万能百搭块`)}</span>
+            <span class="hud-chip" style="background:rgba(236,72,153,0.15);color:#be185d;border-color:#ec4899;">${onBoard > 0 ? (isEn ? `🃏 ${onBoard} ★ Wildcard on board! Next in ${state.wildCountdown || 10}` : `🃏 盘面已有 ${onBoard} 块 ★ 百搭 · ${state.wildCountdown || 10} 步后刷新`) : (isEn ? `🃏 Next ★ Wildcard in ${state.wildCountdown || 10} moves` : `🃏 ${state.wildCountdown || 10} 步后刷新 ★ 万能百搭块`)}</span>
             <span class="hud-chip">${isEn ? `Fusions: ${state.wildMerges || 0}` : `已百搭翻倍：${state.wildMerges || 0} 次`}</span>
           </div>`;
         }
@@ -15778,11 +16141,19 @@
 
       function sendBattleObstacle(targetMat, targetObsMap, permanent = false) {
         const emp = [];
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (targetMat[r][c] === 0) emp.push([r, c]);
-        if (!emp.length) return false;
+        let totalObs = 0;
+        let permObs = 0;
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+          if (targetMat[r][c] === 0) emp.push([r, c]);
+          else if (targetMat[r][c] === -1) {
+            totalObs++;
+            if (!(targetObsMap && `${r},${c}` in targetObsMap)) permObs++;
+          }
+        }
+        if (!emp.length || totalObs >= 3) return false;
         const [r, c] = emp[Math.floor(Math.random() * emp.length)];
         targetMat[r][c] = -1;
-        if (!permanent) targetObsMap[`${r},${c}`] = 6;
+        if (!permanent || permObs >= 2) targetObsMap[`${r},${c}`] = permanent ? 8 : 6;
         return true;
       }
 
@@ -15963,19 +16334,22 @@
 
         if (state.gameMode === "roguelike") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.rogueLevel = 0; state.rogueNextScore = 300;
+          state.rogueLevel = 0; state.rogueNextScore = 400;
           state.rogueScoreMult = 1; state.rogueMinSpawn = 2;
           state.rogueBurstLeft = 0; state.rogueBuffNames = [];
           state.rogueShields = 0; state.rogueComboFrenzy = false;
-          state.rogueNovaStacks = 0;
+          state.rogueNovaStacks = 0; state.rogueRerolls = 2;
+          rogueBagExpanded = false; lastRoguePickIds = [];
         } else if (state.gameMode === "items") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.items = { clear: 4, swap: 4, freeze: 3, double: 3, bomb: 2, clone: 2, halve: 2, shuffle: 3, purge: 3, upgrade_all: 2, wild_drop: 2, warp_merge: 2 };
-          state.itemNextBonusScore = 800;
+          state.items = { clear: 1, swap: 1, freeze: 1, double: 1, bomb: 1, clone: 1, halve: 1, shuffle: 1, purge: 1, upgrade_all: 1, wild_drop: 1, warp_merge: 1 };
+          state.itemNextBonusScore = 1500;
+          state.itemSupplyTier = 0;
+          state.itemBestMilestone = 256;
           state.aiItemCooldown = 2;
         } else if (state.gameMode === "gravity") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.gravityDir = 1; state.gravityCountdown = 5;
+          state.gravityDir = 1; state.gravityCountdown = 6;
         } else if (state.gameMode === "goal") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.goalStageIdx = 0;
@@ -15995,22 +16369,22 @@
           state.iceCountdown = 7;
         } else if (state.gameMode === "blackhole") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.bhCountdown = 7; state.bhTurnsLeft = 0; state.bhAbsorbed = 0;
+          state.bhCountdown = 8; state.bhTurnsLeft = 0; state.bhAbsorbed = 0;
         } else if (state.gameMode === "chainsurge") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.surgeTier = 0; state.surgePulseCharge = 0;
         } else if (state.gameMode === "goldenrush") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.goldCountdown = 6; state.goldenHits = 0;
+          state.goldCountdown = 7; state.goldenHits = 0;
         } else if (state.gameMode === "quantum") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.quantumCountdown = 6; state.quantumLeaps = 0;
+          state.quantumCountdown = 8; state.quantumLeaps = 0;
         } else if (state.gameMode === "magnet") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.magnetCountdown = 4; state.magnetPulls = 0;
+          state.magnetCountdown = 6; state.magnetPulls = 0;
         } else if (state.gameMode === "wildcard") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.wildCountdown = 5; state.wildMerges = 0;
+          state.wildCountdown = 8; state.wildMerges = 0;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);
