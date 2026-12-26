@@ -1,9 +1,10 @@
-const CACHE_NAME = "game2048-static-v137";
+const CACHE_NAME = "game2048-static-v138";
 const STATIC_ASSETS = [
   "/",
   "/icon.svg",
   "/icon-192.png",
   "/icon-512.png",
+  "/wechat-tip.jpg",
   "/manifest.json",
   "/js/core.js",
   "/js/ai.js",

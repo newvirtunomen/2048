@@ -110,7 +110,7 @@ async function main() {
   // Prepare clean static web bundle in dist/ for Capacitor Android (zero .py/.db/.env!)
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST_DIR, "js"), { recursive: true });
-  for (const f of ["index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"]) {
+  for (const f of ["index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "wechat-tip.jpg"]) {
     const src = path.join(APP_DIR, f);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIST_DIR, f));
   }

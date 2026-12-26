@@ -4337,6 +4337,25 @@
     .tip-paypal-btn:hover {
       background: #005ea6;
     }
+    .tip-qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--score-bg);
+      border: 1px solid var(--border-subtle);
+    }
+    .tip-qr-img {
+      width: min(236px, 68vw);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
     .milestone-prog-bar {
       display: flex;
       align-items: center;
@@ -4435,7 +4454,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.7</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.8</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -4747,7 +4766,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.8</button>
           </div>
         </div>
       </details>
@@ -5556,7 +5575,7 @@
     </div>
   </div>
 
-  <!-- 9.5 Voluntary Developer Support (PayPal.Me) Modal -->
+  <!-- 9.5 Voluntary Developer Support (WeChat + PayPal.Me) Modal -->
   <div class="modal-backdrop" id="tipModal">
     <div class="modal-dialog" style="width:min(420px,94vw);">
       <div class="modal-head">
@@ -5564,23 +5583,39 @@
         <button class="modal-close" data-close="tipModal">×</button>
       </div>
       <div class="tip-voluntary-badge" data-i18n="tipVoluntaryBadge">100% 纯自愿打赏 · 零广告 · 绝不影响游戏公平性</div>
-      <p style="font-size:13px;line-height:1.6;color:var(--text-main);margin:2px 0;" data-i18n="tipIntro">2048 Arena 完全免费、零广告，持续维护 24/7 公网联机、观战机器人与安卓正式版。如果这款游戏给你带来了快乐，欢迎自愿通过 PayPal 请作者喝杯咖啡！</p>
-      <div style="font-size:12px;font-weight:700;color:var(--text-muted);" data-i18n="tipPickAmt">选择快捷打赏金额（美元 USD，纯自愿）</div>
-      <div class="tip-amt-grid" id="tipAmtGrid">
-        <button class="tip-amt-btn" type="button" data-tip-amt="2">$2</button>
-        <button class="tip-amt-btn active" type="button" data-tip-amt="5">$5</button>
-        <button class="tip-amt-btn" type="button" data-tip-amt="10">$10</button>
-        <button class="tip-amt-btn" type="button" data-tip-amt="" data-i18n="tipCustomAmt">自定义金额</button>
+      <p style="font-size:12.5px;line-height:1.55;color:var(--text-main);margin:2px 0;" data-i18n="tipIntro">2048 Arena 完全免费、零广告，持续维护 24/7 公网联机、观战机器人与安卓正式版。如果这款游戏给你带来了快乐，欢迎自愿通过 PayPal 请作者喝杯咖啡！</p>
+      <div class="lb-tabs" id="tipChannelTabs">
+        <button class="lb-tab active" id="tipTabWechat" type="button" data-tip-tab="wechat" data-i18n="tipTabWechat">微信赞赏</button>
+        <button class="lb-tab" id="tipTabPaypal" type="button" data-tip-tab="paypal" data-i18n="tipTabPaypal">PayPal</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-        <a class="btn tip-paypal-btn" id="tipPayPalLink" href="https://paypal.me/newvirtunom/5" target="_blank" rel="noopener noreferrer" data-i18n="tipGoPayPal">前往 PayPal 安全打赏 →</a>
+      <div id="tipPaneWechat" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="tip-qr-box">
+          <img class="tip-qr-img" id="tipWechatQrImg" src="/wechat-tip.jpg" alt="VirtuNom WeChat Tip QR" loading="lazy" />
+          <div style="font-size:11.5px;line-height:1.5;color:var(--text-muted);text-align:center;" data-i18n="tipWechatGuide">打开微信扫一扫支持作者（手机端可直接长按图片识别，或点下方保存后在微信相册扫码）。</div>
+        </div>
         <div style="display:flex;gap:8px;">
-          <button class="btn-sec" id="tipCopyLinkBtn" type="button" style="flex:1;" data-i18n="tipCopyBtn">复制 PayPal 链接</button>
+          <a class="btn" id="tipWechatSaveLink" href="/wechat-tip.jpg" download="VirtuNom-WeChat-Tip.jpg" style="flex:1;text-align:center;text-decoration:none;" data-i18n="tipWechatSave">保存微信赞赏码</a>
           <button class="btn-sec" data-close="tipModal" data-i18n="closeBtn" type="button">关闭</button>
         </div>
       </div>
-      <div class="share-tip" id="tipStatusLine" style="min-height:16px;text-align:left;font-weight:700;"></div>
-      <div style="font-size:11.5px;line-height:1.5;color:var(--text-muted);" data-i18n="tipSafeNote">将直接跳转至官方 PayPal.Me 页面完成支付，本站不接触、不保存任何支付或银行卡信息。感谢支持！</div>
+      <div id="tipPanePaypal" style="display:none;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);" data-i18n="tipPickAmt">选择快捷打赏金额（美元 USD，纯自愿）</div>
+        <div class="tip-amt-grid" id="tipAmtGrid">
+          <button class="tip-amt-btn" type="button" data-tip-amt="2">$2</button>
+          <button class="tip-amt-btn active" type="button" data-tip-amt="5">$5</button>
+          <button class="tip-amt-btn" type="button" data-tip-amt="10">$10</button>
+          <button class="tip-amt-btn" type="button" data-tip-amt="" data-i18n="tipCustomAmt">自定义金额</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
+          <a class="btn tip-paypal-btn" id="tipPayPalLink" href="https://paypal.me/newvirtunom/5" target="_blank" rel="noopener noreferrer" data-i18n="tipGoPayPal">前往 PayPal 安全打赏 →</a>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sec" id="tipCopyLinkBtn" type="button" style="flex:1;" data-i18n="tipCopyBtn">复制 PayPal 链接</button>
+            <button class="btn-sec" data-close="tipModal" data-i18n="closeBtn" type="button">关闭</button>
+          </div>
+        </div>
+        <div class="share-tip" id="tipStatusLine" style="min-height:16px;text-align:left;font-weight:700;"></div>
+        <div style="font-size:11.5px;line-height:1.5;color:var(--text-muted);" data-i18n="tipSafeNote">将直接跳转至官方 PayPal.Me 页面完成支付，本站不接触、不保存任何支付或银行卡信息。感谢支持！</div>
+      </div>
     </div>
   </div>
 
@@ -6159,12 +6194,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=137"></script>
-  <script src="/js/ai.js?v=137"></script>
-  <script src="/js/sound.js?v=137"></script>
-  <script src="/js/i18n.js?v=137"></script>
-  <script src="/js/avatar.js?v=137"></script>
-  <script src="/js/quests.js?v=137"></script>
+  <script src="/js/core.js?v=138"></script>
+  <script src="/js/ai.js?v=138"></script>
+  <script src="/js/sound.js?v=138"></script>
+  <script src="/js/i18n.js?v=138"></script>
+  <script src="/js/avatar.js?v=138"></script>
+  <script src="/js/quests.js?v=138"></script>
   <script>
     (() => {
       "use strict";
@@ -6248,12 +6283,12 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.7",
+        version: "v13.8",
         date: "2026-12-26",
         items: [
-          "<strong>新增「☕ 支持作者」PayPal 纯自愿打赏入口</strong>：支持 $2 / $5 / $10 与自定义金额快捷跳转官方 PayPal.Me，一键复制链接，全 6 国语言原生适配；本站保持 100% 免费、零广告且绝不影响游戏公平性。",
+          "<strong>支持作者弹窗升级「微信赞赏 + PayPal」双渠道</strong>：简体中文玩家自动默认展示微信赞赏码（支持扫码与一键保存图片），海外语种玩家默认展示 PayPal.Me 快捷金额，全 6 国语言原生适配且保持 100% 纯自愿、零广告。",
           "<strong>安卓正式签名版 & 应用内自动检测更新上线</strong>：已切换永久 Release 正式签名，后续攒够大版本统一发布 APK 时打开 App 即可自动检测并一键无损覆盖升级。",
-          "<strong>6 国语言完整国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：全站 463 词条原生覆盖，自动匹配系统语言并支持登录页与大厅随时切换。"
+          "<strong>6 国语言完整国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：全站 467 词条原生覆盖，自动匹配系统语言并支持登录页与大厅随时切换。"
         ]
       };
 
@@ -12510,15 +12545,27 @@
         });
       }
 
-      // v13.7 Voluntary Developer Support (PayPal.Me) Modal Logic
+      // v13.7-v13.8 Voluntary Developer Support (WeChat + PayPal.Me) Modal Logic
       const PAYPAL_TIP_BASE_URL = "https://paypal.me/newvirtunom";
       const elTipModal = document.getElementById("tipModal");
       const elHomeTipBtn = document.getElementById("homeTipBtn");
+      const elTipTabWechat = document.getElementById("tipTabWechat");
+      const elTipTabPaypal = document.getElementById("tipTabPaypal");
+      const elTipPaneWechat = document.getElementById("tipPaneWechat");
+      const elTipPanePaypal = document.getElementById("tipPanePaypal");
       const elTipAmtGrid = document.getElementById("tipAmtGrid");
       const elTipPayPalLink = document.getElementById("tipPayPalLink");
       const elTipCopyLinkBtn = document.getElementById("tipCopyLinkBtn");
       const elTipStatusLine = document.getElementById("tipStatusLine");
       let selectedTipAmount = "5";
+
+      function switchTipChannel(tab) {
+        const isWechat = tab === "wechat";
+        if (elTipTabWechat) elTipTabWechat.classList.toggle("active", isWechat);
+        if (elTipTabPaypal) elTipTabPaypal.classList.toggle("active", !isWechat);
+        if (elTipPaneWechat) elTipPaneWechat.style.display = isWechat ? "flex" : "none";
+        if (elTipPanePaypal) elTipPanePaypal.style.display = isWechat ? "none" : "flex";
+      }
 
       function syncTipPayPalLink() {
         if (!elTipPayPalLink) return;
@@ -12535,11 +12582,18 @@
         if (!elTipModal) return;
         if (elTipStatusLine) elTipStatusLine.textContent = "";
         syncTipPayPalLink();
+        switchTipChannel(currentLang === "zh" ? "wechat" : "paypal");
         elTipModal.classList.add("open");
       }
 
       if (elHomeTipBtn) {
         elHomeTipBtn.addEventListener("click", openTipModal);
+      }
+      if (elTipTabWechat) {
+        elTipTabWechat.addEventListener("click", () => switchTipChannel("wechat"));
+      }
+      if (elTipTabPaypal) {
+        elTipTabPaypal.addEventListener("click", () => switchTipChannel("paypal"));
       }
       if (elTipAmtGrid) {
         elTipAmtGrid.addEventListener("click", (ev) => {

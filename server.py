@@ -53,7 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.7"
+APP_VERSION = "v13.8"
 APP_VERSION_NAME = "13.6.0"
 APP_VERSION_CODE = 136
 DOWNLOADS_DIR = os.path.join(BASE_DIR, "downloads")
@@ -841,6 +841,11 @@ class GameHandler(SimpleHTTPRequestHandler):
             png_path = os.path.join(BASE_DIR, parsed.path.lstrip("/"))
             if os.path.isfile(png_path):
                 self.send_gzip_static(png_path, "image/png", "public, max-age=86400", head_only=head_only)
+                return True
+        if parsed.path == "/wechat-tip.jpg":
+            qr_path = os.path.join(BASE_DIR, "wechat-tip.jpg")
+            if os.path.isfile(qr_path):
+                self.send_gzip_static(qr_path, "image/jpeg", "public, max-age=86400", head_only=head_only)
                 return True
         if parsed.path == "/icon.svg":
             ic_path = os.path.join(BASE_DIR, "icon.svg")

@@ -485,7 +485,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const expectedLangs = ["zh", "zh-TW", "en", "ja", "ko", "es"];
   assert.deepEqual(i18nMod.SUPPORTED_LANGS.map(x => x.code), expectedLangs, "v13.5 SUPPORTED_LANGS must list all 6 languages");
   const baseKeys = Object.keys(i18nMod.I18N_MAP.en);
-  assert.ok(baseKeys.length >= 463, "v13.7 i18n dictionary must have 463+ keys");
+  assert.ok(baseKeys.length >= 467, "v13.8 i18n dictionary must have 467+ keys");
   for (const lg of expectedLangs) {
     const dict = i18nMod.I18N_MAP[lg];
     assert.ok(dict, `Missing i18n dictionary for ${lg}`);
@@ -505,10 +505,10 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.equal(i18nMod.isEnglishLike("zh-TW"), false);
   assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "ja"), "2048 Eternal");
   assert.ok(avatarMod.renderAvatarHtml("panda", 28, "ko").includes('title="Panda"'), "Non-ZH avatar tooltip must fall back to EN");
-  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 136') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v13.7 Capacitor bridge, in-app update checker, PayPal tip modal & 6-lang isEnUi() guards must exist");
+  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 136') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('id="tipTabWechat"') && html.includes('id="tipTabPaypal"') && html.includes('/wechat-tip.jpg') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v13.8 Capacitor bridge, in-app update checker, WeChat+PayPal tip modal & 6-lang isEnUi() guards must exist");
   const projDir = path.dirname(htmlPath);
-  assert.ok(fs.existsSync(path.join(projDir, "icon-192.png")) && fs.existsSync(path.join(projDir, "icon-512.png")) && fs.existsSync(path.join(projDir, "capacitor.config.json")), "v13.5 PNG app icons & capacitor.config.json must exist");
-  console.log(`[PASS] 23. v7.0-v13.7 Bug-Fix & Feature Guards + 6-Language i18n (${expectedLangs.join("/")} × ${baseKeys.length} keys, ${i18nAttrs.length} DOM bindings, 0 missing) + In-App Update & PayPal Tip`);
+  assert.ok(fs.existsSync(path.join(projDir, "icon-192.png")) && fs.existsSync(path.join(projDir, "icon-512.png")) && fs.existsSync(path.join(projDir, "wechat-tip.jpg")) && fs.existsSync(path.join(projDir, "capacitor.config.json")), "v13.8 PNG app icons, WeChat tip QR & capacitor.config.json must exist");
+  console.log(`[PASS] 23. v7.0-v13.8 Bug-Fix & Feature Guards + 6-Language i18n (${expectedLangs.join("/")} × ${baseKeys.length} keys, ${i18nAttrs.length} DOM bindings, 0 missing) + In-App Update & WeChat/PayPal Tip`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

@@ -594,6 +594,8 @@ def run_tests():
                     for icon_path in ["/icon-192.png", "/icon-512.png"]:
                         c_ic, h_ic, _ = req(icon_path)
                         assert c_ic == 200 and "image/png" in h_ic.get("Content-Type", ""), f"Icon {icon_path} failed: {c_ic} {h_ic}"
+                    c_qr, h_qr, _ = req("/wechat-tip.jpg")
+                    assert c_qr == 200 and "image/jpeg" in h_qr.get("Content-Type", ""), f"WeChat QR failed: {c_qr} {h_qr}"
                     for build_path in ["/package.json", "/package-lock.json", "/capacitor.config.json", "/scripts/build_apk.py", "/android/variables.gradle", "/android/keystore.properties", "/android/release.keystore", "/downloads/app_release.json"]:
                         c_blk, _, _ = req(build_path)
                         assert c_blk == 403, f"Mobile build/secret path {build_path} must return 403, got {c_blk}"
