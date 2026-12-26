@@ -3624,6 +3624,8 @@
     }
 
     .board-stage.item-target-mode .tile { cursor: crosshair; pointer-events: auto; }
+    .board-stage.item-target-mode .tile .tile-inner { pointer-events: auto; transition: transform 110ms ease, outline 110ms ease; }
+    .board-stage.item-target-mode .tile:hover .tile-inner { outline: 2.5px solid #f59e0b; transform: scale(1.04); }
 
     /* Extra Stage for Dual / Battle / 3D Cube */
     .extra-stage {
@@ -4124,7 +4126,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.4</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.5</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4267,8 +4269,8 @@
           <button class="quick-mode-pill" type="button" data-arcade-mode="fever" data-i18n="qm_fever">狂热连击</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="mirror" data-i18n="qm_mirror">镜像反转</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="icemelt" data-i18n="qm_icemelt">冰霜裂变</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike" data-i18n="qm_roguelike">肉鸽15遗物</button>
-          <button class="quick-mode-pill" type="button" data-arcade-mode="items" data-i18n="qm_items">8大道具</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="roguelike" data-i18n="qm_roguelike">肉鸽22遗物</button>
+          <button class="quick-mode-pill" type="button" data-arcade-mode="items" data-i18n="qm_items">12大道具</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="battle" data-i18n="qm_battle">1v1对战</button>
           <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d" data-i18n="qm_cube3d">3D立体</button>
         </div>
@@ -4411,7 +4413,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.5</button>
           </div>
         </div>
       </details>
@@ -5519,12 +5521,12 @@
       </div>
       <div class="arcade-grid">
         <button class="arcade-card" type="button" data-arcade-mode="roguelike">
-          <div class="arcade-card-head"><span data-i18n="ac_roguelike_t">Roguelike 模式</span><span class="lb-mode-tag" data-i18n="ac_roguelike_tag">15 款遗物</span></div>
-          <p data-i18n="ac_roguelike_d">每达分数节点 3 选 1 随机强力增益：免死凤凰盾、连击暴击、镜像复制、至尊起手！</p>
+          <div class="arcade-card-head"><span data-i18n="ac_roguelike_t">Roguelike 模式</span><span class="lb-mode-tag" data-i18n="ac_roguelike_tag">22 款遗物</span></div>
+          <p data-i18n="ac_roguelike_d">每达分数节点 3 选 1 强力增益：免死凤凰盾、炫彩百搭赐福、量子共振、泰坦出16、连锁新星等 22 款遗物！</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="items">
-          <div class="arcade-card-head"><span data-i18n="ac_items_t">道具模式</span><span class="lb-mode-tag" data-i18n="ac_items_tag">8 大道具</span></div>
-          <p data-i18n="ac_items_d">主动使用消除、交换、冻结、翻倍、十字爆破、蛇形整理、清小块与全盘跃升扭转战局。</p>
+          <div class="arcade-card-head"><span data-i18n="ac_items_t">道具模式</span><span class="lb-mode-tag" data-i18n="ac_items_tag">12 大道具 · 32 次</span></div>
+          <p data-i18n="ac_items_d">开局即享 32 次补给！灵活运用消除、交换、冻结、翻倍、爆破、复制、减半、整理、清小块、跃升、百搭★与隔空瞬合扭转战局。</p>
         </button>
         <button class="arcade-card" type="button" data-arcade-mode="dual">
           <div class="arcade-card-head"><span data-i18n="ac_dual_t">双棋盘模式</span><span class="lb-mode-tag" data-i18n="ac_dual_tag">双盘联动</span></div>
@@ -5775,12 +5777,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=124"></script>
-  <script src="/js/ai.js?v=124"></script>
-  <script src="/js/sound.js?v=124"></script>
-  <script src="/js/i18n.js?v=124"></script>
-  <script src="/js/avatar.js?v=124"></script>
-  <script src="/js/quests.js?v=124"></script>
+  <script src="/js/core.js?v=125"></script>
+  <script src="/js/ai.js?v=125"></script>
+  <script src="/js/sound.js?v=125"></script>
+  <script src="/js/i18n.js?v=125"></script>
+  <script src="/js/avatar.js?v=125"></script>
+  <script src="/js/quests.js?v=125"></script>
   <script>
     (() => {
       "use strict";
@@ -5833,12 +5835,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.4",
+        version: "v12.5",
         date: "2026-12-26",
         items: [
-          "<strong>全模式状态级撤回（Undo）与存档还原彻底修复</strong>：新增统一 <code>captureTileMetaMatrix / captureModeState / restoreModeState</code> 引擎，修复撤回或刷新/读档时丢失冰霜冰封回合、幸运金块金光、迷雾视野、肉鸽遗物与免死盾、道具背包以及黑洞/百搭/磁力/量子/充能/镜像/狂热/重力倒计时与 HUD 状态的重大 Bug！",
-          "<strong>自定义编辑器新增黑洞（🕳）与万能百搭（★）画笔 + 结算回车秒开</strong>：现在可在自定义沙盒中自由摆放黑洞与炫彩百搭块并分享 <code>?board=</code> 续玩链接；任意单盘对局结算时直接按 <code>Enter</code> 即可一键再来一局。",
-          "<strong>服务端与管理后台健壮性升级</strong>：支持 <code>HEAD /api/health</code> 200 探活；同步 <code>/api/health</code> 与 <code>/api/admin/health</code> 版本号至 <code>v12.4</code> 并暴露静态 Gzip 缓存数；<code>admin.html</code> 支持切换天数自动刷新与敏感词操作错误提示。"
+          "<strong>肉鸽模式重磅扩容（15 → 22 款遗物增能）</strong>：全新加入「🃏 炫彩百搭赐福」「⚛️ 量子共振」「🧲 磁力聚首」「✨ 黄金点石」「👑 泰坦降临（最低出16）」「⚡ 连锁新星」「🛡️ 圣光双盾」7 大遗物，抽卡池自动过滤已满级出块遗物绝不重复浪费！",
+          "<strong>道具赛全面升级（8 → 12 大道具 · 开局 32 次充沛补给）</strong>：全新上线「🪞 镜像复制」「✂️ 精准减半」「🃏 百搭降临★」「⚛️ 隔空瞬合」4 大战略道具；每 800 分或合出 128+ 自动掉落补给；AI 自动用道具引擎同步覆盖全部 12 款道具。",
+          "<strong>道具赛 5 项实战 Bug 修复与全道具真机逐一验收</strong>：修复选定目标道具时滑动手势抢占点击、修复撤回无法回滚误用道具并返还次数、修复冻结最后可走方块导致死局软锁、修复翻倍/跃升未更新历史最大块、修复蛇形整理误删百搭块，并在无头 Chrome 中逐一实测全部 12 款道具 100% 正常生效！"
         ]
       };
 
@@ -5929,11 +5931,12 @@
         rogueScoreMult: 1,
         rogueMinSpawn: 2,
         rogueBurstLeft: 0,
+        rogueNovaStacks: 0,
         rogueBuffNames: [],
-        items: { clear: 3, swap: 3, freeze: 3, double: 2 },
+        items: { clear: 4, swap: 4, freeze: 3, double: 3, bomb: 2, clone: 2, halve: 2, shuffle: 3, purge: 3, upgrade_all: 2, wild_drop: 2, warp_merge: 2 },
         armedItem: "",
         swapFirst: null,
-        itemNextBonusScore: 1000,
+        itemNextBonusScore: 800,
         gravityDir: 1,
         gravityCountdown: 5,
         goalStageIdx: 0,
@@ -6888,6 +6891,8 @@
         let val = rand() < prob4 ? 4 : 2;
         if (state.gameMode === "fibonacci") {
           val = rand() < 0.85 ? 1 : 2;
+        } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 16) {
+          val = rand() < 0.85 ? 16 : 32;
         } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 8) {
           val = rand() < 0.85 ? 8 : 16;
         } else if (state.gameMode === "roguelike" && state.rogueMinSpawn >= 4) {
@@ -6931,6 +6936,7 @@
           rogueBurstLeft: state.rogueBurstLeft || 0,
           rogueShields: state.rogueShields || 0,
           rogueComboFrenzy: Boolean(state.rogueComboFrenzy),
+          rogueNovaStacks: state.rogueNovaStacks || 0,
           rogueBuffNames: Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames.slice() : [],
           items: state.items ? Object.assign({}, state.items) : null,
           itemNextBonusScore: state.itemNextBonusScore || 1000,
@@ -6968,6 +6974,7 @@
         state.rogueBurstLeft = Number(ms.rogueBurstLeft || 0);
         state.rogueShields = Number(ms.rogueShields || 0);
         state.rogueComboFrenzy = Boolean(ms.rogueComboFrenzy);
+        state.rogueNovaStacks = Number(ms.rogueNovaStacks || 0);
         state.rogueBuffNames = Array.isArray(ms.rogueBuffNames) ? ms.rogueBuffNames.slice(0, 40) : [];
         if (ms.items && typeof ms.items === "object") state.items = Object.assign({}, ms.items);
         state.itemNextBonusScore = Number(ms.itemNextBonusScore || 1000);
@@ -7705,11 +7712,14 @@
           if (gained > 0 && mult > 1) gained = Math.round(gained * mult);
         }
 
-        // Apply Roguelike score multiplier & combo frenzy if active
+        // Apply Roguelike score multiplier, combo frenzy & Chain Nova bonus if active
         if (state.gameMode === "roguelike" && gained > 0) {
           const comboMult = (state.rogueComboFrenzy && comboMerges >= 2) ? 1.5 : 1;
           const mult = (state.rogueScoreMult || 1) * (state.rogueBurstLeft > 0 ? 1.5 : 1) * comboMult;
-          gained = Math.round(gained * mult);
+          const novaExtra = (comboMerges > 0 && (state.rogueNovaStacks || 0) > 0)
+            ? Math.round(30 * comboMerges * state.rogueNovaStacks * (state.rogueScoreMult || 1))
+            : 0;
+          gained = Math.round(gained * mult) + novaExtra;
         }
         if (state.gameMode === "roguelike" && state.rogueBurstLeft > 0) {
           state.rogueBurstLeft--;
@@ -10667,8 +10677,8 @@
         daily: "每日挑战：全球同随机种子，纯手打、禁辅助，冲击当日专属榜单与连胜打卡。",
         blitz: "限时冲刺：倒计时内拼手速狂飙高分，60 秒纯手打可冲击独立「限时榜」。",
         speeddeath: "极速死局：用最少步数把 4×4 棋盘填满至无路可走（至少 14 步）即可冲死局榜。",
-        roguelike: "肉鸽模式：每突破分数节点 3 选 1 强力遗物（共 15 款，含免死凤凰盾、连击大师、至尊起手等）。",
-        items: "道具模式：灵活运用 8 大道具（消除/交换/冻结/翻倍/十字爆破/蛇形整理/清小块/全盘跃升），每 1000 分自动补给。",
+        roguelike: "肉鸽模式：每突破分数节点 3 选 1 强力遗物（共 22 款，含凤凰盾、炫彩百搭赐福、量子共振、泰坦出16、连锁新星等）。",
+        items: "道具模式：开局 32 次充沛补给！12 大道具（消除/交换/冻结/翻倍/爆破/复制/减半/整理/清小块/跃升/百搭★/隔空瞬合），每 800 分或合 128+ 自动补给。",
         fog: "迷雾盲棋：方块静置 2 步后隐入「?」迷雾，每 10 步充能透视雷达短暂显形全盘。",
         fever: "狂热连击：连续合并蓄满能量条，触发 8 步金色狂热暴走（合并得分 ×2.5 倍）。",
         mirror: "镜像反转：每 6 步颠倒方向键与滑动（↑↔↓、←↔→），考验逆向反应。",
@@ -10692,8 +10702,8 @@
         daily: "Daily Challenge: Global identical seed, pure manual play — compete on today's Daily Rank & build your streak.",
         blitz: "Time Blitz: Score as high as possible before the countdown ends; 60s Blitz has its own dedicated leaderboard.",
         speeddeath: "Speed-Death: Fill the board and reach Game Over in the fewest possible moves!",
-        roguelike: "Roguelike (15 Relics): Pick 1 of 3 random relics at score milestones (Phoenix Shield, Combo Frenzy, Mirror Twin…).",
-        items: "Items Mode (8 Items): Use Remove, Swap, Freeze, Double, Cross Bomb, Snake Sort, Purge & Upgrade All to turn the tide.",
+        roguelike: "Roguelike (22 Relics): Pick 1 of 3 relics at score milestones (Phoenix Shield, Wildcard Blessing, Quantum Fuse, Titan Spawn, Chain Nova…).",
+        items: "Items Mode (12 Items · 32 charges): Clear, Swap, Freeze, Double, Bomb, Clone, Halve, Sort, Purge, Upgrade, Wild★ & Warp Merge (+1 supply every 800 pts or 128+ merge).",
         fog: "Fog of War: Idle tiles hide under '?' after 2 moves; every 10 moves charges Radar to reveal the board briefly.",
         fever: "Fever Combo: Chain consecutive merges to fill the Fever bar and trigger 8 golden moves of ×2.5 merge score!",
         mirror: "Mirror Chaos: Every 6 moves flips Mirror Space, inverting all swipe and arrow controls!",
@@ -10862,6 +10872,7 @@
 
       // Dedicated touch handlers to reliably block pull-to-refresh / bounce on iOS & WeChat
       elBoardStage.addEventListener("touchstart", (e) => {
+        if (state.gameMode === "items" && state.armedItem) { tracking = false; return; }
         if (e.touches.length !== 1) return;
         usedTouch = true;
         startX = e.touches[0].clientX;
@@ -10883,6 +10894,7 @@
 
       // Desktop mouse drag fallback
       elBoardStage.addEventListener("pointerdown", (e) => {
+        if (state.gameMode === "items" && state.armedItem) { tracking = false; return; }
         if (usedTouch || e.pointerType === "touch") return;
         startX = e.clientX; startY = e.clientY; tracking = true;
       });
@@ -14018,6 +14030,130 @@
           id: "combo_frenzy", title: "连击大师", titleEn: "Combo Frenzy",
           desc: "本局永久生效：每次单步连击（2+合并）额外触发 +50% 暴击得分！", descEn: "Permanent: every multi-merge move deals +50% crit score!",
           apply: () => { state.rogueComboFrenzy = true; state.rogueBuffNames.push("连击+50%"); }
+        },
+        {
+          id: "wild_blessing", title: "炫彩百搭赐福", titleEn: "Wildcard Blessing",
+          desc: "立即在盘面降临 1 块炫彩「★」万能块，滑向任意大数字即可直接翻倍！", descEn: "Immediately spawns a prismatic ★ Wildcard tile that doubles any tile it merges with!",
+          apply: () => {
+            const N = state.boardSize || 4;
+            const empties = [];
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!state.grid[r][c]) empties.push([r, c]);
+            if (empties.length) {
+              const [wr, wc] = empties[Math.floor(Math.random() * empties.length)];
+              state.grid[wr][wc] = { id: state.nextTileId++, value: -3, r: wr, c: wc, isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+            } else {
+              const sm = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value)[0];
+              if (sm) { sm.value = -3; sm.justMerged = true; }
+            }
+            if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+            renderBoard();
+          }
+        },
+        {
+          id: "quantum_fuse", title: "量子共振", titleEn: "Quantum Fuse",
+          desc: "立刻将盘面任意位置的最高一对相同数字隔空合并升级并赢取双倍奖励分！", descEn: "Instantly warps & merges the highest pair of identical tiles anywhere on the board!",
+          apply: () => {
+            const byVal = new Map();
+            for (const row of state.grid) for (const t of row) {
+              if (t && t.value > 0) {
+                if (!byVal.has(t.value)) byVal.set(t.value, []);
+                byVal.get(t.value).push(t);
+              }
+            }
+            let bestVal = 0;
+            for (const [v, arr] of byVal.entries()) if (arr.length >= 2 && v > bestVal) bestVal = v;
+            if (bestVal > 0) {
+              const pair = byVal.get(bestVal);
+              const keep = pair[0], drop = pair[1];
+              const nv = bestVal * 2;
+              state.grid[drop.r][drop.c] = null;
+              keep.value = nv; keep.justMerged = true;
+              state.score += nv * 2;
+              state.maxTile = Math.max(state.maxTile, nv);
+              updateScoresUI(nv * 2);
+              recordArcadeBestIfNeeded();
+              updateMilestoneProgressBar();
+              renderBoard();
+            } else {
+              const bonus = Math.max(300, state.maxTile * 2);
+              state.score += bonus;
+              updateScoresUI(bonus);
+            }
+          }
+        },
+        {
+          id: "magnet_rally", title: "磁力聚首", titleEn: "Magnet Rally",
+          desc: "瞬间将次大块牵引至最大块身旁贴合站位，并额外赠送 +250 战术分！", descEn: "Instantly snaps your 2nd-largest tile beside your King tile + awards +250 pts!",
+          apply: () => {
+            const N = state.boardSize || 4;
+            const tiles = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => b.value - a.value);
+            if (tiles.length >= 2) {
+              const a = tiles[0], b = tiles[1];
+              const adj = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+                .map(([dr, dc]) => [a.r + dr, a.c + dc])
+                .filter(([nr, nc]) => nr >= 0 && nr < N && nc >= 0 && nc < N && !(nr === b.r && nc === b.c));
+              const emptyAdj = adj.find(([nr, nc]) => !state.grid[nr][nc]);
+              if (emptyAdj) {
+                state.grid[b.r][b.c] = null;
+                b.r = emptyAdj[0]; b.c = emptyAdj[1]; b.justMerged = true;
+                state.grid[b.r][b.c] = b;
+              } else if (adj.length) {
+                const [sr, sc] = adj[0];
+                const displaced = state.grid[sr][sc];
+                state.grid[b.r][b.c] = displaced;
+                if (displaced) { displaced.r = b.r; displaced.c = b.c; }
+                b.r = sr; b.c = sc; b.justMerged = true;
+                state.grid[sr][sc] = b;
+              }
+            }
+            state.score += 250;
+            updateScoresUI(250);
+            if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+            renderBoard();
+          }
+        },
+        {
+          id: "gold_blessing", title: "黄金点石", titleEn: "Golden Blessing",
+          desc: "立刻为盘面最大的 2 块数字镀上 6 回合幸运金光，合并触发 ×3 暴击分！", descEn: "Enchants your 2 highest tiles with Golden Glow for 6 turns (×3 merge jackpot)!",
+          apply: () => {
+            const top2 = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => b.value - a.value).slice(0, 2);
+            for (const t of top2) { t.goldenTurns = Math.max(t.goldenTurns || 0, 6); t.justMerged = true; }
+            state.rogueBuffNames.push("黄金点石");
+            renderBoard();
+          }
+        },
+        {
+          id: "titan_spawn", title: "泰坦降临", titleEn: "Titan Spawn",
+          desc: "之后新生成的方块最低为 16（16/32 起跳，后期冲分神器）！", descEn: "New spawns are at least 16 (16/32 drops for explosive late-game scaling)!",
+          apply: () => { state.rogueMinSpawn = Math.max(state.rogueMinSpawn || 2, 16); state.rogueBuffNames.push("最低出16"); }
+        },
+        {
+          id: "chain_nova", title: "连锁新星", titleEn: "Chain Nova",
+          desc: "永久生效：每次合并额外附带新星冲击分，且立即将最小的 3 块数字翻倍！", descEn: "Permanent bonus damage on every merge + immediately doubles your 3 smallest tiles!",
+          apply: () => {
+            state.rogueNovaStacks = (state.rogueNovaStacks || 0) + 1;
+            state.rogueBuffNames.push("新星");
+            const smalls = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value).slice(0, 3);
+            for (const t of smalls) {
+              t.value *= 2; t.justMerged = true;
+              state.maxTile = Math.max(state.maxTile, t.value);
+            }
+            recordArcadeBestIfNeeded();
+            updateMilestoneProgressBar();
+            renderBoard();
+          }
+        },
+        {
+          id: "double_shield", title: "圣光双盾", titleEn: "Twin Aegis",
+          desc: "获得 1 层免死凤凰盾 + 清理 2 块最小杂块 + 得分倍率永久 +20%！", descEn: "+1 Phoenix Shield + clears 2 smallest tiles + permanent +20% score multiplier!",
+          apply: () => {
+            state.rogueShields = (state.rogueShields || 0) + 1;
+            state.rogueScoreMult = Number((state.rogueScoreMult + 0.2).toFixed(2));
+            state.rogueBuffNames.push("圣光盾+20%");
+            const smalls = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
+            for (const t of smalls.slice(0, Math.max(0, Math.min(2, smalls.length - 1)))) state.grid[t.r][t.c] = null;
+            renderBoard();
+          }
         }
       ];
 
@@ -14030,7 +14166,11 @@
 
       function snakeSortBoard() {
         const N = state.boardSize || 4;
-        const vals = state.grid.flat().filter(t => t && t.value > 0).map(t => t.value).sort((a, b) => b - a);
+        const posVals = state.grid.flat().filter(t => t && t.value > 0).map(t => t.value).sort((a, b) => b - a);
+        const wildCnt = state.grid.flat().filter(t => t && t.value === -3).length;
+        const vals = posVals.length > 0
+          ? [posVals[0], ...Array(wildCnt).fill(-3), ...posVals.slice(1)]
+          : Array(wildCnt).fill(-3);
         elTileLayer.innerHTML = ""; tileDomMap.clear();
         state.grid = Array.from({ length: N }, () => Array(N).fill(null));
         let idx = 0;
@@ -14038,7 +14178,7 @@
           const cols = r % 2 === 0 ? Array.from({ length: N }, (_, i) => i) : Array.from({ length: N }, (_, i) => N - 1 - i);
           for (const c of cols) {
             if (idx < vals.length) {
-              state.grid[r][c] = { id: state.nextTileId++, value: vals[idx++], r, c, isNew: false, justMerged: true, frozenTurns: 0 };
+              state.grid[r][c] = { id: state.nextTileId++, value: vals[idx++], r, c, isNew: false, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
             }
           }
         }
@@ -14068,14 +14208,20 @@
         state.rogueNextScore = state.rogueLevel < steps.length
           ? steps[state.rogueLevel]
           : state.rogueNextScore + 4500;
-        const pool = ROGUELIKE_RELICS.slice();
+        const pool = ROGUELIKE_RELICS.filter(r => {
+          if (r.id === "high_spawn" && (state.rogueMinSpawn || 2) >= 4) return false;
+          if (r.id === "super_spawn" && (state.rogueMinSpawn || 2) >= 8) return false;
+          if (r.id === "titan_spawn" && ((state.rogueMinSpawn || 2) >= 16 || state.rogueLevel < 2)) return false;
+          if (r.id === "combo_frenzy" && state.rogueComboFrenzy) return false;
+          return true;
+        });
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [pool[i], pool[j]] = [pool[j], pool[i]];
         }
         const picks = pool.slice(0, 3);
         if (state.aiRunning) {
-          const prefOrder = ["phoenix_shield", "snake_sort", "king_double", "super_spawn", "gold_mult", "combo_frenzy", "mirror_twin", "midas_touch", "corner_anchor", "purge_small", "high_spawn", "score_jackpot", "burst_15"];
+          const prefOrder = ["double_shield", "phoenix_shield", "wild_blessing", "king_double", "quantum_fuse", "snake_sort", "titan_spawn", "super_spawn", "gold_mult", "chain_nova", "combo_frenzy", "gold_blessing", "mirror_twin", "midas_touch", "magnet_rally", "corner_anchor", "purge_small", "high_spawn", "score_jackpot", "burst_15"];
           picks.sort((a, b) => {
             const ia = prefOrder.indexOf(a.id);
             const ib = prefOrder.indexOf(b.id);
@@ -14116,17 +14262,67 @@
         document.getElementById("roguelikeModal").classList.add("open");
       }
 
-      // ---- B. ITEMS MODE (8 Items + AI Auto-Item Engine) ----
+      // ---- B. ITEMS MODE (12 Items + Full Undo Support + AI Auto-Item Engine) ----
+      const ALL_ITEM_KEYS = ["clear", "swap", "freeze", "double", "bomb", "clone", "halve", "shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"];
+      const INSTANT_ITEM_KEYS = new Set(["shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"]);
       const ITEM_NAMES = {
         clear: "消除",
         swap: "交换",
         freeze: "冻结",
         double: "翻倍",
         bomb: "十字爆破",
+        clone: "镜像复制",
+        halve: "精准减半",
         shuffle: "蛇形整理",
         purge: "清小块",
-        upgrade_all: "全盘跃升"
+        upgrade_all: "全盘跃升",
+        wild_drop: "百搭降临★",
+        warp_merge: "隔空瞬合"
       };
+      const ITEM_NAMES_EN = {
+        clear: "Clear",
+        swap: "Swap",
+        freeze: "Freeze",
+        double: "Double",
+        bomb: "Cross Bomb",
+        clone: "Clone",
+        halve: "Halve",
+        shuffle: "Snake Sort",
+        purge: "Purge ≤4",
+        upgrade_all: "Boost All",
+        wild_drop: "Wild ★",
+        warp_merge: "Warp Merge"
+      };
+      function getItemName(kind) {
+        return currentLang === "en" ? (ITEM_NAMES_EN[kind] || kind) : (ITEM_NAMES[kind] || kind);
+      }
+
+      function pushItemUndoSnapshot() {
+        if (!isAssistFeaturesAllowed()) return;
+        state.undoStack.push({
+          matrix: getValueMatrix(),
+          tileMeta: captureTileMetaMatrix(),
+          modeState: captureModeState(),
+          score: state.score,
+          maxTile: state.maxTile,
+          moves: state.moves,
+          mergeMoves: state.mergeMoves,
+          dirCounts: state.dirCounts.slice()
+        });
+        if (state.undoStack.length > 20) state.undoStack.shift();
+        elUndoBtn.disabled = false;
+        elUndoBtn.textContent = `${i18nT("undo")} (${state.undoStack.length})`;
+      }
+
+      function syncBestTileAfterItem() {
+        if (state.maxTile > state.bestTile) {
+          state.bestTile = state.maxTile;
+          localStorage.setItem(STORAGE_BEST_TILE, String(state.bestTile));
+          if (elBestTileVal) elBestTileVal.textContent = String(state.bestTile);
+        }
+        recordArcadeBestIfNeeded();
+        updateMilestoneProgressBar();
+      }
 
       function castInstantItem(kind, isAi = false) {
         if (state.gameOver || state.gameMode !== "items" || (state.items[kind] || 0) <= 0) return false;
@@ -14134,17 +14330,19 @@
         const isEn = currentLang === "en";
         const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : (isEn ? "Used Item: " : "已释放道具：");
         if (kind === "shuffle") {
+          pushItemUndoSnapshot();
           snakeSortBoard();
           state.items.shuffle--;
           sound.playCelebration(false);
           showMilestoneBanner(isEn ? `${prefix}Snake Sort!` : `${prefix}蛇形整理！`, false);
         } else if (kind === "purge") {
           const smalls = state.grid.flat().filter(t => t && t.value > 0 && t.value <= 4);
-          const total = state.grid.flat().filter(t => t && t.value > 0).length;
+          const total = state.grid.flat().filter(t => t && (t.value > 0 || t.value === -3)).length;
           if (!smalls.length || total <= 1) {
             if (!isAi) showMilestoneBanner(isEn ? "No ≤4 tiles available to purge." : "当前盘面没有可清理的 ≤4 小方块", false);
             return false;
           }
+          pushItemUndoSnapshot();
           let kept = total;
           for (const t of smalls) {
             if (kept <= 1) break;
@@ -14155,24 +14353,75 @@
           sound.playSlide();
           showMilestoneBanner(isEn ? `${prefix}Purge (${total - kept} cleared)!` : `${prefix}清小块（清除 ${total - kept} 个）！`, false);
         } else if (kind === "upgrade_all") {
-          let cnt = 0;
+          const eligible = [];
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
             const t = state.grid[r][c];
-            if (t && t.value > 0 && t.value <= 8) {
-              t.value *= 2;
-              t.justMerged = true;
-              state.maxTile = Math.max(state.maxTile, t.value);
-              cnt++;
-            }
+            if (t && t.value > 0 && t.value <= 8) eligible.push(t);
           }
-          if (cnt === 0) {
+          if (!eligible.length) {
             if (!isAi) showMilestoneBanner(isEn ? "No ≤8 tiles available to boost." : "当前盘面没有 ≤8 的方块可跃升", false);
             return false;
           }
+          pushItemUndoSnapshot();
+          for (const t of eligible) {
+            t.value *= 2;
+            t.justMerged = true;
+            state.maxTile = Math.max(state.maxTile, t.value);
+          }
           state.items.upgrade_all--;
           sound.playMerge(Math.max(16, state.maxTile));
-          showMilestoneBanner(isEn ? `${prefix}Boost All (${cnt} tiles ×2)!` : `${prefix}全盘跃升（${cnt} 块翻倍）！`, false);
-          updateMilestoneProgressBar();
+          showMilestoneBanner(isEn ? `${prefix}Boost All (${eligible.length} tiles ×2)!` : `${prefix}全盘跃升（${eligible.length} 块翻倍）！`, false);
+          syncBestTileAfterItem();
+        } else if (kind === "wild_drop") {
+          const empties = [];
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!state.grid[r][c]) empties.push([r, c]);
+          pushItemUndoSnapshot();
+          if (empties.length) {
+            // Prefer spawning near the highest tile for immediate tactical value
+            const top = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => b.value - a.value)[0];
+            let chosen = empties[Math.floor(Math.random() * empties.length)];
+            if (top) {
+              const adjEmpty = empties.find(([er, ec]) => Math.abs(er - top.r) + Math.abs(ec - top.c) === 1);
+              if (adjEmpty) chosen = adjEmpty;
+            }
+            state.grid[chosen[0]][chosen[1]] = { id: state.nextTileId++, value: -3, r: chosen[0], c: chosen[1], isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+          } else {
+            const sm = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value)[0];
+            if (!sm) return false;
+            sm.value = -3; sm.justMerged = true;
+          }
+          state.items.wild_drop--;
+          if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+          else sound.playCelebration(false);
+          showMilestoneBanner(isEn ? `${prefix}Prismatic ★ Wildcard dropped! Slide into any tile to double it!` : `${prefix}炫彩「★」百搭块降临！撞上任意数字即可翻倍！`, false);
+        } else if (kind === "warp_merge") {
+          const byVal = new Map();
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const t = state.grid[r][c];
+            if (t && t.value > 0) {
+              if (!byVal.has(t.value)) byVal.set(t.value, []);
+              byVal.get(t.value).push(t);
+            }
+          }
+          let bestVal = 0;
+          for (const [v, arr] of byVal.entries()) if (arr.length >= 2 && v > bestVal) bestVal = v;
+          if (bestVal <= 0) {
+            if (!isAi) showMilestoneBanner(isEn ? "No matching tile pair on board to warp-merge." : "当前盘面没有可隔空瞬合的相同数字对", false);
+            return false;
+          }
+          pushItemUndoSnapshot();
+          const pair = byVal.get(bestVal);
+          const keep = pair[0], drop = pair[1];
+          const newVal = bestVal * 2;
+          state.grid[drop.r][drop.c] = null;
+          keep.value = newVal; keep.justMerged = true;
+          state.score += newVal;
+          state.maxTile = Math.max(state.maxTile, newVal);
+          state.items.warp_merge--;
+          updateScoresUI(newVal);
+          syncBestTileAfterItem();
+          sound.playCelebration(newVal >= 512);
+          showMilestoneBanner(isEn ? `${prefix}Warp Merge! Two ${bestVal}s → ${newVal}!` : `${prefix}隔空瞬合！两块 ${bestVal} → ${newVal}！`, newVal >= 512);
         } else {
           return false;
         }
@@ -14187,7 +14436,15 @@
 
       function armItem(kind) {
         if (state.gameOver || state.gameMode !== "items") return;
-        if (kind === "shuffle" || kind === "purge" || kind === "upgrade_all") {
+        if (!kind) {
+          state.armedItem = "";
+          state.swapFirst = null;
+          elBoardStage.classList.remove("item-target-mode");
+          renderBoard();
+          renderModeHud();
+          return;
+        }
+        if (INSTANT_ITEM_KEYS.has(kind)) {
           castInstantItem(kind, false);
           return;
         }
@@ -14206,26 +14463,28 @@
       function handleItemTileClick(r, c, isAi = false) {
         if (state.gameOver) return false;
         const tile = state.grid[r] && state.grid[r][c];
-        if (!tile || tile.value <= 0 || !state.armedItem) return false;
+        if (!tile || (tile.value <= 0 && tile.value !== -3) || !state.armedItem) return false;
         const kind = state.armedItem;
         if ((state.items[kind] || 0) <= 0) { armItem(""); return false; }
+        const N = state.boardSize || 4;
         const isEn = currentLang === "en";
         const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : "";
 
         if (kind === "clear") {
-          const totalTiles = state.grid.flat().filter(t => t && t.value > 0).length;
+          const totalTiles = state.grid.flat().filter(t => t && (t.value > 0 || t.value === -3)).length;
           if (totalTiles <= 1) { if (!isAi) showMilestoneBanner(isEn ? "Keep at least 1 tile on the board." : "棋盘至少保留 1 个方块", false); return false; }
+          pushItemUndoSnapshot();
           state.grid[r][c] = null;
           state.items.clear--;
           state.armedItem = "";
           sound.playSlide();
-          showMilestoneBanner(isEn ? `${prefix}Cleared tile ${tile.value}` : `${prefix}已消除方块 ${tile.value}`, false);
+          showMilestoneBanner(isEn ? `${prefix}Cleared tile ${tile.value === -3 ? "★" : tile.value}` : `${prefix}已消除方块 ${tile.value === -3 ? "★" : tile.value}`, false);
         } else if (kind === "bomb") {
-          const N = state.boardSize || 4;
-          const totalTiles = state.grid.flat().filter(t => t && t.value > 0).length;
+          const totalTiles = state.grid.flat().filter(t => t && (t.value > 0 || t.value === -3)).length;
           if (totalTiles <= 1) { if (!isAi) showMilestoneBanner(isEn ? "Keep at least 1 tile on the board." : "棋盘至少保留 1 个方块", false); return false; }
           const targets = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
-            .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && state.grid[rr][cc] && state.grid[rr][cc].value > 0);
+            .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N && state.grid[rr][cc] && (state.grid[rr][cc].value > 0 || state.grid[rr][cc].value === -3));
+          pushItemUndoSnapshot();
           let kept = totalTiles, blown = 0;
           for (const [rr, cc] of targets) {
             if (kept <= 1) break;
@@ -14237,6 +14496,8 @@
           sound.playCelebration(false);
           showMilestoneBanner(isEn ? `${prefix}Cross Bomb! Cleared ${blown} tiles` : `${prefix}十字爆破！清除 ${blown} 个方块`, false);
         } else if (kind === "double") {
+          if (tile.value <= 0) { if (!isAi) showMilestoneBanner(isEn ? "Select a number tile to double." : "请选择数字方块进行翻倍", false); return false; }
+          pushItemUndoSnapshot();
           tile.value *= 2;
           tile.justMerged = true;
           state.maxTile = Math.max(state.maxTile, tile.value);
@@ -14244,9 +14505,53 @@
           state.armedItem = "";
           sound.playMerge(tile.value);
           showMilestoneBanner(isEn ? `${prefix}Tile doubled → ${tile.value}!` : `${prefix}方块翻倍 → ${tile.value}！`, false);
-          updateMilestoneProgressBar();
+          syncBestTileAfterItem();
+        } else if (kind === "clone") {
+          if (tile.value <= 0) { if (!isAi) showMilestoneBanner(isEn ? "Select a number tile to clone." : "请选择数字方块进行镜像复制", false); return false; }
+          const empties = [];
+          for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) if (!state.grid[rr][cc]) empties.push([rr, cc]);
+          if (!empties.length) {
+            if (!isAi) showMilestoneBanner(isEn ? "Board is full — clear a space before cloning!" : "棋盘已满，请先腾出 1 个空位再镜像复制！", false);
+            return false;
+          }
+          empties.sort((a, b) => (Math.abs(a[0] - r) + Math.abs(a[1] - c)) - (Math.abs(b[0] - r) + Math.abs(b[1] - c)));
+          const [tr, tc] = empties[0];
+          pushItemUndoSnapshot();
+          state.grid[tr][tc] = { id: state.nextTileId++, value: tile.value, r: tr, c: tc, isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+          state.items.clone--;
+          state.armedItem = "";
+          if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+          else sound.playCelebration(false);
+          showMilestoneBanner(isEn ? `${prefix}Cloned ${tile.value} nearby!` : `${prefix}已在附近镜像复制方块 ${tile.value}！`, false);
+        } else if (kind === "halve") {
+          if (tile.value < 4) {
+            if (!isAi) showMilestoneBanner(isEn ? "Only tiles ≥ 4 can be halved." : "仅可对数值 ≥ 4 的方块使用精准减半", false);
+            return false;
+          }
+          pushItemUndoSnapshot();
+          const oldV = tile.value;
+          tile.value = Math.max(2, Math.floor(oldV / 2));
+          tile.justMerged = true;
+          state.items.halve--;
+          state.armedItem = "";
+          sound.playSlide();
+          showMilestoneBanner(isEn ? `${prefix}Halved ${oldV} → ${tile.value}!` : `${prefix}精准减半：${oldV} → ${tile.value}！`, false);
         } else if (kind === "freeze") {
-          tile.frozenTurns = tile.frozenTurns > 0 ? 0 : 3;
+          if (tile.value <= 0) return false;
+          const nextFrz = tile.frozenTurns > 0 ? 0 : 3;
+          if (nextFrz > 0) {
+            // Prevent freezing the last movable tile into an immediate soft-lock
+            const prevFrz = tile.frozenTurns;
+            tile.frozenTurns = nextFrz;
+            const stillPlayable = hasAnyMoves();
+            tile.frozenTurns = prevFrz;
+            if (!stillPlayable) {
+              if (!isAi) showMilestoneBanner(isEn ? "Cannot freeze — it would lock your last legal move!" : "不可冻结此方块：会封死当前最后一步可行棋！", false);
+              return false;
+            }
+          }
+          pushItemUndoSnapshot();
+          tile.frozenTurns = nextFrz;
           state.items.freeze--;
           state.armedItem = "";
           sound.playSlide();
@@ -14273,11 +14578,12 @@
           const t1 = state.grid[f.r][f.c];
           const t2 = state.grid[r][c];
           if (t1 && t2) {
+            pushItemUndoSnapshot();
             state.grid[f.r][f.c] = t2; t2.r = f.r; t2.c = f.c;
             state.grid[r][c] = t1; t1.r = r; t1.c = c;
             state.items.swap--;
             sound.playSlide();
-            showMilestoneBanner(isEn ? `${prefix}Swapped ${t1.value} ↔ ${t2.value}` : `${prefix}已交换 ${t1.value} ↔ ${t2.value}`, false);
+            showMilestoneBanner(isEn ? `${prefix}Swapped ${t1.value === -3 ? "★" : t1.value} ↔ ${t2.value === -3 ? "★" : t2.value}` : `${prefix}已交换 ${t1.value === -3 ? "★" : t1.value} ↔ ${t2.value === -3 ? "★" : t2.value}`, false);
           }
           state.swapFirst = null;
           state.armedItem = "";
@@ -14308,19 +14614,19 @@
         if (!plan) return "";
 
         let ok = false;
-        if (plan.kind === "purge" || plan.kind === "shuffle" || plan.kind === "upgrade_all") {
+        if (INSTANT_ITEM_KEYS.has(plan.kind)) {
           ok = castInstantItem(plan.kind, true);
         } else if (plan.kind === "swap") {
           state.armedItem = "swap";
           state.swapFirst = { r: plan.r1, c: plan.c1 };
           ok = handleItemTileClick(plan.r2, plan.c2, true);
-        } else if (plan.kind === "clear" || plan.kind === "bomb" || plan.kind === "double" || plan.kind === "freeze") {
+        } else if (plan.kind === "clear" || plan.kind === "bomb" || plan.kind === "double" || plan.kind === "freeze" || plan.kind === "clone" || plan.kind === "halve") {
           state.armedItem = plan.kind;
           ok = handleItemTileClick(plan.r, plan.c, true);
         }
         if (ok) {
           state.aiItemCooldown = plan.kind === "freeze" ? 4 : 6;
-          return plan.reason || ITEM_NAMES[plan.kind] || plan.kind;
+          return plan.reason || getItemName(plan.kind);
         }
         state.armedItem = "";
         state.swapFirst = null;
@@ -14403,12 +14709,16 @@
           }
           renderModeHud();
         } else if (state.gameMode === "items") {
-          if (state.score >= state.itemNextBonusScore || maxMerged >= 256) {
-            if (state.score >= state.itemNextBonusScore) state.itemNextBonusScore += 1000;
-            const keys = ["clear", "swap", "freeze", "double", "bomb", "shuffle", "purge", "upgrade_all"];
-            const pick = keys[Math.floor(Math.random() * keys.length)];
+          if (state.score >= state.itemNextBonusScore || maxMerged >= 128) {
+            if (state.score >= state.itemNextBonusScore) state.itemNextBonusScore += 800;
+            const pick = ALL_ITEM_KEYS[Math.floor(Math.random() * ALL_ITEM_KEYS.length)];
             state.items[pick] = (state.items[pick] || 0) + 1;
-            showMilestoneBanner(`获得道具奖励：${ITEM_NAMES[pick] || pick} +1`, false);
+            showMilestoneBanner(
+              currentLang === "en"
+                ? `🎁 Item Supply: ${getItemName(pick)} +1!`
+                : `🎁 获得道具补给：${getItemName(pick)} +1`,
+              false
+            );
           }
           renderModeHud();
         } else if (state.gameMode === "gravity") {
@@ -14774,39 +15084,59 @@
         const isEn = currentLang === "en";
         if (m === "roguelike") {
           const mult = ((state.rogueScoreMult || 1) * (state.rogueBurstLeft > 0 ? 1.5 : 1)).toFixed(2);
-          const shieldTxt = (state.rogueShields || 0) > 0 ? (isEn ? ` · Shield×${state.rogueShields}` : ` · 凤凰盾×${state.rogueShields}`) : "";
-          const comboTxt = state.rogueComboFrenzy ? (isEn ? " · Combo Crit" : " · 连击暴击") : "";
+          const shieldTxt = (state.rogueShields || 0) > 0 ? (isEn ? ` · 🛡×${state.rogueShields}` : ` · 凤凰盾×${state.rogueShields}`) : "";
+          const comboTxt = state.rogueComboFrenzy ? (isEn ? " · Combo+50%" : " · 连击暴击") : "";
+          const novaTxt = (state.rogueNovaStacks || 0) > 0 ? (isEn ? ` · Nova×${state.rogueNovaStacks}` : ` · 新星×${state.rogueNovaStacks}`) : "";
+          const spawnTxt = (state.rogueMinSpawn || 2) >= 4 ? (isEn ? ` · Min ${state.rogueMinSpawn}` : ` · 最低出${state.rogueMinSpawn}`) : "";
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} · Next Relic ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel} · 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
-            <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""}`}${shieldTxt}${comboTxt}</span>
+            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} (22 Pool) · Next ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel}（22遗物池）· 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
+            <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""}`}${shieldTxt}${comboTxt}${novaTxt}${spawnTxt}</span>
           </div>`;
         } else if (m === "items") {
           const tip = isEn
             ? (state.armedItem === "clear" ? "Click any tile on the board to remove it"
-              : state.armedItem === "bomb" ? "Click a center tile to detonate a cross blast"
-              : state.armedItem === "double" ? "Click any tile to double its value"
+              : state.armedItem === "bomb" ? "Click a center tile to detonate a 5-cell cross blast"
+              : state.armedItem === "double" ? "Click any number tile to double its value"
+              : state.armedItem === "clone" ? "Click any number tile to clone a copy beside it"
+              : state.armedItem === "halve" ? "Click any tile ≥ 4 to split its value in half"
               : state.armedItem === "freeze" ? "Click any tile to freeze/unfreeze (3 turns)"
               : state.armedItem === "swap" ? (state.swapFirst ? "Click the 2nd tile to complete swap" : "Click 2 tiles to swap positions")
-              : "Pick an item to use (Sort/Purge/Upgrade fire instantly · +1 supply every 1,000 pts)")
+              : "12 Items · Instant items fire on click · +1 supply every 800 pts or 128+ merge")
             : (state.armedItem === "clear" ? "请点击棋盘上任意方块将其消除"
               : state.armedItem === "bomb" ? "请点击中心方块引爆十字范围（含上下左右）"
-              : state.armedItem === "double" ? "请点击棋盘上任意方块将其数值翻倍"
+              : state.armedItem === "double" ? "请点击棋盘上任意数字方块将其翻倍"
+              : state.armedItem === "clone" ? "请点击任意数字方块在附近镜像复制 1 块"
+              : state.armedItem === "halve" ? "请点击任意 ≥4 数字方块将其精准减半"
               : state.armedItem === "freeze" ? "请点击棋盘上任意方块冻结/解冻（3回合）"
               : state.armedItem === "swap" ? (state.swapFirst ? "请点击第 2 个方块完成交换" : "请依次点击 2 个方块交换位置")
-              : "点选道具释放（整理/清小块/跃升点击即瞬发 · 每 1000 分自动补给）");
-          elModeHudBar.innerHTML = `<div class="item-btn-row" style="flex-wrap:wrap;gap:5px;">
-            <button class="item-btn${state.armedItem === "clear" ? " armed" : ""}" data-arm="clear" ${(state.items.clear || 0) <= 0 ? "disabled" : ""}>${isEn ? "Clear" : "消除"} ×${state.items.clear || 0}</button>
-            <button class="item-btn${state.armedItem === "swap" ? " armed" : ""}" data-arm="swap" ${(state.items.swap || 0) <= 0 ? "disabled" : ""}>${isEn ? "Swap" : "交换"} ×${state.items.swap || 0}</button>
-            <button class="item-btn${state.armedItem === "freeze" ? " armed" : ""}" data-arm="freeze" ${(state.items.freeze || 0) <= 0 ? "disabled" : ""}>${isEn ? "Freeze" : "冻结"} ×${state.items.freeze || 0}</button>
-            <button class="item-btn${state.armedItem === "double" ? " armed" : ""}" data-arm="double" ${(state.items.double || 0) <= 0 ? "disabled" : ""}>${isEn ? "Double" : "翻倍"} ×${state.items.double || 0}</button>
-            <button class="item-btn${state.armedItem === "bomb" ? " armed" : ""}" data-arm="bomb" ${(state.items.bomb || 0) <= 0 ? "disabled" : ""}>${isEn ? "Bomb" : "爆破"} ×${state.items.bomb || 0}</button>
-            <button class="item-btn" data-arm="shuffle" ${(state.items.shuffle || 0) <= 0 ? "disabled" : ""}>${isEn ? "Sort" : "整理"} ×${state.items.shuffle || 0}</button>
-            <button class="item-btn" data-arm="purge" ${(state.items.purge || 0) <= 0 ? "disabled" : ""}>${isEn ? "Purge" : "清小块"} ×${state.items.purge || 0}</button>
-            <button class="item-btn" data-arm="upgrade_all" ${(state.items.upgrade_all || 0) <= 0 ? "disabled" : ""}>${isEn ? "Upgrade" : "跃升"} ×${state.items.upgrade_all || 0}</button>
-          </div><div style="font-size:11.5px;color:var(--text-muted);text-align:center;">${tip}</div>`;
+              : "12 大道具（整理/清小块/跃升/百搭★/瞬合点击即瞬发 · 每 800 分或合 128+ 自动补给）");
+          const itemDefs = [
+            ["clear", isEn ? "Clear" : "消除", isEn ? "Remove 1 tile" : "点击消除单个方块"],
+            ["swap", isEn ? "Swap" : "交换", isEn ? "Swap 2 tiles" : "点击交换 2 个方块位置"],
+            ["freeze", isEn ? "Freeze" : "冻结", isEn ? "Lock 1 tile 3 turns" : "锁定/解锁方块 3 回合"],
+            ["double", isEn ? "Double" : "翻倍", isEn ? "Double 1 tile" : "点击将单个方块翻倍"],
+            ["bomb", isEn ? "Bomb" : "爆破", isEn ? "5-cell cross clear" : "点击引爆十字范围"],
+            ["clone", isEn ? "Clone" : "复制", isEn ? "Clone 1 tile nearby" : "点击镜像复制 1 块至相邻空位"],
+            ["halve", isEn ? "Halve" : "减半", isEn ? "Halve tile ≥ 4" : "点击将 ≥4 方块精准减半"],
+            ["shuffle", isEn ? "Sort" : "整理", isEn ? "Instant snake sort" : "瞬发：全盘降序蛇形重排"],
+            ["purge", isEn ? "Purge" : "清小块", isEn ? "Instant clear ≤ 4" : "瞬发：清除所有 ≤4 小方块"],
+            ["upgrade_all", isEn ? "Boost" : "跃升", isEn ? "Instant ×2 all ≤ 8" : "瞬发：所有 ≤8 方块翻倍"],
+            ["wild_drop", isEn ? "Wild★" : "百搭★", isEn ? "Instant spawn ★ wildcard" : "瞬发：掉落炫彩 ★ 万能百搭块"],
+            ["warp_merge", isEn ? "Warp" : "瞬合", isEn ? "Instant merge highest pair" : "瞬发：隔空合并最高相同数字对"]
+          ];
+          const btnsHtml = itemDefs.map(([k, lbl, ttl]) => {
+            const cnt = state.items[k] || 0;
+            return `<button class="item-btn${state.armedItem === k ? " armed" : ""}" type="button" data-arm="${k}" title="${ttl}" ${cnt <= 0 ? "disabled" : ""}>${lbl} ×${cnt}</button>`;
+          }).join("");
+          const cancelHtml = state.armedItem
+            ? ` <button class="footer-link" id="cancelArmItemBtn" type="button" style="font-size:11.5px;margin-left:4px;">${isEn ? "✕ Cancel" : "✕ 取消选中"}</button>`
+            : "";
+          elModeHudBar.innerHTML = `<div class="item-btn-row" style="gap:5px;">${btnsHtml}</div><div style="font-size:11.5px;color:var(--text-muted);text-align:center;">${tip}${cancelHtml}</div>`;
           elModeHudBar.querySelectorAll("[data-arm]").forEach(b => {
             b.addEventListener("click", () => armItem(b.getAttribute("data-arm")));
           });
+          const cancelBtn = document.getElementById("cancelArmItemBtn");
+          if (cancelBtn) cancelBtn.addEventListener("click", () => armItem(""));
         } else if (m === "gravity") {
           const gDirEn = ["↑ Up", "↓ Down", "← Left", "→ Right"][state.gravityDir] || "";
           elModeHudBar.innerHTML = `<div class="hud-row">
@@ -15331,10 +15661,11 @@
           state.rogueScoreMult = 1; state.rogueMinSpawn = 2;
           state.rogueBurstLeft = 0; state.rogueBuffNames = [];
           state.rogueShields = 0; state.rogueComboFrenzy = false;
+          state.rogueNovaStacks = 0;
         } else if (state.gameMode === "items") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.items = { clear: 3, swap: 3, freeze: 2, double: 2, bomb: 2, shuffle: 2, purge: 2, upgrade_all: 2 };
-          state.itemNextBonusScore = 1000;
+          state.items = { clear: 4, swap: 4, freeze: 3, double: 3, bomb: 2, clone: 2, halve: 2, shuffle: 3, purge: 3, upgrade_all: 2, wild_drop: 2, warp_merge: 2 };
+          state.itemNextBonusScore = 800;
           state.aiItemCooldown = 2;
         } else if (state.gameMode === "gravity") {
           state.boardSize = 4; state.spawn4Prob = 0.1;

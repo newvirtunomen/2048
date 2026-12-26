@@ -311,7 +311,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('id="dailyTrendBars"'), "v6.0 7-day daily challenge trend chart must exist");
   assert.ok(html.includes('COMBO ×'), "v6.0 combo floating badge must exist");
   assert.ok(html.includes('id: "phoenix_shield"') && html.includes('id: "combo_frenzy"'), "v6.1 new roguelike relics must exist");
-  assert.ok(html.includes('function maybeAutoUseAiItem(') && html.includes('data-arm="bomb"') && html.includes('data-arm="upgrade_all"'), "v6.1 8-item HUD & AI auto-item engine must exist");
+  assert.ok(html.includes('function maybeAutoUseAiItem(') && html.includes('data-arm="${k}"') && html.includes('"bomb"') && html.includes('"upgrade_all"'), "v6.1+ multi-item HUD & AI auto-item engine must exist");
   assert.ok(html.includes('id="lbTabWeekly"') && html.includes('id="copyDuelLinkBtn"') && html.includes('id="zenModeBtn"'), "v6.2 weekly leaderboard tab, duel seed button & zen mode must exist");
   console.log("[PASS] 20. v5.9-v6.2 Fun-mode AI, 15 relics, 8 items + AI auto-item, weekly board, duel seed & zen mode verified");
 }
@@ -436,7 +436,20 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(questsMod.TITLE_CATALOG.every(t => t.nameEn), "All 12 titles must have EN nameEn");
   assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "en"), "2048 Eternal");
   assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 439, "v12.3 i18n dictionary must have 439+ keys");
-  console.log(`[PASS] 23. v7.0-v12.4 Bug-Fix Guards (FullStateUndoSave/EditorSpecialBrushes/Wildcard18/TDZFix/ZeroLag) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  // v12.5 22 Roguelike Relics & 12 Items (+ AI planner coverage for new items) verification
+  const relicIds = [...html.matchAll(/\{\s*id:\s*"([^"]+)",\s*title:/g)].map(m => m[1]);
+  assert.ok(relicIds.length >= 22, `Expected 22+ Roguelike relics, got ${relicIds.length}`);
+  assert.ok(html.includes('ALL_ITEM_KEYS = ["clear", "swap", "freeze", "double", "bomb", "clone", "halve", "shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"]') && html.includes('function pushItemUndoSnapshot()') && html.includes('function syncBestTileAfterItem()') && html.includes('id="cancelArmItemBtn"'), "v12.5 12-item engine, undo support & cancel button must exist");
+  // Verify js/ai.js planBestItemAction plans new items (warp_merge, clone, halve, wild_drop) cleanly
+  const warpPlan = ai.planBestItemAction([[128, 2, 4, 8], [16, 32, 64, 16], [8, 4, 2, 128], [2, 8, 16, 4]], { warp_merge: 1 }, { cooldown: 0 });
+  assert.equal(warpPlan && warpPlan.kind, "warp_merge", "AI item planner must trigger warp_merge on separated 128 pair");
+  const wildDropPlan = ai.planBestItemAction([[256, 0, 2, 4], [8, 16, 32, 64], [4, 2, 8, 16], [2, 4, 2, 8]], { wild_drop: 1 }, { cooldown: 0 });
+  assert.equal(wildDropPlan && wildDropPlan.kind, "wild_drop", "AI item planner must trigger wild_drop for high King tile");
+  const clonePlan = ai.planBestItemAction([[256, 0, 2, 4], [8, 16, 32, 64], [4, 2, 8, 16], [2, 4, 2, 8]], { clone: 1 }, { cooldown: 0 });
+  assert.equal(clonePlan && clonePlan.kind, "clone", "AI item planner must trigger clone next to 256");
+  const halvePlan = ai.planBestItemAction([[128, 64, 32, 16], [8, 4, 2, 8], [4, 2, 8, 4], [2, 4, 2, 8]], { halve: 1 }, { cooldown: 0, forceRescue: true });
+  assert.equal(halvePlan && halvePlan.kind, "halve", "AI item planner must trigger halve to rescue deadlock");
+  console.log(`[PASS] 23. v7.0-v12.5 Bug-Fix Guards (22Relics/12Items32Charges/FullStateUndoSave/Wildcard18/TDZFix/ZeroLag) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

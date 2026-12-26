@@ -966,6 +966,87 @@
       }
     }
 
+    // 9. WARP_MERGE (instantly merge highest pair of identical tiles anywhere on board!)
+    if ((items.warp_merge || 0) > 0) {
+      const byVal = new Map();
+      for (const t of tiles) {
+        if (!byVal.has(t.v)) byVal.set(t.v, []);
+        byVal.get(t.v).push(t);
+      }
+      let bestPairVal = 0;
+      for (const [v, arr] of byVal.entries()) {
+        if (arr.length >= 2 && v > bestPairVal) bestPairVal = v;
+      }
+      if (bestPairVal >= (deadlock ? 2 : 64)) {
+        const pair = byVal.get(bestPairVal);
+        const g = cloneMat(mat);
+        g[pair[0].r][pair[0].c] = bestPairVal * 2;
+        g[pair[1].r][pair[1].c] = 0;
+        consider({ kind: "warp_merge", reason: `隔空瞬合 ${bestPairVal}→${bestPairVal * 2}` }, g, bestPairVal * 40 + (deadlock ? 20000 : 0));
+      }
+    }
+
+    // 10. CLONE (clone high tile into adjacent empty cell for instant big merge!)
+    if ((items.clone || 0) > 0 && empties >= 1 && (deadlock || maxV >= 64)) {
+      const cands = tiles.filter(t => t.v >= (deadlock ? 16 : 64)).sort((a, b) => b.v - a.v).slice(0, 4);
+      for (const t of cands) {
+        let adjEmpty = null;
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = t.r + dr, nc = t.c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] === 0) { adjEmpty = [nr, nc]; break; }
+        }
+        if (!adjEmpty) continue;
+        const g = cloneMat(mat);
+        g[adjEmpty[0]][adjEmpty[1]] = t.v;
+        consider({ kind: "clone", r: t.r, c: t.c, reason: `镜像复制 ${t.v}` }, g, t.v * 32);
+      }
+    }
+
+    // 11. HALVE (split a tile >= 4 in half to match an adjacent neighbor & break deadlock)
+    if ((items.halve || 0) > 0 && (deadlock || empties <= 3)) {
+      for (const t of tiles) {
+        if (t.v < 4) continue;
+        const half = Math.floor(t.v / 2);
+        let matchesAdj = false;
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = t.r + dr, nc = t.c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] === half) { matchesAdj = true; break; }
+        }
+        if (!matchesAdj) continue;
+        const g = cloneMat(mat);
+        g[t.r][t.c] = half;
+        consider({ kind: "halve", r: t.r, c: t.c, reason: `精准减半 ${t.v}→${half}` }, g, (deadlock ? 15000 : -1500) + half * 18);
+      }
+    }
+
+    // 12. WILD_DROP (drop prismatic ★ Wildcard -3 to fuse with top tile or rescue deadlock!)
+    if ((items.wild_drop || 0) > 0 && (deadlock || (maxV >= 128 && empties >= 1))) {
+      let targetCell = null;
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const nr = maxR + dr, nc = maxC + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] === 0) { targetCell = [nr, nc]; break; }
+      }
+      if (!targetCell && empties > 0) {
+        for (let r = 0; r < N && !targetCell; r++) for (let c = 0; c < N && !targetCell; c++) if (mat[r][c] === 0) targetCell = [r, c];
+      }
+      if (targetCell || deadlock) {
+        const g = cloneMat(mat);
+        if (targetCell) g[targetCell[0]][targetCell[1]] = -3;
+        else {
+          const smallest = tiles.slice().sort((a, b) => a.v - b.v)[0];
+          if (smallest) g[smallest.r][smallest.c] = -3;
+        }
+        const wf = findBestMoveWildcard(g);
+        if (wf.bestDir !== -1) {
+          const gain = (wf.score - baseScore) + maxV * 24 + (deadlock ? 24000 : 0);
+          if (gain > bestGain) {
+            bestGain = gain;
+            bestAction = { kind: "wild_drop", reason: `百搭降临 ★→${maxV * 2}`, gain };
+          }
+        }
+      }
+    }
+
     return bestAction;
   }
 
