@@ -622,14 +622,13 @@
       min-height: 100vh;
       background-color: var(--bg-page);
       background-image: var(--bg-gradient, none);
-      background-attachment: fixed;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       overscroll-behavior: none;
-      transition: background-color 0.25s ease, color 0.2s ease;
+      transition: background-color 0.2s ease, color 0.18s ease;
     }
 
     /* Visual Skin Swatches on Home */
@@ -732,12 +731,12 @@
       gap: 12px;
     }
 
-    /* View Switching (Home <-> Game) */
+    /* View Switching (Home <-> Game) — Lightweight Opacity Fade */
     .view-section {
       display: none;
       flex-direction: column;
       gap: 14px;
-      animation: viewFadeIn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      animation: viewFadeIn 140ms ease-out;
     }
 
     .view-section.active {
@@ -745,22 +744,21 @@
     }
 
     @keyframes viewFadeIn {
-      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
-    /* Home Page UI — Calm Indie Studio Editorial Aesthetic */
+    /* Home Page UI — Calm Indie Studio Editorial Aesthetic (Zero GPU Blur Lag) */
     .home-hero {
       padding: 20px 20px 18px;
       border-radius: 16px;
       background: var(--bg-surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 16px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.035);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      contain: layout style;
     }
 
     .home-hero-top {
@@ -871,8 +869,6 @@
       border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       color: var(--text-main);
       text-align: left;
       cursor: pointer;
@@ -880,7 +876,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+      contain: layout style;
+      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
     }
 
     .mode-card:hover {
@@ -2157,14 +2154,12 @@
       cursor: pointer;
     }
 
-    /* Shared Modal Base — Frosted Glass + Spring Entrance */
+    /* Shared Modal Base — Zero-Blur Crisp Scrim for 60fps Typing & Scrolling */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.44);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      background: rgba(15, 23, 42, 0.56);
       display: none;
       align-items: center;
       justify-content: center;
@@ -2187,16 +2182,110 @@
       flex-direction: column;
       gap: 13px;
       color: var(--text-main);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      animation: modalPop 230ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.26);
+      contain: layout style;
+      animation: modalPop 140ms ease-out;
     }
 
     @keyframes modalPop {
-      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
+
+    /* Redesigned Fast Login Card Styles */
+    .auth-hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 2px;
+    }
+    .auth-mini-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--t2048-bg);
+      color: var(--t2048-fg);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .auth-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .auth-field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .auth-pin-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-pin-wrap .lb-input {
+      width: 100%;
+      padding-right: 40px;
+      letter-spacing: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .auth-pin-eye {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 13px;
+      line-height: 1;
+      border-radius: 6px;
+    }
+    .auth-pin-eye:hover { color: var(--text-strong); background: var(--bg-subtle); }
+    .auth-signed-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .auth-signed-card.show { display: flex; }
+    .auth-fast-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .auth-danger-fold {
+      border-radius: 10px;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: rgba(220, 38, 38, 0.04);
+      overflow: hidden;
+    }
+    .auth-danger-fold > summary {
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #b91c1c;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .auth-danger-fold > summary::-webkit-details-marker { display: none; }
+    .auth-danger-fold > summary::after { content: "▾"; font-size: 11px; }
+    .auth-danger-fold[open] > summary::after { transform: rotate(180deg); }
 
     .modal-head {
       display: flex;
@@ -2895,19 +2984,12 @@
 
     .board-overlay {
       border-radius: 18px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
 
     .dm-sticker-card svg {
       width: 94px;
       height: 94px;
-      filter:
-        drop-shadow(0 2px 0 #ffffff)
-        drop-shadow(0 -2px 0 #ffffff)
-        drop-shadow(2px 0 0 #ffffff)
-        drop-shadow(-2px 0 0 #ffffff)
-        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
     }
 
     .sticker-tray {
@@ -2925,8 +3007,8 @@
       50% { transform: scale(1.08); opacity: 1; }
     }
 
-    .stk-float { animation: stkFloat 2.4s ease-in-out infinite; }
-    .stk-pulse { transform-box: fill-box; transform-origin: center; animation: stkPulse 1.8s ease-in-out infinite; }
+    #friendChatModal.open .stk-float { animation: stkFloat 2.4s ease-in-out infinite; }
+    #friendChatModal.open .stk-pulse { transform-box: fill-box; transform-origin: center; animation: stkPulse 1.8s ease-in-out infinite; }
 
     /* Live Spectate UI */
     .home-dock {
@@ -4137,7 +4219,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.9</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.0</button>
           </div>
         </div>
       </details>
@@ -4748,73 +4830,115 @@
     </div>
   </div>
 
-  <!-- 8. Start Account / Guest Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-dialog" style="width:min(410px,94vw);max-height:90vh;overflow-y:auto;">
+  <!-- 8. Redesigned Zero-Lag Account Login & Profile Center Modal -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="width:min(396px,94vw);max-height:88vh;overflow-y:auto;">
       <div class="modal-head">
-        <span data-i18n="authModalTitle">欢迎来到 2048</span>
-        <button class="modal-close" data-close="authModal">×</button>
-      </div>
-      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;" data-i18n="authIntro">
-        使用<strong>「昵称 + 4 位数字」</strong>即可登录或自动创建账号，跨设备同步最高分与统计数据；也可以直接以游客身份开始游玩。
-      </p>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <input class="lb-input" id="authNameInput" type="text" maxlength="16" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
-        <input class="lb-input" id="authPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="输入 4 位数字口令（如 1234）" data-i18n-placeholder="authPinPh" />
-        <button class="btn" id="authLoginBtn" type="button">口令登录 / 自动注册</button>
-      </div>
-      <div class="share-tip" id="authTip" style="text-align:left;min-height:14px;"></div>
-
-      <div class="profile-edit-box" id="profileAvatarBox">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="authAvatarPreview"></span>
-            <span style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authAvatarHead">选择头像（12 款矢量 + 自定义）</span>
+        <div class="auth-hero-brand">
+          <div class="auth-mini-logo" aria-hidden="true"><span>2</span><span>0</span><span>4</span><span>8</span></div>
+          <div>
+            <div style="font-size:15.5px;font-weight:800;color:var(--text-strong);line-height:1.2;" data-i18n="authModalTitle">欢迎来到 2048</div>
+            <div style="font-size:11.5px;color:var(--text-muted);font-weight:500;margin-top:1px;" id="authHeaderSub">昵称 + 4 位口令即可跨设备同步</div>
           </div>
-          <label class="btn-sec" style="padding:3px 9px;font-size:11.5px;cursor:pointer;">
-            上传图片
-            <input type="file" id="avatarUploadInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
-          </label>
         </div>
-        <div class="avatar-picker-grid" id="avatarPickerGrid"></div>
-        <div class="share-tip" id="avatarTip" style="text-align:left;margin:0;min-height:12px;"></div>
+        <button class="modal-close" data-close="authModal" aria-label="Close">×</button>
       </div>
 
-      <div class="profile-edit-box" id="profileRenameBox" style="display:none;">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authRenameHead">修改昵称（全服同步迁移战绩与好友）</div>
-        <div style="display:flex;gap:6px;">
-          <input class="lb-input" id="renameNewNameInput" type="text" maxlength="16" placeholder="输入新昵称（最多16字）" data-i18n-placeholder="renameNewPh" style="flex:1;" />
-          <button class="btn" id="renameSubmitBtn" type="button" style="flex-shrink:0;padding:6px 12px;font-size:12px;">确认改名</button>
-        </div>
-        <div class="share-tip" id="renameTip" style="text-align:left;margin:0;min-height:12px;"></div>
+      <div class="lb-tabs" style="grid-template-columns:1fr 1fr;">
+        <button class="lb-tab active" id="authTabLogin" data-i18n="authTabLogin" type="button">快速登录</button>
+        <button class="lb-tab" id="authTabManage" data-i18n="authTabManage" type="button">头像与管理</button>
       </div>
 
-      <div class="auth-divider" data-i18n="authOr">或</div>
-      <button class="btn-sec" id="authGuestBtn" type="button" style="width:100%;">游客直接开始（免账号）</button>
-      <button class="btn-sec" id="authLogoutBtn" type="button" style="width:100%;display:none;">退出当前账号，切回游客</button>
-
-      <div class="profile-edit-box" id="profileBackupBox">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authBackupHead">本地全量数据备份（含成就、皮肤与打卡记录）</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-sec" id="exportBackupBtn" type="button" style="flex:1;padding:6px 10px;font-size:12px;">导出备份 JSON</button>
-          <label class="btn-sec" style="flex:1;padding:6px 10px;font-size:12px;text-align:center;cursor:pointer;">
-            导入恢复备份
-            <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" />
-          </label>
+      <!-- Tab 1: Fast Zero-Clutter Sign In / Guest -->
+      <div id="authPaneLogin" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="auth-signed-card" id="authSignedCard">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <span id="authSignedAvatar"></span>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:800;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="authSignedName"></div>
+              <div style="font-size:11px;color:var(--text-muted);" id="authSignedHint">已开启跨设备云同步</div>
+            </div>
+          </div>
+          <button class="btn-sec" id="authGoManageBtn" type="button" style="padding:5px 9px;font-size:11.5px;flex-shrink:0;" data-i18n="authTabManage">头像与管理</button>
         </div>
-        <div class="share-tip" id="backupTip" style="text-align:left;margin:0;min-height:12px;"></div>
+
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.5;margin:0;" id="authIntroLine" data-i18n="authIntro">
+          使用<strong>「昵称 + 4 位数字」</strong>即可登录或自动创建账号，跨设备同步最高分与统计数据；也可以直接以游客身份开始游玩。
+        </p>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="authNameInput" data-i18n="authNameLbl">玩家昵称</label>
+          <input class="lb-input" id="authNameInput" type="text" maxlength="16" autocomplete="username" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
+        </div>
+
+        <div class="auth-field-group">
+          <label class="auth-field-label" for="authPinInput" data-i18n="authPinLbl">4 位数字口令</label>
+          <div class="auth-pin-wrap">
+            <input class="lb-input" id="authPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="输入 4 位数字口令（如 1234）" data-i18n-placeholder="authPinPh" />
+            <button class="auth-pin-eye" id="authPinToggleBtn" type="button" aria-label="Toggle PIN visibility" title="显示 / 隐藏口令">👁</button>
+          </div>
+        </div>
+
+        <button class="btn" id="authLoginBtn" type="button" style="width:100%;padding:10px 14px;font-size:14px;">口令登录 / 自动注册</button>
+        <div class="share-tip" id="authTip" style="text-align:left;min-height:14px;margin:0;"></div>
+
+        <div class="auth-divider" data-i18n="authOr">或</div>
+        <button class="btn-sec" id="authGuestBtn" type="button" style="width:100%;padding:9px 14px;">游客直接开始（免账号）</button>
+        <button class="btn-sec" id="authLogoutBtn" type="button" style="width:100%;padding:9px 14px;display:none;">退出当前账号，切回游客</button>
+        <div class="auth-fast-note" data-i18n="authFastNote">无需邮箱或手机号 · 本地秒开 · 随时跨设备云端同步</div>
       </div>
 
-      <div class="profile-edit-box" id="profileDeleteBox" style="display:none;border-color:rgba(220,38,38,0.35);background:rgba(220,38,38,0.05);">
-        <div style="font-size:12.5px;font-weight:700;color:#b91c1c;" data-i18n="deleteAccountHead">注销账号（危险操作 · 不可恢复）</div>
-        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-          将永久删除你的云端档案、头像、全服排行榜成绩与好友私聊记录。请输入 <strong>确认注销</strong> 后点击下方按钮：
+      <!-- Tab 2: Lazy-Rendered Profile, Avatar, Rename, Backup & Danger Zone -->
+      <div id="authPaneManage" style="display:none;flex-direction:column;gap:10px;">
+        <div class="profile-edit-box" id="profileAvatarBox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="authAvatarPreview"></span>
+              <span style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authAvatarHead">选择头像（12 款矢量 + 自定义）</span>
+            </div>
+            <label class="btn-sec" style="padding:3px 9px;font-size:11.5px;cursor:pointer;">
+              <span data-i18n="authUploadAv">上传图片</span>
+              <input type="file" id="avatarUploadInput" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+            </label>
+          </div>
+          <div class="avatar-picker-grid" id="avatarPickerGrid"></div>
+          <div class="share-tip" id="avatarTip" style="text-align:left;margin:0;min-height:12px;"></div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <input class="lb-input" id="deleteConfirmInput" type="text" maxlength="10" placeholder="输入「确认注销」" style="flex:1;" />
-          <button class="btn" id="deleteAccountBtn" type="button" style="flex-shrink:0;background:#dc2626;padding:6px 12px;font-size:12px;">永久注销</button>
+
+        <div class="profile-edit-box" id="profileRenameBox" style="display:none;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authRenameHead">修改昵称（全服同步迁移战绩与好友）</div>
+          <div style="display:flex;gap:6px;">
+            <input class="lb-input" id="renameNewNameInput" type="text" maxlength="16" placeholder="输入新昵称（最多16字）" data-i18n-placeholder="renameNewPh" style="flex:1;" />
+            <button class="btn" id="renameSubmitBtn" type="button" style="flex-shrink:0;padding:6px 12px;font-size:12px;">确认改名</button>
+          </div>
+          <div class="share-tip" id="renameTip" style="text-align:left;margin:0;min-height:12px;"></div>
         </div>
-        <div class="share-tip" id="deleteAccountTip" style="text-align:left;margin:0;min-height:12px;"></div>
+
+        <div class="profile-edit-box" id="profileBackupBox">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authBackupHead">本地全量数据备份（含成就、皮肤与打卡记录）</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sec" id="exportBackupBtn" type="button" style="flex:1;padding:6px 10px;font-size:12px;">导出备份 JSON</button>
+            <label class="btn-sec" style="flex:1;padding:6px 10px;font-size:12px;text-align:center;cursor:pointer;">
+              <span data-i18n="authImportBk">导入恢复备份</span>
+              <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none;" />
+            </label>
+          </div>
+          <div class="share-tip" id="backupTip" style="text-align:left;margin:0;min-height:12px;"></div>
+        </div>
+
+        <details class="auth-danger-fold" id="profileDeleteBox" style="display:none;">
+          <summary data-i18n="authDangerSummary">危险操作 · 永久注销账号</summary>
+          <div style="padding:0 11px 11px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;" data-i18n="authDeleteNote">
+              将永久删除你的云端档案、头像、全服排行榜成绩与好友私聊记录。请输入「确认注销」或 DELETE 后点击确认：
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input class="lb-input" id="deleteConfirmInput" type="text" maxlength="10" placeholder="确认注销 / DELETE" style="flex:1;" />
+              <button class="btn" id="deleteAccountBtn" type="button" style="flex-shrink:0;background:#dc2626;padding:6px 12px;font-size:12px;">永久注销</button>
+            </div>
+            <div class="share-tip" id="deleteAccountTip" style="text-align:left;margin:0;min-height:12px;"></div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -5455,12 +5579,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=119"></script>
-  <script src="/js/ai.js?v=119"></script>
-  <script src="/js/sound.js?v=119"></script>
-  <script src="/js/i18n.js?v=119"></script>
-  <script src="/js/avatar.js?v=119"></script>
-  <script src="/js/quests.js?v=119"></script>
+  <script src="/js/core.js?v=120"></script>
+  <script src="/js/ai.js?v=120"></script>
+  <script src="/js/sound.js?v=120"></script>
+  <script src="/js/i18n.js?v=120"></script>
+  <script src="/js/avatar.js?v=120"></script>
+  <script src="/js/quests.js?v=120"></script>
   <script>
     (() => {
       "use strict";
@@ -5512,11 +5636,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.9",
+        version: "v12.0",
         date: "2026-12-26",
         items: [
-          "<strong>皮肤与手感弹窗新增「🔊 音效音色包一键试听」+ 全量 EN/ZH 双语化</strong>：选择 5 套音色包（木琴/钢琴/街机/赛博/Lo-Fi）时可一键连播滑动→合并→磁力和弦试听效果；同时补全皮肤弹窗全部标签与提示双语。",
-          "<strong>修复自定义皮肤 JSON 导入 CSS 注入风险 + 头像上传大图防卡死 + AI 斐波那契高阶同步</strong>：<code>sanitizeImportedSkin()</code> 严格校验图片 Data URI 白名单、<code>#RRGGBB</code> 配色与 4 MB 上限；<code>js/avatar.js</code> 新增 10 MB 体积拦截与 12 款头像英文名；<code>js/ai.js</code> 斐波那契表同步扩展至 <code>514229</code>。"
+          "<strong>全面重做零卡顿登录页与主页渲染引擎（60fps 丝滑重构）</strong>：彻底移除主页 11+ 层叠加的 <code>backdrop-filter: blur</code> 磨砂重绘、<code>background-attachment: fixed</code> 滚动软件重绘以及首屏后台 12 款 SVG 表情无限动画，输入与滚动延迟大幅下降。",
+          "<strong>全新清爽双标签账号中心（<code>#authModal</code>）</strong>：默认首屏聚焦「快速登录 / 游客秒开」（零滚动、支持回车自动跳转口令并提交、支持口令明文切换）；头像选择、改名、备份与可折叠危险注销区迁至「头像与管理」标签页按需懒加载。",
+          "<strong>首屏网络请求延迟空闲加载</strong>：将观战人数、冠军横幅与静默同步推迟至空闲帧执行，消除进入页面瞬间的并发卡顿。"
         ]
       };
 
@@ -10753,16 +10878,88 @@
         });
       }
 
-      function openAuthModal() {
+      const elAuthTabLogin = document.getElementById("authTabLogin");
+      const elAuthTabManage = document.getElementById("authTabManage");
+      const elAuthPaneLogin = document.getElementById("authPaneLogin");
+      const elAuthPaneManage = document.getElementById("authPaneManage");
+      const elAuthPinToggleBtn = document.getElementById("authPinToggleBtn");
+      const elAuthGoManageBtn = document.getElementById("authGoManageBtn");
+      let authAvatarRenderedOnce = false;
+
+      function switchAuthTab(tab = "login") {
+        const isManage = tab === "manage";
+        if (elAuthTabLogin) elAuthTabLogin.classList.toggle("active", !isManage);
+        if (elAuthTabManage) elAuthTabManage.classList.toggle("active", isManage);
+        if (elAuthPaneLogin) elAuthPaneLogin.style.display = isManage ? "none" : "flex";
+        if (elAuthPaneManage) elAuthPaneManage.style.display = isManage ? "flex" : "none";
+        if (isManage && !authAvatarRenderedOnce) {
+          authAvatarRenderedOnce = true;
+          renderAvatarPickerUI();
+        }
+      }
+
+      if (elAuthTabLogin) elAuthTabLogin.addEventListener("click", () => switchAuthTab("login"));
+      if (elAuthTabManage) elAuthTabManage.addEventListener("click", () => switchAuthTab("manage"));
+      if (elAuthGoManageBtn) elAuthGoManageBtn.addEventListener("click", () => switchAuthTab("manage"));
+
+      if (elAuthPinToggleBtn) {
+        elAuthPinToggleBtn.addEventListener("click", () => {
+          const isPwd = elAuthPinInput.type === "password";
+          elAuthPinInput.type = isPwd ? "text" : "password";
+          elAuthPinToggleBtn.textContent = isPwd ? "🙈" : "👁";
+        });
+      }
+
+      elAuthNameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          elAuthPinInput.focus();
+        }
+      });
+      elAuthPinInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          elAuthLoginBtn.click();
+        }
+      });
+
+      function openAuthModal(initialTab = "login") {
+        const isEn = currentLang === "en";
         const creds = loadSyncCreds();
         elAuthNameInput.value = creds ? creds.name : (localStorage.getItem(STORAGE_LB_NAME) || "");
         elAuthPinInput.value = creds ? creds.pin : "";
+        elAuthPinInput.type = "password";
+        if (elAuthPinToggleBtn) elAuthPinToggleBtn.textContent = "👁";
         elAuthLogoutBtn.style.display = creds ? "" : "none";
+        elAuthGuestBtn.style.display = creds ? "none" : "";
         elAuthTip.textContent = "";
+
+        const headerSub = document.getElementById("authHeaderSub");
+        if (headerSub) {
+          headerSub.textContent = creds
+            ? (isEn ? `Signed in as ${creds.name}` : `当前账号：${creds.name}`)
+            : (isEn ? "Sync across devices with Nickname + 4-digit PIN" : "昵称 + 4 位口令即可跨设备同步");
+        }
+        const signedCard = document.getElementById("authSignedCard");
+        const signedAv = document.getElementById("authSignedAvatar");
+        const signedName = document.getElementById("authSignedName");
+        const signedHint = document.getElementById("authSignedHint");
+        const introLine = document.getElementById("authIntroLine");
+        if (signedCard) signedCard.classList.toggle("show", Boolean(creds));
+        if (introLine) introLine.style.display = creds ? "none" : "";
+        if (creds) {
+          if (signedAv && window.Game2048Avatar) signedAv.innerHTML = window.Game2048Avatar.renderAvatarHtml(getMyAvatar(), 34);
+          if (signedName) signedName.textContent = creds.name;
+          if (signedHint) signedHint.textContent = isEn ? "Cloud sync active" : "已开启跨设备云同步";
+        }
+
         const renameBox = document.getElementById("profileRenameBox");
         if (renameBox) renameBox.style.display = creds ? "flex" : "none";
         const delBox = document.getElementById("profileDeleteBox");
-        if (delBox) delBox.style.display = creds ? "flex" : "none";
+        if (delBox) {
+          delBox.style.display = creds ? "block" : "none";
+          delBox.open = false;
+        }
         const delIn = document.getElementById("deleteConfirmInput");
         if (delIn) delIn.value = "";
         const avTip = document.getElementById("avatarTip");
@@ -10771,8 +10968,16 @@
         if (avTip) avTip.textContent = "";
         if (rnTip) rnTip.textContent = "";
         if (dlTip) dlTip.textContent = "";
-        renderAvatarPickerUI();
+
+        authAvatarRenderedOnce = false;
+        switchAuthTab(initialTab);
         elAuthModal.classList.add("open");
+        if (initialTab === "login" && !creds) {
+          requestAnimationFrame(() => {
+            if (!elAuthNameInput.value) elAuthNameInput.focus();
+            else elAuthPinInput.focus();
+          });
+        }
       }
 
       function openNoticeModal() {
@@ -10792,7 +10997,7 @@
         }
       }
 
-      document.getElementById("homeSwitchAccountBtn").addEventListener("click", openAuthModal);
+      document.getElementById("homeSwitchAccountBtn").addEventListener("click", () => openAuthModal("login"));
       document.getElementById("homeNoticeBtn").addEventListener("click", openNoticeModal);
 
       elAuthLoginBtn.addEventListener("click", async () => {
@@ -11311,7 +11516,6 @@
           });
         });
       }
-      buildStickerTray();
 
       elDmStickerBtn.addEventListener("click", () => {
         buildStickerTray();
@@ -15835,10 +16039,15 @@
       }, 1000);
 
       refreshHomeOverview();
-      refreshHomeLiveCount();
-      refreshHomeChampionBar();
-      autoSyncProfileSilently();
       maybeShowStartupPopups();
+      const scheduleIdleHomeTasks = typeof requestIdleCallback === "function"
+        ? (fn) => requestIdleCallback(fn, { timeout: 900 })
+        : (fn) => setTimeout(fn, 350);
+      scheduleIdleHomeTasks(() => {
+        refreshHomeLiveCount();
+        refreshHomeChampionBar();
+        autoSyncProfileSilently();
+      });
     })();
   </script>
 </body>
