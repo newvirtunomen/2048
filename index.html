@@ -2,13 +2,16 @@
 <html lang="zh-CN" data-theme="classic">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <meta name="description" content="2048 多模式益智游戏平台：经典、大师多尺寸、障碍、残局、社区工坊、8大创意玩法、对局回放、实时观战与算法实验室。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="2048 多模式益智游戏平台：经典、大师多尺寸、障碍、残局、社区工坊、18大创意玩法、对局回放、实时观战与算法实验室。" />
   <meta name="theme-color" content="#8f7a66" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta property="og:title" content="2048 — 经典数字益智与算法实验室" />
-  <meta property="og:description" content="多尺寸 2048、残局与社区工坊、8 大扩展模式、实时观战与回放，点开棋局链接即可继续游玩。" />
+  <meta property="og:description" content="多尺寸 2048、残局与社区工坊、18 大扩展模式、实时观战与回放，支持 6 语言与 Android App。" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>2048</title>
   <style>
@@ -4340,10 +4343,17 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.4</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.5</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
-            <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
+            <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
+              <option value="zh">🌐 简体中文</option>
+              <option value="zh-TW">🌐 繁體中文</option>
+              <option value="en">🌐 English</option>
+              <option value="ja">🌐 日本語</option>
+              <option value="ko">🌐 한국어</option>
+              <option value="es">🌐 Español</option>
+            </select>
           </div>
         </div>
 
@@ -4409,7 +4419,14 @@
         <span id="homeAccountStatus">游客模式（本地保存）</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <button class="btn-sec" id="homeBackLoginBtn" data-i18n="backLoginBtn" type="button" style="padding:4px 8px;font-size:11.5px;">← 登录页</button>
-          <button class="btn-sec" id="langToggleBtn" type="button" style="padding:4px 8px;font-size:11.5px;" aria-label="切换语言">EN</button>
+          <select class="btn-sec" id="langToggleBtn" aria-label="Language" style="padding:4px 6px;font-size:11.5px;cursor:pointer;">
+            <option value="zh">🌐 简中</option>
+            <option value="zh-TW">🌐 繁中</option>
+            <option value="en">🌐 EN</option>
+            <option value="ja">🌐 日本語</option>
+            <option value="ko">🌐 한국어</option>
+            <option value="es">🌐 ES</option>
+          </select>
           <button class="btn-sec" id="homeSwitchAccountBtn" type="button" style="padding:4px 10px;font-size:12px;">登录 / 切换</button>
         </div>
       </div>
@@ -4627,7 +4644,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.5</button>
           </div>
         </div>
       </details>
@@ -6009,12 +6026,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=134"></script>
-  <script src="/js/ai.js?v=134"></script>
-  <script src="/js/sound.js?v=134"></script>
-  <script src="/js/i18n.js?v=134"></script>
-  <script src="/js/avatar.js?v=134"></script>
-  <script src="/js/quests.js?v=134"></script>
+  <script src="/js/core.js?v=135"></script>
+  <script src="/js/ai.js?v=135"></script>
+  <script src="/js/sound.js?v=135"></script>
+  <script src="/js/i18n.js?v=135"></script>
+  <script src="/js/avatar.js?v=135"></script>
+  <script src="/js/quests.js?v=135"></script>
   <script>
     (() => {
       "use strict";
@@ -6064,15 +6081,37 @@
       const STORAGE_AUTH_CHOICE = "game2048_auth_choice_v1";
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
-      let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
+      const NATIVE_API_ORIGIN = "https://2048.terrier-adder.ts.net";
+      const IS_CAPACITOR_APP = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+      function resolveApiUrl(url) {
+        if (IS_CAPACITOR_APP && typeof url === "string" && url.startsWith("/api/")) {
+          return NATIVE_API_ORIGIN + url;
+        }
+        return url;
+      }
+      if (IS_CAPACITOR_APP && typeof window.fetch === "function") {
+        const _origFetch = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+          if (typeof input === "string" && input.startsWith("/api/")) {
+            return _origFetch(NATIVE_API_ORIGIN + input, init);
+          }
+          return _origFetch(input, init);
+        };
+      }
+      let currentLang = localStorage.getItem("game2048_lang_v1") || (window.Game2048I18n && window.Game2048I18n.detectBrowserLang ? window.Game2048I18n.detectBrowserLang() : "zh");
+      function isEnUi() {
+        return window.Game2048I18n && window.Game2048I18n.isEnglishLike
+          ? window.Game2048I18n.isEnglishLike(currentLang)
+          : (currentLang !== "zh" && currentLang !== "zh-TW");
+      }
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.4",
+        version: "v13.5",
         date: "2026-12-26",
         items: [
-          "<strong>存档位新增彩色迷你盘面缩略图</strong>：打开 3 槽位存档管理器即可一眼辨认每份存档的实时棋盘格局（含石块/黑洞/百搭配色）与规范化存档时间。",
-          "<strong>社区工坊新增搜索、尺寸筛选与特殊方块徽标</strong>：支持按关键词搜索关卡名/作者、按 <code>3×3 ~ 6×6</code> 快速筛选，并自动展示通关率（%）与 <code>■ 障碍 / 🕳 黑洞 / ★ 百搭</code> 机制徽标！",
-          "<strong>编辑器体检、棋局链接与观战复刻 4 项精度修复</strong>：编辑器可玩性体检现精确匹配 <code>★ ≤512</code> 封顶与黑洞护王规则；棋局分享链接全面兼容双棋盘/3D/对战与斐波那契模式；观战复刻支持完整保留斐波那契高阶数字。"
+          "<strong>全面升级 6 国语言国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：登录页与大厅顶栏升级为多语言下拉菜单，首次打开自动匹配系统语言，446 项词条全量原生翻译，非中文语种动态提示优雅回退英文。",
+          "<strong>正式推出 Capacitor Android 原生 App 工程与安装包（APK）</strong>：内置离线 60fps 全模式畅玩 + 原生联机 API 桥接（排行榜、4 位口令跨端同步、1v1 PvP、24/7 实时观战直连公网服务），并适配全面屏安全区与 PWA 192/512 PNG 应用图标。",
+          "<strong>服务端 CORS 信任域与安全加固</strong>：新增 Capacitor 原生壳受信任源站校验与 <code>OPTIONS</code> 预检支持，严格以 HTTP 403 隔离移动端构建配置文件。"
         ]
       };
 
@@ -6442,7 +6481,7 @@
       });
 
       elSkinImgInput.addEventListener("change", async (e) => {
-        const isEnSk = currentLang === "en";
+        const isEnSk = isEnUi();
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         if (file.size > 10 * 1024 * 1024) {
@@ -6463,7 +6502,7 @@
       elClearSkinImgBtn.addEventListener("click", () => {
         draftSkin.bgImage = "";
         syncSkinModalUI();
-        elSkinStatusTip.textContent = currentLang === "en" ? "Background image cleared." : "已清除背景图。";
+        elSkinStatusTip.textContent = isEnUi() ? "Background image cleared." : "已清除背景图。";
       });
 
       elSkinUseOnBoard.addEventListener("change", (e) => { draftSkin.useOnBoard = e.target.checked; });
@@ -6502,13 +6541,13 @@
         a.download = "2048-custom-skin.json";
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        elSkinStatusTip.textContent = currentLang === "en"
+        elSkinStatusTip.textContent = isEnUi()
           ? "Exported theme preset (2048-custom-skin.json)."
           : "已导出皮肤配置文件（2048-custom-skin.json）。";
       });
 
       elSkinJsonInput.addEventListener("change", (e) => {
-        const isEnSk = currentLang === "en";
+        const isEnSk = isEnUi();
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         if (file.size > 4 * 1024 * 1024) {
@@ -6548,7 +6587,7 @@
           applyTheme("custom");
           elSkinModal.classList.remove("open");
         } catch {
-          elSkinStatusTip.textContent = currentLang === "en"
+          elSkinStatusTip.textContent = isEnUi()
             ? "Image too large for browser storage — please choose a smaller one."
             : "图片体积过大无法写入本地存储，请换一张小一点的图片。";
         }
@@ -7536,18 +7575,18 @@
           }
           if (rec && rec.score > 0) {
             line.classList.remove("is-new");
-            line.textContent = currentLang === "en"
+            line.textContent = isEnUi()
               ? `🏆 Best: ${Number(rec.score).toLocaleString()} pts · Max ${Number(rec.maxTile || 2)}`
               : `🏆 个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
           } else {
             line.classList.add("is-new");
-            line.textContent = currentLang === "en" ? "🆕 Unplayed — Tap to try" : "🆕 尚未挑战 · 点击开玩";
+            line.textContent = isEnUi() ? "🆕 Unplayed — Tap to try" : "🆕 尚未挑战 · 点击开玩";
           }
         });
         const expEl = document.getElementById("arcadeExplorerLine");
         if (expEl) {
           const explored = [...ARCADE_BEST_MODES].filter(m => map[m] && map[m].score > 0).length;
-          expEl.textContent = currentLang === "en"
+          expEl.textContent = isEnUi()
             ? `Explored ${explored} / ${ARCADE_BEST_MODES.size} Arcade Modes · Click Surprise Me to try something new!`
             : `已探索 ${explored} / ${ARCADE_BEST_MODES.size} 个创意玩法 · 点击「随机一局」盲盒开玩！`;
         }
@@ -7556,7 +7595,7 @@
         const txtEl = document.getElementById("milestoneProgText");
         const fillEl = document.getElementById("milestoneProgFill");
         if (!txtEl || !fillEl) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (state.bestScore > 0 && isStandardRecordMode()) {
           if (state.score >= state.bestScore) {
             txtEl.textContent = isEn
@@ -7600,8 +7639,8 @@
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (state.grid[r] && !state.grid[r][c]) emp++;
         }
         const tight = mv > 0 && !state.gameOver && emp <= 3 && state.gameMode !== "speeddeath";
-        const empTxt = tight ? (currentLang === "en" ? ` · ${emp} left` : ` · 余${emp}格`) : "";
-        pill.textContent = (currentLang === "en" ? `${mv}m · ${mm}:${ss}` : `${mv}步 · ${mm}:${ss}`) + empTxt;
+        const empTxt = tight ? (isEnUi() ? ` · ${emp} left` : ` · 余${emp}格`) : "";
+        pill.textContent = (isEnUi() ? `${mv}m · ${mm}:${ss}` : `${mv}步 · ${mm}:${ss}`) + empTxt;
         pill.style.color = tight ? "#dc2626" : "";
       }
 
@@ -7624,7 +7663,7 @@
           state.pbCelebratedThisRun = true;
           sound.playCelebration(false);
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? `🏆 New Personal Best! Surpassed previous record (${base.toLocaleString()} pts)!`
               : `🏆 刷新个人纪录！已超越历史最高分 ${base.toLocaleString()} 分！`,
             true
@@ -7657,7 +7696,7 @@
       }
 
       function getPersonalHonorBadge(bestTile, bestScore) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (bestTile >= 8192) return { text: isEn ? "Mythic Builder" : "神话筑梦者", tier: "tier-purple" };
         if (bestTile >= 4096) return { text: isEn ? "Limit Breaker" : "极境突破者", tier: "tier-gold" };
         if (bestTile >= 2048) return { text: isEn ? "2048 Conqueror" : "2048 征服者", tier: "tier-gold" };
@@ -7669,7 +7708,7 @@
       function getLeaderboardHonor(rank, entry, isSpeed) {
         const mt = Number(entry.maxTile || 2);
         const mv = Number(entry.moves || 999);
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (isSpeed) {
           if (rank === 1) return { text: isEn ? "Speed-Death God" : "速死之神", tier: "tier-crimson" };
           if (rank === 2) return { text: isEn ? "Blitz Demise" : "暴毙宗师", tier: "tier-purple" };
@@ -7695,7 +7734,7 @@
       }
 
       function refreshHomeOverview() {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elHomeBestScore.textContent = state.bestScore.toLocaleString();
         elHomeBestTile.textContent = state.bestTile.toLocaleString();
         elHomeGamesCount.textContent = isEn ? String(analytics.games) : `${analytics.games} 局`;
@@ -7731,7 +7770,7 @@
       }
 
       function refreshLoginGateUI(forceForm = false) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const creds = loadSyncCreds();
         const welcomeBox = document.getElementById("gateWelcomeBox");
         const formBox = document.getElementById("gateFormBox");
@@ -7860,7 +7899,7 @@
         const isSpecial = state.isCustomEndgame || state.gameMode === "master" || state.gameMode === "obstacle" || state.gameMode === "endgame" || state.gameMode === "custom";
         const assistOn = isAssistFeaturesAllowed();
 
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elFunBadge.classList.toggle("show", isFun);
         elRankedBadge.classList.toggle("show", isRankedRun);
         if (isRankedRun) {
@@ -7973,7 +8012,7 @@
           elGameModeChip.textContent = i18nT("mode_daily");
         } else if (isFun) {
           elGameModeChip.textContent = state.assistEnabledForRun ? i18nT("mode_speed_casual") : i18nT("mode_speed_ranked");
-          elFunBadge.textContent = currentLang === "en"
+          elFunBadge.textContent = isEnUi()
             ? `Speed-Death · ${state.moves} moves · Fill the board to lose in fewest moves`
             : `极速死局 · 当前已走 ${state.moves} 步 · 用最少步数填满棋盘`;
         } else {
@@ -8044,7 +8083,7 @@
         if (state.gameOver) return false;
         if (state.itemsLastStand) {
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? "🛟 Board is locked! Click an item above to escape, or click Give Up."
               : "🛟 棋盘已锁死！请先使用上方道具绝地翻盘，或点击「放弃并结算」。",
             false
@@ -8158,7 +8197,7 @@
                 if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
                 else sound.playCelebration(newVal >= 512);
                 showMilestoneBanner(
-                  currentLang === "en"
+                  isEnUi()
                     ? (twinWild ? "🃏 Twin Star Fusion! ★ + ★ → 64 (+256 bonus)!" : `🃏 Wildcard Fusion! ★ doubled tile into ${newVal}!`)
                     : (twinWild ? "🃏 双星爆裂融合！★ + ★ → 64（+256 奖励分）！" : `🃏 万能百搭融合！★ 直接翻倍合成 ${newVal}！`),
                   newVal >= 512 || twinWild
@@ -8167,7 +8206,7 @@
                 state.goldenHits = (state.goldenHits || 0) + 1;
                 sound.playCelebration(false);
                 showMilestoneBanner(
-                  currentLang === "en"
+                  isEnUi()
                     ? `✨ Golden Jackpot! +${goldPts.toLocaleString()} pts (×2.5)!`
                     : `✨ 黄金暴击！合并金块狂揽 +${goldPts.toLocaleString()} 分（×2.5）！`,
                   false
@@ -8253,7 +8292,7 @@
         state.score += gained;
         if (state.duelChallenger && state.duelTarget > 0 && !state.duelBeaten && state.score > state.duelTarget) {
           state.duelBeaten = true;
-          const isEnDuel = currentLang === "en";
+          const isEnDuel = isEnUi();
           sound.playCelebration(true);
           launchGrandCelebration(isEnDuel ? "DUEL WON!" : "破关!");
           showMilestoneBanner(
@@ -8294,7 +8333,7 @@
             markOfficialPuzzleCleared(activeOfficialPuzzleId);
           }
           updateFunModeUI();
-          const isEnWin = currentLang === "en";
+          const isEnWin = isEnUi();
           showMilestoneBanner(isEnWin ? `Puzzle Cleared! Reached ${state.puzzleGoal}!` : `残局通关！成功达成 ${state.puzzleGoal}！`, true);
           sound.playCelebration(true);
           launchGrandCelebration(isEnWin ? "CLEAR!" : "通关!");
@@ -8367,7 +8406,7 @@
             state.itemCooldown = Math.max(state.itemCooldown || 0, ITEM_GLOBAL_COOLDOWN);
             if (typeof unlockAchievement === "function") unlockAchievement("items_escape");
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? "🎉 Escaped Lockout! The board is playable again!"
                 : "🎉 绝境翻盘成功！棋盘已恢复可移动！",
               true
@@ -8386,7 +8425,7 @@
           if (!state.itemsLastStand) {
             state.itemsLastStand = true;
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? "🛟 Board Locked! Use an item above to escape, or click Give Up to finish!"
                 : "🛟 棋盘已无路可走！快点击上方道具绝地翻盘，或点「放弃并结算」结束本局！",
               true
@@ -8408,7 +8447,7 @@
 
         const isFun = state.gameMode === "speeddeath";
         const isBlitzDone = state.gameMode === "blitz" && Number(state.blitzLeftSec || 0) <= 0;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const overTitleEl = elGameOverOverlay.querySelector("h2");
         if (isFun) {
           overTitleEl.textContent = isEn ? `Lost in ${state.moves} Moves!` : `仅用 ${state.moves} 步达成死局！`;
@@ -8503,7 +8542,7 @@
                 state.submittedThisRun = true;
                 document.getElementById("overSubmitBtn").disabled = true;
               }
-              const enAuto = currentLang === "en";
+              const enAuto = isEnUi();
               overSubmitTip.textContent = d.rank
                 ? (enAuto
                     ? `Auto-posted to Daily Board (Rank #${d.rank}, best score kept)!`
@@ -8620,7 +8659,7 @@
         if (state.gameMode !== "blitz") return;
         const left = Math.max(0, Number(state.blitzLeftSec || 0));
         const urgent = left <= 10;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elModeHudBar.classList.add("show");
         elModeHudBar.innerHTML = `<div class="hud-row">
           <span class="hud-chip" style="${urgent ? "background:rgba(220,38,38,0.16);color:#b91c1c;border-color:rgba(220,38,38,0.45);" : ""}">${isEn ? `⏱ ${left.toFixed(1)}s left` : `⏱ 剩余 ${left.toFixed(1)} 秒`}</span>
@@ -8644,7 +8683,7 @@
             stopBlitzTimer();
             sound.playCelebration(false);
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? `Time's Up! Blitz Final Score: ${state.score.toLocaleString()}`
                 : `时间到！限时冲刺最终得分 ${state.score.toLocaleString()}`,
               true
@@ -8884,7 +8923,7 @@
         if (res.bestDir === -1) return;
         state.suggestedDir = res.bestDir;
 
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const dirEnMap = ["↑ Up", "↓ Down", "← Left", "→ Right", "⇪ Layer Up", "⇩ Layer Down"];
         const dirTxt = isEn ? (dirEnMap[res.bestDir] || "") : (ALL_DIR_LABELS[res.bestDir] || DIR_LABELS[res.bestDir] || "");
         const reason = isEn
@@ -9066,7 +9105,7 @@
 
       function computePlayerTier(bestScore, bestTile) {
         const sc = Number(bestScore || 0), mt = Number(bestTile || 2);
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const tiers = [
           { name: isEn ? "Bronze Novice" : "青铜新秀", cls: "", needScore: 0, needTile: 2 },
           { name: isEn ? "Silver Tactician" : "白银棋手", cls: "tier-silver", needScore: 5000, needTile: 512 },
@@ -9089,7 +9128,7 @@
 
       function refreshStatsModalContent() {
         const finishedGames = analytics.games;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const elTierCard = document.getElementById("statsTierCard");
         if (elTierCard) {
           const tr = computePlayerTier(state.bestScore, state.bestTile);
@@ -9256,7 +9295,7 @@
 
       function openStatsModal() {
         disarmResetStatsBtn();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const tipEl = document.getElementById("statsActionTip");
         if (tipEl) tipEl.textContent = "";
         const creds = loadSyncCreds();
@@ -9280,7 +9319,7 @@
       const elCopyCareerBtn = document.getElementById("copyCareerBtn");
       if (elCopyCareerBtn) {
         elCopyCareerBtn.addEventListener("click", async () => {
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           const tipEl = document.getElementById("statsActionTip");
           const tr = computePlayerTier(state.bestScore, state.bestTile);
           const finishedGames = analytics.games || 0;
@@ -9313,7 +9352,7 @@
       }
 
       document.getElementById("resetStatsBtn").addEventListener("click", () => {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const btn = document.getElementById("resetStatsBtn");
         const tipEl = document.getElementById("statsActionTip");
         if (!resetStatsArmed) {
@@ -9431,7 +9470,7 @@
       }
 
       function renderEditorPalette() {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elEditorPalette.innerHTML = "";
         for (const v of PALETTE_VALS) {
           const btn = document.createElement("button");
@@ -9448,7 +9487,7 @@
       function updateEditorBoardHealth() {
         if (!elEditorBoardHealth) return;
         const N = editorSize;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         let posCount = 0, emptyCount = 0, obsCount = 0, bhCount = 0, wildCount = 0, maxV = 0;
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
@@ -9722,7 +9761,7 @@
         ctx.textBaseline = "top";
         ctx.fillText("2048", 36, 32);
 
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const now = new Date();
         const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         const modeTitle = typeof formatLiveModeLabel === "function"
@@ -9811,7 +9850,7 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(
-          currentLang === "en"
+          isEnUi()
             ? `Max Tile ${state.maxTile.toLocaleString()} · ${state.moves.toLocaleString()} Moves`
             : `本局最大方块 ${state.maxTile.toLocaleString()} · 共走 ${state.moves.toLocaleString()} 步`,
           W / 2, H - 36
@@ -9823,7 +9862,7 @@
         const canvas = await renderSharePosterCanvas();
         lastShareDataUrl = canvas.toDataURL("image/png");
         elSharePreviewImg.src = lastShareDataUrl;
-        elShareTip.textContent = currentLang === "en"
+        elShareTip.textContent = isEnUi()
           ? "Right-click or long-press the card to copy / save PNG"
           : "右键或长按图片也可直接复制 / 保存";
         lastShareBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
@@ -9842,7 +9881,7 @@
 
       document.getElementById("copyImgBtn").addEventListener("click", async () => {
         if (!lastShareBlob) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           if (navigator.clipboard && window.ClipboardItem) {
             await navigator.clipboard.write([new ClipboardItem({ "image/png": lastShareBlob })]);
@@ -9865,12 +9904,12 @@
         a.href = lastShareDataUrl;
         a.download = `2048-score-${state.score}-max-${state.maxTile}.png`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        elShareTip.textContent = currentLang === "en" ? "Saved HD PNG score card!" : "已保存高清 PNG 战绩图片！";
+        elShareTip.textContent = isEnUi() ? "Saved HD PNG score card!" : "已保存高清 PNG 战绩图片！";
       });
 
       elNativeShareBtn.addEventListener("click", async () => {
         if (!lastShareBlob || !navigator.share) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           const file = new File([lastShareBlob], `2048-${state.score}.png`, { type: "image/png" });
           await navigator.share({ title: isEn ? "2048 Score Card" : "2048 战绩分享", files: [file] });
@@ -9981,7 +10020,7 @@
         const elDailyCalBox = document.getElementById("dailyCalBox");
         if (elDailyCalBox) elDailyCalBox.style.display = isDaily ? "block" : "none";
 
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const stdHead = isEn
           ? '<tr><th style="width:42px;">Rank</th><th>Player / Title</th><th>Score</th><th>Max</th><th style="width:62px;">Friend</th></tr>'
           : '<tr><th style="width:42px;">排名</th><th>玩家 / 荣誉称号</th><th>分数</th><th>最大块</th><th style="width:62px;">好友</th></tr>';
@@ -10149,7 +10188,7 @@
         const elMyRankLine = document.getElementById("lbMyRankLine");
         if (elMyRankLine) {
           if (myHit) {
-            const isEn = currentLang === "en";
+            const isEn = isEnUi();
             elMyRankLine.style.display = "block";
             elMyRankLine.textContent = isSpeed
               ? (isEn
@@ -10190,7 +10229,7 @@
           const isFriend = friendSet.has(enameLower);
           const avVal = e.avatar || serverAvatarMap[enameLower] || "tile2048";
           const avBadge = window.Game2048Avatar ? window.Game2048Avatar.renderAvatarHtml(avVal, 24) : "";
-          const isEnRow = currentLang === "en";
+          const isEnRow = isEnUi();
           const actionCell = isMine
             ? `<span style="font-size:11px;color:var(--text-muted);">${isEnRow ? "You" : "我自己"}</span>`
             : `<button class="lb-friend-btn${isFriend ? " added" : ""}" data-lb-friend="${escapeHtml(ename)}" type="button">${isFriend ? (isEnRow ? "Added" : "已加") : (isEnRow ? "+ Friend" : "+ 好友")}</button>`;
@@ -10284,7 +10323,7 @@
         selectedDailyLbDay = activeDay || todayKey;
         const hist = (analytics && analytics.dailyHistory) || {};
         const { streak, total } = computeDailyStreak();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (streakEl) streakEl.textContent = isEn ? `🔥 ${streak}d Streak · ${total}d Total` : `🔥 连胜 ${streak} 天 · 累计 ${total} 天`;
         if (titleEl) {
           titleEl.textContent = selectedDailyLbDay === todayKey
@@ -10355,7 +10394,7 @@
       }
 
       async function submitScoreToLeaderboard(rawName, tipEl, board = state.gameMode) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const isSpeed = board === "speeddeath";
         if (state.isCustomEndgame) {
           tipEl.textContent = isEn ? "Endgame / Custom runs are not eligible for leaderboards." : "残局模式成绩不计入排行榜。";
@@ -10486,7 +10525,7 @@
 
       function promptLeaderboardAssistChoice(targetMode) {
         const isSpeed = targetMode === "speeddeath";
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         openModePicker(
           isEn
             ? (isSpeed ? "Speed-Death · Ranked or Assist?" : "Classic 2048 · Ranked or Assist?")
@@ -10545,7 +10584,7 @@
       function refreshHomeDailyDesc() {
         if (!elHomeDailyDesc || !window.Game2048Core) return;
         const day = window.Game2048Core.getTodayKey();
-        elHomeDailyDesc.textContent = currentLang === "en"
+        elHomeDailyDesc.textContent = isEnUi()
           ? `Same seed (${day}) · Daily rank`
           : `同种子日榜 (${day})`;
       }
@@ -10573,7 +10612,7 @@
       if (elStartBlitzBtn) {
         elStartBlitzBtn.addEventListener("click", () => {
           sound.unlock();
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           openModePicker(isEn ? "Time Blitz · Choose Timer" : "限时冲刺 · 选择倒计时", [
             {
               title: isEn ? "60s Lightning Blitz (Ranked)" : "60 秒闪电冲刺（计入全服限时榜）",
@@ -10622,7 +10661,7 @@
 
       elLbBtn.addEventListener("click", () => { sound.unlock(); openLeaderboardModal(state.gameMode); });
       elLbRefreshBtn.addEventListener("click", () => {
-        elLbStatusTip.textContent = currentLang === "en" ? "Leaderboard refreshed." : "已刷新榜单。";
+        elLbStatusTip.textContent = isEnUi() ? "Leaderboard refreshed." : "已刷新榜单。";
         fetchLeaderboard(activeLbBoard);
       });
 
@@ -10852,7 +10891,7 @@
           const isMe = creds && creds.name && creds.name.toLowerCase() === String(p.name).toLowerCase();
           const isFriend = friendSet.has(String(p.name).toLowerCase());
           const tier = computePlayerTier(p.bestScore, p.bestTile);
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           body.innerHTML = `
             <div style="display:flex;align-items:center;gap:12px;">
               ${av}
@@ -10946,7 +10985,7 @@
         const qBtn = document.getElementById("homeQuestsBtn");
         if (!qBtn) return;
         const stars = (questState && questState.stars) || 0;
-        qBtn.textContent = currentLang === "en" ? `Quests ⭐${stars}` : `每日任务 ⭐${stars}`;
+        qBtn.textContent = isEnUi() ? `Quests ⭐${stars}` : `每日任务 ⭐${stars}`;
       }
 
       function getEquippedTitleId() {
@@ -10966,7 +11005,7 @@
         questState = res.state;
         saveQuestState();
         if (res.newlyCompleted && res.newlyCompleted.length) {
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           for (const q of res.newlyCompleted) {
             const qTitle = window.Game2048Quests.getQuestTitle ? window.Game2048Quests.getQuestTitle(q, currentLang) : q.title;
             showMilestoneBanner(isEn ? `Quest Complete: "${qTitle}" +${q.reward} ⭐` : `任务完成「${qTitle}」+${q.reward} ⭐`, false);
@@ -10976,7 +11015,7 @@
       }
 
       async function syncEquippedTitleToServer(titleId, tipEl) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const creds = loadSyncCreds();
         if (!creds) {
           if (tipEl) tipEl.textContent = isEn
@@ -11011,7 +11050,7 @@
         const tipEl = document.getElementById("questTitleTip");
         if (starEl) starEl.textContent = `⭐ ${questState.stars}`;
         const ciBox = document.getElementById("checkInBox");
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (ciBox && window.Game2048Quests && window.Game2048Quests.CHECKIN_REWARDS) {
           const checkedToday = questState.lastCheckInDay === dk;
           const streak = Number(questState.checkInStreak || 0);
@@ -11149,7 +11188,7 @@
       const elExportBackupBtn = document.getElementById("exportBackupBtn");
       if (elExportBackupBtn) {
         elExportBackupBtn.addEventListener("click", () => {
-          const isEnBk = currentLang === "en";
+          const isEnBk = isEnUi();
           const tip = document.getElementById("backupTip");
           const dump = { exportedAt: new Date().toISOString(), app: "2048", items: {} };
           for (let i = 0; i < localStorage.length; i++) {
@@ -11175,7 +11214,7 @@
       const elImportBackupInput = document.getElementById("importBackupInput");
       if (elImportBackupInput) {
         elImportBackupInput.addEventListener("change", async (e) => {
-          const isEnBk = currentLang === "en";
+          const isEnBk = isEnUi();
           const file = e.target.files && e.target.files[0];
           e.target.value = "";
           const tip = document.getElementById("backupTip");
@@ -11329,7 +11368,7 @@
       function refreshShortcutsModeRule() {
         const box = document.getElementById("shortcutsModeRuleBox");
         if (!box) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const tip = isEn
           ? (MODE_RULE_TIPS_EN[state.gameMode] || "Merge matching tiles with no ceiling; click the top-right mode chip to switch modes anytime.")
           : (MODE_RULE_TIPS[state.gameMode] || "合并相同数字，合成不设上限；点击右上角模式标签可随时切换玩法。");
@@ -11733,7 +11772,7 @@
 
       function renderSaveSlotsModal() {
         const slots = loadSaveSlots();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elSaveSlotList.innerHTML = "";
         slots.forEach((slot, idx) => {
           const card = document.createElement("div");
@@ -11892,7 +11931,7 @@
           const file = e.target.files && e.target.files[0];
           e.target.value = "";
           if (!file || !window.Game2048Avatar) return;
-          const isEnAv = currentLang === "en";
+          const isEnAv = isEnUi();
           const tip = document.getElementById("avatarTip");
           if (tip) tip.textContent = isEnAv ? "Cropping & compressing avatar..." : "正在裁剪压缩头像...";
           try {
@@ -11907,7 +11946,7 @@
       const elRenameSubmitBtn = document.getElementById("renameSubmitBtn");
       if (elRenameSubmitBtn) {
         elRenameSubmitBtn.addEventListener("click", async () => {
-          const isEnRn = currentLang === "en";
+          const isEnRn = isEnUi();
           const creds = loadSyncCreds();
           const input = document.getElementById("renameNewNameInput");
           const tip = document.getElementById("renameTip");
@@ -11952,7 +11991,7 @@
       const elDeleteAccountBtn = document.getElementById("deleteAccountBtn");
       if (elDeleteAccountBtn) {
         elDeleteAccountBtn.addEventListener("click", async () => {
-          const isEnDel = currentLang === "en";
+          const isEnDel = isEnUi();
           const creds = loadSyncCreds();
           const input = document.getElementById("deleteConfirmInput");
           const tip = document.getElementById("deleteAccountTip");
@@ -12042,7 +12081,7 @@
       });
 
       function openAuthModal(initialTab = "login") {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const creds = loadSyncCreds();
         elAuthNameInput.value = creds ? creds.name : (localStorage.getItem(STORAGE_LB_NAME) || "");
         elAuthPinInput.value = creds ? creds.pin : "";
@@ -12150,7 +12189,7 @@
       if (elGateLoginBtn) {
         elGateLoginBtn.addEventListener("click", async () => {
           sound.unlock();
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           const name = (elGateNameInput ? elGateNameInput.value : "").trim();
           const pin = (elGatePinInput ? elGatePinInput.value : "").trim();
           if (!name) { if (elGateTip) elGateTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
@@ -12209,8 +12248,8 @@
       }
       if (elGateNoticeBtn) elGateNoticeBtn.addEventListener("click", openNoticeModal);
       if (elGateLangBtn) {
-        elGateLangBtn.addEventListener("click", () => {
-          applyLangUI(currentLang === "zh" ? "en" : "zh");
+        elGateLangBtn.addEventListener("change", () => {
+          applyLangUI(elGateLangBtn.value);
           trackEvent("feature_use", "i18n", currentLang, 1);
         });
       }
@@ -12224,7 +12263,7 @@
       document.getElementById("homeNoticeBtn").addEventListener("click", openNoticeModal);
 
       elAuthLoginBtn.addEventListener("click", async () => {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const name = elAuthNameInput.value.trim();
         const pin = elAuthPinInput.value.trim();
         if (!name) { elAuthTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
@@ -12306,7 +12345,7 @@
       }
 
       function renderHumanMessages(msgs) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const wasAtBottom = elHumanMessages.scrollHeight - elHumanMessages.scrollTop - elHumanMessages.clientHeight < 40;
         if (!msgs || msgs.length === 0) {
           elHumanMessages.innerHTML = `<div class="chat-bubble bot">${isEn
@@ -12324,7 +12363,7 @@
       }
 
       async function fetchHumanMessages(silent = false) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           const sid = getSupportSessionId();
           const res = await apiFetch(`/api/support/messages?sessionId=${encodeURIComponent(sid)}`, { cache: "no-store" }, { retries: 1, timeoutMs: 6000 });
@@ -12340,7 +12379,7 @@
       async function sendHumanMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || elHumanSendBtn.disabled) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const sid = getSupportSessionId();
         const creds = loadSyncCreds();
         const name = (elHumanNameInput.value || "").trim() || (creds && creds.name) || (localStorage.getItem(STORAGE_LB_NAME) || "") || (isEn ? "Anonymous" : "匿名玩家");
@@ -12373,7 +12412,7 @@
       }
 
       function switchChatTab(tab) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         activeChatTab = tab === "human" ? "human" : "ai";
         const isHuman = activeChatTab === "human";
         elChatTabAi.classList.toggle("active", !isHuman);
@@ -12413,7 +12452,7 @@
       }
 
       function openChatModal(initialTab = "ai") {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (!chatInitialized) {
           chatInitialized = true;
           appendChatBubble(
@@ -12430,7 +12469,7 @@
       async function sendChatMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || elChatSendBtn.disabled) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elChatInput.value = "";
         appendChatBubble("user", text);
         chatHistory.push({ role: "user", content: text });
@@ -12482,7 +12521,7 @@
         }
       });
       elHumanCopyMailBtn.addEventListener("click", async () => {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           await navigator.clipboard.writeText(AUTHOR_EMAIL);
           elHumanTip.textContent = isEn ? `Copied author email: ${AUTHOR_EMAIL}` : `已复制作者邮箱：${AUTHOR_EMAIL}`;
@@ -12492,7 +12531,7 @@
       });
       document.querySelectorAll("#chatQuickRow [data-q]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const q = currentLang === "en" ? (btn.getAttribute("data-q-en") || btn.getAttribute("data-q")) : btn.getAttribute("data-q");
+          const q = isEnUi() ? (btn.getAttribute("data-q-en") || btn.getAttribute("data-q")) : btn.getAttribute("data-q");
           sendChatMessage(q);
         });
       });
@@ -12575,7 +12614,7 @@
       }
 
       function renderFriendsList(friends) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (!friends || friends.length === 0) {
           elFriendsListWrap.innerHTML = `<div class="lb-empty">${isEn ? 'No friends yet — enter a nickname above or click "+ Friend" on the leaderboard!' : '还没有添加好友，可在上方输入昵称或在排行榜中直接点击「+ 好友」添加！'}</div>`;
           return;
@@ -12723,7 +12762,7 @@
         tea: "Watching", cry: "Tilted", lucky: "Lucky!", sleep: "Goodnight"
       };
       function getStickerLabel(id) {
-        if (currentLang === "en" && DM_STICKER_EN[id]) return DM_STICKER_EN[id];
+        if (isEnUi() && DM_STICKER_EN[id]) return DM_STICKER_EN[id];
         return (DM_STICKERS[id] && DM_STICKERS[id].label) || id;
       }
 
@@ -12752,7 +12791,7 @@
       }
 
       function renderDmMessages(msgs, myName) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const wasAtBottom = elDmMessages.scrollHeight - elDmMessages.scrollTop - elDmMessages.clientHeight < 40;
         if (!msgs || msgs.length === 0) {
           elDmMessages.innerHTML = `<div class="lb-empty">${isEn ? "No messages yet — say hi or send a sticker!" : "还没有聊天记录，打个招呼或发个表情包吧！"}</div>`;
@@ -12778,7 +12817,7 @@
       async function fetchDmMessages(silent = false) {
         const creds = loadSyncCreds();
         if (!creds || !activeDmPeer) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           const res = await apiFetch("/api/friend_chat", {
             method: "POST",
@@ -12800,7 +12839,7 @@
       async function sendDmMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || !activeDmPeer || elDmSendBtn.disabled) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const creds = loadSyncCreds();
         if (!creds) {
           elDmTip.textContent = isEn
@@ -12833,7 +12872,7 @@
       }
 
       function openFriendChatModal(peerName) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const creds = loadSyncCreds();
         if (!creds) {
           elFriendsTip.textContent = isEn
@@ -12898,7 +12937,7 @@
       const elPlayerSearchResults = document.getElementById("playerSearchResults");
       async function runGlobalPlayerSearch() {
         if (!elPlayerSearchResults) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const q = (elPlayerSearchInput ? elPlayerSearchInput.value : "").trim();
         elPlayerSearchResults.style.display = "flex";
         elPlayerSearchResults.innerHTML = `<div class="lb-empty" style="padding:8px;">${isEn ? "Searching global players..." : "正在全服检索玩家..."}</div>`;
@@ -12942,7 +12981,7 @@
               const nm = b.getAttribute("data-search-add");
               const updated = await toggleFriendByName(nm, "add", elFriendsTip);
               renderFriendsList(updated);
-              b.textContent = currentLang === "en" ? "Added" : "已加";
+              b.textContent = isEnUi() ? "Added" : "已加";
               b.disabled = true;
             });
           });
@@ -12964,7 +13003,7 @@
       const elPlazaTip = document.getElementById("plazaTip");
       async function loadPlazaFeed() {
         if (!elPlazaFeedList) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         elPlazaFeedList.innerHTML = `<div class="lb-empty">${isEn ? "Loading Community Plaza..." : "正在加载玩家广场动态..."}</div>`;
         try {
           const res = await apiFetch("/api/plaza", { cache: "no-store" }, { retries: 1 });
@@ -13042,7 +13081,7 @@
       if (elPlazaPostBtn) {
         elPlazaPostBtn.addEventListener("click", async () => {
           if (elPlazaPostBtn.disabled) return;
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           const text = (elPlazaTextInput ? elPlazaTextInput.value : "").trim();
           if (!text) { if (elPlazaTip) elPlazaTip.textContent = isEn ? "Please enter a message to post." : "请输入要发布的留言内容。"; return; }
           const attach = document.getElementById("plazaAttachStats") && document.getElementById("plazaAttachStats").checked;
@@ -13122,11 +13161,11 @@
         const creds = loadSyncCreds();
         if (creds && creds.name) return creds.name;
         const saved = (localStorage.getItem(STORAGE_LB_NAME) || "").trim();
-        return saved || ((currentLang === "en" ? "Guest-" : "游客-") + LIVE_ROOM_ID.slice(3, 7).toUpperCase());
+        return saved || ((isEnUi() ? "Guest-" : "游客-") + LIVE_ROOM_ID.slice(3, 7).toUpperCase());
       }
 
       function formatLiveModeLabel(mode, isEndgame) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (mode === "normal") return isEn ? "Classic" : "经典模式";
         if (mode === "ranked") return isEn ? "Ranked" : "竞技冲榜";
         if (mode === "speeddeath") return i18nT("m_speed");
@@ -13149,7 +13188,7 @@
         if (!allowSpectate) {
           elLiveStatusText.textContent = i18nT("livePrivate");
         } else if (lastBroadcastViewers > 0) {
-          elLiveStatusText.textContent = currentLang === "en"
+          elLiveStatusText.textContent = isEnUi()
             ? `Live · ${lastBroadcastViewers} watching`
             : `公开 · ${lastBroadcastViewers}人观战`;
         } else {
@@ -13191,7 +13230,7 @@
                 if (ch && ch.id && !seenOwnCheerIds.has(ch.id)) {
                   seenOwnCheerIds.add(ch.id);
                   if (seenOwnCheerIds.size <= 50 && elGameView.classList.contains("active")) {
-                    showMilestoneBanner(currentLang === "en" ? `Viewer ${ch.from}: ${ch.text}` : `观众 ${ch.from}：${ch.text}`, false);
+                    showMilestoneBanner(isEnUi() ? `Viewer ${ch.from}: ${ch.text}` : `观众 ${ch.from}：${ch.text}`, false);
                   }
                 }
               }
@@ -13218,7 +13257,7 @@
 
       elLiveStatusPill.addEventListener("click", () => {
         setAllowSpectate(!allowSpectate);
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         showMilestoneBanner(
           allowSpectate
             ? (isEn ? "Public live broadcast ON — others can spectate your run" : "已开启公开对局，其他玩家可进入观战")
@@ -13247,7 +13286,7 @@
         try {
           if (navigator.sendBeacon) {
             const blob = new Blob([JSON.stringify({ roomId: LIVE_ROOM_ID, allowSpectate: false })], { type: "application/json" });
-            navigator.sendBeacon("/api/live/push", blob);
+            navigator.sendBeacon(resolveApiUrl("/api/live/push"), blob);
           }
         } catch {}
       });
@@ -13264,12 +13303,12 @@
       function formatHomeSpectateText(count) {
         const n = Number(count || 0);
         lastKnownLiveCount = n;
-        if (currentLang === "en") return n > 0 ? `Live · ${n}` : "Live";
+        if (isEnUi()) return n > 0 ? `Live · ${n}` : "Live";
         return n > 0 ? `观战·${n}` : "观战";
       }
 
       function renderSpecRooms(rooms) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (elHomeSpectateLabel) {
           elHomeSpectateLabel.textContent = formatHomeSpectateText(rooms.length);
         }
@@ -13323,7 +13362,7 @@
       }
 
       async function fetchSpecLobby(silent = false) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           const res = await apiFetch("/api/live/rooms", { cache: "no-store" }, { retries: 1, timeoutMs: 6000 });
           const data = await res.json();
@@ -13395,7 +13434,7 @@
       }
 
       function renderSpecCheers(cheers) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (!cheers || cheers.length === 0) {
           elSpecCheerFeed.innerHTML = `<span style="color:var(--text-muted);">${isEn ? "Tap a cheer button above to root for the player~" : "点击上方按钮为主播加油喝彩~"}</span>`;
           return;
@@ -13410,7 +13449,7 @@
           stopSpectatePolling();
           return;
         }
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         try {
           const res = await apiFetch(
             `/api/live/room?roomId=${encodeURIComponent(activeWatchRoomId)}&viewerId=${encodeURIComponent(LIVE_VIEWER_ID)}`,
@@ -13479,7 +13518,7 @@
         if (elSpecCloneBoardBtn) elSpecCloneBoardBtn.disabled = true;
         if (elSpecSparBotBtn) elSpecSparBotBtn.style.display = "none";
         if (elSpecBotMetaLine) elSpecBotMetaLine.style.display = "none";
-        elSpecHeadTag.textContent = currentLang === "en" ? "Lobby" : "大厅";
+        elSpecHeadTag.textContent = isEnUi() ? "Lobby" : "大厅";
         elSpecWatchView.style.display = "none";
         elSpecLobbyView.style.display = "flex";
         syncLiveStatusUI();
@@ -13501,7 +13540,7 @@
         if (elSpecBotMetaLine) elSpecBotMetaLine.style.display = "none";
         elSpecLobbyView.style.display = "none";
         elSpecWatchView.style.display = "flex";
-        elSpecHeadTag.textContent = currentLang === "en" ? "Connecting..." : "连接中...";
+        elSpecHeadTag.textContent = isEnUi() ? "Connecting..." : "连接中...";
         pollWatchedRoom();
         specWatchPollTimer = setInterval(pollWatchedRoom, 1200);
       }
@@ -13521,7 +13560,7 @@
         const hasPositiveTile = cloned.some(row => row.some(v => v > 0));
         if (!hasPositiveTile) return;
 
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const hostName = String(rm.name || (isEn ? "Player" : "玩家")).slice(0, 20);
         const hostMax = Number(rm.maxTile || 2);
         closeModalElement(elSpectateModal);
@@ -13684,7 +13723,7 @@
         replayPlaying = false;
         clearTimeout(replayTimer);
         replayTimer = null;
-        if (elReplayPlayBtn) elReplayPlayBtn.textContent = currentLang === "en" ? "▶ Play" : "▶ 播放";
+        if (elReplayPlayBtn) elReplayPlayBtn.textContent = isEnUi() ? "▶ Play" : "▶ 播放";
       }
 
       function renderReplayFrameAt(idx, animateDiff = true) {
@@ -13692,7 +13731,7 @@
         const total = activeReplay.frames.length - 1;
         replayIndex = Math.max(0, Math.min(total, idx));
         const frame = activeReplay.frames[replayIndex];
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const dirEnArr = ["↑ Up", "↓ Down", "← Left", "→ Right"];
         const dirText = frame.d >= 0 && frame.d < 4
           ? (isEn ? dirEnArr[frame.d] : DIR_LABELS[frame.d])
@@ -13759,7 +13798,7 @@
           if (!replayPlaying || !activeReplay) return;
           if (replayIndex >= activeReplay.frames.length - 1) {
             stopReplayPlayback();
-            elReplayTip.textContent = currentLang === "en"
+            elReplayTip.textContent = isEnUi()
               ? 'Reached end of replay. Click "▶ Play" to watch from Step 0 or "🎮 Play This Step" to branch!'
               : "回放已播放至终点，点击「▶ 播放」可从头重播，或点击「🎮 从此步续玩」接管重打。";
             return;
@@ -13771,7 +13810,7 @@
 
       function startReplayPlayback() {
         if (!activeReplay || activeReplay.frames.length <= 1) {
-          elReplayTip.textContent = currentLang === "en"
+          elReplayTip.textContent = isEnUi()
             ? "No moves recorded yet — play a few moves first."
             : "当前对局尚未走棋，请先游玩几步后再回放。";
           return;
@@ -13781,7 +13820,7 @@
           renderReplayFrameAt(0, false);
         }
         replayPlaying = true;
-        elReplayPlayBtn.textContent = currentLang === "en" ? "⏸ Pause" : "⏸ 暂停";
+        elReplayPlayBtn.textContent = isEnUi() ? "⏸ Pause" : "⏸ 暂停";
         scheduleNextReplayTick();
       }
 
@@ -13806,7 +13845,7 @@
       }
 
       function renderSavedReplaysList() {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const list = loadSavedReplays();
         if (list.length === 0) {
           elReplaySavedList.innerHTML = `<div class="lb-empty">${isEn ? 'No saved replays yet. Click "Save Replay" in the player to keep a run!' : "还没有保存的回放。在播放器中点击「保存回放」即可珍藏本局！"}</div>`;
@@ -13832,7 +13871,7 @@
           btn.addEventListener("click", () => {
             const rp = loadSavedReplays()[Number(btn.getAttribute("data-rp-play"))];
             if (!rp) return;
-            loadReplayIntoPlayer(rp, currentLang === "en" ? "Saved" : "已保存", true);
+            loadReplayIntoPlayer(rp, isEnUi() ? "Saved" : "已保存", true);
           });
         });
         elReplaySavedList.querySelectorAll("[data-rp-exp]").forEach(btn => {
@@ -13840,7 +13879,7 @@
             const rp = loadSavedReplays()[Number(btn.getAttribute("data-rp-exp"))];
             if (rp) {
               downloadReplayJson(rp);
-              elReplaySavedTip.textContent = currentLang === "en" ? "Replay JSON exported!" : "已导出回放 JSON 文件！";
+              elReplaySavedTip.textContent = isEnUi() ? "Replay JSON exported!" : "已导出回放 JSON 文件！";
             }
           });
         });
@@ -13851,7 +13890,7 @@
             arr.splice(idx, 1);
             persistSavedReplays(arr);
             renderSavedReplaysList();
-            elReplaySavedTip.textContent = currentLang === "en" ? "Replay deleted." : "已删除该条回放。";
+            elReplaySavedTip.textContent = isEnUi() ? "Replay deleted." : "已删除该条回放。";
           });
         });
       }
@@ -13867,7 +13906,7 @@
       }
 
       function loadReplayIntoPlayer(rp, tagText, autoPlay = false) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         stopReplayPlayback();
         activeReplay = rp;
         prevReplayMatrix = null;
@@ -13891,7 +13930,7 @@
           if (!activeReplay) activeReplay = buildCurrentReplayObj();
           switchReplayTab("saved");
         } else {
-          loadReplayIntoPlayer(buildCurrentReplayObj(), currentLang === "en" ? "Current Run" : "当前对局", autoPlay);
+          loadReplayIntoPlayer(buildCurrentReplayObj(), isEnUi() ? "Current Run" : "当前对局", autoPlay);
         }
       }
 
@@ -13905,11 +13944,11 @@
       });
       elReplayTabSaved.addEventListener("click", () => switchReplayTab("saved"));
       document.getElementById("replayLoadCurrentBtn").addEventListener("click", () => {
-        loadReplayIntoPlayer(buildCurrentReplayObj(), currentLang === "en" ? "Current Run" : "当前对局", false);
+        loadReplayIntoPlayer(buildCurrentReplayObj(), isEnUi() ? "Current Run" : "当前对局", false);
       });
 
       function branchPlayFromReplayFrame(targetIdx = replayIndex) {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (!activeReplay || !Array.isArray(activeReplay.frames) || !activeReplay.frames.length) return false;
         const safeIdx = Math.max(0, Math.min(activeReplay.frames.length - 1, Number(targetIdx || 0)));
         const frame = activeReplay.frames[safeIdx];
@@ -13979,7 +14018,7 @@
       });
 
       document.getElementById("replaySaveBtn").addEventListener("click", () => {
-        const isEnRp = currentLang === "en";
+        const isEnRp = isEnUi();
         if (!activeReplay || !activeReplay.frames || activeReplay.frames.length <= 1) {
           elReplayTip.textContent = isEnRp ? "Make at least 1 move before saving a replay." : "至少走 1 步后才可保存回放。";
           return;
@@ -14002,7 +14041,7 @@
       const elReplayAnalysisBox = document.getElementById("replayAnalysisBox");
       if (elReplayAnalyzeBtn && elReplayAnalysisBox) {
         elReplayAnalyzeBtn.addEventListener("click", () => {
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           if (!activeReplay || !Array.isArray(activeReplay.frames) || activeReplay.frames.length < 2) {
             elReplayTip.textContent = isEn ? "Need at least 1 recorded move to analyze this replay." : "当前回放步数不足，至少需要 1 步走棋记录方可诊断。";
             return;
@@ -14071,11 +14110,11 @@
       document.getElementById("replayExportBtn").addEventListener("click", () => {
         if (!activeReplay) return;
         downloadReplayJson(activeReplay);
-        elReplayTip.textContent = currentLang === "en" ? "Replay JSON exported!" : "已导出回放 JSON 文件！";
+        elReplayTip.textContent = isEnUi() ? "Replay JSON exported!" : "已导出回放 JSON 文件！";
       });
 
       document.getElementById("replayImportInput").addEventListener("change", (e) => {
-        const isEnImp = currentLang === "en";
+        const isEnImp = isEnUi();
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         if (file.size > 5 * 1024 * 1024) {
@@ -14275,7 +14314,7 @@
         const now = new Date();
         unlockedAchievements[id] = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         saveAchievements(unlockedAchievements);
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         showMilestoneBanner(isEn ? `Achievement Unlocked: ${def.titleEn || def.title}` : `解锁成就：${def.title}`, true);
         sound.playCelebration(false);
         return true;
@@ -14303,7 +14342,7 @@
       let achFilterMode = "all";
 
       function renderAchievementsGrid() {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const total = ACHIEVEMENT_DEFS.length;
         const count = ACHIEVEMENT_DEFS.filter(a => Boolean(unlockedAchievements[a.id])).length;
         document.getElementById("achProgressTag").textContent = `${count} / ${total}`;
@@ -14391,7 +14430,7 @@
 
       document.getElementById("startMasterBtn").addEventListener("click", () => {
         sound.unlock();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         openModePicker(isEn ? "Master Sizes · Choose Grid" : "大师模式 · 选择棋盘尺寸", [
           {
             title: isEn ? "3×3 Micro Grid" : "3×3 极限微盘",
@@ -14413,7 +14452,7 @@
 
       document.getElementById("startObstacleBtn").addEventListener("click", () => {
         sound.unlock();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         openModePicker(isEn ? "Obstacle Mode · Choose Difficulty" : "障碍模式 · 选择难度", [
           {
             title: isEn ? "4×4 Light Obstacles (2 Stones)" : "4×4 简单突围（2 个障碍块）",
@@ -14435,7 +14474,7 @@
 
       // Endgame Puzzles Modal
       function renderOfficialPuzzlesTab() {
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const tabOff = document.getElementById("pzTabOfficial");
         const tabWs = document.getElementById("pzTabWorkshop");
         if (tabOff) tabOff.classList.add("active");
@@ -14470,7 +14509,7 @@
               mode: "endgame",
               spawn4Prob: 0.1,
               puzzleGoal: pz.goal,
-              puzzleTitle: currentLang === "en" ? (pz.titleEn || pz.title) : pz.title,
+              puzzleTitle: isEnUi() ? (pz.titleEn || pz.title) : pz.title,
               isCustomEndgame: true
             });
             showView("game");
@@ -14543,7 +14582,7 @@
           }
           showView("game");
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? `Loaded shared ${N}×${N} board (${state.score.toLocaleString()} pts) — keep playing!`
               : `已载入好友分享的 ${N}×${N} 棋局（${state.score.toLocaleString()} 分），继续挑战！`,
             false
@@ -14565,7 +14604,7 @@
 
       document.getElementById("copyBoardLinkBtn").addEventListener("click", async () => {
         const url = encodeCurrentBoardToUrl();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         unlockAchievement("shareBoard");
         try {
           await navigator.clipboard.writeText(url);
@@ -14580,7 +14619,7 @@
       const elCopyDuelLinkBtn = document.getElementById("copyDuelLinkBtn");
       if (elCopyDuelLinkBtn) {
         elCopyDuelLinkBtn.addEventListener("click", async () => {
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           const seed = state.duelSeed || ("duel-" + Math.random().toString(36).slice(2, 8));
           const who = getCurrentPlayerDisplayName();
           const tgt = Math.max(0, Number(state.score || 0));
@@ -14603,7 +14642,7 @@
           const mat = getShareDisplayMatrix();
           const emojiFor = (v) => v === -3 ? "🌟" : v === -2 ? "🕳️" : v === -1 ? "⬛" : v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
           const gridLines = mat.map(row => row.map(emojiFor).join("")).join("\n");
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           const modeTxt = elGameModeChip ? elGameModeChip.textContent : (isEn ? "Classic 2048" : "经典 2048");
           const report = isEn
             ? `🎮 2048 Report · ${modeTxt}\n🏆 Score: ${state.score.toLocaleString()} | Max: ${state.maxTile} | Moves: ${state.moves}\n${gridLines}\n🔗 Play: ${location.origin}${location.pathname}`
@@ -15040,10 +15079,10 @@
       ];
 
       function getRelicTitle(r) {
-        return currentLang === "en" ? (r.titleEn || r.title) : r.title;
+        return isEnUi() ? (r.titleEn || r.title) : r.title;
       }
       function getRelicDesc(r) {
-        const raw = currentLang === "en" ? (r.descEn || r.desc) : r.desc;
+        const raw = isEnUi() ? (r.descEn || r.desc) : r.desc;
         return typeof raw === "function" ? raw() : raw;
       }
 
@@ -15097,10 +15136,10 @@
         const left = state.rogueShields || 0;
         showMilestoneBanner(
           isManual
-            ? (currentLang === "en"
+            ? (isEnUi()
                 ? `🔥 Phoenix Shield Unleashed! Cleared 4 smallest & snake-sorted (${left} left)`
                 : `🔥 主动释放凤凰盾！清除最小 4 块并完美蛇形重排（剩余 ${left} 层）`)
-            : (currentLang === "en"
+            : (isEnUi()
                 ? `🔥 Phoenix Shield Revived You! Cleared 4 tiles & snake-sorted (${left} left)`
                 : `🔥 不死凤凰护盾自动保命！清除 4 块并蛇形重排，起死回生（剩余 ${left} 层）`),
           true
@@ -15157,12 +15196,12 @@
           const relic = picks[0];
           if (relic) {
             relic.apply();
-            showMilestoneBanner(currentLang === "en" ? `AI Picked Relic: ${getRelicTitle(relic)}` : `AI 自动选择增益：${getRelicTitle(relic)}`, false);
+            showMilestoneBanner(isEnUi() ? `AI Picked Relic: ${getRelicTitle(relic)}` : `AI 自动选择增益：${getRelicTitle(relic)}`, false);
           }
           renderModeHud();
           return;
         }
-        const isEnRg = currentLang === "en";
+        const isEnRg = isEnUi();
         document.getElementById("rogueTierTag").textContent = `Lv.${state.rogueLevel}`;
         const rerollsLeft = Math.max(0, Number(state.rogueRerolls ?? 2));
         const rerollBtn = document.getElementById("rogueRerollBtn");
@@ -15194,7 +15233,7 @@
             if (relic) {
               relic.apply();
               sound.playCelebration(false);
-              showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
+              showMilestoneBanner(isEnUi() ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
             }
             renderModeHud();
             checkPostMoveLockout(true);
@@ -15228,7 +15267,7 @@
           state.score += 250;
           updateScoresUI(250);
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? `🎁 ${reasonLabelEn}: Bag full (${totalHeld}/${ITEM_MAX_TOTAL}) → +250 Tactical Bonus!`
               : `🎁 ${reasonLabelZh}：道具背包已满（${totalHeld}/${ITEM_MAX_TOTAL}），转化为 +250 战术加分！`,
             false
@@ -15244,7 +15283,7 @@
         const pick = finalPool[Math.floor(Math.random() * finalPool.length)];
         state.items[pick] = Math.min(ITEM_MAX_STACK, (state.items[pick] || 0) + 1);
         showMilestoneBanner(
-          currentLang === "en"
+          isEnUi()
             ? `🎁 ${reasonLabelEn}: ${getItemName(pick)} +1 (Bag ${getTotalItemCount()}/${ITEM_MAX_TOTAL})`
             : `🎁 ${reasonLabelZh}：${getItemName(pick)} +1（背包 ${getTotalItemCount()}/${ITEM_MAX_TOTAL}）`,
           false
@@ -15280,7 +15319,7 @@
         warp_merge: "Warp Merge"
       };
       function getItemName(kind) {
-        return currentLang === "en" ? (ITEM_NAMES_EN[kind] || kind) : (ITEM_NAMES[kind] || kind);
+        return isEnUi() ? (ITEM_NAMES_EN[kind] || kind) : (ITEM_NAMES[kind] || kind);
       }
 
       function pushItemUndoSnapshot() {
@@ -15315,7 +15354,7 @@
         if (state.gameOver || state.gameMode !== "items" || (state.items[kind] || 0) <= 0) return false;
         if (!isAi && !state.itemsLastStand && (state.itemCooldown || 0) > 0) {
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? `⏳ Item cooldown: ${state.itemCooldown} move(s) left (free during Last-Stand)`
               : `⏳ 道具冷却中：还需走 ${state.itemCooldown} 步（绝境救援免冷却）`,
             false
@@ -15323,7 +15362,7 @@
           return false;
         }
         const N = state.boardSize || 4;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : (isEn ? "Used Item: " : "已释放道具：");
         if (kind === "shuffle") {
           pushItemUndoSnapshot();
@@ -15446,7 +15485,7 @@
         }
         if (!state.itemsLastStand && (state.itemCooldown || 0) > 0) {
           showMilestoneBanner(
-            currentLang === "en"
+            isEnUi()
               ? `⏳ Item cooldown: ${state.itemCooldown} move(s) left (free during Last-Stand)`
               : `⏳ 道具冷却中：还需走 ${state.itemCooldown} 步（绝境救援免冷却）`,
             false
@@ -15476,7 +15515,7 @@
         const kind = state.armedItem;
         if ((state.items[kind] || 0) <= 0) { armItem(""); return false; }
         const N = state.boardSize || 4;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const prefix = isAi ? (isEn ? "AI Cast Item: " : "AI 自动释放道具：") : "";
 
         if (kind === "clear") {
@@ -15731,7 +15770,7 @@
               state.rogueBuffNames = (state.rogueBuffNames || []).filter(n => !/^最低出\d+$/.test(n));
               state.rogueBuffNames.push(`最低出${autoFloor}`);
               showMilestoneBanner(
-                currentLang === "en"
+                isEnUi()
                   ? `🚀 Floor Evolution! Max tile ${state.maxTile} raised min spawn to ${autoFloor}!`
                   : `🚀 阶梯进化！最大块达 ${state.maxTile}，最低出块自动跃升至 ${autoFloor}！`,
                 true
@@ -15761,7 +15800,7 @@
           }
           renderModeHud();
         } else if (state.gameMode === "gravity") {
-          const isEnG = currentLang === "en";
+          const isEnG = isEnUi();
           const dirNames = isEnG ? ["Up ↑", "Down ↓", "Left ←", "Right →"] : DIR_LABELS;
           state.gravityCountdown--;
           if (state.gravityCountdown <= 0) {
@@ -15780,7 +15819,7 @@
             state.goalStageIdx++;
             sound.playCelebration(false);
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? `Goal Stage Cleared! Bonus +${st.bonus} pts`
                 : `${st.title}组合目标达成！奖励 +${st.bonus} 分`,
               true
@@ -15794,12 +15833,12 @@
           if (state.moves > 0 && state.moves % 15 === 0) {
             if ((state.fogRadarCharges || 0) < 3) {
               state.fogRadarCharges = Math.min(3, (state.fogRadarCharges || 0) + 1);
-              showMilestoneBanner(currentLang === "en" ? `Radar Scan charge +1 (${state.fogRadarCharges}/3)!` : `透视雷达充能 +1（${state.fogRadarCharges}/3）！`, false);
+              showMilestoneBanner(isEnUi() ? `Radar Scan charge +1 (${state.fogRadarCharges}/3)!` : `透视雷达充能 +1（${state.fogRadarCharges}/3）！`, false);
             }
           }
           renderModeHud();
         } else if (state.gameMode === "fever") {
-          const isEnF = currentLang === "en";
+          const isEnF = isEnUi();
           if ((state.feverLeft || 0) > 0) {
             state.feverLeft--;
             if (state.feverLeft === 0) {
@@ -15830,15 +15869,15 @@
             sound.playSlide();
             showMilestoneBanner(
               state.mirrorInverted
-                ? (currentLang === "en" ? "🔮 Mirror Space Active! Controls are inverted!" : "🔮 镜像空间开启！方向键与滑动上下左右颠倒！")
-                : (currentLang === "en" ? "✨ Controls restored to normal!" : "✨ 空间恢复正常方向！"),
+                ? (isEnUi() ? "🔮 Mirror Space Active! Controls are inverted!" : "🔮 镜像空间开启！方向键与滑动上下左右颠倒！")
+                : (isEnUi() ? "✨ Controls restored to normal!" : "✨ 空间恢复正常方向！"),
               false
             );
           }
           renderModeHud();
         } else if (state.gameMode === "icemelt") {
           const N = state.boardSize || 4;
-          const isEnIce = currentLang === "en";
+          const isEnIce = isEnUi();
           let broken = 0;
           let bonus = 0;
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -15909,7 +15948,7 @@
                 state.bhTurnsLeft = 4;
                 sound.playSlide();
                 showMilestoneBanner(
-                  currentLang === "en"
+                  isEnUi()
                     ? "🕳 Black Hole opened! Slide clutter in for ×2 pts (King ≥64 protected)!"
                     : "🕳 引力黑洞开启！滑入杂块清场获 ×2 奖励分（最大核心块≥64防误吞）！",
                   false
@@ -15939,7 +15978,7 @@
               updateMilestoneProgressBar();
               sound.playCelebration(false);
               showMilestoneBanner(
-                currentLang === "en"
+                isEnUi()
                   ? `⚡ Surge Pulse! Smallest tile ${oldV} → ${smallest.value}!`
                   : `⚡ 充能脉冲触发！最小方块 ${oldV} 自动跃升为 ${smallest.value}！`,
                 false
@@ -15968,7 +16007,7 @@
               pick.goldenTurns = 4;
               sound.playSlide();
               showMilestoneBanner(
-                currentLang === "en"
+                isEnUi()
                   ? `✨ Golden Tile (${pick.value})! Merge within 4 turns for ×2.5 pts!`
                   : `✨ 幸运金块降临（${pick.value}）！4 回合内合并享 ×2.5 暴击分！`,
                 false
@@ -16010,7 +16049,7 @@
               updateMilestoneProgressBar();
               sound.playCelebration(newVal >= 512);
               showMilestoneBanner(
-                currentLang === "en"
+                isEnUi()
                   ? `⚛️ Quantum Leap! Two ${bestVal}s warped into ${newVal}!`
                   : `⚛️ 量子跃迁！两块 ${bestVal} 隔空瞬合为 ${newVal}！`,
                 newVal >= 512
@@ -16077,7 +16116,7 @@
               if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
               else sound.playCelebration(false);
               showMilestoneBanner(
-                currentLang === "en"
+                isEnUi()
                   ? (isExactMatch
                       ? `🧲 Magnetic Snap! Two ${pulled.value}s pulled together (+${bonus} bonus)!`
                       : `🧲 Magnetic Pull! ${pulled.value} snapped beside ${anchor.value} (+${bonus})!`)
@@ -16105,7 +16144,7 @@
                 if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
                 else sound.playCelebration(false);
                 showMilestoneBanner(
-                  currentLang === "en"
+                  isEnUi()
                     ? "🃏 Prismatic ★ Wildcard spawned! Slide into any tile ≤512 to double it!"
                     : "🃏 炫彩「★」万能百搭块降临！撞上 ≤512 数字即可直接翻倍升级！",
                   false
@@ -16146,7 +16185,7 @@
           return;
         }
         elModeHudBar.classList.add("show");
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         if (m === "roguelike") {
           const mult = ((state.rogueScoreMult || 1) * (state.rogueBurstLeft > 0 ? 1.5 : 1)).toFixed(2);
           const shields = Math.max(0, Number(state.rogueShields || 0));
@@ -16459,7 +16498,7 @@
 
       function renderExtraStage() {
         if (!extraState) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const ptUnit = isEn ? "pts" : "分";
         if (state.gameMode === "dual") {
           const d = extraState;
@@ -16556,7 +16595,7 @@
           }
         } else if (state.gameMode === "cube3d") {
           const c3 = extraState;
-          const isEn3 = currentLang === "en";
+          const isEn3 = isEnUi();
           const names = isEn3 ? ["Bottom Z=1", "Middle Z=2", "Top Z=3"] : ["底层 Z=1", "中层 Z=2", "顶层 Z=3"];
           const layersHtml = [2, 1, 0].map(z => {
             const filled = c3.cube[z].flat().filter(v => v > 0).length;
@@ -16664,7 +16703,7 @@
             setHiddenAi(false);
             finalizeRunAnalytics();
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? `Dual-Board Complete! Combined Score ${state.score.toLocaleString()}`
                 : `双棋盘结束！总分 ${state.score.toLocaleString()}`,
               true
@@ -16674,7 +16713,7 @@
           return true;
         } else if (state.gameMode === "battle") {
           const b = extraState;
-          const isEnB = currentLang === "en";
+          const isEnB = isEnUi();
           const res = moveMat(b.matP, dir, b.obsP);
           if (!res.moved) return false;
           flashSwipeDir(dir);
@@ -16709,7 +16748,7 @@
           return true;
         } else if (state.gameMode === "pvp") {
           const p = extraState;
-          const isEnP = currentLang === "en";
+          const isEnP = isEnUi();
           if (p.status !== "playing") {
             showMilestoneBanner(
               isEnP
@@ -16802,7 +16841,7 @@
             setHiddenAi(false);
             finalizeRunAnalytics();
             showMilestoneBanner(
-              currentLang === "en"
+              isEnUi()
                 ? `3D Cube Complete! Score ${state.score.toLocaleString()} · Max ${state.maxTile}`
                 : `三维对局结束！得分 ${state.score.toLocaleString()} · 最大 ${state.maxTile}`,
               true
@@ -16905,7 +16944,7 @@
           renderExtraStage();
         } else if (state.gameMode === "battle") {
           const botPreset = BATTLE_BOT_PRESETS[activeBattleBotId] || BATTLE_BOT_PRESETS.sage;
-          const isEnB = currentLang === "en";
+          const isEnB = isEnUi();
           const matP = makeEmptyMat(4), matAi = makeEmptyMat(4);
           spawnMatTile(matP); spawnMatTile(matP);
           spawnMatTile(matAi); spawnMatTile(matAi);
@@ -16924,7 +16963,7 @@
               stopBattleLoop(); return;
             }
             const b = extraState;
-            const enNow = currentLang === "en";
+            const enNow = isEnUi();
             const res = solver.findBestMoveGeneral(b.matAi, { battleAttack: true });
             if (res.bestDir === -1) {
               state.gameOver = true; stopBattleLoop();
@@ -16959,7 +16998,7 @@
             renderExtraStage();
           }, botPreset.tickMs);
         } else if (state.gameMode === "pvp") {
-          const isEnPvp = currentLang === "en";
+          const isEnPvp = isEnUi();
           elExtraStage.innerHTML = `<div class="share-tip" style="padding:24px 0;">${isEnPvp ? "Create a room, Quick Match, or enter a 4-char room code in the 1v1 Lobby to begin." : "请在对战大厅创建房间、快速匹配或输入 4 位房间码开始 1v1 对战。"}</div>`;
           document.getElementById("pvpModal").classList.add("open");
         } else if (state.gameMode === "cube3d") {
@@ -17010,7 +17049,7 @@
           if (Array.isArray(rm.events) && rm.events.length) {
             p.lastLog = rm.events[rm.events.length - 1];
           }
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           let triggerDefeatSync = false;
           if (Array.isArray(data.incomingObstacles) && data.incomingObstacles.length && !state.gameOver) {
             for (const atk of data.incomingObstacles) {
@@ -17060,7 +17099,7 @@
 
       function enterPvpRoom(roomView) {
         stopBattleLoop();
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         state.gameMode = "pvp";
         state.boardSize = 4;
         state.score = 0;
@@ -17123,7 +17162,7 @@
       async function pvpCreateOrMatch(quickMatch = false) {
         if (pvpLobbyBusy) return;
         pvpLobbyBusy = true;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const tip = document.getElementById("pvpLobbyTip");
         tip.textContent = quickMatch
           ? (isEn ? "Searching for an online opponent..." : "正在寻找在线匹配对手...")
@@ -17151,7 +17190,7 @@
 
       async function pvpJoinByCode(rawCode) {
         if (pvpLobbyBusy) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const code = String(rawCode || "").trim().toUpperCase();
         const tip = document.getElementById("pvpLobbyTip");
         if (code.length < 4) { tip.textContent = isEn ? "Please enter a 4-character room code." : "请输入 4 位房间码。"; return; }
@@ -17272,7 +17311,7 @@
           const mode = btn.getAttribute("data-arcade-mode");
           document.getElementById("arcadeHubModal").classList.remove("open");
           if (mode === "battle") {
-            const isEn = currentLang === "en";
+            const isEn = isEnUi();
             openModePicker(isEn ? "Battle Mode · Choose Opponent" : "对战模式 · 选择对手", [
               {
                 title: isEn ? "1v1 Live Obstacle Duel (Online PvP)" : "真人 1v1 实时障碍对战（联机）",
@@ -17784,7 +17823,7 @@
             value: state.moves || 0,
             sessionId: TELEMETRY_SID
           })], { type: "application/json" });
-          navigator.sendBeacon("/api/telemetry/event", blob);
+          navigator.sendBeacon(resolveApiUrl("/api/telemetry/event"), blob);
         } catch {}
       });
 
@@ -17847,7 +17886,7 @@
       const elPublishWorkshopBtn = document.getElementById("publishWorkshopBtn");
       elPublishWorkshopBtn.addEventListener("click", async () => {
         if (elPublishWorkshopBtn.disabled) return;
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const titleEl = document.getElementById("workshopTitleInput");
         const goalEl = document.getElementById("workshopGoalSelect");
         const tipEl = document.getElementById("editorWorkshopTip");
@@ -17898,7 +17937,7 @@
 
       async function renderWorkshopLevelsTab(sortBy = workshopSortBy) {
         workshopSortBy = sortBy === "new" ? "new" : "hot";
-        const isEn = currentLang === "en";
+        const isEn = isEnUi();
         const wrap = document.getElementById("puzzleList");
         wrap.innerHTML = `<div class="lb-empty">${isEn ? "Loading Community Workshop levels..." : "正在加载社区工坊关卡..."}</div>`;
         trackEvent("feature_use", "workshop_browse", workshopSortBy, 1);
@@ -18066,8 +18105,8 @@
         }
       }
 
-      document.getElementById("langToggleBtn").addEventListener("click", () => {
-        applyLangUI(currentLang === "zh" ? "en" : "zh");
+      document.getElementById("langToggleBtn").addEventListener("change", (e) => {
+        applyLangUI(e.target.value);
         trackEvent("feature_use", "i18n", currentLang, 1);
       });
       applyLangUI(currentLang);
@@ -18179,7 +18218,7 @@
           history.replaceState(null, "", location.pathname);
           pvpJoinByCode(initPvpCode.trim());
         } else if (initDuelSeed && initDuelSeed.trim().length >= 3) {
-          const isEnInit = currentLang === "en";
+          const isEnInit = isEnUi();
           const challenger = (initParams.get("challenger") || (isEnInit ? "Friend" : "好友")).trim().slice(0, 16);
           const rawTarget = Number(initParams.get("target") || 0);
           const targetScore = Number.isFinite(rawTarget) ? Math.max(0, Math.floor(rawTarget)) : 0;
@@ -18219,7 +18258,7 @@
           const wTop = rw && rw.ok && Array.isArray(rw.entries) && rw.entries[0];
           const dTop = rd && rd.ok && Array.isArray(rd.entries) && rd.entries[0];
           const parts = [];
-          const isEn = currentLang === "en";
+          const isEn = isEnUi();
           if (wTop) {
             parts.push(`<span>🏆 ${i18nT("weeklyChamp")} <button type="button" class="player-name-btn" data-champ-name="${escapeHtml(wTop.name)}" style="font-weight:800;font-size:11.5px;">${escapeHtml(wTop.name)}</button> (${Number(wTop.score || 0).toLocaleString()}${isEn ? " pts" : "分"})</span>`);
           }

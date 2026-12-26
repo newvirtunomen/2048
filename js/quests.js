@@ -34,19 +34,23 @@
     { id: "legend_2048", name: "2048 永恒传说", nameEn: "2048 Eternal", cost: 300, tier: "tier-legend" }
   ];
 
+  function isNonZhLang(lang) {
+    return Boolean(lang && lang !== "zh" && lang !== "zh-TW");
+  }
+
   function getQuestTitle(q, lang) {
     if (!q) return "";
-    return (lang === "en" && q.titleEn) ? q.titleEn : q.title;
+    return (isNonZhLang(lang) && q.titleEn) ? q.titleEn : q.title;
   }
 
   function getQuestDesc(q, lang) {
     if (!q) return "";
-    return (lang === "en" && q.descEn) ? q.descEn : q.desc;
+    return (isNonZhLang(lang) && q.descEn) ? q.descEn : q.desc;
   }
 
   function getTitleName(t, lang) {
     if (!t) return "";
-    return (lang === "en" && t.nameEn) ? t.nameEn : t.name;
+    return (isNonZhLang(lang) && t.nameEn) ? t.nameEn : t.name;
   }
 
   const TITLE_MAP = Object.create(null);

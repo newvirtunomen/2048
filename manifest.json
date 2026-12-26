@@ -1,17 +1,29 @@
 {
   "name": "2048 — 经典数字益智与算法实验室",
   "short_name": "2048",
-  "description": "多模式 2048 网页游戏平台：经典、大师多尺寸、障碍、残局、创意工坊 8 大玩法、回放、实时观战、社区关卡与算法实验室。",
+  "description": "多模式 2048 游戏平台：经典、大师多尺寸、障碍、残局、18 大创意玩法、回放、实时观战、1v1 PvP、社区工坊与算法实验室。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#faf8ef",
   "theme_color": "#8f7a66",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

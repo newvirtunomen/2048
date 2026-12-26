@@ -53,7 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.4"
+APP_VERSION = "v13.5"
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
@@ -536,11 +536,33 @@ class GameHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
+    def _get_trusted_cors_origin(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return ""
+        low = origin.lower()
+        if low in ("https://localhost", "http://localhost", "capacitor://localhost", "ionic://localhost"):
+            return origin
+        try:
+            u = urlparse(origin)
+            host = (u.hostname or "").lower()
+            if host in ("localhost", "127.0.0.1") and u.scheme in ("http", "https", "capacitor"):
+                return origin
+        except Exception:
+            pass
+        return ""
+
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        cors_origin = self._get_trusted_cors_origin()
+        if cors_origin:
+            self.send_header("Access-Control-Allow-Origin", cors_origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Admin-Token")
+            self.send_header("Vary", "Origin")
         super().end_headers()
 
     def get_client_ip(self):
@@ -572,6 +594,9 @@ class GameHandler(SimpleHTTPRequestHandler):
             if not o_host or not req_host:
                 return True
             if o_host == req_host:
+                return True
+            # Allow Capacitor/Android WebView native shell trusted origins
+            if self._get_trusted_cors_origin():
                 return True
             # Allow localhost/127.0.0.1 equivalence in local development
             o_name = o_host.split(":")[0]
@@ -662,12 +687,19 @@ class GameHandler(SimpleHTTPRequestHandler):
         basename = os.path.basename(parsed_path.rstrip("/"))
         return (
             basename in BLOCKED_HTTP_FILES
+            or basename in ("package.json", "package-lock.json", "capacitor.config.json")
             or basename.startswith(".")
             or basename.endswith(".tmp")
             or basename.endswith(".py")
             or basename.endswith(".pyw")
             or basename.endswith(".db")
+            or basename.endswith(".keystore")
+            or basename.endswith(".jks")
             or clean_path.startswith("tests/")
+            or clean_path.startswith("android/")
+            or clean_path.startswith("dist/")
+            or clean_path.startswith("node_modules/")
+            or clean_path.startswith("scripts/")
             or clean_path.startswith("__pycache__/")
         )
 
@@ -699,6 +731,11 @@ class GameHandler(SimpleHTTPRequestHandler):
             if os.path.isfile(mf_path):
                 self.send_gzip_static(mf_path, "application/manifest+json; charset=utf-8", "public, max-age=3600", head_only=head_only)
                 return True
+        if parsed.path in ("/icon-192.png", "/icon-512.png"):
+            png_path = os.path.join(BASE_DIR, parsed.path.lstrip("/"))
+            if os.path.isfile(png_path):
+                self.send_gzip_static(png_path, "image/png", "public, max-age=86400", head_only=head_only)
+                return True
         if parsed.path == "/icon.svg":
             ic_path = os.path.join(BASE_DIR, "icon.svg")
             if os.path.isfile(ic_path):
@@ -708,6 +745,15 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_error(403, "Forbidden")
             return True
         return False
+
+    def do_OPTIONS(self):
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/") and self._get_trusted_cors_origin():
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_error(403, "Forbidden")
 
     def do_HEAD(self):
         parsed = urlparse(self.path)

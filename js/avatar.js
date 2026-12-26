@@ -38,7 +38,8 @@
       return `<span class="user-avatar-badge" style="width:${px}px;height:${px}px;"><img src="${s}" alt="avatar" loading="lazy" /></span>`;
     }
     const preset = PRESET_MAP[s] || PRESET_MAP.tile2048;
-    const ttl = lang === "en" ? (preset.labelEn || preset.label) : preset.label;
+    const isEnLike = lang && lang !== "zh" && lang !== "zh-TW";
+    const ttl = isEnLike ? (preset.labelEn || preset.label) : preset.label;
     return `<span class="user-avatar-badge" style="width:${px}px;height:${px}px;background:${preset.bg};" title="${ttl}"><svg viewBox="0 0 32 32" width="${px}" height="${px}" aria-hidden="true">${preset.svg}</svg></span>`;
   }
 

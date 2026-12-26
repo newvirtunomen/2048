@@ -1,0 +1,12 @@
+{
+  "appId": "net.terrieradder.game2048",
+  "appName": "2048 Arena",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#faf8ef"
+  }
+}

@@ -570,6 +570,34 @@ def run_tests():
                     assert saved_mat[0] == [1024, 512, -3, -2], f"Workshop dropped -2/-3 special tiles: {saved_mat[0]}"
                     assert saved_mat[1][3] == 0 and saved_mat[2][3] == 0, "Workshop must still zero out-of-range values"
                     print("[PASS] 38. v13.3 Live spectate & Workshop preserve Black Hole (-2), Wildcard (-3) & all Arcade modes")
+
+                    # 39. v13.5 Capacitor Android CORS bridge (https://localhost & capacitor://localhost), PNG icons, and mobile build file 403 guards
+                    srv_mod.API_RATE.clear()
+                    c_opt, h_opt, _ = req("/api/telemetry/event", method="OPTIONS", headers={"Origin": "https://localhost"})
+                    assert c_opt == 204, f"Expected 204 for Capacitor OPTIONS preflight, got {c_opt}"
+                    assert h_opt.get("Access-Control-Allow-Origin") == "https://localhost", f"Missing CORS ACAO header: {h_opt}"
+                    c_cap, h_cap, _ = req(
+                        "/api/telemetry/event",
+                        method="POST",
+                        body={"eventType": "mode_start", "category": "normal"},
+                        headers={"Origin": "capacitor://localhost"},
+                    )
+                    assert c_cap == 200, f"Expected 200 for trusted capacitor://localhost POST, got {c_cap}"
+                    assert h_cap.get("Access-Control-Allow-Origin") == "capacitor://localhost"
+                    c_evil, _, _ = req(
+                        "/api/telemetry/event",
+                        method="POST",
+                        body={"eventType": "mode_start", "category": "normal"},
+                        headers={"Origin": "https://evil.example"},
+                    )
+                    assert c_evil == 403, f"Expected 403 for untrusted cross-origin POST, got {c_evil}"
+                    for icon_path in ["/icon-192.png", "/icon-512.png"]:
+                        c_ic, h_ic, _ = req(icon_path)
+                        assert c_ic == 200 and "image/png" in h_ic.get("Content-Type", ""), f"Icon {icon_path} failed: {c_ic} {h_ic}"
+                    for build_path in ["/package.json", "/package-lock.json", "/capacitor.config.json", "/scripts/build_apk.py", "/android/variables.gradle"]:
+                        c_blk, _, _ = req(build_path)
+                        assert c_blk == 403, f"Mobile build path {build_path} must return 403, got {c_blk}"
+                    print("[PASS] 39. v13.5 Capacitor CORS (OPTIONS/POST), PNG app icons (200) & mobile build file 403 guards")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

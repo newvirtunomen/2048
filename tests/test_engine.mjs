@@ -481,8 +481,34 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('isItemAction: true') && html.includes('!prev.isItemAction') && html.includes('if (!hasAnyMoves()) checkPostMoveLockout(false);') && html.includes('const itemHotkeyMap') && html.includes('function checkPersonalBestBreakthrough(') && html.includes('合块率') && html.includes('data-i18n="sc_items"') && html.includes('isExtraUndo: true') && html.includes('id: "pz_blackhole_sweep"') && html.includes('id: "pz_wildcard_finale"') && html.includes('function renderMiniSaveThumbHtml(') && html.includes('function formatSaveTimeLabel(') && html.includes('id="wsSearchInput"') && html.includes('const canWild =') && html.includes('const cloneMode = rm.mode === "fibonacci"'), "v13.2-v13.4 feature & bug-fix guards must exist");
   const puzzleIds = [...html.matchAll(/id:\s*"pz_([^"]+)"/g)].map(m => m[1]);
   assert.ok(puzzleIds.length >= 8, `Expected 8+ official endgame puzzles, got ${puzzleIds.length}`);
-  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 446, "v13.4 i18n dictionary must have 446+ keys");
-  console.log(`[PASS] 23. v7.0-v13.4 Bug-Fix & Feature Guards (SaveMiniThumb/WorkshopSearch/EditorHealthExact/FibShareClone/Dual3DUndo/8Puzzles) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  // v13.5 6-Language Full Internationalization + Capacitor Android Native App Bridge guards
+  const expectedLangs = ["zh", "zh-TW", "en", "ja", "ko", "es"];
+  assert.deepEqual(i18nMod.SUPPORTED_LANGS.map(x => x.code), expectedLangs, "v13.5 SUPPORTED_LANGS must list all 6 languages");
+  const baseKeys = Object.keys(i18nMod.I18N_MAP.en);
+  assert.ok(baseKeys.length >= 446, "v13.5 i18n dictionary must have 446+ keys");
+  for (const lg of expectedLangs) {
+    const dict = i18nMod.I18N_MAP[lg];
+    assert.ok(dict, `Missing i18n dictionary for ${lg}`);
+    const missingFromDict = baseKeys.filter(k => !(k in dict));
+    assert.equal(missingFromDict.length, 0, `Language ${lg} missing keys: ${missingFromDict.slice(0, 8).join(",")}`);
+    const missingDom = i18nAttrs.filter(k => !(k in dict));
+    assert.equal(missingDom.length, 0, `Language ${lg} missing DOM data-i18n keys: ${missingDom.slice(0, 8).join(",")}`);
+  }
+  assert.equal(i18nMod.normalizeLang("zh-Hant-TW"), "zh-TW");
+  assert.equal(i18nMod.normalizeLang("zh-HK"), "zh-TW");
+  assert.equal(i18nMod.normalizeLang("ja-JP"), "ja");
+  assert.equal(i18nMod.normalizeLang("ko-KR"), "ko");
+  assert.equal(i18nMod.normalizeLang("es-MX"), "es");
+  assert.equal(i18nMod.isEnglishLike("ja"), true);
+  assert.equal(i18nMod.isEnglishLike("ko"), true);
+  assert.equal(i18nMod.isEnglishLike("es"), true);
+  assert.equal(i18nMod.isEnglishLike("zh-TW"), false);
+  assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "ja"), "2048 Eternal");
+  assert.ok(avatarMod.renderAvatarHtml("panda", 28, "ko").includes('title="Panda"'), "Non-ZH avatar tooltip must fall back to EN");
+  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('function resolveApiUrl(') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5 Capacitor API bridge & 6-lang isEnUi() guards must exist");
+  const projDir = path.dirname(htmlPath);
+  assert.ok(fs.existsSync(path.join(projDir, "icon-192.png")) && fs.existsSync(path.join(projDir, "icon-512.png")) && fs.existsSync(path.join(projDir, "capacitor.config.json")), "v13.5 PNG app icons & capacitor.config.json must exist");
+  console.log(`[PASS] 23. v7.0-v13.5 Bug-Fix & Feature Guards + 6-Language i18n (${expectedLangs.join("/")} × ${baseKeys.length} keys, ${i18nAttrs.length} DOM bindings, 0 missing) + Capacitor Bridge`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

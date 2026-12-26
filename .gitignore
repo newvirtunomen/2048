@@ -28,3 +28,16 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Capacitor / Android build artifacts
+node_modules/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.keystore
+*.jks
+*.apk
+*.aab
