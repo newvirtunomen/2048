@@ -90,11 +90,23 @@ class GameDatabase:
 
     def prune_old_records(self, retention_days=90):
         cutoff = int(time.time()) - max(1, int(retention_days or 90)) * 86400
+        deleted = 0
         with DB_LOCK:
             with self._connect() as conn:
                 c1 = conn.execute("DELETE FROM telemetry_events WHERE created_at < ?", (cutoff,)).rowcount
                 c2 = conn.execute("DELETE FROM client_errors WHERE created_at < ?", (cutoff,)).rowcount
-        return max(0, int(c1 or 0)) + max(0, int(c2 or 0))
+                deleted = max(0, int(c1 or 0)) + max(0, int(c2 or 0))
+            if deleted > 0:
+                try:
+                    vconn = sqlite3.connect(self.db_path, timeout=10.0, isolation_level=None, check_same_thread=False)
+                    try:
+                        vconn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+                        vconn.execute("VACUUM;")
+                    finally:
+                        vconn.close()
+                except Exception:
+                    pass
+        return deleted
 
     def record_telemetry(self, event_type, category="", label="", value_num=0.0, session_id=""):
         now = int(time.time())

@@ -478,9 +478,11 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const halvePlan = ai.planBestItemAction([[128, 64, 32, 16], [8, 4, 2, 8], [4, 2, 8, 4], [2, 4, 2, 8]], { halve: 1 }, { cooldown: 0, forceRescue: true });
   assert.equal(halvePlan && halvePlan.kind, "halve", "AI item planner must trigger halve to rescue deadlock");
   assert.ok(html.includes('function spawnEnergyBeam(') && html.includes('function spawnTilePopup(') && html.includes('function spawnTileBurst(') && html.includes('id="fxLevelSelect"') && html.includes('tileLusterSweep') && html.includes('background-color: var(--t2-bg)'), "v12.6 Canvas VFX beams/popups/bursts, FX level selector & 3D tile specular craft must exist");
-  assert.ok(html.includes('isItemAction: true') && html.includes('!prev.isItemAction') && html.includes('if (!hasAnyMoves()) checkPostMoveLockout(false);') && html.includes('const itemHotkeyMap') && html.includes('function checkPersonalBestBreakthrough(') && html.includes('合块率') && html.includes('data-i18n="sc_items"'), "v13.2 Undo/Replay/LastStand fixes, Items 1-= hotkeys, PB banner & Game Over merge-rate insights must exist");
-  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 446, "v13.2 i18n dictionary must have 446+ keys");
-  console.log(`[PASS] 23. v7.0-v13.2 Bug-Fix & Feature Guards (ItemsHotkeys/UndoReplaySafe/PB-Banner/MergeRate/AntiSnowball) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  assert.ok(html.includes('isItemAction: true') && html.includes('!prev.isItemAction') && html.includes('if (!hasAnyMoves()) checkPostMoveLockout(false);') && html.includes('const itemHotkeyMap') && html.includes('function checkPersonalBestBreakthrough(') && html.includes('合块率') && html.includes('data-i18n="sc_items"') && html.includes('isExtraUndo: true') && html.includes('id: "pz_blackhole_sweep"') && html.includes('id: "pz_wildcard_finale"'), "v13.2-v13.3 Undo/Replay/LastStand, Dual/3D Undo, 8 Official Puzzles, Items 1-= hotkeys, PB banner & Game Over merge-rate insights must exist");
+  const puzzleIds = [...html.matchAll(/id:\s*"pz_([^"]+)"/g)].map(m => m[1]);
+  assert.ok(puzzleIds.length >= 8, `Expected 8+ official endgame puzzles, got ${puzzleIds.length}`);
+  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 446, "v13.3 i18n dictionary must have 446+ keys");
+  console.log(`[PASS] 23. v7.0-v13.3 Bug-Fix & Feature Guards (Dual3DUndo/8Puzzles/ItemsHotkeys/UndoReplaySafe/PB-Banner/AntiSnowball) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

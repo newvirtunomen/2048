@@ -260,7 +260,7 @@
           const upMin = Math.floor((d.uptimeSec || 0) / 60);
           const upTxt = upMin >= 60 ? `${Math.floor(upMin / 60)}h ${upMin % 60}m` : `${upMin}m`;
           const lb = d.leaderboardCounts || {};
-          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v13.2")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
+          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v13.3")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
             `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/周${lb.weekly || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords} <button id="pruneDbBtn" type="button" style="padding:3px 9px;font-size:11.5px;background:#57534e;">清理 90 天旧日志</button></span>`;
           const pruneBtn = document.getElementById("pruneDbBtn");
           if (pruneBtn) {

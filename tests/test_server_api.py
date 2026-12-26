@@ -546,6 +546,30 @@ def run_tests():
                     d_hb = json.loads(b_hb)
                     assert c_hb == 200 and isinstance(d_hb.get("botRooms"), list) and len(d_hb["botRooms"]) == 4
                     print("[PASS] 37. v13.2 /api/admin/prune (401 guard + live DB maintenance) & /api/admin/health botRooms telemetry")
+
+                    # 38. v13.3 Live spectate & Community Workshop preserve Black Hole (-2), Wildcard (-3) & modern Arcade modes
+                    srv_mod.API_RATE.clear()
+                    special_grid = [[512, -3, -2, -1], [0, 4, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+                    c_lu, _, _ = req("/api/live/push", method="POST", body={
+                        "roomId": "spec_wild_v133", "name": "WildHost", "mode": "wildcard",
+                        "score": 1200, "maxTile": 512, "moves": 32, "grid": special_grid, "gameOver": False, "allowSpectate": True
+                    })
+                    assert c_lu == 200
+                    c_lw, _, b_lw = req("/api/live/room?roomId=spec_wild_v133&viewerId=v_wild")
+                    d_lw = json.loads(b_lw)
+                    assert c_lw == 200 and d_lw["room"]["mode"] == "wildcard", f"Expected wildcard mode, got {d_lw['room']['mode']}"
+                    assert d_lw["room"]["grid"][0] == [512, -3, -2, -1], f"Special tiles corrupted in live watch: {d_lw['room']['grid'][0]}"
+
+                    ws_special = [[1024, 512, -3, -2], [-1, 64, 32, -99], [0, 0, 0, 999999], [2, 0, 0, 0]]
+                    c_ws, _, b_ws = req("/api/workshop", method="POST", body={
+                        "author": "PuzzlePro", "title": "BlackHoleWildTest", "spawn4Prob": 0.1, "goalTile": 2048, "matrix": ws_special
+                    })
+                    assert c_ws == 200
+                    d_ws = json.loads(b_ws)
+                    saved_mat = d_ws["level"]["matrix"]
+                    assert saved_mat[0] == [1024, 512, -3, -2], f"Workshop dropped -2/-3 special tiles: {saved_mat[0]}"
+                    assert saved_mat[1][3] == 0 and saved_mat[2][3] == 0, "Workshop must still zero out-of-range values"
+                    print("[PASS] 38. v13.3 Live spectate & Workshop preserve Black Hole (-2), Wildcard (-3) & all Arcade modes")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

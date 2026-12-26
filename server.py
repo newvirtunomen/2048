@@ -53,7 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.2"
+APP_VERSION = "v13.3"
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
@@ -1989,7 +1989,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 clean_row = []
                 for v in row:
                     try:
-                        iv = max(-1, int(v))
+                        iv = max(-3, min(514229, int(v)))
                     except (TypeError, ValueError):
                         iv = 0
                     clean_row.append(iv)
@@ -1997,7 +1997,11 @@ class GameHandler(SimpleHTTPRequestHandler):
 
             name = str(payload.get("name", "")).strip()[:16] or "匿名玩家"
             mode = str(payload.get("mode", "normal")).strip()[:16]
-            if mode not in ("normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom", "daily"):
+            if mode not in (
+                "normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom", "daily", "blitz",
+                "roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt",
+                "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard", "dual", "battle", "pvp", "cube3d"
+            ):
                 mode = "normal"
             try:
                 score = max(0, int(payload.get("score", 0)))
@@ -2225,7 +2229,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     iv = int(v)
                 except (TypeError, ValueError):
                     iv = 0
-                if iv < -1 or iv > 131072:
+                if iv < -3 or iv > 131072:
                     iv = 0
                 clean_row.append(iv)
             clean_mat.append(clean_row)

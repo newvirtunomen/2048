@@ -4324,7 +4324,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.2</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.3</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4611,7 +4611,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.2</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.3</button>
           </div>
         </div>
       </details>
@@ -5993,12 +5993,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=132"></script>
-  <script src="/js/ai.js?v=132"></script>
-  <script src="/js/sound.js?v=132"></script>
-  <script src="/js/i18n.js?v=132"></script>
-  <script src="/js/avatar.js?v=132"></script>
-  <script src="/js/quests.js?v=132"></script>
+  <script src="/js/core.js?v=133"></script>
+  <script src="/js/ai.js?v=133"></script>
+  <script src="/js/sound.js?v=133"></script>
+  <script src="/js/i18n.js?v=133"></script>
+  <script src="/js/avatar.js?v=133"></script>
+  <script src="/js/quests.js?v=133"></script>
   <script>
     (() => {
       "use strict";
@@ -6051,12 +6051,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.2",
+        version: "v13.3",
         date: "2026-12-26",
         items: [
-          "<strong>道具模式全键盘战术快捷键（1–9 / 0 / - / =）</strong>：桌面端可不离键盘一键选中或瞬发全部 12 枚道具（按钮同步标注键位角标），配合 Esc 取消与 Z 键撤回操作行云流水！",
-          "<strong>全模式实时破纪录欢呼 & 结算深度分析</strong>：经典与 18 大创意模式局内首次超越个人历史最高分即时弹出「🏆 刷新个人纪录」欢呼横幅；结算面板新增<strong>合块率（%）</strong>与<strong>主滑方向偏好</strong>统计。",
-          "<strong>核心撤销 / 回放 / 绝境救援深层 Bug 修复</strong>：修复撤回道具或凤凰盾时误删回放步数帧的隐患；修复撤回回到死局道具盘面时未自动恢复绝境救援栏的问题；补齐连锁充能与结算时的个人最佳记录同步；管理后台 <code>/admin</code> 新增 24/7 AI 机器人实绩看板与一键清理旧埋点日志。"
+          "<strong>双棋盘联动 & 3×3×3 三维立体全面支持多步撤销（Z）</strong>：现已支持在双棋盘与三维立体模式中随时撤回走错的步数（含跨层 Z 轴合并），并补全全扩展模式滑动方向提示反馈！",
+          "<strong>官方残局挑战扩容至 8 大关卡</strong>：新增「🕳️ 黑洞清场 1024」与「🃏 百搭决胜 2048」两道融合特殊方块的官方战术残局，支持通关勋章记录与中英双语提示。",
+          "<strong>服务端观战与社区工坊深层 Bug 修复</strong>：修复实时观战同步与社区工坊发布时误将黑洞（<code>-2</code>）和百搭（<code>-3</code>）方块清零或转为石块、以及观战白名单漏掉 18 大创意模式名称的问题；SQLite 日志维护新增自动 <code>VACUUM</code> 真正回收磁盘空间。"
         ]
       };
 
@@ -8735,6 +8735,34 @@
       function performUndo() {
         if (!isAssistFeaturesAllowed() || state.undoStack.length === 0) return;
         const prev = state.undoStack.pop();
+        if (prev && prev.isExtraUndo && extraState) {
+          state.undoUsedThisRun = true;
+          setHiddenAi(false);
+          hideHint();
+          if (state.gameMode === "dual" && prev.extraDual) {
+            extraState.matA = prev.extraDual.matA.map(r => r.slice());
+            extraState.matB = prev.extraDual.matB.map(r => r.slice());
+            extraState.prevA = extraState.matA.map(r => r.slice());
+            extraState.prevB = extraState.matB.map(r => r.slice());
+            extraState.scoreA = prev.extraDual.scoreA;
+            extraState.scoreB = prev.extraDual.scoreB;
+            extraState.overA = prev.extraDual.overA;
+            extraState.overB = prev.extraDual.overB;
+          } else if (state.gameMode === "cube3d" && prev.extraCube) {
+            extraState.cube = prev.extraCube.map(l => l.map(r => r.slice()));
+            extraState.prevCube = extraState.cube.map(l => l.map(r => r.slice()));
+          }
+          state.score = prev.score;
+          state.maxTile = prev.maxTile;
+          state.moves = prev.moves;
+          state.gameOver = false;
+          elGameOverOverlay.classList.remove("active");
+          updateScoresUI(0);
+          updateFunModeUI();
+          if (typeof renderExtraStage === "function") renderExtraStage();
+          if (typeof sound.playUndo === "function") sound.playUndo();
+          return;
+        }
         const N = prev.matrix.length || state.boardSize || 4;
         state.undoUsedThisRun = true;
         setHiddenAi(false);
@@ -14143,6 +14171,26 @@
             [   0,    2,   0,   0,   0],
             [   0,    0,   0,   0,   0]
           ]
+        },
+        {
+          id: "pz_blackhole_sweep", title: "🕳️ 黑洞清场 1024", titleEn: "🕳️ Black Hole Sweeper 1024", diff: "进阶", diffEn: "Medium", goal: 1024,
+          desc: "4×4 · 巧用右上角黑洞吞噬杂块腾路，连消合成 1024（大王受保护！）", descEn: "4×4 · Feed clutter into the top-right Black Hole (King protected) to chain 1024!",
+          matrix: [
+            [512, 256, 128, -2],
+            [ 16,  64,  64,  2],
+            [  4,   2,  32,  4],
+            [  2,   8,   2,  0]
+          ]
+        },
+        {
+          id: "pz_wildcard_finale", title: "🃏 百搭决胜 2048", titleEn: "🃏 Prismatic Finale 2048", diff: "大师", diffEn: "Master", goal: 2048,
+          desc: "4×4 · 精准利用炫彩 ★ 百搭块融合 512（≤512 封顶）再决胜合成 2048！", descEn: "4×4 · Fuse ★ Wildcard into 512 (≤512 cap), then collide 1024+1024 → 2048!",
+          matrix: [
+            [1024, 512,  -3,   2],
+            [  32,  64, 128,  16],
+            [   8,   4,   2,   4],
+            [   2,   0,   0,   0]
+          ]
         }
       ];
 
@@ -16515,9 +16563,26 @@
         if (!extraState || state.gameOver) return false;
         if (state.gameMode === "dual") {
           const d = extraState;
+          const dualSnap = isAssistFeaturesAllowed() ? {
+            isExtraUndo: true,
+            extraDual: {
+              matA: d.matA.map(r => r.slice()),
+              matB: d.matB.map(r => r.slice()),
+              scoreA: d.scoreA, scoreB: d.scoreB,
+              overA: d.overA, overB: d.overB
+            },
+            score: state.score, maxTile: state.maxTile, moves: state.moves
+          } : null;
           const rA = d.overA ? { moved: false, gained: 0, maxMerged: 0 } : moveMat(d.matA, dir);
           const rB = d.overB ? { moved: false, gained: 0, maxMerged: 0 } : moveMat(d.matB, dir);
           if (!rA.moved && !rB.moved) return false;
+          flashSwipeDir(dir);
+          if (dualSnap) {
+            state.undoStack.push(dualSnap);
+            if (state.undoStack.length > 20) state.undoStack.shift();
+            elUndoBtn.disabled = false;
+            elUndoBtn.textContent = `${i18nT("undo")} (${state.undoStack.length})`;
+          }
           d.scoreA += rA.gained; d.scoreB += rB.gained;
           d.overA = !hasMatMoves(d.matA); d.overB = !hasMatMoves(d.matB);
           state.moves++;
@@ -16549,6 +16614,7 @@
           const isEnB = currentLang === "en";
           const res = moveMat(b.matP, dir, b.obsP);
           if (!res.moved) return false;
+          flashSwipeDir(dir);
           b.scoreP += res.gained;
           state.moves++;
           state.score = b.scoreP;
@@ -16592,6 +16658,7 @@
           }
           const res = moveMat(p.matMe, dir, p.obsMe);
           if (!res.moved) return false;
+          flashSwipeDir(dir);
           p.scoreMe += res.gained;
           state.moves++;
           state.score = p.scoreMe;
@@ -16615,6 +16682,11 @@
           const c3 = extraState;
           const vecs = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
           if (!vecs[dir]) return false;
+          const cubeSnap = isAssistFeaturesAllowed() ? {
+            isExtraUndo: true,
+            extraCube: c3.cube.map(l => l.map(r => r.slice())),
+            score: state.score, maxTile: state.maxTile, moves: state.moves
+          } : null;
           const [dz, dr, dc] = vecs[dir];
           const zOrd = dz === 1 ? [2, 1, 0] : [0, 1, 2];
           const rOrd = dr === 1 ? [2, 1, 0] : [0, 1, 2];
@@ -16645,7 +16717,13 @@
             }
           }
           if (!moved) return false;
-        flashSwipeDir(dir);
+          flashSwipeDir(dir);
+          if (cubeSnap) {
+            state.undoStack.push(cubeSnap);
+            if (state.undoStack.length > 20) state.undoStack.shift();
+            elUndoBtn.disabled = false;
+            elUndoBtn.textContent = `${i18nT("undo")} (${state.undoStack.length})`;
+          }
           spawnCube3dTile(c3.cube);
           state.moves++;
           state.score += gained;
