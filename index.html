@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>2048 Arena</title>
-  <link rel="stylesheet" href="/css/app.css?v=150" />
+  <link rel="stylesheet" href="/css/app.css?v=160" />
 </head>
 <body>
   <div id="a11yLiveRegion" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"></div>
@@ -23,7 +23,7 @@
     <section class="view-section" id="loginView" aria-label="游戏账号登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v15.0</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v16.0</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -61,22 +61,38 @@
             </div>
           </div>
 
-          <!-- New / Guest Login Form View -->
+          <!-- New / Guest Login Form View (Login / Register / Recover Switcher) -->
           <div id="gateFormBox" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="auth-mode-switch" id="gateAuthModeSwitch" role="tablist">
+              <button class="auth-mode-btn active" type="button" data-gate-mode="login" data-i18n="authModeLogin">登录账号</button>
+              <button class="auth-mode-btn" type="button" data-gate-mode="register" data-i18n="authModeRegister">注册新账号</button>
+              <button class="auth-mode-btn" type="button" data-gate-mode="recover" data-i18n="authModeRecover">恢复码找回</button>
+            </div>
+
             <div class="auth-field-group">
               <label class="auth-field-label" for="gateNameInput" data-i18n="authNameLbl">玩家昵称</label>
               <input class="lb-input" id="gateNameInput" type="text" maxlength="16" autocomplete="username" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
             </div>
 
+            <div class="auth-field-group" id="gateRecoveryField" style="display:none;">
+              <label class="auth-field-label" for="gateRecoveryInput">8 位账号恢复码（XXXX-XXXX）</label>
+              <input class="lb-input" id="gateRecoveryInput" type="text" maxlength="12" placeholder="输入注册时保存的 8 位恢复码" style="text-transform:uppercase;font-family:ui-monospace,monospace;" />
+            </div>
+
             <div class="auth-field-group">
-              <label class="auth-field-label" for="gatePinInput" data-i18n="authPinLbl">登录口令（4~16位）</label>
+              <label class="auth-field-label" for="gatePinInput" id="gatePinLabel" data-i18n="authPinLbl">登录口令（4~16位）</label>
               <div class="auth-pin-wrap">
                 <input class="lb-input" id="gatePinInput" type="password" inputmode="text" maxlength="16" autocomplete="current-password" placeholder="输入 4~16 位口令（兼容旧4位数字）" data-i18n-placeholder="authPinPh" />
                 <button class="auth-pin-eye" id="gatePinEyeBtn" type="button" aria-label="Toggle PIN visibility" title="显示 / 隐藏口令">👁</button>
               </div>
+              <div class="pin-strength-wrap" id="gatePinStrengthWrap" style="display:none;">
+                <div class="pin-strength-track"><div class="pin-strength-bar" id="gatePinStrengthBar"></div></div>
+                <span id="gatePinStrengthTxt">--</span>
+              </div>
             </div>
 
             <button class="btn" id="gateLoginBtn" data-i18n="gateLoginBtn" type="button" style="width:100%;padding:11px 16px;font-size:14.5px;">登录并进入下一页 →</button>
+            <div class="recovery-code-banner" id="gateRecoveryResult" style="display:none;"></div>
             <div class="share-tip" id="gateTip" style="text-align:left;min-height:14px;margin:0;"></div>
 
             <div class="auth-divider" data-i18n="authOr">或</div>
@@ -115,7 +131,7 @@
         <div class="home-hero-top">
           <div class="home-badge logo-grid" aria-label="2048 Arena"><span>2</span><span>0</span><span>4</span><span>8</span></div>
           <div class="home-title-group">
-            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v15.0</span></h1>
+            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v16.0</span></h1>
             <p class="home-sub">合并相同数字，合成不设上限</p>
           </div>
         </div>
@@ -220,6 +236,19 @@
             <button class="quick-mode-pill" type="button" data-arcade-mode="cube3d" data-i18n="qm_cube3d">3D立体</button>
           </div>
 
+          <button class="mode-card ranked-highlight" id="openRankedHubBtn" type="button" style="grid-column:1 / -1;">
+            <div class="mode-card-left">
+              <div class="mode-icon" style="color:#d97706;">
+                <svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              </div>
+              <div>
+                <div class="mode-card-title" data-i18n="m_ranked_hub">冲榜中心 · 纯手打竞技专区</div>
+                <div class="mode-card-desc" data-i18n="m_ranked_hub_desc">零辅助一键直达全服冲榜：经典总榜 · 每日同种子 · 60秒闪电 · 极速死局 · 1v1 排位</div>
+              </div>
+            </div>
+            <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+
           <button class="mode-card" id="startEndgamePuzzleBtn" type="button">
             <div class="mode-card-left">
               <div class="mode-icon">
@@ -279,6 +308,18 @@
 
       <!-- Module 2: COMPETE (Ranked Daily / Blitz / Speed-Death / 1v1 PvP / Leaderboards / Spectate) -->
       <div class="home-mod-pane" id="modPaneCompete" role="tabpanel">
+        <button class="mode-card ranked-highlight" id="competeOpenRankedHubBtn" type="button" style="width:100%;">
+          <div class="mode-card-left">
+            <div class="mode-icon" style="color:#d97706;">
+              <svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <div>
+              <div class="mode-card-title" data-i18n="m_ranked_hub">冲榜中心 · 纯手打竞技专区</div>
+              <div class="mode-card-desc" data-i18n="m_ranked_hub_desc">零辅助一键直达全服冲榜：经典总榜 · 每日同种子 · 60秒闪电 · 极速死局 · 1v1 排位</div>
+            </div>
+          </div>
+          <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
+        </button>
         <div id="homeChampionBar" class="home-champion-bar" style="display:none;"></div>
         <div class="mode-list">
           <button class="mode-card bento-half" id="startDailyBtn" type="button">
@@ -443,7 +484,7 @@
               <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
               <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
               <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v15.0</button>
+              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v16.0</button>
             </div>
           </div>
         </details>
@@ -465,6 +506,111 @@
       </div>
     </section>
 
+    <!-- ==================== DEDICATED RANKED ARENA HUB VIEW (v16.0) ==================== -->
+    <section class="view-section" id="rankedView" aria-label="纯手打冲榜中心">
+      <div class="ranked-topbar">
+        <button class="back-home-btn" id="rankedBackHomeBtn" data-i18n="rkBackHome" type="button">← 返回大厅</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="rankedAccountBadge" style="font-size:12px;font-weight:700;color:var(--text-main);"></span>
+          <button class="btn-sec" id="rankedSignInBtn" type="button" style="padding:4px 10px;font-size:12px;">账号 / 同步</button>
+        </div>
+      </div>
+
+      <div class="ranked-hero">
+        <div class="ranked-hero-main">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="rankedTierCrest"></span>
+            <div>
+              <h1 class="ranked-hero-title"><span data-i18n="rkHubTitle">冲榜中心</span> <span class="lb-mode-tag" id="rankedTierPill" style="vertical-align:middle;font-size:11px;background:rgba(226,171,39,0.2);color:#f7d364;border-color:rgba(226,171,39,0.5);">青铜新秀</span></h1>
+              <p class="ranked-hero-sub" data-i18n="rkHubSub">纯手打硬核竞技专区 · 禁用 AI/提示/撤销 · 服务端数学反作弊校验实时上榜</p>
+            </div>
+          </div>
+          <div class="ranked-fair-pills">
+            <span class="ranked-fair-pill">0 AI / 0 撤销</span>
+            <span class="ranked-fair-pill">防重放反作弊</span>
+            <span class="ranked-fair-pill">5 大官方榜单</span>
+          </div>
+        </div>
+        <div class="ranked-stat-strip">
+          <div class="ranked-stat-cell">
+            <span data-i18n="statBestScore">历史最高分</span>
+            <strong id="rkStatBest">0</strong>
+          </div>
+          <div class="ranked-stat-cell">
+            <span data-i18n="statBestTile">历史最高块</span>
+            <strong id="rkStatTile">2</strong>
+          </div>
+          <div class="ranked-stat-cell">
+            <span data-i18n="m_daily">每日挑战</span>
+            <strong id="rkStatStreak">0 天</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="ranked-hub-layout">
+        <div class="ranked-grid">
+          <button class="ranked-launch-card" id="rkStartClassicBtn" type="button" style="--rk-accent:#e2ab27;">
+            <div class="ranked-launch-head">
+              <span class="ranked-launch-title" data-i18n="rkClassicT">经典 4×4 冲榜</span>
+              <span class="ranked-go-pill" data-i18n="rkLaunchBtn">立即冲榜 →</span>
+            </div>
+            <p class="ranked-launch-desc" data-i18n="rkClassicD">标准 4×4 纯手打 · 同步冲击全服总榜、今日榜与赛季周榜</p>
+          </button>
+
+          <button class="ranked-launch-card" id="rkStartDailyBtn" type="button" style="--rk-accent:#ea580c;">
+            <div class="ranked-launch-head">
+              <span class="ranked-launch-title" data-i18n="rkDailyT">每日同种子冲榜</span>
+              <span class="ranked-go-pill" data-i18n="rkLaunchBtn">立即冲榜 →</span>
+            </div>
+            <p class="ranked-launch-desc" id="rkDailyCardDesc" data-i18n="rkDailyD">全球统一今日随机种子 · 计入每日榜并累计连胜打卡勋章</p>
+          </button>
+
+          <button class="ranked-launch-card" id="rkStartBlitz60Btn" type="button" style="--rk-accent:#dc2626;">
+            <div class="ranked-launch-head">
+              <span class="ranked-launch-title" data-i18n="rkBlitzT">60 秒闪电冲刺</span>
+              <span class="ranked-go-pill" data-i18n="rkLaunchBtn">立即冲榜 →</span>
+            </div>
+            <p class="ranked-launch-desc" data-i18n="rkBlitzD">1 分钟极限手速纯手打冲分 · 计入全服 60s 限时榜</p>
+          </button>
+
+          <button class="ranked-launch-card" id="rkStartSpeedBtn" type="button" style="--rk-accent:#7c3aed;">
+            <div class="ranked-launch-head">
+              <span class="ranked-launch-title" data-i18n="rkSpeedT">极速死局冲榜</span>
+              <span class="ranked-go-pill" data-i18n="rkLaunchBtn">立即冲榜 →</span>
+            </div>
+            <p class="ranked-launch-desc" data-i18n="rkSpeedD">用最少步数填满并锁死棋盘 · 计入全服极速死局榜</p>
+          </button>
+
+          <button class="ranked-launch-card" id="rkStartPvpBtn" type="button" style="--rk-accent:#0284c7;grid-column:1 / -1;">
+            <div class="ranked-launch-head">
+              <span class="ranked-launch-title" data-i18n="rkPvpT">1v1 真人排位赛</span>
+              <span class="ranked-go-pill" data-i18n="rkLaunchBtn">立即冲榜 →</span>
+            </div>
+            <p class="ranked-launch-desc" data-i18n="rkPvpD">同种子实时障碍对决 · 计入 1v1 真人 Elo 等级分天梯</p>
+          </button>
+        </div>
+
+        <div class="ranked-board-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:13.5px;color:var(--text-strong);" id="rkBoardHeading">实时全服前 5 强</strong>
+            <button class="btn-sec" id="rkRefreshBoardBtn" type="button" style="padding:3px 8px;font-size:11px;">刷新</button>
+          </div>
+          <div class="ranked-board-tabs" id="rankedLiveTabs">
+            <button class="ranked-board-tab active" type="button" data-rk-board="normal">总榜</button>
+            <button class="ranked-board-tab" type="button" data-rk-board="daily">今日榜</button>
+            <button class="ranked-board-tab" type="button" data-rk-board="weekly">周榜</button>
+            <button class="ranked-board-tab" type="button" data-rk-board="blitz">60s 限时</button>
+            <button class="ranked-board-tab" type="button" data-rk-board="speeddeath">极速死局</button>
+            <button class="ranked-board-tab" type="button" data-rk-board="pvp">1v1 Elo</button>
+          </div>
+          <div class="ranked-top5-list" id="rankedTop5List">
+            <div class="lb-empty" style="padding:14px 0;">正在加载实时榜...</div>
+          </div>
+          <button class="btn-sec" id="rkOpenFullLbBtn" data-i18n="rkOpenFullLb" type="button" style="width:100%;font-size:12.5px;">查看完整全服前 50 排行榜 →</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== GAME VIEW ==================== -->
     <section class="view-section" id="gameView">
       <div class="game-top-nav">
@@ -482,13 +628,8 @@
       </div>
 
       <header class="header">
-        <div class="title-wrap" id="titleSecretTrigger">
+        <div class="title-wrap" id="titleSecretTrigger" title="点击 2048 也可快速开关 AI 助手">
           <h1 class="title" id="titleHeading">2048</h1>
-          <span class="stealth-dots">
-            <span class="stealth-dot" id="stealthDot1"></span>
-            <span class="stealth-dot" id="stealthDot2"></span>
-            <span class="stealth-dot" id="stealthDot3"></span>
-          </span>
         </div>
         <div class="scores-wrap">
           <div class="score-box" id="scoreBox">
@@ -519,6 +660,7 @@
             <button class="btn-sec" id="saveBtn" title="保存或读取对局存档">存档</button>
           </div>
           <button class="btn-sec" id="hintBtn" title="获取推荐走法 (快捷键 H)">提示</button>
+          <button class="btn-sec btn-ai-toggle" id="aiAssistBtn" type="button" title="开关 AI 自动代打与实时策略助手（点击 2048 标题也可开关）"><span data-i18n="aiAssistBtn">AI 助手</span></button>
           <button class="btn-sec" id="lbBtn" title="查看排行榜">排行</button>
         </div>
         <div class="toolbar-right">
@@ -533,7 +675,7 @@
         <span id="endgameBadgeText">自定义 / 特殊模式（不计入常规记录）</span>
         <label style="display:inline-flex;align-items:center;gap:4px;margin-left:10px;cursor:pointer;color:var(--text-strong);font-weight:600;">
           <input type="checkbox" id="endgameAssistToggle" />
-          <span data-i18n="assistToggleLabel">开启辅助（提示/撤销/彩蛋）</span>
+          <span data-i18n="assistToggleLabel">开启辅助（提示/撤销/AI助手）</span>
         </label>
       </div>
       <div class="fun-badge" id="funBadge">趣味模式：极速死局 · 当前 0 步 · 目标：用最少步数填满棋盘死掉！</div>
@@ -597,26 +739,41 @@
         </span>
       </div>
 
-      <!-- Hidden Secret Drawer (Easter Egg + AI Research Lab Entry) -->
+      <!-- AI Assistant Control Panel (Explicit Button + Click 2048 Title Toggle) -->
       <div class="secret-drawer" id="secretDrawer">
         <div class="secret-row" style="flex-wrap:wrap;gap:6px;">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <button class="secret-btn" id="secretAiToggle">启动自动</button>
             <button class="secret-btn" id="secretStepBtn">单步</button>
             <select class="theme-select" id="secretAlgoSelect" style="padding:3px 6px;font-size:11.5px;">
-              <option value="expectimax">Expectimax</option>
-              <option value="mcts">MCTS 蒙特卡洛</option>
+              <option value="expectimax_master">Expectimax 大师 (Depth 3-5)</option>
+              <option value="expectimax" selected>Expectimax 标准</option>
+              <option value="mcts">UCB1-MCTS 蒙特卡洛</option>
               <option value="greedy">Greedy 贪心</option>
               <option value="random">Random 随机</option>
             </select>
             <button class="secret-btn active" id="openAiLabBtn" type="button">算法实验室</button>
           </div>
-          <label style="display:inline-flex;align-items:center;gap:5px;">
-            <span>间隔</span>
-            <input class="secret-slider" id="secretSpeedSlider" type="range" min="10" max="400" step="5" value="60" />
-            <span id="secretSpeedVal">60ms</span>
-          </label>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;">
+              <span data-i18n="aiTargetLbl">停在</span>
+              <select class="theme-select" id="aiStopTargetSelect" style="padding:2px 5px;font-size:11px;">
+                <option value="0" data-i18n="aiTargetNone">不限</option>
+                <option value="512">512</option>
+                <option value="1024">1024</option>
+                <option value="2048">2048</option>
+                <option value="4096">4096</option>
+                <option value="8192">8192</option>
+              </select>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;">
+              <span>间隔</span>
+              <input class="secret-slider" id="secretSpeedSlider" type="range" min="10" max="400" step="5" value="60" />
+              <span id="secretSpeedVal">60ms</span>
+            </label>
+          </div>
         </div>
+        <div class="ai-live-dirs" id="aiLiveDirBars" aria-label="AI 实时四方向评分"></div>
         <div class="secret-row" style="flex-wrap:wrap;gap:6px;">
           <span id="secretEvalLine" style="font-size:11.5px;color:var(--text-main);">空余 --/16 · 单调 --% · 平滑 --%</span>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11.5px;">
@@ -667,7 +824,7 @@
       </div>
 
       <div class="sync-box">
-        <div class="stats-section-title" style="margin-bottom:0;" data-i18n="syncHead">跨设备极简同步（昵称 + 4 位口令，无需邮箱）</div>
+        <div class="stats-section-title" style="margin-bottom:0;" data-i18n="syncHead">跨设备极简同步（昵称 + 4~16 位口令，无需邮箱）</div>
         <div class="sync-row">
           <input class="lb-input" id="syncNameInput" type="text" maxlength="16" placeholder="昵称" data-i18n-placeholder="syncNamePh" />
           <input class="lb-input sync-pin-input" id="syncPinInput" type="password" inputmode="text" maxlength="16" placeholder="4~16位口令" data-i18n-placeholder="syncPinPh" />
@@ -997,7 +1154,7 @@
         <strong>上榜规则：</strong><br />
         1. 仅限<strong>常规模式纯手动</strong>对局可提交上榜（残局挑战、使用提示自动执行等非纯手动对局不参与排名）。<br />
         2. 榜单按<strong>分数</strong>降序排列（同分按最大方块排序），保留前 50 名，每局最多提交 1 次。<br />
-        3. 无需注册，填昵称即可上榜；跨设备同步个人最高分与统计请前往「统计」使用「昵称 + 4 位口令」。
+        3. 无需注册，填昵称即可上榜；跨设备同步个人最高分与统计请前往「统计」或账号弹窗使用「昵称 + 4~16 位口令」。
       </div>
 
       <div class="modal-actions">
@@ -1081,7 +1238,7 @@
           <div class="auth-mini-logo" aria-hidden="true"><span>2</span><span>0</span><span>4</span><span>8</span></div>
           <div>
             <div style="font-size:15.5px;font-weight:800;color:var(--text-strong);line-height:1.2;" data-i18n="authModalTitle">欢迎来到 2048</div>
-            <div style="font-size:11.5px;color:var(--text-muted);font-weight:500;margin-top:1px;" id="authHeaderSub">昵称 + 4 位口令即可跨设备同步</div>
+            <div style="font-size:11.5px;color:var(--text-muted);font-weight:500;margin-top:1px;" id="authHeaderSub">昵称 + 4~16 位口令即可跨设备云同步</div>
           </div>
         </div>
         <button class="modal-close" data-close="authModal" aria-label="Close">×</button>
@@ -1105,8 +1262,14 @@
           <button class="btn-sec" id="authGoManageBtn" type="button" style="padding:5px 9px;font-size:11.5px;flex-shrink:0;" data-i18n="authTabManage">头像与管理</button>
         </div>
 
+        <div class="auth-mode-switch" id="modalAuthModeSwitch" role="tablist">
+          <button class="auth-mode-btn active" type="button" data-auth-mode="login" data-i18n="authModeLogin">登录账号</button>
+          <button class="auth-mode-btn" type="button" data-auth-mode="register" data-i18n="authModeRegister">注册新账号</button>
+          <button class="auth-mode-btn" type="button" data-auth-mode="recover" data-i18n="authModeRecover">恢复码找回</button>
+        </div>
+
         <p style="font-size:12px;color:var(--text-muted);line-height:1.5;margin:0;" id="authIntroLine" data-i18n="authIntro">
-          使用<strong>「昵称 + 4 位数字」</strong>即可登录或自动创建账号，跨设备同步最高分与统计数据；也可以直接以游客身份开始游玩。
+          使用<strong>「昵称 + 4~16 位口令」</strong>登录或注册云端账号，自动生成 8 位恢复码防忘密；也可游客免登录秒玩。
         </p>
 
         <div class="auth-field-group">
@@ -1114,15 +1277,25 @@
           <input class="lb-input" id="authNameInput" type="text" maxlength="16" autocomplete="username" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
         </div>
 
+        <div class="auth-field-group" id="authRecoveryField" style="display:none;">
+          <label class="auth-field-label" for="authRecoveryInput">8 位账号恢复码（XXXX-XXXX）</label>
+          <input class="lb-input" id="authRecoveryInput" type="text" maxlength="12" placeholder="输入注册时保存的 8 位恢复码" style="text-transform:uppercase;font-family:ui-monospace,monospace;" />
+        </div>
+
         <div class="auth-field-group">
-          <label class="auth-field-label" for="authPinInput" data-i18n="authPinLbl">登录口令（4~16位）</label>
+          <label class="auth-field-label" for="authPinInput" id="authPinLabel" data-i18n="authPinLbl">登录口令（4~16位）</label>
           <div class="auth-pin-wrap">
             <input class="lb-input" id="authPinInput" type="password" inputmode="text" maxlength="16" autocomplete="current-password" placeholder="输入 4~16 位口令（兼容旧4位数字）" data-i18n-placeholder="authPinPh" />
             <button class="auth-pin-eye" id="authPinToggleBtn" type="button" aria-label="Toggle PIN visibility" title="显示 / 隐藏口令">👁</button>
           </div>
+          <div class="pin-strength-wrap" id="authPinStrengthWrap" style="display:none;">
+            <div class="pin-strength-track"><div class="pin-strength-bar" id="authPinStrengthBar"></div></div>
+            <span id="authPinStrengthTxt">--</span>
+          </div>
         </div>
 
-        <button class="btn" id="authLoginBtn" type="button" style="width:100%;padding:10px 14px;font-size:14px;">口令登录 / 自动注册</button>
+        <button class="btn" id="authLoginBtn" type="button" style="width:100%;padding:10px 14px;font-size:14px;">登录云端账号</button>
+        <div class="recovery-code-banner" id="authRecoveryResult" style="display:none;"></div>
         <div class="share-tip" id="authTip" style="text-align:left;min-height:14px;margin:0;"></div>
 
         <div class="auth-divider" data-i18n="authOr">或</div>
@@ -1164,6 +1337,11 @@
             <input class="lb-input" id="changePinNewInput" type="password" maxlength="16" placeholder="新口令（4~16位）" data-i18n-placeholder="changePinNewPh" style="flex:1;min-width:110px;" />
             <button class="btn" id="changePinSubmitBtn" type="button" data-i18n="changePinBtn" style="flex-shrink:0;padding:6px 12px;font-size:12px;">更新口令</button>
           </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button class="btn-sec" id="genRecoveryCodeBtn" type="button" data-i18n="authRecGenBtn" style="flex:1;padding:5px 9px;font-size:11.5px;">生成 / 刷新 8 位恢复码</button>
+            <button class="btn-sec" id="logoutAllDevicesBtn" type="button" data-i18n="authLogoutAllBtn" style="flex:1;padding:5px 9px;font-size:11.5px;">退出全部设备</button>
+          </div>
+          <div class="recovery-code-banner" id="manageRecoveryBox" style="display:none;"></div>
           <div class="share-tip" id="changePinTip" style="text-align:left;margin:0;min-height:12px;"></div>
         </div>
 
@@ -1802,6 +1980,7 @@
       <div id="labPaneArena" style="display:none;flex-direction:column;gap:9px;">
         <div class="spec-meta-bar" style="flex-wrap:wrap;gap:8px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="arenaChkMaster" /> Master (Depth 3-5)</label>
             <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="arenaChkExpectimax" checked /> Expectimax</label>
             <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="arenaChkMcts" checked /> UCB1-MCTS</label>
             <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="arenaChkGreedy" checked /> Greedy</label>
@@ -1955,13 +2134,13 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=150"></script>
-  <script src="/js/ai.js?v=150"></script>
-  <script src="/js/sound.js?v=150"></script>
-  <script src="/js/i18n.js?v=150"></script>
-  <script src="/js/art.js?v=150"></script>
-  <script src="/js/avatar.js?v=150"></script>
-  <script src="/js/quests.js?v=150"></script>
+  <script src="/js/core.js?v=160"></script>
+  <script src="/js/ai.js?v=160"></script>
+  <script src="/js/sound.js?v=160"></script>
+  <script src="/js/i18n.js?v=160"></script>
+  <script src="/js/art.js?v=160"></script>
+  <script src="/js/avatar.js?v=160"></script>
+  <script src="/js/quests.js?v=160"></script>
   <script>
     (() => {
       "use strict";
@@ -2013,8 +2192,8 @@
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
       const NATIVE_API_ORIGIN = "https://2048.terrier-adder.ts.net";
-      const NATIVE_APP_VERSION_CODE = 150;
-      const NATIVE_APP_VERSION_NAME = "15.0.0";
+      const NATIVE_APP_VERSION_CODE = 160;
+      const NATIVE_APP_VERSION_NAME = "16.0.0";
       const IS_PLAY_STORE_BUILD = Boolean(window.__PLAY_STORE_BUILD__);
       const STORAGE_DISMISSED_APP_VER = "game2048_dismissed_app_ver_v1";
       const IS_CAPACITOR_APP = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
@@ -2067,12 +2246,13 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v15.0",
+        version: "v16.0",
         date: "2026-12-26",
         items: [
-          "<strong>现代几何主义品牌与全面视觉重构</strong>：全新玄武岩×锻金几何品牌徽章、全站统一设计系统与 12 枚几何徽章头像；桌面端升级宽屏双栏策略布局，道具赛与肉鸽模式一屏尽览无需滚动。",
-          "<strong>5 阶棋盘方块材质 & 无限程序化高阶美术（16384+）</strong>：从哑光陶瓷、阳极釉面、拉丝合金到 2048+ 圣几何镶嵌；16384 及更高无限数字采用黄金角程序化几何纹样引擎（内置 WCAG AAA 自动对比度校验与色盲模式无缝兼容）。",
-          "<strong>18 大创意玩法专属美术、24 款 4 阶稀有度遗物卡牌与升级特效</strong>：原创黑洞吸积盘、炫彩棱镜百搭、冰晶裂纹、玄武岩障碍 SVG 与粒子特效；肉鸽三选一升级普通/稀有/史诗/神话四阶卡牌与遗物图鉴；12 大道具与 18 创意模式全部配备原创几何矢量徽章。"
+          "<strong>专属「冲榜中心」独立入口页</strong>：新增纯手打硬核竞技专区，一键直达经典 4×4、每日同种子、60 秒闪电、极速死局与 1v1 排位赛，内嵌实时前 5 强与个人段位盾徽。",
+          "<strong>肉鸽模式深度修复与节奏重平衡</strong>：改用未乘算「净合分」与 15 步最小选卡间隔（1,500→3,800→7,600→13,500+）彻底终结无限刷遗物滚雪球；倍率上限封顶 2.50×，修复刷新丢选卡、撤销白嫖重随与蛇形重排清除金块效果等 Bug。",
+          "<strong>移除隐蔽彩蛋 + 显性 AI 助手开关 & AI 引擎升级</strong>：工具栏新增「AI 助手」直达开关（同时保留点击 2048 标题一键开关）；AI 升级置换表缓存 Expectimax 大师引擎（Depth 3-5）、实时四方向评分条与目标方块自动停机。",
+          "<strong>隐私优先登录系统升级</strong>：分离「登录 / 注册新账号 / 恢复码找回」避免误输昵称误建空号，新增口令强度指示、8 位一次性哈希恢复码与一键退出全部设备；并修复人机对战暂停时 AI 仍行动、镜像提示方向等全局 Bug。"
         ]
       };
 
@@ -2159,12 +2339,16 @@
         undoUsedThisRun: false,
         // Arcade single-board mode states
         rogueLevel: 0,
-        rogueNextScore: 600,
+        rogueNextScore: 1500,
+        rogueProgressPts: 0,
+        rogueLastDraftMove: -99,
+        roguePendingDraft: false,
+        roguePendingIds: [],
         rogueScoreMult: 1,
         rogueMinSpawn: 2,
         rogueBurstLeft: 0,
         rogueNovaStacks: 0,
-        rogueRerolls: 2,
+        rogueRerolls: 1,
         rogueBuffNames: [],
         items: { clear: 1, swap: 1, freeze: 1, double: 0, bomb: 0, clone: 0, halve: 1, shuffle: 0, purge: 0, upgrade_all: 0, wild_drop: 0, warp_merge: 0 },
         armedItem: "",
@@ -2222,6 +2406,9 @@
       const elGameOverOverlay = document.getElementById("gameOverOverlay");
       const elOverSummary = document.getElementById("overSummary");
       const elHintBtn = document.getElementById("hintBtn");
+      const elAiAssistBtn = document.getElementById("aiAssistBtn");
+      const elAiStopTargetSelect = document.getElementById("aiStopTargetSelect");
+      const elAiLiveDirBars = document.getElementById("aiLiveDirBars");
       const elEndgameBadge = document.getElementById("endgameBadge");
       const elEndgameBadgeText = document.getElementById("endgameBadgeText");
       const elEndgameAssistToggle = document.getElementById("endgameAssistToggle");
@@ -2238,6 +2425,7 @@
       const elThemeSelect = document.getElementById("themeSelect");
       const elLoginView = document.getElementById("loginView");
       const elHomeView = document.getElementById("homeView");
+      const elRankedView = document.getElementById("rankedView");
       const elGameView = document.getElementById("gameView");
       const elHomeBestScore = document.getElementById("homeBestScore");
       const elHomeBestTile = document.getElementById("homeBestTile");
@@ -2254,11 +2442,7 @@
       const elMuteBtn = document.getElementById("muteBtn");
       const elTitleSecretTrigger = document.getElementById("titleSecretTrigger");
       const elTitleHeading = document.getElementById("titleHeading");
-      const elStealthDots = [
-        document.getElementById("stealthDot1"),
-        document.getElementById("stealthDot2"),
-        document.getElementById("stealthDot3")
-      ];
+      const elStealthDots = [];
       const elSecretDrawer = document.getElementById("secretDrawer");
       const elSecretAiToggle = document.getElementById("secretAiToggle");
       const elSecretStepBtn = document.getElementById("secretStepBtn");
@@ -3430,14 +3614,18 @@
       function captureModeState() {
         return {
           rogueLevel: state.rogueLevel || 0,
-          rogueNextScore: state.rogueNextScore || 600,
+          rogueNextScore: state.rogueNextScore || 1500,
+          rogueProgressPts: state.rogueProgressPts || 0,
+          rogueLastDraftMove: state.rogueLastDraftMove ?? -99,
+          roguePendingDraft: Boolean(state.roguePendingDraft),
+          roguePendingIds: Array.isArray(state.roguePendingIds) ? state.roguePendingIds.slice(0, 3) : [],
           rogueScoreMult: state.rogueScoreMult || 1,
           rogueMinSpawn: state.rogueMinSpawn || 2,
           rogueBurstLeft: state.rogueBurstLeft || 0,
           rogueShields: state.rogueShields || 0,
           rogueComboFrenzy: Boolean(state.rogueComboFrenzy),
           rogueNovaStacks: state.rogueNovaStacks || 0,
-          rogueRerolls: state.rogueRerolls ?? 2,
+          rogueRerolls: state.rogueRerolls ?? 1,
           rogueBuffNames: Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames.slice() : [],
           items: state.items ? Object.assign({}, state.items) : null,
           itemCooldown: state.itemCooldown || 0,
@@ -3472,14 +3660,18 @@
       function restoreModeState(ms) {
         if (!ms || typeof ms !== "object") return;
         state.rogueLevel = Number(ms.rogueLevel || 0);
-        state.rogueNextScore = Number(ms.rogueNextScore || 600);
-        state.rogueScoreMult = Number(ms.rogueScoreMult || 1);
-        state.rogueMinSpawn = Number(ms.rogueMinSpawn || 2);
+        state.rogueNextScore = Number(ms.rogueNextScore || 1500);
+        state.rogueProgressPts = Number(ms.rogueProgressPts ?? state.score ?? 0);
+        state.rogueLastDraftMove = ms.rogueLastDraftMove !== undefined ? Number(ms.rogueLastDraftMove) : -99;
+        state.roguePendingDraft = Boolean(ms.roguePendingDraft);
+        state.roguePendingIds = Array.isArray(ms.roguePendingIds) ? ms.roguePendingIds.slice(0, 3) : [];
+        state.rogueScoreMult = Math.min(2.5, Number(ms.rogueScoreMult || 1));
+        state.rogueMinSpawn = Math.min(16, Number(ms.rogueMinSpawn || 2));
         state.rogueBurstLeft = Number(ms.rogueBurstLeft || 0);
         state.rogueShields = Number(ms.rogueShields || 0);
         state.rogueComboFrenzy = Boolean(ms.rogueComboFrenzy);
         state.rogueNovaStacks = Number(ms.rogueNovaStacks || 0);
-        state.rogueRerolls = ms.rogueRerolls !== undefined ? Number(ms.rogueRerolls) : 2;
+        state.rogueRerolls = ms.rogueRerolls !== undefined ? Number(ms.rogueRerolls) : 1;
         state.rogueBuffNames = Array.isArray(ms.rogueBuffNames) ? ms.rogueBuffNames.slice(0, 40) : [];
         if (ms.items && typeof ms.items === "object") state.items = Object.assign({}, ms.items);
         state.itemCooldown = Math.max(0, Number(ms.itemCooldown || 0));
@@ -3880,18 +4072,26 @@
       }
 
       function showView(viewName) {
-        const target = viewName === "game" ? "game" : viewName === "login" ? "login" : "home";
-        if (target !== "game" && typeof setGamePaused === "function") setGamePaused(false);
+        const target = viewName === "game" ? "game" : viewName === "login" ? "login" : viewName === "ranked" ? "ranked" : "home";
+        if (target !== "game") {
+          if (typeof setGamePaused === "function") setGamePaused(false);
+          if (typeof stopBlitzTimer === "function") stopBlitzTimer();
+        }
         if (target === "game") {
           document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
         }
         if (elLoginView) elLoginView.classList.toggle("active", target === "login");
         elHomeView.classList.toggle("active", target === "home");
+        if (elRankedView) elRankedView.classList.toggle("active", target === "ranked");
         elGameView.classList.toggle("active", target === "game");
         if (target === "login") {
           setHiddenAi(false);
           if (typeof stopBattleLoop === "function") stopBattleLoop();
           refreshLoginGateUI(false);
+        } else if (target === "ranked") {
+          setHiddenAi(false);
+          if (typeof stopBattleLoop === "function") stopBattleLoop();
+          if (typeof refreshRankedHubUI === "function") refreshRankedHubUI();
         } else if (target === "home") {
           setHiddenAi(false);
           if (typeof stopBattleLoop === "function") stopBattleLoop();
@@ -3909,6 +4109,9 @@
               }
             }
           });
+          if (state.gameMode === "roguelike" && state.roguePendingDraft && typeof openRoguelikeDraft === "function") {
+            setTimeout(() => { if (state.roguePendingDraft && elGameView.classList.contains("active")) openRoguelikeDraft(false); }, 60);
+          }
         }
       }
 
@@ -3982,9 +4185,10 @@
           }
         }
 
-        // Save button is ALWAYS visible across every mode; Hint, Undo, and Easter Egg only when assistOn
+        // Save button is ALWAYS visible across every mode; Hint, Undo, and AI Assist only when assistOn
         elHintBtn.style.display = assistOn ? "" : "none";
         elUndoBtn.style.display = assistOn ? "" : "none";
+        if (elAiAssistBtn) elAiAssistBtn.style.display = assistOn ? "" : "none";
         elUndoSaveGroup.style.display = "";
         elTitleHeading.classList.toggle("no-easter", !assistOn);
         elTitleSecretTrigger.classList.toggle("no-easter", !assistOn);
@@ -3992,6 +4196,9 @@
           hideHint();
           setHiddenAi(false);
           elSecretDrawer.classList.remove("visible");
+          if (elAiAssistBtn) elAiAssistBtn.classList.remove("active");
+        } else if (elAiAssistBtn) {
+          elAiAssistBtn.classList.toggle("active", elSecretDrawer.classList.contains("visible"));
         }
         elUndoBtn.disabled = !assistOn || state.undoStack.length === 0;
         const uBase = i18nT("undo");
@@ -4280,6 +4487,9 @@
           }
         }
 
+        // Capture raw unmultiplied merge points BEFORE mode multipliers (for fair Roguelike draft pacing)
+        const rawMergeGained = gained;
+
         // Apply Fever Mode 2.0x multiplier if active
         if (state.gameMode === "fever" && gained > 0 && (state.feverLeft || 0) > 0) {
           gained = Math.round(gained * 2.0);
@@ -4406,7 +4616,7 @@
         updateScoresUI(gained, comboMerges);
         checkAndTriggerMilestoneFx(maxMerged, maxMergedPos, comboMerges, dir, gained);
 
-        if (typeof afterArcadeSingleBoardMove === "function") afterArcadeSingleBoardMove(gained, maxMerged);
+        if (typeof afterArcadeSingleBoardMove === "function") afterArcadeSingleBoardMove(gained, maxMerged, rawMergeGained);
         checkPostMoveLockout(true);
         if (preCoachSnapshot && typeof gradeManualMove === "function") {
           gradeManualMove(preCoachSnapshot, dir);
@@ -5016,6 +5226,12 @@
         const isEn = isEnUi();
         const dirEnMap = ["↑ Up", "↓ Down", "← Left", "→ Right", "⇪ Layer Up", "⇩ Layer Down"];
         const dirTxt = isEn ? (dirEnMap[res.bestDir] || "") : (ALL_DIR_LABELS[res.bestDir] || DIR_LABELS[res.bestDir] || "");
+        const invDirMap = [1, 0, 3, 2];
+        const mirrorKeyNote = (state.gameMode === "mirror" && state.mirrorInverted && res.bestDir >= 0 && res.bestDir <= 3)
+          ? (isEn
+              ? ` · Mirror active: press ${dirEnMap[invDirMap[res.bestDir]]}`
+              : ` · 镜像颠倒中请按 ${ALL_DIR_LABELS[invDirMap[res.bestDir]]}`)
+          : "";
         const stratExp = (
           state.boardSize === 4 &&
           state.gameMode !== "speeddeath" &&
@@ -5048,7 +5264,7 @@
                     : state.gameMode === "battle"
                       ? "优先冲击 64+/256+ 发射障碍压制对手"
                       : "有利于保持结构稳定并腾出更多空格"));
-        elHintText.textContent = isEn ? `Suggested: ${dirTxt} (${reason})` : `推荐走法：${dirTxt}（${reason}）`;
+        elHintText.textContent = isEn ? `Suggested: ${dirTxt}${mirrorKeyNote} (${reason})` : `推荐走法：${dirTxt}${mirrorKeyNote}（${reason}）`;
         elHintBar.classList.add("show");
       }
 
@@ -5139,7 +5355,9 @@
         updateScoresUI(0);
       }
 
-      async function performPinSync(name, pin, silent = false, fetchOpts = { retries: 1, timeoutMs: 6000 }) {
+      let lastSyncRecoveryCode = "";
+      async function performPinSync(name, pin, silent = false, fetchOpts = { retries: 1, timeoutMs: 6000 }, authMode = "auto") {
+        lastSyncRecoveryCode = "";
         const cleanName = (name || "").trim().slice(0, 16);
         const cleanPin = (pin || "").trim();
         if (!cleanName || !isValidPassphrase(cleanPin)) {
@@ -5153,6 +5371,7 @@
             body: JSON.stringify({
               name: cleanName,
               pin: cleanPin,
+              authMode: authMode || "auto",
               avatar: getMyAvatar(),
               bestScore: state.bestScore,
               bestTile: state.bestTile,
@@ -5165,6 +5384,7 @@
             return false;
           }
           if (data.sessionToken) setSessionToken(data.sessionToken);
+          if (data.recoveryCode) lastSyncRecoveryCode = String(data.recoveryCode);
           localStorage.setItem(STORAGE_SYNC_CREDS, JSON.stringify({ name: cleanName, pin: cleanPin }));
           localStorage.setItem(STORAGE_LB_NAME, cleanName);
           if (data.avatar) setMyAvatarLocal(data.avatar);
@@ -5172,7 +5392,7 @@
           elSyncUnlinkBtn.style.display = "";
           if (!silent) {
             elSyncTip.textContent = data.created
-              ? `已创建云端档案「${cleanName}」，其他设备输入同昵称与口令即可同步。`
+              ? `已创建云端档案「${cleanName}」，请务必妥善保存 8 位恢复码。`
               : `已与云端档案「${cleanName}」双向同步完成！`;
             const statsModalEl = document.getElementById("statsModal");
             if (statsModalEl && statsModalEl.classList.contains("open")) {
@@ -6898,8 +7118,19 @@
             return;
           }
           if (isExtra && typeof refreshAiLabEvalUI === "function") refreshAiLabEvalUI();
+          const stopTarget = elAiStopTargetSelect ? Number(elAiStopTargetSelect.value || 0) : 0;
+          if (stopTarget > 0 && state.maxTile >= stopTarget) {
+            setHiddenAi(false);
+            showMilestoneBanner(
+              isEnUi()
+                ? `🎯 AI paused: reached target tile ${stopTarget}!`
+                : `🎯 AI 已自动停机：成功达成目标方块 ${stopTarget}！`,
+              true
+            );
+          }
           const msTxt = Number.isFinite(res.elapsedMs) ? res.elapsedMs.toFixed(1) : "0.0";
-          elSecretMeta.textContent = `${res.tag || algo.toUpperCase()} · 深度${res.depth || 1} · ${msTxt}ms · 第${state.moves}步`;
+          const ttTxt = res.ttHits ? ` · TT:${res.ttHits}` : "";
+          elSecretMeta.textContent = `${res.tag || algo.toUpperCase()} · 深度${res.depth || 1} · ${msTxt}ms${ttTxt} · 第${state.moves}步`;
         } catch (err) {
           console.error("runAiStep error:", err);
           setHiddenAi(false);
@@ -6949,26 +7180,23 @@
         syncAnimDuration();
       }
 
-      let titleClicks = 0, titleClickTimer = null;
+      function toggleAiPanel(forceState = null) {
+        if (!isAssistFeaturesAllowed()) return;
+        sound.unlock();
+        const nextOpen = forceState === null ? !elSecretDrawer.classList.contains("visible") : Boolean(forceState);
+        elSecretDrawer.classList.toggle("visible", nextOpen);
+        if (elAiAssistBtn) elAiAssistBtn.classList.toggle("active", nextOpen);
+        if (!nextOpen && state.aiRunning) setHiddenAi(false);
+        if (nextOpen && typeof refreshAiLabEvalUI === "function") refreshAiLabEvalUI();
+      }
+
+      if (elAiAssistBtn) {
+        elAiAssistBtn.addEventListener("click", () => toggleAiPanel());
+      }
       elTitleSecretTrigger.addEventListener("click", () => {
         if (!isAssistFeaturesAllowed()) return;
-        titleClicks++;
-        clearTimeout(titleClickTimer);
-        if (titleClicks >= 3) {
-          titleClicks = 0;
-          playTitleTapAnim(3);
-          sound.unlock();
-          elSecretDrawer.classList.add("visible");
-          if (typeof refreshAiLabEvalUI === "function") refreshAiLabEvalUI();
-          setHiddenAi(!state.aiRunning);
-        } else {
-          playTitleTapAnim(titleClicks);
-          updateStealthDots(titleClicks);
-          titleClickTimer = setTimeout(() => {
-            titleClicks = 0;
-            updateStealthDots(0);
-          }, 800);
-        }
+        playTitleTapAnim(1);
+        toggleAiPanel();
       });
 
       elSecretAiToggle.addEventListener("click", () => { sound.unlock(); setHiddenAi(!state.aiRunning); });
@@ -8256,7 +8484,7 @@
         if (headerSub) {
           headerSub.textContent = creds
             ? (isEn ? `Signed in as ${creds.name}` : `当前账号：${creds.name}`)
-            : (isEn ? "Sync across devices with Nickname + 4-digit PIN" : "昵称 + 4 位口令即可跨设备同步");
+            : (isEn ? "Sync across devices with Nickname + 4–16 char Passphrase" : "昵称 + 4~16 位口令即可跨设备同步");
         }
         const signedCard = document.getElementById("authSignedCard");
         const signedAv = document.getElementById("authSignedAvatar");
@@ -8392,28 +8620,143 @@
           if (e.key === "Enter") { e.preventDefault(); if (elGateLoginBtn) elGateLoginBtn.click(); }
         });
       }
+      function evalPassphraseStrength(pin) {
+        const s = String(pin || "").trim();
+        if (s.length < 4) return { pct: 12, color: "#dc2626", zh: "过短（需4~16位）", en: "Too short (4-16)" };
+        let score = 0;
+        if (s.length >= 6) score++;
+        if (s.length >= 10) score++;
+        if (/[a-zA-Z]/.test(s) && /\d/.test(s)) score++;
+        if (/[^a-zA-Z0-9]/.test(s)) score++;
+        if (score <= 1) return { pct: 35, color: "#f59e0b", zh: "基础（建议 8+ 位含字母）", en: "Basic (8+ mixed recommended)" };
+        if (score === 2) return { pct: 68, color: "#0ea5e9", zh: "良好", en: "Good" };
+        return { pct: 100, color: "#10b981", zh: "强口令 ✓", en: "Strong ✓" };
+      }
+
+      function renderRecoveryBanner(elBox, code) {
+        if (!elBox) return;
+        if (!code) { elBox.style.display = "none"; elBox.innerHTML = ""; return; }
+        const isEn = isEnUi();
+        elBox.style.display = "flex";
+        elBox.innerHTML = `<div style="font-weight:800;">${isEn ? "🔑 Save Your 8-Char Recovery Code (Shown Once):" : "🔑 请立即截图或复制保存 8 位恢复码（仅展示本次）："}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="recovery-code-val">${escapeHtml(code)}</span>
+            <button class="btn-sec" type="button" data-copy-rec="${escapeHtml(code)}" style="padding:4px 9px;font-size:11.5px;">${isEn ? "Copy" : "复制"}</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">${isEn ? "Use this code if you ever forget your passphrase — we never ask for email or phone." : "忘记口令时可用此恢复码重置密码，全程无需邮箱或手机号。"}</div>`;
+        const cpBtn = elBox.querySelector("[data-copy-rec]");
+        if (cpBtn) {
+          cpBtn.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(code); cpBtn.textContent = isEn ? "Copied ✓" : "已复制 ✓"; } catch {}
+          });
+        }
+      }
+
+      let activeGateAuthMode = "login";
+      function setGateAuthMode(mode) {
+        activeGateAuthMode = (mode === "register" || mode === "recover") ? mode : "login";
+        const isEn = isEnUi();
+        document.querySelectorAll("#gateAuthModeSwitch [data-gate-mode]").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-gate-mode") === activeGateAuthMode);
+        });
+        const recField = document.getElementById("gateRecoveryField");
+        const strWrap = document.getElementById("gatePinStrengthWrap");
+        const pinLbl = document.getElementById("gatePinLabel");
+        if (recField) recField.style.display = activeGateAuthMode === "recover" ? "flex" : "none";
+        if (strWrap) strWrap.style.display = activeGateAuthMode === "login" ? "none" : "flex";
+        if (pinLbl) {
+          pinLbl.textContent = activeGateAuthMode === "recover"
+            ? (isEn ? "New Passphrase (4-16 chars)" : "设置新口令（4~16位）")
+            : activeGateAuthMode === "register"
+              ? (isEn ? "Create Passphrase (4-16 chars)" : "设置登录口令（4~16位）")
+              : (isEn ? "Passphrase (4-16 chars)" : "登录口令（4~16位）");
+        }
+        if (elGateLoginBtn) {
+          elGateLoginBtn.textContent = activeGateAuthMode === "register"
+            ? (isEn ? "Create Account & Enter →" : "注册新账号并进入 →")
+            : activeGateAuthMode === "recover"
+              ? (isEn ? "Reset Passphrase & Sign In →" : "验证恢复码并重置口令 →")
+              : (isEn ? "Sign In & Enter →" : "登录并进入下一页 →");
+        }
+        if (elGateTip) elGateTip.textContent = "";
+      }
+      document.querySelectorAll("#gateAuthModeSwitch [data-gate-mode]").forEach(b => {
+        b.addEventListener("click", () => setGateAuthMode(b.getAttribute("data-gate-mode")));
+      });
+      if (elGatePinInput) {
+        elGatePinInput.addEventListener("input", () => {
+          const st = evalPassphraseStrength(elGatePinInput.value);
+          const bar = document.getElementById("gatePinStrengthBar");
+          const txt = document.getElementById("gatePinStrengthTxt");
+          if (bar) { bar.style.width = `${st.pct}%`; bar.style.background = st.color; }
+          if (txt) txt.textContent = isEnUi() ? st.en : st.zh;
+        });
+      }
+
       if (elGateLoginBtn) {
         elGateLoginBtn.addEventListener("click", async () => {
           sound.unlock();
           const isEn = isEnUi();
           const name = (elGateNameInput ? elGateNameInput.value : "").trim();
           const pin = (elGatePinInput ? elGatePinInput.value : "").trim();
+          const recResultEl = document.getElementById("gateRecoveryResult");
+          renderRecoveryBanner(recResultEl, "");
           if (!name) { if (elGateTip) elGateTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
           if (!isValidPassphrase(pin)) { if (elGateTip) elGateTip.textContent = isEn ? "Passphrase must be 4-16 characters (no spaces)." : "口令需为 4~16 位字符（不含空格，兼容旧4位数字）。"; return; }
+
+          if (activeGateAuthMode === "recover") {
+            const recCode = (document.getElementById("gateRecoveryInput")?.value || "").trim();
+            if (!recCode) { if (elGateTip) elGateTip.textContent = isEn ? "Enter your 8-char recovery code." : "请输入 8 位账号恢复码。"; return; }
+            elGateLoginBtn.disabled = true;
+            if (elGateTip) elGateTip.textContent = isEn ? "Verifying recovery code..." : "正在校验恢复码并重置口令...";
+            try {
+              const res = await apiFetch("/api/profile/recover_pin", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, recoveryCode: recCode, newPin: pin })
+              }, { retries: 0 });
+              const d = await res.json();
+              if (res.ok && d && d.ok) {
+                if (d.sessionToken) setSessionToken(d.sessionToken);
+                localStorage.setItem(STORAGE_SYNC_CREDS, JSON.stringify({ name: d.name || name, pin }));
+                localStorage.setItem(STORAGE_LB_NAME, d.name || name);
+                localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
+                if (d.avatar) setMyAvatarLocal(d.avatar);
+                if (d.data) applyMergedProfile(d.data);
+                renderRecoveryBanner(recResultEl, d.recoveryCode || "");
+                if (elGateTip) elGateTip.textContent = isEn ? "Passphrase reset! Save your new recovery code above, then click Enter Lobby." : "口令已重置成功！请保存上方新恢复码后进入大厅。";
+                refreshHomeOverview();
+              } else if (elGateTip) {
+                elGateTip.textContent = (d && d.error) || (isEn ? "Recovery failed." : "恢复码校验失败。");
+              }
+            } catch {
+              if (elGateTip) elGateTip.textContent = isEn ? "Network error." : "网络异常，找回失败。";
+            } finally {
+              elGateLoginBtn.disabled = false;
+            }
+            return;
+          }
+
           const prevLabel = elGateLoginBtn.textContent;
           elGateLoginBtn.disabled = true;
-          elGateLoginBtn.textContent = isEn ? "Signing in..." : "正在登录...";
+          elGateLoginBtn.textContent = isEn ? "Connecting..." : "正在连接...";
           if (elGateTip) elGateTip.textContent = isEn ? "Syncing cloud profile..." : "正在连接云端同步档案...";
-          const ok = await performPinSync(name, pin, false, { retries: 1, timeoutMs: 6000 });
+          const ok = await performPinSync(name, pin, false, { retries: 1, timeoutMs: 6000 }, activeGateAuthMode);
           elGateLoginBtn.disabled = false;
           elGateLoginBtn.textContent = prevLabel;
           if (ok) {
             localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
-            if (elGateTip) elGateTip.textContent = "";
             refreshHomeOverview();
-            showView("home");
+            if (lastSyncRecoveryCode) {
+              renderRecoveryBanner(recResultEl, lastSyncRecoveryCode);
+              if (elGateTip) elGateTip.textContent = isEn ? "Account created! Save your recovery code above, then click Guest/Enter or refresh." : "新账号已创建！请先保存上方 8 位恢复码，再点击进入大厅。";
+              refreshLoginGateUI(false);
+            } else {
+              if (elGateTip) elGateTip.textContent = "";
+              showView("home");
+            }
           } else if (elGateTip) {
-            elGateTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and 4-digit PIN." : "登录失败，请检查昵称与 4 位数字口令。");
+            elGateTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and passphrase." : "操作失败，请检查昵称与口令。");
           }
         });
       }
@@ -8700,24 +9043,154 @@
         });
       }
 
+      let activeModalAuthMode = "login";
+      function setModalAuthMode(mode) {
+        activeModalAuthMode = (mode === "register" || mode === "recover") ? mode : "login";
+        const isEn = isEnUi();
+        document.querySelectorAll("#modalAuthModeSwitch [data-auth-mode]").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-auth-mode") === activeModalAuthMode);
+        });
+        const recField = document.getElementById("authRecoveryField");
+        const strWrap = document.getElementById("authPinStrengthWrap");
+        const pinLbl = document.getElementById("authPinLabel");
+        if (recField) recField.style.display = activeModalAuthMode === "recover" ? "flex" : "none";
+        if (strWrap) strWrap.style.display = activeModalAuthMode === "login" ? "none" : "flex";
+        if (pinLbl) {
+          pinLbl.textContent = activeModalAuthMode === "recover"
+            ? (isEn ? "New Passphrase (4-16 chars)" : "设置新口令（4~16位）")
+            : activeModalAuthMode === "register"
+              ? (isEn ? "Create Passphrase (4-16 chars)" : "设置登录口令（4~16位）")
+              : (isEn ? "Passphrase (4-16 chars)" : "登录口令（4~16位）");
+        }
+        elAuthLoginBtn.textContent = activeModalAuthMode === "register"
+          ? (isEn ? "Create Cloud Account" : "注册新云端账号")
+          : activeModalAuthMode === "recover"
+            ? (isEn ? "Reset Passphrase with Recovery Code" : "使用恢复码重置口令")
+            : (isEn ? "Sign In to Cloud Account" : "登录云端账号");
+        elAuthTip.textContent = "";
+      }
+      document.querySelectorAll("#modalAuthModeSwitch [data-auth-mode]").forEach(b => {
+        b.addEventListener("click", () => setModalAuthMode(b.getAttribute("data-auth-mode")));
+      });
+      if (elAuthPinInput) {
+        elAuthPinInput.addEventListener("input", () => {
+          const st = evalPassphraseStrength(elAuthPinInput.value);
+          const bar = document.getElementById("authPinStrengthBar");
+          const txt = document.getElementById("authPinStrengthTxt");
+          if (bar) { bar.style.width = `${st.pct}%`; bar.style.background = st.color; }
+          if (txt) txt.textContent = isEnUi() ? st.en : st.zh;
+        });
+      }
+
+      const elGenRecoveryCodeBtn = document.getElementById("genRecoveryCodeBtn");
+      if (elGenRecoveryCodeBtn) {
+        elGenRecoveryCodeBtn.addEventListener("click", async () => {
+          const isEn = isEnUi();
+          const creds = loadSyncCreds();
+          const tip = document.getElementById("changePinTip");
+          const box = document.getElementById("manageRecoveryBox");
+          if (!creds) { if (tip) tip.textContent = isEn ? "Please sign in first." : "请先登录账号。"; return; }
+          elGenRecoveryCodeBtn.disabled = true;
+          try {
+            const res = await apiFetch("/api/profile/recovery_code", {
+              method: "POST",
+              headers: getAuthHeaders(),
+              body: JSON.stringify({ name: creds.name, pin: creds.pin })
+            }, { retries: 0 });
+            const d = await res.json();
+            if (res.ok && d && d.ok && d.recoveryCode) {
+              renderRecoveryBanner(box, d.recoveryCode);
+              if (tip) tip.textContent = isEn ? "Fresh recovery code generated! Previous code invalidated." : "已生成新 8 位恢复码（旧恢复码已失效），请妥善保存！";
+            } else if (tip) {
+              tip.textContent = (d && d.error) || (isEn ? "Failed to generate code." : "生成恢复码失败。");
+            }
+          } catch {
+            if (tip) tip.textContent = isEn ? "Network error." : "网络异常。";
+          } finally {
+            elGenRecoveryCodeBtn.disabled = false;
+          }
+        });
+      }
+
+      const elLogoutAllDevicesBtn = document.getElementById("logoutAllDevicesBtn");
+      if (elLogoutAllDevicesBtn) {
+        elLogoutAllDevicesBtn.addEventListener("click", async () => {
+          const isEn = isEnUi();
+          const tok = getSessionToken();
+          if (tok) {
+            await fetch("/api/auth/logout", {
+              method: "POST",
+              headers: getAuthHeaders(),
+              body: JSON.stringify({ sessionToken: tok, allDevices: true })
+            }).catch(() => {});
+          }
+          setSessionToken("");
+          localStorage.removeItem(STORAGE_SYNC_CREDS);
+          localStorage.setItem(STORAGE_AUTH_CHOICE, "guest");
+          refreshHomeOverview();
+          elAuthModal.classList.remove("open");
+          showMilestoneBanner(isEn ? "Signed out of all devices." : "已安全退出全部设备会话！", false);
+        });
+      }
+
       elAuthLoginBtn.addEventListener("click", async () => {
         const isEn = isEnUi();
         const name = elAuthNameInput.value.trim();
         const pin = elAuthPinInput.value.trim();
+        const recBox = document.getElementById("authRecoveryResult");
+        renderRecoveryBanner(recBox, "");
         if (!name) { elAuthTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
         if (!isValidPassphrase(pin)) { elAuthTip.textContent = isEn ? "Passphrase must be 4-16 characters (no spaces)." : "口令需为 4~16 位字符（不含空格，兼容旧4位数字）。"; return; }
+
+        if (activeModalAuthMode === "recover") {
+          const recCode = (document.getElementById("authRecoveryInput")?.value || "").trim();
+          if (!recCode) { elAuthTip.textContent = isEn ? "Enter your 8-char recovery code." : "请输入 8 位账号恢复码。"; return; }
+          elAuthLoginBtn.disabled = true;
+          try {
+            const res = await apiFetch("/api/profile/recover_pin", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, recoveryCode: recCode, newPin: pin })
+            }, { retries: 0 });
+            const d = await res.json();
+            if (res.ok && d && d.ok) {
+              if (d.sessionToken) setSessionToken(d.sessionToken);
+              localStorage.setItem(STORAGE_SYNC_CREDS, JSON.stringify({ name: d.name || name, pin }));
+              localStorage.setItem(STORAGE_LB_NAME, d.name || name);
+              localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
+              if (d.avatar) setMyAvatarLocal(d.avatar);
+              if (d.data) applyMergedProfile(d.data);
+              renderRecoveryBanner(recBox, d.recoveryCode || "");
+              elAuthTip.textContent = isEn ? "Passphrase reset! Save your new recovery code above." : "口令已重置并登录成功！请保存上方新恢复码。";
+              refreshHomeOverview();
+            } else {
+              elAuthTip.textContent = (d && d.error) || (isEn ? "Recovery failed." : "恢复码校验失败。");
+            }
+          } catch {
+            elAuthTip.textContent = isEn ? "Network error." : "网络异常。";
+          } finally {
+            elAuthLoginBtn.disabled = false;
+          }
+          return;
+        }
+
         elAuthLoginBtn.disabled = true;
-        const ok = await performPinSync(name, pin, false);
+        const ok = await performPinSync(name, pin, false, { retries: 1, timeoutMs: 6000 }, activeModalAuthMode);
         elAuthLoginBtn.disabled = false;
         if (ok) {
           localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
           refreshHomeOverview();
-          elAuthModal.classList.remove("open");
-          if (localStorage.getItem(STORAGE_SEEN_NOTICE) !== APP_ANNOUNCEMENT.version) {
-            openNoticeModal();
+          if (lastSyncRecoveryCode) {
+            renderRecoveryBanner(recBox, lastSyncRecoveryCode);
+            elAuthTip.textContent = isEn ? "Account created! Please copy and save your 8-char recovery code above." : "新账号已创建！请先复制保存上方 8 位恢复码再关闭窗口。";
+          } else {
+            elAuthModal.classList.remove("open");
+            if (localStorage.getItem(STORAGE_SEEN_NOTICE) !== APP_ANNOUNCEMENT.version) {
+              openNoticeModal();
+            }
           }
         } else {
-          elAuthTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and 4-digit PIN." : "登录失败，请检查昵称与 4 位数字口令。");
+          elAuthTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and passphrase." : "操作失败，请检查昵称与口令。");
         }
       });
 
@@ -9290,8 +9763,8 @@
         const creds = loadSyncCreds();
         if (!creds) {
           elDmTip.textContent = isEn
-            ? "Please sign in with Nickname + 4-digit PIN first."
-            : "请先使用「昵称 + 4 位数字」登录后再发送消息。";
+            ? "Please sign in with Nickname + Passphrase first."
+            : "请先使用「昵称 + 口令」登录后再发送消息。";
           return;
         }
         const isFromInput = elDmInput.value.trim() === text;
@@ -9323,8 +9796,8 @@
         const creds = loadSyncCreds();
         if (!creds) {
           elFriendsTip.textContent = isEn
-            ? "Sign in with Nickname + 4-digit PIN to message friends!"
-            : "好友私聊需要先用「昵称 + 4 位数字」登录账号！";
+            ? "Sign in with Nickname + Passphrase to message friends!"
+            : "好友私聊需要先用「昵称 + 口令」登录账号！";
           elFriendsModal.classList.remove("open");
           openAuthModal();
           return;
@@ -10638,7 +11111,7 @@
               elReplayAnalyzeBtn.disabled = true;
               elReplayAnalysisBox.style.display = "flex";
               elReplayAnalysisBox.innerHTML = `<div style="color:var(--text-muted);">${isEn ? "Analyzing replay in Web Worker..." : "正在 Web Worker 后台逐帧复盘诊断..."}</div>`;
-              replayAnalyzeWorker = new Worker("/js/ai_worker.js?v=150");
+              replayAnalyzeWorker = new Worker("/js/ai_worker.js?v=160");
               replayAnalyzeWorker.onmessage = (ev) => {
                 const m = ev.data || {};
                 if (m.type === "done" && m.kind === "replay_analyze") {
@@ -11255,10 +11728,32 @@
       let rogueBagExpanded = false;
       let lastRoguePickIds = [];
 
+      const ROGUE_MAX_MULT = 2.5;
+      const ROGUE_MIN_MOVES_GAP = 15;
+      const ROGUE_RAW_STEPS = [1500, 3800, 7600, 13500, 22000, 34000, 50000, 72000];
+      function getRogueThresholdForLevel(nextLevelIdx) {
+        const idx = Math.max(0, Number(nextLevelIdx || 0));
+        if (idx < ROGUE_RAW_STEPS.length) return ROGUE_RAW_STEPS[idx];
+        const extra = idx - ROGUE_RAW_STEPS.length + 1;
+        return ROGUE_RAW_STEPS[ROGUE_RAW_STEPS.length - 1] + Math.round((extra * 26000 + extra * extra * 4000) / 500) * 500;
+      }
+      function addRogueScoreMult(delta, tagLabel) {
+        const prev = Number(state.rogueScoreMult || 1);
+        const next = Math.min(ROGUE_MAX_MULT, Number((prev + delta).toFixed(2)));
+        state.rogueScoreMult = next;
+        if (next > prev) {
+          if (tagLabel) state.rogueBuffNames.push(tagLabel);
+        } else {
+          state.score += 300;
+          updateScoresUI(300);
+          state.rogueBuffNames.push("满倍转+300");
+        }
+      }
+
       function getSafeMaxRogueMinSpawn() {
         const top = Math.max(128, Number(state.maxTile || 0));
-        // Scales infinitely (128->8, 256->16, 512->32, 1024->64, 2048->128, 4096->256...) without early snowball
-        const exp = Math.max(3, Math.floor(Math.log2(top)) - 4);
+        // Capped cleanly at 16 (128->4, 512->8, 2048->16) to keep board tactical & avoid chaotic 64/128 clutter
+        const exp = Math.min(4, Math.max(2, Math.floor(Math.log2(top)) - 5));
         return Math.pow(2, exp);
       }
       function getSafeNextRogueMinSpawn(minTarget = 4) {
@@ -11302,26 +11797,21 @@
           state.rogueBuffNames.push(tagName);
           return true;
         }
-        state.rogueScoreMult = Number((state.rogueScoreMult + 0.15).toFixed(2));
-        state.rogueBuffNames.push("护盾满转+15%");
+        addRogueScoreMult(0.15, "护盾满转+15%");
         return false;
       }
 
       const ROGUELIKE_RELICS = [
         {
           id: "gold_mult", title: "黄金倍率", titleEn: "Golden Multiplier",
-          desc: () => (state.rogueScoreMult || 1) >= 3 ? "本局所有合并得分永久 +15%（高倍率衰减平衡）" : "本局所有合并得分永久 +25%",
-          descEn: () => (state.rogueScoreMult || 1) >= 3 ? "Permanently +15% score on all merges (soft-scaled)" : "Permanently +25% score on all merges this run",
-          apply: () => {
-            const delta = (state.rogueScoreMult || 1) >= 3 ? 0.15 : 0.25;
-            state.rogueScoreMult = Number((state.rogueScoreMult + delta).toFixed(2));
-            state.rogueBuffNames.push(`得分+${Math.round(delta * 100)}%`);
-          }
+          desc: () => (state.rogueScoreMult || 1) >= ROGUE_MAX_MULT ? "倍率已达上限 ×2.50，改为立即奖励 +300 分" : "本局合并得分永久 +20%（上限 ×2.50，不影响选卡净分节奏）",
+          descEn: () => (state.rogueScoreMult || 1) >= ROGUE_MAX_MULT ? "Multiplier capped at ×2.50 — awards +300 bonus pts" : "Permanently +20% merge score (cap ×2.50)",
+          apply: () => { addRogueScoreMult(0.20, "得分+20%"); }
         },
         {
           id: "high_spawn", title: "高阶起手", titleEn: "High Spawn",
-          desc: () => `新方块最低出块阶梯跃升：${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)}（可随最大块无限进阶！）`,
-          descEn: () => `Raise minimum new tile spawn: ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)} (scales infinitely with max tile!)`,
+          desc: () => `新方块最低出块阶梯跃升：${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)}（随最大块阶梯进阶，上限 16）`,
+          descEn: () => `Raise minimum new tile spawn: ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(4)} (scales smoothly with max tile, cap 16)`,
           apply: () => { ascendRogueMinSpawn(4, false); }
         },
         {
@@ -11358,8 +11848,7 @@
               recordArcadeBestIfNeeded();
               updateMilestoneProgressBar();
             } else {
-              state.rogueScoreMult = Number((state.rogueScoreMult + 0.15).toFixed(2));
-              state.rogueBuffNames.push("觉醒+15%");
+              addRogueScoreMult(0.15, "觉醒+15%");
             }
           }
         },
@@ -11470,8 +11959,7 @@
           apply: () => {
             const bonus = Math.max(400, state.maxTile * 4);
             state.score += bonus;
-            state.rogueScoreMult = Number((state.rogueScoreMult + 0.15).toFixed(2));
-            state.rogueBuffNames.push("财神+15%");
+            addRogueScoreMult(0.15, "财神+15%");
             updateScoresUI(bonus);
           }
         },
@@ -11584,8 +12072,7 @@
           descEn: () => `Boost min spawn ${state.rogueMinSpawn || 2} → ${getSafeNextRogueMinSpawn(16)} (infinite scaling!) + permanent +15% score mult!`,
           apply: () => {
             ascendRogueMinSpawn(16, false);
-            state.rogueScoreMult = Number((state.rogueScoreMult + 0.15).toFixed(2));
-            state.rogueBuffNames.push("泰坦+15%");
+            addRogueScoreMult(0.15, "泰坦+15%");
           }
         },
         {
@@ -11609,8 +12096,8 @@
           desc: "获得 1 层主动/保命凤凰盾 + 清理 2 块最小杂块 + 得分倍率永久 +20%！",
           descEn: "+1 Active/Revive Phoenix Shield + clears 2 smallest tiles + permanent +20% score mult!",
           apply: () => {
-            addRoguePhoenixShield("圣光盾+20%");
-            state.rogueScoreMult = Number((state.rogueScoreMult + 0.2).toFixed(2));
+            addRoguePhoenixShield("圣光盾+15%");
+            addRogueScoreMult(0.15, "圣光+15%");
             const smalls = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
             for (const t of smalls.slice(0, Math.max(0, Math.min(2, smalls.length - 1)))) state.grid[t.r][t.c] = null;
             renderBoard();
@@ -11655,8 +12142,7 @@
             addRoguePhoenixShield("涅槃余烬");
             const prev = state.rogueMinSpawn || 2;
             const next = ascendRogueMinSpawn(4, false);
-            const bonusMult = next > prev ? 0.10 : 0.35;
-            state.rogueScoreMult = Number((state.rogueScoreMult + bonusMult).toFixed(2));
+            addRogueScoreMult(next > prev ? 0.10 : 0.20, "余烬增幅");
           }
         }
       ];
@@ -11671,22 +12157,29 @@
 
       function snakeSortBoard() {
         const N = state.boardSize || 4;
-        const posVals = state.grid.flat().filter(t => t && t.value > 0).map(t => t.value).sort((a, b) => b - a);
-        const wildCnt = state.grid.flat().filter(t => t && t.value === -3).length;
-        const firstWildTarget = posVals.findIndex(v => v <= 512);
-        const vals = wildCnt === 0
-          ? posVals
+        // Preserve goldenTurns & frozenTurns metadata on tiles instead of wiping them!
+        const posItems = state.grid.flat()
+          .filter(t => t && t.value > 0)
+          .map(t => ({ value: t.value, goldenTurns: Number(t.goldenTurns || 0), frozenTurns: Number(t.frozenTurns || 0) }))
+          .sort((a, b) => b.value - a.value);
+        const wildItems = state.grid.flat()
+          .filter(t => t && t.value === -3)
+          .map(() => ({ value: -3, goldenTurns: 0, frozenTurns: 0 }));
+        const firstWildTarget = posItems.findIndex(it => it.value <= 512);
+        const items = wildItems.length === 0
+          ? posItems
           : (firstWildTarget >= 0
-              ? [...posVals.slice(0, firstWildTarget + 1), ...Array(wildCnt).fill(-3), ...posVals.slice(firstWildTarget + 1)]
-              : [...posVals, ...Array(wildCnt).fill(-3)]);
+              ? [...posItems.slice(0, firstWildTarget + 1), ...wildItems, ...posItems.slice(firstWildTarget + 1)]
+              : [...posItems, ...wildItems]);
         elTileLayer.innerHTML = ""; tileDomMap.clear();
         state.grid = Array.from({ length: N }, () => Array(N).fill(null));
         let idx = 0;
         for (let r = 0; r < N; r++) {
           const cols = r % 2 === 0 ? Array.from({ length: N }, (_, i) => i) : Array.from({ length: N }, (_, i) => N - 1 - i);
           for (const c of cols) {
-            if (idx < vals.length) {
-              state.grid[r][c] = { id: state.nextTileId++, value: vals[idx++], r, c, isNew: false, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+            if (idx < items.length) {
+              const it = items[idx++];
+              state.grid[r][c] = { id: state.nextTileId++, value: it.value, r, c, isNew: false, justMerged: true, frozenTurns: it.frozenTurns, fogRevealTurns: 2, goldenTurns: it.goldenTurns };
             }
           }
         }
@@ -11733,24 +12226,14 @@
       }
 
       function openRoguelikeDraft(isReroll = false) {
-        if (!isReroll) {
-          state.rogueLevel++;
-          if (state.rogueLevel >= 5 && typeof unlockAchievement === "function") unlockAchievement("rogue_lv5");
-          if (state.rogueLevel % 3 === 0) {
-            state.rogueRerolls = (state.rogueRerolls ?? 2) + 1;
-          }
-          const steps = [600, 1600, 3200, 5800, 9800, 15500, 23500];
-          const computedNext = state.rogueLevel < steps.length
-            ? steps[state.rogueLevel]
-            : state.rogueNextScore + Math.round((9000 + (state.rogueLevel - 6) * 3500) / 500) * 500;
-          state.rogueNextScore = Math.max(computedNext, Math.ceil((state.score + 2000) / 500) * 500);
-        }
         const curMin = Math.max(2, Number(state.rogueMinSpawn || 2));
+        const nextLevelDisplay = (state.rogueLevel || 0) + 1;
         const pool = ROGUELIKE_RELICS.filter(r => {
           if (r.id === "high_spawn" && getSafeNextRogueMinSpawn(4) <= curMin) return false;
           if (r.id === "super_spawn" && getSafeNextRogueMinSpawn(8) <= curMin) return false;
-          if (r.id === "titan_spawn" && (getSafeNextRogueMinSpawn(16) <= curMin || state.rogueLevel < 2)) return false;
+          if (r.id === "titan_spawn" && (getSafeNextRogueMinSpawn(16) <= curMin || nextLevelDisplay < 2)) return false;
           if (r.id === "combo_frenzy" && state.rogueComboFrenzy) return false;
+          if (r.id === "gold_mult" && (state.rogueScoreMult || 1) >= ROGUE_MAX_MULT) return false;
           return true;
         });
         const shuffleInPlace = (arr) => {
@@ -11760,15 +12243,44 @@
           }
           return arr;
         };
-        let picks;
-        if (isReroll && lastRoguePickIds.length) {
-          const fresh = shuffleInPlace(pool.filter(r => !lastRoguePickIds.includes(r.id)));
-          const fallback = shuffleInPlace(pool.filter(r => lastRoguePickIds.includes(r.id)));
-          picks = fresh.concat(fallback).slice(0, 3);
-        } else {
-          picks = shuffleInPlace(pool.slice()).slice(0, 3);
+        const byId = new Map(ROGUELIKE_RELICS.map(r => [r.id, r]));
+        let picks = null;
+        // Reuse persisted pending offer if reloading/undoing (fixes lost-draft bug AND blocks undo free-reroll exploit!)
+        if (!isReroll && state.roguePendingDraft && Array.isArray(state.roguePendingIds) && state.roguePendingIds.length === 3) {
+          const restored = state.roguePendingIds.map(id => byId.get(id)).filter(Boolean);
+          if (restored.length === 3) picks = restored;
+        }
+        if (!picks) {
+          if (isReroll && lastRoguePickIds.length) {
+            const fresh = shuffleInPlace(pool.filter(r => !lastRoguePickIds.includes(r.id)));
+            const fallback = shuffleInPlace(pool.filter(r => lastRoguePickIds.includes(r.id)));
+            picks = fresh.concat(fallback).slice(0, 3);
+          } else {
+            picks = shuffleInPlace(pool.slice()).slice(0, 3);
+          }
         }
         lastRoguePickIds = picks.map(p => p.id);
+        state.roguePendingDraft = true;
+        state.roguePendingIds = lastRoguePickIds.slice();
+
+        const commitDraftCompletion = (relic) => {
+          state.roguePendingDraft = false;
+          state.roguePendingIds = [];
+          state.rogueLevel = (state.rogueLevel || 0) + 1;
+          state.rogueLastDraftMove = state.moves || 0;
+          if (state.rogueLevel >= 5 && typeof unlockAchievement === "function") unlockAchievement("rogue_lv5");
+          if (state.rogueLevel % 3 === 0) {
+            state.rogueRerolls = (state.rogueRerolls ?? 1) + 1;
+          }
+          const nextThreshold = getRogueThresholdForLevel(state.rogueLevel);
+          const minStepDelta = Math.max(2200, Math.round(nextThreshold * 0.32 / 100) * 100);
+          state.rogueNextScore = Math.max(nextThreshold, Math.ceil(((state.rogueProgressPts || 0) + minStepDelta) / 250) * 250);
+          // Clear pre-draft undo stack to prevent undo-after-pick double-dipping
+          state.undoStack = [];
+          if (elUndoBtn) { elUndoBtn.disabled = true; elUndoBtn.textContent = i18nT("undo"); }
+          if (relic) relic.apply();
+        };
+
         if (state.aiRunning) {
           const prefOrder = ["phoenix_ember", "double_shield", "phoenix_shield", "wild_blessing", "king_double", "quantum_fuse", "snake_sort", "titan_spawn", "super_spawn", "gold_mult", "chain_nova", "combo_frenzy", "gold_blessing", "fate_dice", "mirror_twin", "midas_touch", "magnet_rally", "corner_anchor", "purge_small", "high_spawn", "score_jackpot", "burst_15"];
           picks.sort((a, b) => {
@@ -11777,16 +12289,17 @@
             return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
           });
           const relic = picks[0];
+          commitDraftCompletion(relic);
           if (relic) {
-            relic.apply();
             showMilestoneBanner(isEnUi() ? `AI Picked Relic: ${getRelicTitle(relic)}` : `AI 自动选择增益：${getRelicTitle(relic)}`, false);
           }
           renderModeHud();
           return;
         }
         const isEnRg = isEnUi();
-        document.getElementById("rogueTierTag").textContent = `Lv.${state.rogueLevel}`;
-        const rerollsLeft = Math.max(0, Number(state.rogueRerolls ?? 2));
+        const previewNextTarget = getRogueThresholdForLevel(nextLevelDisplay);
+        document.getElementById("rogueTierTag").textContent = `Lv.${nextLevelDisplay}`;
+        const rerollsLeft = Math.max(0, Number(state.rogueRerolls ?? 1));
         const rerollBtn = document.getElementById("rogueRerollBtn");
         if (rerollBtn) {
           rerollBtn.textContent = isEnRg ? `🎲 Reroll ×${rerollsLeft}` : `🎲 换一批 ×${rerollsLeft}`;
@@ -11800,8 +12313,8 @@
           };
         }
         document.getElementById("rogueSubtitle").textContent = isEnRg
-          ? `Score milestone reached! Pick 1 of 3 relics (keys 1/2/3 · R to reroll · next tier at ${state.rogueNextScore.toLocaleString()} pts):`
-          : `得分突破阶段目标！请从以下 3 项随机增益中选择 1 项（按 1/2/3 键选择 · R 键换一批 · 下阶目标 ${state.rogueNextScore.toLocaleString()} 分）：`;
+          ? `Base-merge milestone reached! Pick 1 of 3 relics (keys 1/2/3 · R to reroll · next tier at ${previewNextTarget.toLocaleString()} base pts & 15+ moves):`
+          : `净合分突破阶段目标！请从以下 3 项随机遗物中选择 1 项（按 1/2/3 选择 · R 换一批 · 下阶目标 ${previewNextTarget.toLocaleString()} 净分且间隔 ≥15 步）：`;
         const STORAGE_RELIC_CODEX = "game2048_relic_codex_v1";
         const loadRelicCodex = () => { try { return new Set(JSON.parse(localStorage.getItem(STORAGE_RELIC_CODEX) || "[]")); } catch { return new Set(); } };
         const markRelicCodex = (id) => { try { const s = loadRelicCodex(); s.add(id); localStorage.setItem(STORAGE_RELIC_CODEX, JSON.stringify([...s])); } catch {} };
@@ -11827,9 +12340,9 @@
           btn.addEventListener("click", () => {
             const relic = picks[Number(btn.getAttribute("data-rg-idx"))];
             document.getElementById("roguelikeModal").classList.remove("open");
+            if (relic) markRelicCodex(relic.id);
+            commitDraftCompletion(relic);
             if (relic) {
-              markRelicCodex(relic.id);
-              relic.apply();
               sound.playCelebration(false);
               showMilestoneBanner(isEnUi() ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
             }
@@ -11839,6 +12352,7 @@
           });
         });
         document.getElementById("roguelikeModal").classList.add("open");
+        saveAutoSnapshot();
       }
 
       // ---- B. ITEMS MODE (12 Tactical Items · Hardcore Anti-Snowball Economy · 3-Move Cooldown · Full Undo & AI Engine) ----
@@ -12359,10 +12873,11 @@
         return cnt;
       }
 
-      function afterArcadeSingleBoardMove(gained, maxMerged) {
+      function afterArcadeSingleBoardMove(gained, maxMerged, rawMergeGained = 0) {
         if (state.gameMode === "roguelike") {
+          state.rogueProgressPts = (state.rogueProgressPts || 0) + Math.max(0, Number(rawMergeGained || 0));
           if (!state.gameOver && state.maxTile >= 512) {
-            const autoFloor = Math.pow(2, Math.max(3, Math.floor(Math.log2(state.maxTile)) - 6));
+            const autoFloor = state.maxTile >= 8192 ? 16 : state.maxTile >= 2048 ? 8 : 4;
             if ((state.rogueMinSpawn || 2) < autoFloor) {
               state.rogueMinSpawn = autoFloor;
               state.rogueBuffNames = (state.rogueBuffNames || []).filter(n => !/^最低出\d+$/.test(n));
@@ -12375,8 +12890,9 @@
               );
             }
           }
-          if (!state.gameOver && state.score >= state.rogueNextScore) {
-            openRoguelikeDraft();
+          const movesSinceDraft = (state.moves || 0) - Number(state.rogueLastDraftMove ?? -99);
+          if (!state.gameOver && (state.rogueProgressPts || 0) >= (state.rogueNextScore || 1500) && movesSinceDraft >= ROGUE_MIN_MOVES_GAP) {
+            openRoguelikeDraft(false);
           }
           renderModeHud();
         } else if (state.gameMode === "items") {
@@ -12816,15 +13332,21 @@
                 <div class="rogue-bag-line">
                   <span class="rogue-bag-tag passive">${isEn ? "PASSIVE ALWAYS-ON" : "被动常驻生效"}</span>
                   <span>${isEn
-                    ? `Score Mult ×${mult} · Min New Spawn ${minSpawn} (auto-scales up to ${getSafeMaxRogueMinSpawn()} via relics & 512+ milestones)${state.rogueComboFrenzy ? " · Multi-Merge +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · Chain Nova ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · Surge ${state.rogueBurstLeft} moves left` : ""}`
-                    : `得分倍率 ×${mult} · 最低出块 ${minSpawn}（当前可进阶至 ${getSafeMaxRogueMinSpawn()}，随最大块无限成长）${state.rogueComboFrenzy ? " · 连击暴击 +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · 连锁新星 ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · 爆发剩余 ${state.rogueBurstLeft} 步` : ""}`}</span>
+                    ? `Score Mult ×${mult} (cap ×2.50) · Min New Spawn ${minSpawn} (auto-scales up to ${getSafeMaxRogueMinSpawn()}, cap 16)${state.rogueComboFrenzy ? " · Multi-Merge +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · Chain Nova ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · Surge ${state.rogueBurstLeft} moves left` : ""}`
+                    : `得分倍率 ×${mult}（上限 ×2.50）· 最低出块 ${minSpawn}（当前可进阶至 ${getSafeMaxRogueMinSpawn()}，上限 16）${state.rogueComboFrenzy ? " · 连击暴击 +50%" : ""}${(state.rogueNovaStacks || 0) > 0 ? ` · 连锁新星 ×${state.rogueNovaStacks}` : ""}${state.rogueBurstLeft > 0 ? ` · 爆发剩余 ${state.rogueBurstLeft} 步` : ""}`}</span>
                 </div>
                 ${buffList.length ? `<div class="rogue-bag-line"><span class="rogue-bag-tag passive">${isEn ? "ACQUIRED" : "已获增益"}</span><span>${escapeHtml(buffList.slice(-10).join(" · "))}</span></div>` : ""}
                 <div class="rogue-bag-line"><span class="rogue-bag-tag passive">${isEn ? "RELIC CODEX" : "遗物图鉴"}</span><span>${(() => { try { const n = (JSON.parse(localStorage.getItem("game2048_relic_codex_v1") || "[]") || []).length; return isEn ? `Discovered ${n} / 24 Relics (4 Rarity Tiers)` : `已点亮 ${n} / 24 款遗物（普通 · 稀有 · 史诗 · 神话）`; } catch { return "0 / 24"; } })()}</span></div>
               </div>`
             : "";
+          const progNow = Math.round(state.rogueProgressPts || 0);
+          const progTarget = Math.round(state.rogueNextScore || 1500);
+          const cdMovesLeft = Math.max(0, ROGUE_MIN_MOVES_GAP - ((state.moves || 0) - Number(state.rogueLastDraftMove ?? -99)));
+          const cdHint = progNow >= progTarget && cdMovesLeft > 0
+            ? (isEn ? ` · ⏳ ${cdMovesLeft}m CD` : ` · ⏳ 冷却${cdMovesLeft}步`)
+            : "";
           elModeHudBar.innerHTML = `<div class="hud-row">
-            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} (24 Pool) · Next ${state.rogueNextScore.toLocaleString()}` : `肉鸽 Lv.${state.rogueLevel}（24遗物池）· 下次选卡 ${state.rogueNextScore.toLocaleString()} 分`}</span>
+            <span class="hud-chip">${isEn ? `Roguelike Lv.${state.rogueLevel} (24 Pool) · Base ${progNow.toLocaleString()}/${progTarget.toLocaleString()}${cdHint}` : `肉鸽 Lv.${state.rogueLevel}（24遗物池）· 选卡净分 ${progNow.toLocaleString()}/${progTarget.toLocaleString()}${cdHint}`}</span>
             <span class="hud-chip">${isEn ? `Mult ×${mult}${state.rogueBurstLeft > 0 ? ` (Burst ${state.rogueBurstLeft})` : ""} · Min ${minSpawn}` : `倍率 ×${mult}${state.rogueBurstLeft > 0 ? `(爆发${state.rogueBurstLeft}步)` : ""} · 最低出${minSpawn}`}${comboTxt}${novaTxt}</span>
             <button class="hud-chip hud-chip-btn" id="rogueBagToggleBtn" type="button">${isEn ? `📜 Relic Bag (${buffList.length}) ${rogueBagExpanded ? "▲" : "▼"}` : `📜 遗物袋 (${buffList.length}) ${rogueBagExpanded ? "▲" : "▼"}`}</button>
           </div>${skillRowHtml}${bagTrayHtml}`;
@@ -13488,11 +14010,13 @@
 
         if (state.gameMode === "roguelike") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
-          state.rogueLevel = 0; state.rogueNextScore = 600;
+          state.rogueLevel = 0; state.rogueNextScore = 1500;
+          state.rogueProgressPts = 0; state.rogueLastDraftMove = -99;
+          state.roguePendingDraft = false; state.roguePendingIds = [];
           state.rogueScoreMult = 1; state.rogueMinSpawn = 2;
           state.rogueBurstLeft = 0; state.rogueBuffNames = [];
           state.rogueShields = 0; state.rogueComboFrenzy = false;
-          state.rogueNovaStacks = 0; state.rogueRerolls = 2;
+          state.rogueNovaStacks = 0; state.rogueRerolls = 1;
           rogueBagExpanded = false; lastRoguePickIds = [];
         } else if (state.gameMode === "items") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
@@ -13567,6 +14091,7 @@
             if (state.gameOver || state.gameMode !== "battle" || !elGameView.classList.contains("active")) {
               stopBattleLoop(); return;
             }
+            if (state.paused) return;
             const b = extraState;
             const enNow = isEnUi();
             const res = solver.findBestMoveGeneral(b.matAi, { battleAttack: true });
@@ -14101,6 +14626,25 @@
           if (elSecretEvalLine) {
             elSecretEvalLine.textContent = `空余 ${m.empties}/${m.totalCells}(${riskTxt}) · 单调 ${m.monotonicity}% · 平滑 ${m.smoothness}% · 最大块 ${cornerTxt}`;
           }
+          if (elAiLiveDirBars && drawerOpen) {
+            if (m.N === 4 && !mat.flat().some(v => v < 0) && state.gameMode !== "fibonacci") {
+              const evLive = evaluateDirectionsExpectimax(mat, 2);
+              const valids = evLive.scores.filter(s => s !== null);
+              const mnL = valids.length ? Math.min(...valids) : 0;
+              const mxL = valids.length ? Math.max(...valids) : 1;
+              const spL = Math.max(1, mxL - mnL);
+              const syms = ["↑", "↓", "←", "→"];
+              elAiLiveDirBars.innerHTML = [0, 1, 2, 3].map(d => {
+                const sc = evLive.scores[d];
+                if (sc === null) return `<div class="ai-dir-pill disabled"><span>${syms[d]}</span><span>--</span></div>`;
+                const pct = Math.max(12, Math.round(((sc - mnL) / spL) * 100));
+                const isBest = d === evLive.bestDir;
+                return `<div class="ai-dir-pill${isBest ? " best" : ""}"><span>${syms[d]}</span><span>${pct}%</span><div class="ai-dir-fill" style="width:${pct}%"></div></div>`;
+              }).join("");
+            } else {
+              elAiLiveDirBars.innerHTML = "";
+            }
+          }
           if (!labOpen) return;
 
           document.getElementById("labEmptyVal").textContent = `${m.empties} / ${m.totalCells} (${riskTxt})`;
@@ -14302,6 +14846,7 @@
 
       document.getElementById("arenaStartBtn").addEventListener("click", async () => {
         const algos = [];
+        if (document.getElementById("arenaChkMaster") && document.getElementById("arenaChkMaster").checked) algos.push({ id: "expectimax_master", name: "Expectimax Master" });
         if (document.getElementById("arenaChkExpectimax").checked) algos.push({ id: "expectimax", name: "Expectimax" });
         if (document.getElementById("arenaChkMcts").checked) algos.push({ id: "mcts", name: "UCB1-MCTS" });
         if (document.getElementById("arenaChkGreedy").checked) algos.push({ id: "greedy", name: "Greedy" });
@@ -14327,7 +14872,7 @@
         // Prefer dedicated Web Worker for zero main-thread jank
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=150");
+            labWorker = new Worker("/js/ai_worker.js?v=160");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeArenaJobId) return;
@@ -14493,7 +15038,7 @@
 
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=150");
+            labWorker = new Worker("/js/ai_worker.js?v=160");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeSolverJobId) return;
@@ -15246,6 +15791,10 @@
           showView("home");
           return true;
         }
+        if (elRankedView && elRankedView.classList.contains("active")) {
+          showView("home");
+          return true;
+        }
         if (elHomeView && elHomeView.classList.contains("active") && activeHomeModule !== "play") {
           switchHomeModule("play");
           return true;
@@ -15327,6 +15876,175 @@
         if (!elGameView || !elGameView.classList.contains("active") || state.gameOver) return;
         syncRunTimerPill();
       }, 1000);
+
+      // ---- v16.0 Dedicated Ranked Arena Hub Controller ----
+      let activeRankedPreviewBoard = "normal";
+
+      async function loadRankedTop5(board = activeRankedPreviewBoard) {
+        activeRankedPreviewBoard = board || "normal";
+        document.querySelectorAll("#rankedLiveTabs [data-rk-board]").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-rk-board") === activeRankedPreviewBoard);
+        });
+        const listEl = document.getElementById("rankedTop5List");
+        if (!listEl) return;
+        const isEn = isEnUi();
+        listEl.innerHTML = `<div class="lb-empty" style="padding:12px 0;">${isEn ? "Loading live rankings..." : "正在加载实时榜单..."}</div>`;
+        try {
+          const url = activeRankedPreviewBoard === "pvp"
+            ? "/api/pvp/rankings"
+            : `/api/leaderboard?board=${encodeURIComponent(activeRankedPreviewBoard)}`;
+          const res = await apiFetch(url, { cache: "no-store" }, { retries: 1 });
+          const data = await res.json();
+          const entries = (data && data.ok && Array.isArray(data.entries)) ? data.entries.slice(0, 5) : [];
+          if (!entries.length) {
+            listEl.innerHTML = `<div class="lb-empty" style="padding:14px 0;">${isEn ? "No ranked runs yet — claim #1!" : "暂无人上榜，立即开局抢占榜首！"}</div>`;
+            return;
+          }
+          const myCreds = loadSyncCreds();
+          const myLower = ((myCreds && myCreds.name) || localStorage.getItem(STORAGE_LB_NAME) || "").trim().toLowerCase();
+          listEl.innerHTML = entries.map((e, i) => {
+            const rank = i + 1;
+            const rankHtml = rank <= 3 && window.Game2048Art
+              ? window.Game2048Art.getPodiumMedalSvg(rank, 19)
+              : `<span style="display:inline-block;width:19px;text-align:center;font-weight:800;color:var(--text-muted);">#${rank}</span>`;
+            const nm = String(e.name || "匿名玩家");
+            const isMe = myLower && nm.trim().toLowerCase() === myLower;
+            const metric = activeRankedPreviewBoard === "pvp"
+              ? `${Number(e.elo || 1200)} Elo`
+              : activeRankedPreviewBoard === "speeddeath"
+                ? `${Number(e.moves || 0)} ${isEn ? "moves" : "步"}`
+                : `${Number(e.score || 0).toLocaleString()} ${isEn ? "pts" : "分"}`;
+            const sub = activeRankedPreviewBoard === "pvp"
+              ? `${Number(e.wins || 0)}W-${Number(e.losses || 0)}L`
+              : `Max ${Number(e.maxTile || 2)}`;
+            return `<div class="ranked-top5-row${isMe ? " is-me" : ""}" data-rk-profile="${escapeHtml(nm)}" style="cursor:pointer;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${rankHtml}
+                <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-strong);">${escapeHtml(nm)}</strong>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <strong style="color:var(--text-strong);font-variant-numeric:tabular-nums;">${metric}</strong>
+                <span style="display:block;font-size:10.5px;color:var(--text-muted);">${sub}</span>
+              </div>
+            </div>`;
+          }).join("");
+          listEl.querySelectorAll("[data-rk-profile]").forEach(row => {
+            row.addEventListener("click", () => openPlayerProfileCard(row.getAttribute("data-rk-profile")));
+          });
+        } catch {
+          listEl.innerHTML = `<div class="lb-empty" style="padding:12px 0;">${isEn ? "Offline — scores sync when online." : "当前离线，联网后自动刷新榜单。"}</div>`;
+        }
+      }
+
+      function refreshRankedHubUI() {
+        const isEn = isEnUi();
+        const creds = loadSyncCreds();
+        const tr = computePlayerTier(state.bestScore, state.bestTile);
+        const crestEl = document.getElementById("rankedTierCrest");
+        const pillEl = document.getElementById("rankedTierPill");
+        const acctEl = document.getElementById("rankedAccountBadge");
+        const bestEl = document.getElementById("rkStatBest");
+        const tileEl = document.getElementById("rkStatTile");
+        const strEl = document.getElementById("rkStatStreak");
+        if (crestEl && window.Game2048Art) crestEl.innerHTML = window.Game2048Art.getRankCrestSvg(tr.idx, 38);
+        if (pillEl) pillEl.textContent = tr.name;
+        if (acctEl) {
+          acctEl.textContent = creds
+            ? (isEn ? `Signed in: ${creds.name}` : `当前账号：${creds.name}`)
+            : (isEn ? "Guest (sign in to sync across devices)" : "游客模式（登录后自动云同步）");
+        }
+        if (bestEl) bestEl.textContent = Number(state.bestScore || 0).toLocaleString();
+        if (tileEl) tileEl.textContent = Number(state.bestTile || 2).toLocaleString();
+        const dailyInfo = typeof computeDailyStreak === "function" ? computeDailyStreak() : { streak: 0 };
+        if (strEl) strEl.textContent = isEn ? `${dailyInfo.streak || 0}d streak` : `连胜 ${dailyInfo.streak || 0} 天`;
+        const rkHead = document.getElementById("rkBoardHeading");
+        if (rkHead) rkHead.textContent = isEn ? "Live Top-5 Standings" : "实时全服前 5 强";
+        loadRankedTop5(activeRankedPreviewBoard);
+      }
+
+      const openRankedHub = () => { sound.unlock(); showView("ranked"); };
+      const elOpenRankedHubBtn = document.getElementById("openRankedHubBtn");
+      const elCompeteOpenRankedHubBtn = document.getElementById("competeOpenRankedHubBtn");
+      const elRankedBackHomeBtn = document.getElementById("rankedBackHomeBtn");
+      const elRankedSignInBtn = document.getElementById("rankedSignInBtn");
+      const elRkRefreshBoardBtn = document.getElementById("rkRefreshBoardBtn");
+      const elRkOpenFullLbBtn = document.getElementById("rkOpenFullLbBtn");
+      if (elOpenRankedHubBtn) elOpenRankedHubBtn.addEventListener("click", openRankedHub);
+      if (elCompeteOpenRankedHubBtn) elCompeteOpenRankedHubBtn.addEventListener("click", openRankedHub);
+      if (elRankedBackHomeBtn) elRankedBackHomeBtn.addEventListener("click", () => showView("home"));
+      if (elRankedSignInBtn) elRankedSignInBtn.addEventListener("click", () => openAuthModal("login"));
+      if (elRkRefreshBoardBtn) elRkRefreshBoardBtn.addEventListener("click", () => loadRankedTop5(activeRankedPreviewBoard));
+      if (elRkOpenFullLbBtn) {
+        elRkOpenFullLbBtn.addEventListener("click", () => {
+          sound.unlock();
+          if (activeRankedPreviewBoard === "pvp") {
+            const pm = document.getElementById("pvpModal");
+            if (pm) { pm.classList.add("open"); loadPvpEloRankings(); }
+          } else {
+            openLeaderboardModal(activeRankedPreviewBoard);
+          }
+        });
+      }
+      document.querySelectorAll("#rankedLiveTabs [data-rk-board]").forEach(tab => {
+        tab.addEventListener("click", () => loadRankedTop5(tab.getAttribute("data-rk-board")));
+      });
+
+      // 5 Direct One-Click Pure-Manual Ranked Launchers (Zero Modal Friction!)
+      const elRkStartClassicBtn = document.getElementById("rkStartClassicBtn");
+      const elRkStartDailyBtn = document.getElementById("rkStartDailyBtn");
+      const elRkStartBlitz60Btn = document.getElementById("rkStartBlitz60Btn");
+      const elRkStartSpeedBtn = document.getElementById("rkStartSpeedBtn");
+      const elRkStartPvpBtn = document.getElementById("rkStartPvpBtn");
+      if (elRkStartClassicBtn) {
+        elRkStartClassicBtn.addEventListener("click", () => {
+          sound.unlock();
+          state.gameMode = "normal";
+          state.assistEnabledForRun = false;
+          state.isCustomEndgame = false;
+          state.duelSeed = "";
+          showView("game");
+          resetGame();
+        });
+      }
+      if (elRkStartDailyBtn) {
+        elRkStartDailyBtn.addEventListener("click", () => {
+          sound.unlock();
+          state.gameMode = "daily";
+          state.dailyDateKey = window.Game2048Core ? window.Game2048Core.getTodayKey() : "";
+          state.assistEnabledForRun = false;
+          showView("game");
+          resetGame();
+        });
+      }
+      if (elRkStartBlitz60Btn) {
+        elRkStartBlitz60Btn.addEventListener("click", () => {
+          sound.unlock();
+          state.gameMode = "blitz";
+          state.blitzDurationSec = 60;
+          state.assistEnabledForRun = false;
+          showView("game");
+          resetGame();
+        });
+      }
+      if (elRkStartSpeedBtn) {
+        elRkStartSpeedBtn.addEventListener("click", () => {
+          sound.unlock();
+          state.gameMode = "speeddeath";
+          state.assistEnabledForRun = false;
+          state.isCustomEndgame = false;
+          showView("game");
+          resetGame();
+        });
+      }
+      if (elRkStartPvpBtn) {
+        elRkStartPvpBtn.addEventListener("click", () => {
+          sound.unlock();
+          const rt = document.getElementById("pvpRankedToggle");
+          if (rt) rt.checked = true;
+          const pm = document.getElementById("pvpModal");
+          if (pm) { pm.classList.add("open"); loadPvpEloRankings(); }
+        });
+      }
 
       refreshHomeOverview();
       maybeShowStartupPopups();

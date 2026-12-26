@@ -53,9 +53,9 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v15.0"
-APP_VERSION_NAME = "15.0.0"
-APP_VERSION_CODE = 150
+APP_VERSION = "v16.0"
+APP_VERSION_NAME = "16.0.0"
+APP_VERSION_CODE = 160
 DOWNLOADS_DIR = os.path.join(BASE_DIR, "downloads")
 APK_LATEST_FILE = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 APK_RELEASE_META_FILE = os.path.join(DOWNLOADS_DIR, "app_release.json")
@@ -599,6 +599,47 @@ def verify_profile_pin(prof, pin):
     if hmac.compare_digest(cand_legacy, stored):
         return True, True
     return False, False
+
+
+RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_recovery_code():
+    raw = "".join(secrets.choice(RECOVERY_ALPHABET) for _ in range(8))
+    return f"{raw[:4]}-{raw[4:]}"
+
+
+def normalize_recovery_code(code):
+    return re.sub(r"[^A-Z0-9]", "", str(code or "").upper())
+
+
+def set_profile_recovery_code(prof):
+    code = generate_recovery_code()
+    salt = secrets.token_hex(12)
+    prof["recoverySalt"] = salt
+    prof["recoveryHash"] = hash_pin(normalize_recovery_code(code), salt)
+    return code
+
+
+def verify_profile_recovery_code(prof, code):
+    if not isinstance(prof, dict):
+        return False
+    stored = str(prof.get("recoveryHash") or "")
+    salt = str(prof.get("recoverySalt") or "")
+    norm = normalize_recovery_code(code)
+    if not stored or not salt or len(norm) != 8:
+        return False
+    if not stored.startswith("pbkdf2$"):
+        return False
+    parts = stored.split("$")
+    if len(parts) != 3:
+        return False
+    try:
+        iters = max(10000, min(600000, int(parts[1])))
+    except ValueError:
+        return False
+    cand = hash_pin(norm, salt, iterations=iters)
+    return hmac.compare_digest(cand, stored)
 
 
 def is_valid_passphrase(pin):
@@ -1357,6 +1398,16 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "修改口令过于频繁，请稍后再试"})
                 return
             self.handle_profile_change_pin_post()
+        elif path == "/api/profile/recovery_code":
+            if not self.check_rate_limit("recovery_gen", 8):
+                self.send_json(429, {"ok": False, "error": "生成恢复码过于频繁，请稍后再试"})
+                return
+            self.handle_profile_recovery_code_post()
+        elif path == "/api/profile/recover_pin":
+            if not self.check_rate_limit("recover_pin", 8):
+                self.send_json(429, {"ok": False, "error": "找回尝试过于频繁，请稍后再试"})
+                return
+            self.handle_profile_recover_pin_post()
         elif path == "/api/auth/logout":
             self.handle_auth_logout_post()
         elif path == "/api/ugc/report":
@@ -1640,6 +1691,9 @@ class GameHandler(SimpleHTTPRequestHandler):
         raw_name = str(payload.get("name", "")).strip()
         pin = str(payload.get("pin", "")).strip()
         raw_tok = self._get_request_session_token(payload)
+        auth_mode = str(payload.get("authMode", "auto")).strip().lower()
+        if auth_mode not in ("auto", "login", "register"):
+            auth_mode = "auto"
 
         req_avatar = payload.get("avatar")
         avatar_to_set = None
@@ -1687,6 +1741,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "avatar": existing.get("avatar", "tile2048"),
                     "title": existing.get("title", ""),
                     "elo": int(existing.get("elo", 1200)),
+                    "hasRecoveryCode": bool(existing.get("recoveryHash")),
                     "data": merged,
                     "blockedUsers": DB.list_blocked_users(tok_user),
                 })
@@ -1708,9 +1763,12 @@ class GameHandler(SimpleHTTPRequestHandler):
 
             existing = profiles.get(key)
             if existing is None:
+                if auth_mode == "login":
+                    self.send_json(404, {"ok": False, "code": "NOT_FOUND", "error": "该昵称尚未注册，请检查拼写或切换到「注册新账号」"})
+                    return
                 salt = secrets.token_hex(12)
                 merged = merge_profile_data({}, incoming)
-                profiles[key] = {
+                new_prof = {
                     "name": name,
                     "avatar": avatar_to_set or "tile2048",
                     "salt": salt,
@@ -1718,18 +1776,27 @@ class GameHandler(SimpleHTTPRequestHandler):
                     "elo": 1200,
                     "data": merged,
                 }
+                rec_code = set_profile_recovery_code(new_prof)
+                profiles[key] = new_prof
                 save_json(PROFILE_FILE, profiles)
                 sess_tok = issue_session_token_for_user(key)
+                DB.record_security_event("account_registered", actor=name, ip=self.get_client_ip(), detail=f"len={len(pin)}")
                 self.send_json(200, {
                     "ok": True,
                     "created": True,
                     "name": name,
                     "avatar": profiles[key]["avatar"],
                     "elo": 1200,
+                    "hasRecoveryCode": True,
+                    "recoveryCode": rec_code,
                     "sessionToken": sess_tok,
                     "data": merged,
                     "blockedUsers": [],
                 })
+                return
+
+            if auth_mode == "register":
+                self.send_json(409, {"ok": False, "code": "EXISTS", "error": "该昵称已被注册，请更换昵称或切换到「登录已有账号」"})
                 return
 
             ok_pin, needs_upgrade = verify_profile_pin(existing, pin)
@@ -1761,6 +1828,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "avatar": existing.get("avatar", "tile2048"),
                 "title": existing.get("title", ""),
                 "elo": int(existing.get("elo", 1200)),
+                "hasRecoveryCode": bool(existing.get("recoveryHash")),
                 "sessionToken": sess_tok,
                 "data": merged,
                 "blockedUsers": DB.list_blocked_users(key),
@@ -2190,6 +2258,104 @@ class GameHandler(SimpleHTTPRequestHandler):
         rows.sort(key=lambda r: (-r["elo"], -r["wins"], r["losses"]))
         self.send_json(200, {"ok": True, "entries": rows[:30]})
 
+    def handle_profile_recovery_code_post(self):
+        """Generate or rotate a one-time 8-char recovery code (hashed at rest with PBKDF2-SHA256)."""
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        raw_name = str(payload.get("name", "")).strip()[:16]
+        pin = str(payload.get("pin", "")).strip()
+        raw_tok = self._get_request_session_token(payload)
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            key = None
+            if raw_tok:
+                tok_user = DB.lookup_session(hash_session_token(raw_tok))
+                if tok_user and tok_user in profiles:
+                    key = tok_user
+            if not key and raw_name and pin:
+                cand_k = raw_name.lower()
+                prof_c = profiles.get(cand_k)
+                ok_v, _ = verify_profile_pin(prof_c, pin)
+                if ok_v:
+                    key = cand_k
+            if not key or key not in profiles:
+                self.send_json(401, {"ok": False, "error": "身份校验失败，请重新登录"})
+                return
+            prof = profiles[key]
+            code = set_profile_recovery_code(prof)
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+            DB.record_security_event("recovery_code_rotated", actor=prof.get("name", key), ip=self.get_client_ip())
+
+        self.send_json(200, {"ok": True, "name": prof.get("name", key), "recoveryCode": code})
+
+    def handle_profile_recover_pin_post(self):
+        """Reset a forgotten passphrase using the one-time 8-char recovery code (revokes all old sessions)."""
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        name = str(payload.get("name", "")).strip()[:16]
+        rec_code = str(payload.get("recoveryCode", "")).strip()
+        new_pin = str(payload.get("newPin", "")).strip()
+        if not name or not rec_code:
+            self.send_json(400, {"ok": False, "error": "请输入昵称与 8 位恢复码"})
+            return
+        if not is_valid_passphrase(new_pin):
+            self.send_json(400, {"ok": False, "error": "新口令需为 4~16 位不含空格的字符"})
+            return
+
+        key = name.lower()
+        with LOCK:
+            locked, retry_after = check_account_lockout_locked(key)
+            if locked:
+                self.send_json(429, {"ok": False, "error": f"校验错误过多，请在 {max(1, retry_after // 60)} 分钟后重试"})
+                return
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict) or key not in profiles or not isinstance(profiles.get(key), dict):
+                self.send_json(404, {"ok": False, "error": "账号不存在"})
+                return
+            prof = profiles[key]
+            if not prof.get("recoveryHash"):
+                self.send_json(400, {"ok": False, "error": "该旧账号尚未生成恢复码，请使用原口令登录后在「账号管理」生成"})
+                return
+            if not verify_profile_recovery_code(prof, rec_code):
+                record_auth_failure_locked(key, self.get_client_ip())
+                self.send_json(403, {"ok": False, "error": "恢复码错误，请核对后重试"})
+                return
+            clear_auth_failures_locked(key)
+            new_salt = secrets.token_hex(12)
+            prof["salt"] = new_salt
+            prof["pinHash"] = hash_pin(new_pin, new_salt)
+            next_code = set_profile_recovery_code(prof)
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+            DB.revoke_session(user_key=key)
+            fresh_tok = issue_session_token_for_user(key)
+            DB.record_security_event("passphrase_recovered", actor=prof.get("name", name), ip=self.get_client_ip(), detail=f"len={len(new_pin)}")
+
+        self.send_json(200, {
+            "ok": True,
+            "name": prof.get("name", name),
+            "avatar": prof.get("avatar", "tile2048"),
+            "sessionToken": fresh_tok,
+            "recoveryCode": next_code,
+            "data": prof.get("data", {}),
+        })
+
     def handle_auth_logout_post(self):
         try:
             payload = self.read_json_body()
@@ -2198,8 +2364,16 @@ class GameHandler(SimpleHTTPRequestHandler):
         except Exception:
             payload = {}
         raw_tok = self._get_request_session_token(payload)
+        all_devices = bool(payload.get("allDevices"))
         if raw_tok:
-            DB.revoke_session(token_hash=hash_session_token(raw_tok))
+            tok_hash = hash_session_token(raw_tok)
+            if all_devices:
+                u = DB.lookup_session(tok_hash)
+                if u:
+                    DB.revoke_session(user_key=u)
+                    DB.record_security_event("logout_all_devices", actor=u, ip=self.get_client_ip())
+            else:
+                DB.revoke_session(token_hash=tok_hash)
         self.send_json(200, {"ok": True})
 
     def handle_ugc_report_post(self):

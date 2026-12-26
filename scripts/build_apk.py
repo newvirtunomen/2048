@@ -32,12 +32,12 @@ LATEST_APK_DEST = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 RELEASE_META_DEST = os.path.join(DOWNLOADS_DIR, "app_release.json")
 
 DEFAULT_RELEASE_NOTES = {
-    "zh": "v15.0 美术全面升级：现代几何主义品牌图标与设计系统、5 阶质感方块 + 16384+ 无限程序化高阶美术、18 大创意玩法与 24 款四阶稀有度肉鸽遗物原创 SVG 徽章、升级粒子特效与宽屏双栏策略布局。",
-    "zh-TW": "v15.0 美術全面升級：現代幾何主義品牌圖標與設計系統、5 階質感方塊 + 16384+ 無限程序化高階美術、18 大創意玩法與 24 款四階稀有度肉鴿遺物原創 SVG 徽章、升級粒子特效與寬螢幕雙欄策略佈局。",
-    "en": "v15.0 Visual Overhaul: Modern Geometric brand emblem & unified design system, 5-tier tactile tiles + infinite procedural 16384+ art, original SVG emblems for 18 modes, 12 items & 24 4-rarity Roguelike relics, bespoke Canvas VFX & desktop 2-column arena layout.",
-    "ja": "v15.0 ビジュアル刷新：モダン幾何学ブランド＆統一デザイン、5段階質感タイル＋16384+無限プロシージャル表現、18モード・12アイテム・24遺物オリジナルSVG＆強化VFX。",
-    "ko": "v15.0 비주얼 전면 개편: 모던 기하학 브랜드 디자인, 5단계 타일 및 16384+ 무한 프로시저럴 아트, 18개 모드·12개 아이템·24개 4등급 유물 오리지널 SVG 및 데스크톱 2단 전략 레이아웃.",
-    "es": "v15.0 Rediseño visual total: identidad geométrica moderna, fichas en 5 niveles + arte procedimental infinito 16384+, iconos SVG originales para 18 modos, 12 objetos y 24 reliquias Roguelike.",
+    "zh": "v16.0 全面升级：新增纯手打「冲榜中心」专属入口页；肉鸽模式净合分+15步选卡间隔重平衡与多Bug修复；移除隐蔽彩蛋改为显性AI助手按钮（仍支持点击2048开关）并升级置换表大师AI；登录系统升级注册/登录分离与8位恢复码找回。",
+    "zh-TW": "v16.0 全面升級：新增純手打「衝榜中心」專屬入口頁；肉鴿模式淨合分+15步選卡間隔重平衡與多Bug修復；移除隱蔽彩蛋改為顯性AI助手按鈕（仍支援點擊2048開關）並升級置換表大師AI；登入系統升級註冊/登入分離與8位恢復碼找回。",
+    "en": "v16.0 Update: Dedicated Ranked Arena hub, rebalanced Roguelike (raw-merge pacing & 15-move draft gap + bug fixes), explicit AI Assist button (plus 2048-title toggle) & Transposition-Table Master AI, and upgraded Auth with Login/Register split & 8-char Recovery Codes.",
+    "ja": "v16.0 更新：ランクアリーナ専用ページ、ローグライク均衡調整＆不具合修正、AIアシスタント明示ボタン＆トランスポジション表マスターAI、ログイン/登録分離＆8桁復元コード対応。",
+    "ko": "v16.0 업데이트: 랭크 아레나 전용 허브, 로그라이크 밸런스 및 버그 수정, AI 어시스트 버튼 및 마스터 AI 업그레이드, 로그인/가입 분리 및 8자리 복구 코드 지원.",
+    "es": "v16.0: Nueva Arena Clasificatoria, Roguelike reequilibrado, botón de Asistente IA + IA Maestra con tabla de transposición, y acceso con registro separado y código de recuperación.",
 }
 
 

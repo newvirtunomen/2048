@@ -5366,3 +5366,333 @@ body.fx-lite .tile-svg-blackhole {
     animation: none !important;
   }
 }
+
+/* =====================================================================
+ * v16.0 — DEDICATED RANKED HUB, UPGRADED AI PANEL & AUTH RECOVERY UI
+ * ===================================================================== */
+
+/* 1. Explicit AI Assistant Button & Upgraded Live Direction Telemetry */
+.btn-ai-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+}
+.btn-ai-toggle.active {
+  background: var(--btn-bg) !important;
+  color: var(--btn-fg) !important;
+  border-color: var(--btn-bg) !important;
+}
+.ai-live-dirs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+.ai-dir-pill {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+.ai-dir-pill.best {
+  border-color: var(--arena-gold, #d97706);
+  color: var(--text-strong);
+  background: rgba(226, 171, 39, 0.14);
+}
+.ai-dir-pill.disabled {
+  opacity: 0.36;
+}
+.ai-dir-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--btn-bg);
+  pointer-events: none;
+}
+.ai-dir-pill.best .ai-dir-fill {
+  background: var(--arena-gold, #d97706);
+}
+
+/* 2. Dedicated Ranked Arena Entry View (#rankedView) */
+.ranked-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ranked-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1b1815 0%, #2b241d 60%, #1d1916 100%);
+  border: 1.5px solid rgba(226, 171, 39, 0.45);
+  color: #f6f2ea;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+.ranked-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23e2ab27' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.ranked-hero-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ranked-hero-title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #faf6ef;
+  margin: 0;
+}
+.ranked-hero-sub {
+  font-size: 12.5px;
+  color: #d6cdc0;
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+.ranked-fair-pills {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ranked-fair-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(246, 242, 234, 0.1);
+  border: 1px solid rgba(226, 171, 39, 0.38);
+  color: #f8e5b0;
+}
+.ranked-stat-strip {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.ranked-stat-cell span {
+  display: block;
+  font-size: 11px;
+  color: #bfb5a6;
+}
+.ranked-stat-cell strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+  color: #f7d364;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.ranked-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .ranked-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 960px) {
+  .ranked-hub-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+    gap: 16px;
+    align-items: start;
+  }
+}
+.ranked-launch-card {
+  text-align: left;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--rk-accent, #d97706);
+  background: var(--bg-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 130ms var(--ease-snap), border-color 140ms ease, box-shadow 140ms ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+.ranked-launch-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--rk-accent, #d97706);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+.ranked-launch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ranked-launch-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text-strong);
+}
+.ranked-go-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  flex-shrink: 0;
+}
+.ranked-launch-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.ranked-board-card {
+  padding: 14px 15px;
+  border-radius: 15px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ranked-board-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ranked-board-tab {
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ranked-board-tab.active {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-bg);
+}
+.ranked-top5-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ranked-top5-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.ranked-top5-row.is-me {
+  border-color: var(--arena-gold, #d97706);
+  background: rgba(226, 171, 39, 0.12);
+}
+
+/* 3. Upgraded Login System (Login / Register / Recovery Tabs & Strength Bar) */
+.auth-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.auth-mode-btn {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.auth-mode-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.pin-strength-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.pin-strength-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.pin-strength-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 160ms ease, background 160ms ease;
+}
+.recovery-code-banner {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(226, 171, 39, 0.14);
+  border: 1.5px dashed #d97706;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-strong);
+}
+.recovery-code-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #b45309;
+}
+.mode-card.ranked-highlight {
+  border-color: rgba(226, 171, 39, 0.72);
+  background-image: linear-gradient(125deg, rgba(226, 171, 39, 0.12) 0%, transparent 55%);
+}

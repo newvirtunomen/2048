@@ -822,6 +822,36 @@ def run_tests():
                     c_sa, _, _ = req("/store_assets/feature-graphic-1024x500.png")
                     assert c_sa == 403, f"/store_assets/ must return 403, got {c_sa}"
                     print("[PASS] 47. v14.1 change_pin (revokes old sessions), PvP Casual/Ranked Elo rankings, admin env filter & /store_assets 403")
+
+                    # 48. v16.0 Auth Login/Register Split (404/409), 8-Char Recovery Code, Passphrase Recovery & All-Devices Logout
+                    c_nf, _, _ = req("/api/sync", method="POST", body={"name": "NoSuchV16User", "pin": "Pass1234", "authMode": "login"})
+                    assert c_nf == 404, f"authMode=login on unknown user must return 404, got {c_nf}"
+                    c_reg, _, b_reg = req("/api/sync", method="POST", body={"name": "RecovHero", "pin": "InitPass9", "authMode": "register"})
+                    d_reg = json.loads(b_reg)
+                    assert c_reg == 200 and d_reg.get("created") is True and len(d_reg.get("recoveryCode", "")) == 9, f"Expected 8-char XXXX-XXXX recoveryCode, got {b_reg}"
+                    rec_code_1 = d_reg["recoveryCode"]
+                    tok_r1 = d_reg["sessionToken"]
+                    c_dup, _, _ = req("/api/sync", method="POST", body={"name": "RecovHero", "pin": "Other9999", "authMode": "register"})
+                    assert c_dup == 409, f"authMode=register on existing user must return 409, got {c_dup}"
+                    # Wrong recovery code rejected (403)
+                    c_rbad, _, _ = req("/api/profile/recover_pin", method="POST", body={"name": "RecovHero", "recoveryCode": "AAAA-2222", "newPin": "ResetPass88"})
+                    assert c_rbad == 403, f"Invalid recoveryCode must return 403, got {c_rbad}"
+                    # Valid recovery code resets passphrase, rotates code & revokes old token
+                    c_rok, _, b_rok = req("/api/profile/recover_pin", method="POST", body={"name": "RecovHero", "recoveryCode": rec_code_1, "newPin": "ResetPass88"})
+                    d_rok = json.loads(b_rok)
+                    assert c_rok == 200 and d_rok.get("ok") and d_rok.get("sessionToken") and d_rok.get("recoveryCode") != rec_code_1, f"recover_pin failed: {c_rok} {b_rok}"
+                    c_old_r, _, _ = req("/api/profile/export", method="POST", body={}, headers={"X-Session-Token": tok_r1})
+                    assert c_old_r == 401, f"Old session must be revoked after recover_pin, got {c_old_r}"
+                    # Rotate recovery code via authenticated endpoint
+                    c_rot, _, b_rot = req("/api/profile/recovery_code", method="POST", body={}, headers={"X-Session-Token": d_rok["sessionToken"]})
+                    d_rot = json.loads(b_rot)
+                    assert c_rot == 200 and len(d_rot.get("recoveryCode", "")) == 9 and d_rot["recoveryCode"] != d_rok["recoveryCode"]
+                    # Sign out all devices revokes active session
+                    c_lo, _, _ = req("/api/auth/logout", method="POST", body={"allDevices": True}, headers={"X-Session-Token": d_rok["sessionToken"]})
+                    assert c_lo == 200
+                    c_after_lo, _, _ = req("/api/profile/export", method="POST", body={}, headers={"X-Session-Token": d_rok["sessionToken"]})
+                    assert c_after_lo == 401, f"Session must be revoked after allDevices logout, got {c_after_lo}"
+                    print("[PASS] 48. v16.0 Auth Login/Register Split (404/409), 8-Char Recovery Code Reset & All-Devices Logout verified")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

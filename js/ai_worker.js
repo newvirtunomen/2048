@@ -1,10 +1,10 @@
-/* 2048 Arena v14.1 — Dedicated Web Worker for Off-Main-Thread AI Lab & Replay Post-Mortem.
- * Runs seeded Arena Benchmarks, Endgame Monte Carlo Probability Solver (with 95% Wilson CI),
- * and Replay Frame Diagnostics with zero UI jank, hard timeout guards, and instant termination.
+/* 2048 Arena v16.0 — Dedicated Web Worker for Off-Main-Thread AI Lab & Replay Post-Mortem.
+ * Runs seeded Arena Benchmarks (incl. Expectimax Master w/ Transposition Table),
+ * Endgame Monte Carlo Probability Solver (with 95% Wilson CI), and Replay Frame Diagnostics.
  */
 "use strict";
 
-importScripts("/js/core.js?v=141", "/js/ai.js?v=141");
+importScripts("/js/core.js?v=160", "/js/ai.js?v=160");
 
 const Core = self.Game2048Core;
 const AI = self.Game2048AI;
@@ -64,7 +64,10 @@ function runArenaTask(msg) {
         }
         const t0 = performance.now();
         let res;
-        if (algo.id === "expectimax") {
+        if (algo.id === "expectimax_master") {
+          const rM = solverInst.findBestMoveMaster(g);
+          res = { bestDir: rM.bestDir, nodes: rM.nodes || 32 };
+        } else if (algo.id === "expectimax") {
           const ev = AI.evaluateDirectionsExpectimax(g, Math.max(1, Math.min(3, depth)), solverInst);
           res = { bestDir: ev.bestDir, nodes: solverInst.nodes || 16 };
         } else {

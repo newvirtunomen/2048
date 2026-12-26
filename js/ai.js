@@ -157,8 +157,8 @@
   }
 
   class SolverEngine {
-    constructor() { this.nodes = 0; this.deadline = 0; }
-    findBestMove(gridMatrix) {
+    constructor() { this.nodes = 0; this.deadline = 0; this.tt = null; }
+    findBestMove(gridMatrix, opts = {}) {
       const N = gridMatrix.length;
       let hasObstacle = false;
       for (let r = 0; r < N; r++) {
@@ -172,6 +172,8 @@
       ensureTables();
       const t0 = nowMs();
       this.nodes = 0;
+      const isMaster = Boolean(opts && opts.master);
+      this.tt = new Map();
 
       let maxExp = 0;
       for (let r = 0; r < 4; r++) {
@@ -202,19 +204,34 @@
         rows[r] = code;
       }
 
-      let depth = 2;
-      if (emptyCount <= 3) depth = 4;
-      else if (emptyCount <= 7 || distinctRanks >= 7) depth = 3;
-      this.deadline = t0 + (depth >= 4 ? 32 : 18);
+      let depth = isMaster ? 3 : 2;
+      if (isMaster) {
+        if (emptyCount <= 2) depth = 5;
+        else if (emptyCount <= 6 || distinctRanks >= 7) depth = 4;
+        this.deadline = t0 + (depth >= 5 ? 72 : depth >= 4 ? 48 : 26);
+      } else {
+        if (emptyCount <= 3) depth = 4;
+        else if (emptyCount <= 7 || distinctRanks >= 7) depth = 3;
+        this.deadline = t0 + (depth >= 4 ? 32 : 18);
+      }
 
       const moved = new Uint16Array(4);
+      const dirScores = [null, null, null, null];
       let bestDir = -1, bestScore = -Infinity;
       for (let dir = 0; dir < 4; dir++) {
         if (!applyMoveRows(rows[0], rows[1], rows[2], rows[3], dir, moved)) continue;
         const score = this.chanceNode(moved[0], moved[1], moved[2], moved[3], depth - 1, 1.0);
+        dirScores[dir] = score;
         if (score > bestScore) { bestScore = score; bestDir = dir; }
       }
-      return { bestDir, depth, nodes: this.nodes, elapsedMs: nowMs() - t0 };
+      const ttHits = this.ttHits || 0;
+      this.tt = null;
+      this.ttHits = 0;
+      return { bestDir, depth, nodes: this.nodes, ttHits, dirScores, elapsedMs: nowMs() - t0 };
+    }
+
+    findBestMoveMaster(gridMatrix) {
+      return this.findBestMove(gridMatrix, { master: true });
     }
 
     findBestMoveGeneral(gridMatrix) {
@@ -291,7 +308,16 @@
     chanceNode(r0, r1, r2, r3, depth, cumProb) {
       this.nodes++;
       const empty = ROW_EMPTY[r0] + ROW_EMPTY[r1] + ROW_EMPTY[r2] + ROW_EMPTY[r3];
-      if (empty === 0 || depth <= 0 || cumProb < 0.0015) return evaluateBoard(r0, r1, r2, r3);
+      if (empty === 0 || depth <= 0 || cumProb < 0.0012) return evaluateBoard(r0, r1, r2, r3);
+      let ttKey = "";
+      if (this.tt && depth >= 1) {
+        ttKey = `${r0}_${r1}_${r2}_${r3}_${depth}`;
+        const cached = this.tt.get(ttKey);
+        if (cached !== undefined) {
+          this.ttHits = (this.ttHits || 0) + 1;
+          return cached;
+        }
+      }
       const rows = [r0, r1, r2, r3];
       const probScale = cumProb / empty;
       let expected = 0;
@@ -303,7 +329,7 @@
             rows[r] = rw | (1 << shift);
             expected += 0.9 * this.maxNode(rows[0], rows[1], rows[2], rows[3], depth, probScale * 0.9);
             rows[r] = rw | (2 << shift);
-            if (probScale * 0.1 >= 0.0015) {
+            if (probScale * 0.1 >= 0.0012) {
               expected += 0.1 * this.maxNode(rows[0], rows[1], rows[2], rows[3], depth, probScale * 0.1);
             } else {
               expected += 0.1 * evaluateBoard(rows[0], rows[1], rows[2], rows[3]);
@@ -312,7 +338,9 @@
           }
         }
       }
-      return expected / empty;
+      const out = expected / empty;
+      if (ttKey && this.tt && this.tt.size < 16384) this.tt.set(ttKey, out);
+      return out;
     }
   }
 
@@ -485,6 +513,7 @@
     if (gridMatrix.length !== 4 || gridMatrix.flat().some(v => v < 0)) {
       return solverInst.findBestMoveGeneral(gridMatrix);
     }
+    if (algo === "expectimax_master") return solverInst.findBestMoveMaster(gridMatrix);
     if (algo === "mcts") return runMctsMove(gridMatrix, fastArena ? 8 : 16, fastArena ? 14 : 20, rng);
     if (algo === "greedy") return runGreedyMove(gridMatrix, solverInst);
     if (algo === "random") return runRandomMove(gridMatrix, rng);
