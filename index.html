@@ -2287,6 +2287,92 @@
     .auth-danger-fold > summary::after { content: "▾"; font-size: 11px; }
     .auth-danger-fold[open] > summary::after { transform: rotate(180deg); }
 
+    /* Dedicated Full-Page Launch / Login Gate Screen (#loginView) */
+    .login-gate-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: 4px 0 18px;
+    }
+    .login-gate-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .login-gate-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 8px 0 2px;
+    }
+    .login-gate-emblem {
+      width: 68px;
+      height: 68px;
+      border-radius: 17px;
+      background: var(--t2048-bg);
+      color: var(--t2048-fg);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      padding: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+    .login-gate-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--text-strong);
+      letter-spacing: -1px;
+      line-height: 1.05;
+    }
+    .login-gate-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .login-gate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      contain: layout style;
+    }
+    .login-gate-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .login-gate-feats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .login-gate-feat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
     .modal-head {
       display: flex;
       align-items: center;
@@ -3997,11 +4083,78 @@
 <body>
   <div id="a11yLiveRegion" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"></div>
   <div class="container">
-    <!-- ==================== HOME VIEW ==================== -->
-    <section class="view-section active" id="homeView">
+    <!-- ==================== LAUNCH / LOGIN GATE VIEW (PAGE 1) ==================== -->
+    <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
+      <div class="login-gate-wrap">
+        <div class="login-gate-topbar">
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.1</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
+            <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
+          </div>
+        </div>
+
+        <div class="login-gate-hero">
+          <div class="login-gate-emblem" aria-hidden="true"><span>2</span><span>0</span><span>4</span><span>8</span></div>
+          <h1 class="login-gate-title">2048</h1>
+          <p class="login-gate-sub" data-i18n="gateTagline">合并相同数字，合成不设上限</p>
+        </div>
+
+        <div class="login-gate-card">
+          <!-- Returning Signed-In Player View -->
+          <div id="gateWelcomeBox" style="display:none;flex-direction:column;gap:11px;">
+            <div class="login-gate-user">
+              <span id="gateUserAvatar"></span>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14.5px;font-weight:800;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="gateUserName"></div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" id="gateUserStats"></div>
+              </div>
+            </div>
+            <button class="btn" id="gateEnterLobbyBtn" data-i18n="gateEnterLobbyBtn" type="button" style="width:100%;padding:12px 16px;font-size:15px;">进入游戏大厅 →</button>
+            <button class="btn-sec" id="gateQuickPlayBtn" type="button" style="width:100%;padding:10px 14px;font-size:13.5px;font-weight:700;">⚡ 快速开一局经典</button>
+            <div style="text-align:center;margin-top:2px;">
+              <button class="footer-link" id="gateSwitchAccountLink" data-i18n="gateSwitchLink" type="button">切换其他账号 / 重新登录</button>
+            </div>
+          </div>
+
+          <!-- New / Guest Login Form View -->
+          <div id="gateFormBox" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="auth-field-group">
+              <label class="auth-field-label" for="gateNameInput" data-i18n="authNameLbl">玩家昵称</label>
+              <input class="lb-input" id="gateNameInput" type="text" maxlength="16" autocomplete="username" placeholder="输入昵称（最多16字）" data-i18n-placeholder="authNamePh" />
+            </div>
+
+            <div class="auth-field-group">
+              <label class="auth-field-label" for="gatePinInput" data-i18n="authPinLbl">4 位数字口令</label>
+              <div class="auth-pin-wrap">
+                <input class="lb-input" id="gatePinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="输入 4 位数字口令（如 1234）" data-i18n-placeholder="authPinPh" />
+                <button class="auth-pin-eye" id="gatePinEyeBtn" type="button" aria-label="Toggle PIN visibility" title="显示 / 隐藏口令">👁</button>
+              </div>
+            </div>
+
+            <button class="btn" id="gateLoginBtn" data-i18n="gateLoginBtn" type="button" style="width:100%;padding:11px 16px;font-size:14.5px;">登录并进入下一页 →</button>
+            <div class="share-tip" id="gateTip" style="text-align:left;min-height:14px;margin:0;"></div>
+
+            <div class="auth-divider" data-i18n="authOr">或</div>
+            <button class="btn-sec" id="gateGuestBtn" data-i18n="gateGuestBtn" type="button" style="width:100%;padding:10px 14px;font-size:13.5px;font-weight:700;">游客试玩 · 进入下一页 →</button>
+            <div class="auth-fast-note" data-i18n="authFastNote">无需邮箱或手机号 · 本地秒开 · 随时跨设备云端同步</div>
+          </div>
+        </div>
+
+        <div class="login-gate-feats">
+          <span class="login-gate-feat-pill" data-i18n="gateFeat1">17 大扩展玩法</span>
+          <span class="login-gate-feat-pill" data-i18n="gateFeat2">24/7 AI 机器人观战</span>
+          <span class="login-gate-feat-pill" data-i18n="gateFeat3">全服排行榜 & 1v1 联机</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOME LOBBY VIEW (PAGE 2) ==================== -->
+    <section class="view-section" id="homeView">
       <div class="home-account-bar">
         <span id="homeAccountStatus">游客模式（本地保存）</span>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-sec" id="homeBackLoginBtn" data-i18n="backLoginBtn" type="button" style="padding:4px 8px;font-size:11.5px;">← 登录页</button>
           <button class="btn-sec" id="langToggleBtn" type="button" style="padding:4px 8px;font-size:11.5px;" aria-label="切换语言">EN</button>
           <button class="btn-sec" id="homeSwitchAccountBtn" type="button" style="padding:4px 10px;font-size:12px;">登录 / 切换</button>
         </div>
@@ -4219,7 +4372,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.0</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.1</button>
           </div>
         </div>
       </details>
@@ -5579,12 +5732,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=120"></script>
-  <script src="/js/ai.js?v=120"></script>
-  <script src="/js/sound.js?v=120"></script>
-  <script src="/js/i18n.js?v=120"></script>
-  <script src="/js/avatar.js?v=120"></script>
-  <script src="/js/quests.js?v=120"></script>
+  <script src="/js/core.js?v=121"></script>
+  <script src="/js/ai.js?v=121"></script>
+  <script src="/js/sound.js?v=121"></script>
+  <script src="/js/i18n.js?v=121"></script>
+  <script src="/js/avatar.js?v=121"></script>
+  <script src="/js/quests.js?v=121"></script>
   <script>
     (() => {
       "use strict";
@@ -5636,12 +5789,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.0",
+        version: "v12.1",
         date: "2026-12-26",
         items: [
-          "<strong>全面重做零卡顿登录页与主页渲染引擎（60fps 丝滑重构）</strong>：彻底移除主页 11+ 层叠加的 <code>backdrop-filter: blur</code> 磨砂重绘、<code>background-attachment: fixed</code> 滚动软件重绘以及首屏后台 12 款 SVG 表情无限动画，输入与滚动延迟大幅下降。",
-          "<strong>全新清爽双标签账号中心（<code>#authModal</code>）</strong>：默认首屏聚焦「快速登录 / 游客秒开」（零滚动、支持回车自动跳转口令并提交、支持口令明文切换）；头像选择、改名、备份与可折叠危险注销区迁至「头像与管理」标签页按需懒加载。",
-          "<strong>首屏网络请求延迟空闲加载</strong>：将观战人数、冠军横幅与静默同步推迟至空闲帧执行，消除进入页面瞬间的并发卡顿。"
+          "<strong>全新独立启动登录页（Page 1 → Page 2 游戏大厅 → Page 3 对局）</strong>：参照主流游戏体验，进站先呈现清爽无负担的独立登录启动页（<code>#loginView</code>），支持「登录并进入下一页 →」「游客试玩 · 进入下一页 →」，已登录玩家一键「进入游戏大厅 →」或「⚡ 快速开玩/续玩」，也可随时点大厅顶栏「← 登录页」返回。",
+          "<strong>极致首屏性能</strong>：停留在登录页时游戏大厅与棋盘均处于隐藏不渲染状态，零弹窗叠层、零卡顿、瞬间秒开；好友分享的 <code>?board=</code> / <code>?pvp=</code> / <code>?seed=</code> 链接依然支持直达棋局不绕路。"
         ]
       };
 
@@ -5797,6 +5949,7 @@
       const elHintApplyBtn = document.getElementById("hintApplyBtn");
       const elLbBtn = document.getElementById("lbBtn");
       const elThemeSelect = document.getElementById("themeSelect");
+      const elLoginView = document.getElementById("loginView");
       const elHomeView = document.getElementById("homeView");
       const elGameView = document.getElementById("gameView");
       const elHomeBestScore = document.getElementById("homeBestScore");
@@ -6932,11 +7085,51 @@
         }
       }
 
+      function refreshLoginGateUI(forceForm = false) {
+        const isEn = currentLang === "en";
+        const creds = loadSyncCreds();
+        const welcomeBox = document.getElementById("gateWelcomeBox");
+        const formBox = document.getElementById("gateFormBox");
+        const showWelcome = Boolean(creds && !forceForm);
+        if (welcomeBox) welcomeBox.style.display = showWelcome ? "flex" : "none";
+        if (formBox) formBox.style.display = showWelcome ? "none" : "flex";
+        if (showWelcome && creds) {
+          const avEl = document.getElementById("gateUserAvatar");
+          const nmEl = document.getElementById("gateUserName");
+          const stEl = document.getElementById("gateUserStats");
+          const qpBtn = document.getElementById("gateQuickPlayBtn");
+          const myHonor = getPersonalHonorBadge(state.bestTile, state.bestScore);
+          if (avEl && window.Game2048Avatar) avEl.innerHTML = window.Game2048Avatar.renderAvatarHtml(getMyAvatar(), 44);
+          if (nmEl) nmEl.innerHTML = `${isEn ? "Welcome back, " : "欢迎回来，"}${escapeHtml(creds.name)} <span class="honor-badge ${myHonor.tier}">${myHonor.text}</span>`;
+          if (stEl) {
+            stEl.textContent = isEn
+              ? `Best ${state.bestScore.toLocaleString()} pts · Max ${state.bestTile.toLocaleString()} · ${analytics.games} games`
+              : `最高 ${state.bestScore.toLocaleString()} 分 · 最大方块 ${state.bestTile.toLocaleString()} · ${analytics.games} 局`;
+          }
+          if (qpBtn) {
+            const hasResume = state.moves > 0 && !state.gameOver;
+            qpBtn.textContent = hasResume
+              ? (isEn ? `⚡ Resume Last Run (${state.score.toLocaleString()} pts)` : `⚡ 继续上次对局（${state.score.toLocaleString()} 分）`)
+              : (isEn ? "⚡ Quick Play Classic 4×4" : "⚡ 快速开一局经典 4×4");
+          }
+        } else {
+          const nameIn = document.getElementById("gateNameInput");
+          if (nameIn && !nameIn.value) {
+            nameIn.value = (creds && creds.name) || (localStorage.getItem(STORAGE_LB_NAME) || "");
+          }
+        }
+      }
+
       function showView(viewName) {
-        const isGame = viewName === "game";
-        elHomeView.classList.toggle("active", !isGame);
-        elGameView.classList.toggle("active", isGame);
-        if (!isGame) {
+        const target = viewName === "game" ? "game" : viewName === "login" ? "login" : "home";
+        if (elLoginView) elLoginView.classList.toggle("active", target === "login");
+        elHomeView.classList.toggle("active", target === "home");
+        elGameView.classList.toggle("active", target === "game");
+        if (target === "login") {
+          setHiddenAi(false);
+          if (typeof stopBattleLoop === "function") stopBattleLoop();
+          refreshLoginGateUI(false);
+        } else if (target === "home") {
           setHiddenAi(false);
           if (typeof stopBattleLoop === "function") stopBattleLoop();
           refreshHomeOverview();
@@ -10988,13 +11181,107 @@
       }
 
       function maybeShowStartupPopups() {
-        const hasAuthChoice = Boolean(localStorage.getItem(STORAGE_AUTH_CHOICE) || loadSyncCreds());
-        const seenVer = localStorage.getItem(STORAGE_SEEN_NOTICE);
-        if (!hasAuthChoice) {
-          openAuthModal();
-        } else if (seenVer !== APP_ANNOUNCEMENT.version) {
-          openNoticeModal();
-        }
+        // Dedicated full-page #loginView now serves as Page 1 on startup (zero popup clutter!)
+        refreshLoginGateUI(false);
+      }
+
+      // Wire dedicated full-page Login Gate Screen (#loginView)
+      const elGateNameInput = document.getElementById("gateNameInput");
+      const elGatePinInput = document.getElementById("gatePinInput");
+      const elGatePinEyeBtn = document.getElementById("gatePinEyeBtn");
+      const elGateLoginBtn = document.getElementById("gateLoginBtn");
+      const elGateGuestBtn = document.getElementById("gateGuestBtn");
+      const elGateTip = document.getElementById("gateTip");
+      const elGateEnterLobbyBtn = document.getElementById("gateEnterLobbyBtn");
+      const elGateQuickPlayBtn = document.getElementById("gateQuickPlayBtn");
+      const elGateSwitchAccountLink = document.getElementById("gateSwitchAccountLink");
+      const elGateNoticeBtn = document.getElementById("gateNoticeBtn");
+      const elGateLangBtn = document.getElementById("gateLangBtn");
+      const elHomeBackLoginBtn = document.getElementById("homeBackLoginBtn");
+
+      if (elGatePinEyeBtn && elGatePinInput) {
+        elGatePinEyeBtn.addEventListener("click", () => {
+          const isPwd = elGatePinInput.type === "password";
+          elGatePinInput.type = isPwd ? "text" : "password";
+          elGatePinEyeBtn.textContent = isPwd ? "🙈" : "👁";
+        });
+      }
+      if (elGateNameInput && elGatePinInput) {
+        elGateNameInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); elGatePinInput.focus(); }
+        });
+        elGatePinInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); if (elGateLoginBtn) elGateLoginBtn.click(); }
+        });
+      }
+      if (elGateLoginBtn) {
+        elGateLoginBtn.addEventListener("click", async () => {
+          sound.unlock();
+          const isEn = currentLang === "en";
+          const name = (elGateNameInput ? elGateNameInput.value : "").trim();
+          const pin = (elGatePinInput ? elGatePinInput.value : "").trim();
+          if (!name) { if (elGateTip) elGateTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
+          if (!/^\d{4}$/.test(pin)) { if (elGateTip) elGateTip.textContent = isEn ? "PIN must be 4 digits (e.g. 1234)." : "口令需为 4 位纯数字（如 1234）。"; return; }
+          elGateLoginBtn.disabled = true;
+          if (elGateTip) elGateTip.textContent = isEn ? "Signing in..." : "正在登录同步...";
+          const ok = await performPinSync(name, pin, false);
+          elGateLoginBtn.disabled = false;
+          if (ok) {
+            localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
+            if (elGateTip) elGateTip.textContent = "";
+            refreshHomeOverview();
+            showView("home");
+          } else if (elGateTip) {
+            elGateTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and 4-digit PIN." : "登录失败，请检查昵称与 4 位数字口令。");
+          }
+        });
+      }
+      if (elGateGuestBtn) {
+        elGateGuestBtn.addEventListener("click", () => {
+          sound.unlock();
+          localStorage.setItem(STORAGE_AUTH_CHOICE, "guest");
+          showView("home");
+        });
+      }
+      if (elGateEnterLobbyBtn) {
+        elGateEnterLobbyBtn.addEventListener("click", () => {
+          sound.unlock();
+          showView("home");
+        });
+      }
+      if (elGateQuickPlayBtn) {
+        elGateQuickPlayBtn.addEventListener("click", () => {
+          sound.unlock();
+          if (state.moves > 0 && !state.gameOver) {
+            showView("game");
+          } else {
+            state.gameMode = "normal";
+            state.boardSize = 4;
+            state.assistEnabledForRun = false;
+            resetGame();
+            showView("game");
+          }
+        });
+      }
+      if (elGateSwitchAccountLink) {
+        elGateSwitchAccountLink.addEventListener("click", () => {
+          if (elGateTip) elGateTip.textContent = "";
+          if (elGatePinInput) elGatePinInput.value = "";
+          refreshLoginGateUI(true);
+          if (elGateNameInput) elGateNameInput.focus();
+        });
+      }
+      if (elGateNoticeBtn) elGateNoticeBtn.addEventListener("click", openNoticeModal);
+      if (elGateLangBtn) {
+        elGateLangBtn.addEventListener("click", () => {
+          applyLangUI(currentLang === "zh" ? "en" : "zh");
+          trackEvent("feature_use", "i18n", currentLang, 1);
+        });
+      }
+      if (elHomeBackLoginBtn) {
+        elHomeBackLoginBtn.addEventListener("click", () => {
+          showView("login");
+        });
       }
 
       document.getElementById("homeSwitchAccountBtn").addEventListener("click", () => openAuthModal("login"));
@@ -15886,6 +16173,7 @@
         toggleZenMode(document.body.classList.contains("zen-mode"));
         refreshShortcutsModeRule();
         if (typeof refreshHomeDailyDesc === "function") refreshHomeDailyDesc();
+        if (typeof refreshLoginGateUI === "function") refreshLoginGateUI(false);
         updateMilestoneProgressBar();
         if (typeof renderModeHud === "function") renderModeHud();
         if (typeof renderArcadeBestBadges === "function") renderArcadeBestBadges();
@@ -16003,6 +16291,7 @@
           );
         } else if (initPlayerName && initPlayerName.trim().length >= 1) {
           history.replaceState(null, "", location.pathname);
+          showView("home");
           setTimeout(() => openPlayerProfileCard(initPlayerName.trim()), 260);
         }
       } catch {}
