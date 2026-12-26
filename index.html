@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.6</button>
           </div>
         </div>
       </details>
@@ -4899,9 +4899,9 @@
         <div class="chat-messages" id="chatMessages"></div>
 
         <div class="chat-quick-row" id="chatQuickRow">
-          <button class="chat-quick-chip" type="button" data-q="纯手打冲榜和自由模式有什么区别？">冲榜与自由区别？</button>
-          <button class="chat-quick-chip" type="button" data-q="怎么在手机和电脑之间同步数据？">怎么跨设备同步？</button>
-          <button class="chat-quick-chip" type="button" id="chatSwitchHumanChip">转真人客服 / 提建议</button>
+          <button class="chat-quick-chip" type="button" data-q="纯手打冲榜和自由模式有什么区别？" data-q-en="What is the difference between Ranked Classic and Free Mode?" data-i18n="chatQ1">冲榜与自由区别？</button>
+          <button class="chat-quick-chip" type="button" data-q="怎么在手机和电脑之间同步数据？" data-q-en="How do I sync progress between phone and desktop?" data-i18n="chatQ2">怎么跨设备同步？</button>
+          <button class="chat-quick-chip" type="button" id="chatSwitchHumanChip" data-i18n="chatSwitchHuman">转真人客服 / 提建议</button>
         </div>
 
         <div class="chat-input-row">
@@ -4913,10 +4913,10 @@
       <div id="chatPaneHuman" style="display:none;flex-direction:column;gap:9px;">
         <div style="display:flex;gap:6px;align-items:center;">
           <select class="theme-select" id="humanCategory" style="flex:none;">
-            <option value="在线咨询">在线咨询</option>
-            <option value="功能建议">功能建议</option>
-            <option value="Bug 反馈">Bug 反馈</option>
-            <option value="其他留言">其他留言</option>
+            <option value="在线咨询" data-i18n="humanCat1">在线咨询</option>
+            <option value="功能建议" data-i18n="humanCat2">功能建议</option>
+            <option value="Bug 反馈" data-i18n="humanCat3">Bug 反馈</option>
+            <option value="其他留言" data-i18n="humanCat4">其他留言</option>
           </select>
           <input class="lb-input" id="humanNameInput" data-i18n-placeholder="humanNamePh" type="text" maxlength="24" placeholder="你的称呼（可选）" />
         </div>
@@ -4932,7 +4932,7 @@
         <div class="fb-mail-bar" style="flex-wrap:wrap;gap:6px;">
           <span style="font-size:11.5px;">直联作者：<code>newvirtunomen@gmail.com</code> · <code>@newvirtunom</code></span>
           <div style="display:flex;gap:5px;">
-            <button class="btn-sec" id="humanCopyMailBtn" type="button" style="padding:3px 7px;font-size:11px;">复制邮箱</button>
+            <button class="btn-sec" id="humanCopyMailBtn" data-i18n="humanCopyMailBtn" type="button" style="padding:3px 7px;font-size:11px;">复制邮箱</button>
             <a class="btn-sec" href="https://t.me/newvirtunom" target="_blank" rel="noopener noreferrer" style="padding:3px 7px;font-size:11px;text-decoration:none;">Telegram</a>
           </div>
         </div>
@@ -5444,12 +5444,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=115"></script>
-  <script src="/js/ai.js?v=115"></script>
-  <script src="/js/sound.js?v=115"></script>
-  <script src="/js/i18n.js?v=115"></script>
-  <script src="/js/avatar.js?v=115"></script>
-  <script src="/js/quests.js?v=115"></script>
+  <script src="/js/core.js?v=116"></script>
+  <script src="/js/ai.js?v=116"></script>
+  <script src="/js/sound.js?v=116"></script>
+  <script src="/js/i18n.js?v=116"></script>
+  <script src="/js/avatar.js?v=116"></script>
+  <script src="/js/quests.js?v=116"></script>
   <script>
     (() => {
       "use strict";
@@ -5501,12 +5501,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.5",
+        version: "v11.6",
         date: "2026-12-26",
         items: [
-          "<strong>修复限时冲刺（Time Blitz）倒计时结束崩溃 + 结算上榜路由错误 Bug</strong>：修复 <code>startBlitzTimer()</code> 误调不存在的 <code>showGameOver()</code> 导致 60s/180s 结束无结算弹窗问题，并修复结算页「上榜」按钮把限时/每日成绩误投经典榜的问题。",
-          "<strong>数据统计新增「创意工坊个人纪录墙」与「一键复制生涯战报」</strong>：<code>#statsModal</code> 实时展示 16 大创意玩法个人最佳成绩（点击可直达开玩）与一键复制生涯卡片；修复限时与 16 大创意玩法长期未计入 <code>modeGames</code> 统计的 Bug，并为「清空历史统计」增加 2 步防误触确认。",
-          "<strong>修复好友私聊发送失败丢字与表情抽屉残留 Bug + 统计/私聊全双语化</strong>：私聊发送受阻时自动保留草稿文本，切换好友自动收起表情抽屉，12 款动态表情包与统计/私聊全界面支持 EN / 中文双语。"
+          "<strong>修复每日挑战 14 天日历「挑战今日/历史种子」点击崩溃 Bug</strong>：修复 <code>closeModal(\"lbModal\")</code> 未定义报错，现点开日历即可丝滑切入任意历史日期种子挑战。",
+          "<strong>修复双棋盘/三维模式结束无「再来一局」按钮与统计漏记 Bug</strong>：修复 <code>dual</code>/<code>cube3d</code> 先渲染后置 <code>gameOver</code> 导致重开按钮不显示的问题，新增三维 <code>#cubeAgainBtn</code> 重开按钮与各层格数显示，并统一补全多盘/3D 结束埋点与空位危险态计数。",
+          "<strong>肉鸽 15 款遗物全双语图鉴 + 客服弹窗轮询清理与草稿保护</strong>：15 款遗物全面支持 EN/ZH 并修复升阶后进度条未刷新；修复关闭客服窗未立即停掉轮询的命名错误，发送反馈失败时自动保留输入草稿。"
         ]
       };
 
@@ -6652,7 +6652,14 @@
         const mv = state.moves || 0;
         const N = state.boardSize || 4;
         let emp = 0;
-        if (Array.isArray(state.grid)) {
+        if (typeof isExtraStageMode === "function" && isExtraStageMode() && typeof extraState !== "undefined" && extraState) {
+          if (state.gameMode === "cube3d" && Array.isArray(extraState.cube)) {
+            for (let z = 0; z < 3; z++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (extraState.cube[z][r][c] === 0) emp++;
+          } else if (typeof getShareDisplayMatrix === "function") {
+            const m = getShareDisplayMatrix();
+            for (const row of m) for (const v of row) if (v === 0) emp++;
+          }
+        } else if (Array.isArray(state.grid)) {
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (state.grid[r] && !state.grid[r][c]) emp++;
         }
         const tight = mv > 0 && !state.gameOver && emp <= 3 && state.gameMode !== "speeddeath";
@@ -8670,7 +8677,7 @@
         if (modalEl.id === "roguelikeModal") return false;
         modalEl.classList.remove("open");
         if (modalEl.id === "spectateModal" && typeof stopSpectatePolling === "function") stopSpectatePolling();
-        if (modalEl.id === "chatModal" && typeof stopHumanPolling === "function") stopHumanPolling();
+        if (modalEl.id === "chatModal" && typeof stopHumanSupportPolling === "function") stopHumanSupportPolling();
         if (modalEl.id === "friendChatModal" && typeof stopDmPolling === "function") stopDmPolling();
         if (modalEl.id === "replayModal" && typeof stopReplayPlayback === "function") stopReplayPlayback();
         if (modalEl.id === "aiLabModal" && typeof cancelAiLabTasks === "function") cancelAiLabTasks();
@@ -9087,8 +9094,8 @@
             + (dk === selectedDailyLbDay ? " active" : "");
           btn.textContent = (hist[dk] ? "✓ " : "") + dk.slice(5);
           btn.title = hist[dk]
-            ? `${dk} · 最佳 ${hist[dk].score} 分 (最大块 ${hist[dk].maxTile})`
-            : `${dk} · 点击查看该日榜单`;
+            ? (isEn ? `${dk} · Best ${hist[dk].score} pts (Max ${hist[dk].maxTile})` : `${dk} · 最佳 ${hist[dk].score} 分 (最大块 ${hist[dk].maxTile})`)
+            : (isEn ? `${dk} · Click to view daily rank` : `${dk} · 点击查看该日榜单`);
           btn.addEventListener("click", () => {
             selectedDailyLbDay = dk;
             fetchLeaderboard("daily", dk);
@@ -9105,7 +9112,7 @@
           state.gameMode = "daily";
           state.dailyDateKey = dk;
           state.assistEnabledForRun = false;
-          closeModal("lbModal");
+          closeModalElement(elLbModal);
           resetGame();
           showView("game");
           trackEvent("challenge_start", "daily", dk, 1);
@@ -10744,10 +10751,11 @@
       document.getElementById("homeNoticeBtn").addEventListener("click", openNoticeModal);
 
       elAuthLoginBtn.addEventListener("click", async () => {
+        const isEn = currentLang === "en";
         const name = elAuthNameInput.value.trim();
         const pin = elAuthPinInput.value.trim();
-        if (!name) { elAuthTip.textContent = "请输入昵称。"; return; }
-        if (!/^\d{4}$/.test(pin)) { elAuthTip.textContent = "口令需为 4 位纯数字（如 1234）。"; return; }
+        if (!name) { elAuthTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
+        if (!/^\d{4}$/.test(pin)) { elAuthTip.textContent = isEn ? "PIN must be 4 digits (e.g. 1234)." : "口令需为 4 位纯数字（如 1234）。"; return; }
         elAuthLoginBtn.disabled = true;
         const ok = await performPinSync(name, pin, false);
         elAuthLoginBtn.disabled = false;
@@ -10759,7 +10767,7 @@
             openNoticeModal();
           }
         } else {
-          elAuthTip.textContent = elSyncTip.textContent || "登录失败，请检查昵称与 4 位数字口令。";
+          elAuthTip.textContent = elSyncTip.textContent || (isEn ? "Sign in failed. Check nickname and 4-digit PIN." : "登录失败，请检查昵称与 4 位数字口令。");
         }
       });
 
@@ -10825,14 +10833,17 @@
       }
 
       function renderHumanMessages(msgs) {
+        const isEn = currentLang === "en";
         const wasAtBottom = elHumanMessages.scrollHeight - elHumanMessages.scrollTop - elHumanMessages.clientHeight < 40;
         if (!msgs || msgs.length === 0) {
-          elHumanMessages.innerHTML = '<div class="chat-bubble bot">你好！这里是作者本人在线客服与意见反馈通道。直接发送问题、建议或 Bug，消息会实时推送到我的 Telegram，我回复后会直接显示在这里~</div>';
+          elHumanMessages.innerHTML = `<div class="chat-bubble bot">${isEn
+            ? "Hi! This is the direct author support & feedback channel. Send any question, idea, or bug report — it pings my Telegram live and my replies appear right here!"
+            : "你好！这里是作者本人在线客服与意见反馈通道。直接发送问题、建议或 Bug，消息会实时推送到我的 Telegram，我回复后会直接显示在这里~"}</div>`;
           return;
         }
         elHumanMessages.innerHTML = msgs.map(m => {
           const isUser = m.from === "user";
-          const who = isUser ? (m.senderName || "我") : (m.senderName || "作者（真人客服）");
+          const who = isUser ? (m.senderName || (isEn ? "Me" : "我")) : (m.senderName || (isEn ? "Author (Human Support)" : "作者（真人客服）"));
           const catTag = (isUser && m.category) ? `[${escapeHtml(m.category)}] ` : "";
           return `<div class="chat-bubble ${isUser ? "user" : "bot"}">${catTag}${escapeHtml(m.text || "")}<span class="dm-meta">${escapeHtml(who)} · ${escapeHtml(m.time || "")}</span></div>`;
         }).join("");
@@ -10840,6 +10851,7 @@
       }
 
       async function fetchHumanMessages(silent = false) {
+        const isEn = currentLang === "en";
         try {
           const sid = getSupportSessionId();
           const res = await apiFetch(`/api/support/messages?sessionId=${encodeURIComponent(sid)}`, { cache: "no-store" }, { retries: 1, timeoutMs: 6000 });
@@ -10848,20 +10860,21 @@
             renderHumanMessages(data.messages || []);
           }
         } catch {
-          if (!silent) elHumanTip.textContent = "暂时无法连接服务器，请稍后重试。";
+          if (!silent) elHumanTip.textContent = isEn ? "Server temporarily unreachable. Please retry later." : "暂时无法连接服务器，请稍后重试。";
         }
       }
 
       async function sendHumanMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || elHumanSendBtn.disabled) return;
+        const isEn = currentLang === "en";
         const sid = getSupportSessionId();
         const creds = loadSyncCreds();
-        const name = (elHumanNameInput.value || "").trim() || (creds && creds.name) || (localStorage.getItem(STORAGE_LB_NAME) || "") || "匿名玩家";
+        const name = (elHumanNameInput.value || "").trim() || (creds && creds.name) || (localStorage.getItem(STORAGE_LB_NAME) || "") || (isEn ? "Anonymous" : "匿名玩家");
         const category = elHumanCategory.value || "在线咨询";
-        elHumanInput.value = "";
+        const isFromInput = elHumanInput.value.trim() === text;
         elHumanSendBtn.disabled = true;
-        elHumanTip.textContent = "正在发送给作者...";
+        elHumanTip.textContent = isEn ? "Sending to the author..." : "正在发送给作者...";
         try {
           const res = await apiFetch("/api/support/send", {
             method: "POST",
@@ -10870,27 +10883,33 @@
           }, { retries: 1, timeoutMs: 10000 });
           const data = await res.json();
           if (res.ok && data && data.ok) {
+            if (isFromInput) elHumanInput.value = "";
             renderHumanMessages(data.messages || []);
             elHumanMessages.scrollTop = elHumanMessages.scrollHeight;
-            elHumanTip.textContent = "已发送至作者 Telegram！保持窗口开启或稍后回来查看回复。";
+            elHumanTip.textContent = isEn
+              ? "Sent to author's Telegram! Keep this window open or check back for replies."
+              : "已发送至作者 Telegram！保持窗口开启或稍后回来查看回复。";
           } else {
-            elHumanTip.textContent = (data && data.error) || "发送失败，请稍后重试。";
+            elHumanTip.textContent = (data && data.error) || (isEn ? "Send failed. Please try again." : "发送失败，请稍后重试。");
           }
         } catch {
-          elHumanTip.textContent = "网络异常，发送失败，请稍后重试。";
+          elHumanTip.textContent = isEn ? "Network error. Message draft preserved — please retry." : "网络异常，发送失败（已保留草稿），请稍后重试。";
         } finally {
           elHumanSendBtn.disabled = false;
         }
       }
 
       function switchChatTab(tab) {
+        const isEn = currentLang === "en";
         activeChatTab = tab === "human" ? "human" : "ai";
         const isHuman = activeChatTab === "human";
         elChatTabAi.classList.toggle("active", !isHuman);
         elChatTabHuman.classList.toggle("active", isHuman);
         elChatPaneAi.style.display = isHuman ? "none" : "flex";
         elChatPaneHuman.style.display = isHuman ? "flex" : "none";
-        elChatModeTag.textContent = isHuman ? "Telegram 直连" : "GLM 智能";
+        elChatModeTag.textContent = isHuman
+          ? (isEn ? "Telegram Direct" : "Telegram 直连")
+          : (isEn ? "GLM AI" : "GLM 智能");
         stopHumanSupportPolling();
         if (isHuman) {
           const creds = loadSyncCreds();
@@ -10921,9 +10940,15 @@
       }
 
       function openChatModal(initialTab = "ai") {
+        const isEn = currentLang === "en";
         if (!chatInitialized) {
           chatInitialized = true;
-          appendChatBubble("bot", "你好！我是 2048 智能客服，有关玩法、榜单、存档或同步的问题都可以问我；如需联系作者本人或提建议，点击上方「真人客服 / 意见反馈」即可~");
+          appendChatBubble(
+            "bot",
+            isEn
+              ? "Hi! I'm the 2048 AI assistant. Ask me anything about modes, leaderboards, saves, or sync — or switch to Human Support / Feedback above to message the author directly!"
+              : "你好！我是 2048 智能客服，有关玩法、榜单、存档或同步的问题都可以问我；如需联系作者本人或提建议，点击上方「真人客服 / 意见反馈」即可~"
+          );
         }
         elChatModal.classList.add("open");
         switchChatTab(initialTab);
@@ -10932,11 +10957,12 @@
       async function sendChatMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || elChatSendBtn.disabled) return;
+        const isEn = currentLang === "en";
         elChatInput.value = "";
         appendChatBubble("user", text);
         chatHistory.push({ role: "user", content: text });
 
-        const loadingEl = appendChatBubble("bot", "正在思考...");
+        const loadingEl = appendChatBubble("bot", isEn ? "Thinking..." : "正在思考...");
         elChatSendBtn.disabled = true;
 
         try {
@@ -10947,12 +10973,16 @@
           }, { retries: 1, timeoutMs: 25000 });
           const data = await res.json();
           if (!res.ok || !data || !data.ok) {
-            throw new Error((data && data.error) || "请求失败");
+            throw new Error((data && data.error) || (isEn ? "Request failed" : "请求失败"));
           }
           loadingEl.textContent = data.reply;
           chatHistory.push({ role: "assistant", content: data.reply });
         } catch (err) {
-          loadingEl.textContent = (err && err.message) ? err.message : "暂时无法连接 AI 客服，请切换上方「真人客服 / 意见反馈」联系作者。";
+          loadingEl.textContent = (err && err.message)
+            ? err.message
+            : (isEn
+                ? "AI Support is temporarily unavailable. Switch to Human Support / Feedback above to reach the author."
+                : "暂时无法连接 AI 客服，请切换上方「真人客服 / 意见反馈」联系作者。");
         } finally {
           elChatSendBtn.disabled = false;
           elChatMessages.scrollTop = elChatMessages.scrollHeight;
@@ -10979,15 +11009,19 @@
         }
       });
       elHumanCopyMailBtn.addEventListener("click", async () => {
+        const isEn = currentLang === "en";
         try {
           await navigator.clipboard.writeText(AUTHOR_EMAIL);
-          elHumanTip.textContent = `已复制作者邮箱：${AUTHOR_EMAIL}`;
+          elHumanTip.textContent = isEn ? `Copied author email: ${AUTHOR_EMAIL}` : `已复制作者邮箱：${AUTHOR_EMAIL}`;
         } catch {
-          elHumanTip.textContent = `请手动复制邮箱：${AUTHOR_EMAIL}`;
+          elHumanTip.textContent = isEn ? `Copy email manually: ${AUTHOR_EMAIL}` : `请手动复制邮箱：${AUTHOR_EMAIL}`;
         }
       });
-      document.querySelectorAll(".chat-quick-chip").forEach(btn => {
-        btn.addEventListener("click", () => sendChatMessage(btn.getAttribute("data-q")));
+      document.querySelectorAll("#chatQuickRow [data-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const q = currentLang === "en" ? (btn.getAttribute("data-q-en") || btn.getAttribute("data-q")) : btn.getAttribute("data-q");
+          sendChatMessage(q);
+        });
       });
 
       /* =========================================================
@@ -12976,15 +13010,18 @@
       // ---- A. ROGUELIKE RELICS ----
       const ROGUELIKE_RELICS = [
         {
-          id: "gold_mult", title: "黄金倍率", desc: "本局所有合并得分永久 +35%",
+          id: "gold_mult", title: "黄金倍率", titleEn: "Golden Multiplier",
+          desc: "本局所有合并得分永久 +35%", descEn: "Permanently +35% score on all merges this run",
           apply: () => { state.rogueScoreMult = Number((state.rogueScoreMult + 0.35).toFixed(2)); state.rogueBuffNames.push("得分+35%"); }
         },
         {
-          id: "high_spawn", title: "高阶起手", desc: "之后新生成的方块最低为 4（不再出 2）",
+          id: "high_spawn", title: "高阶起手", titleEn: "High Spawn",
+          desc: "之后新生成的方块最低为 4（不再出 2）", descEn: "New spawns are at least 4 (no more 2s)",
           apply: () => { state.rogueMinSpawn = 4; state.rogueBuffNames.push("最低出4"); }
         },
         {
-          id: "purge_small", title: "净化冲击", desc: "立即消除棋盘上所有数值 ≤ 4 的最小方块",
+          id: "purge_small", title: "净化冲击", titleEn: "Purge Wave",
+          desc: "立即消除棋盘上所有数值 ≤ 4 的最小方块", descEn: "Instantly remove all tiles ≤ 4 from the board",
           apply: () => {
             const N = state.boardSize;
             for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
@@ -12995,7 +13032,8 @@
           }
         },
         {
-          id: "king_double", title: "王者觉醒", desc: "立即将棋盘上最大方块数值直接翻倍！",
+          id: "king_double", title: "王者觉醒", titleEn: "King Awakening",
+          desc: "立即将棋盘上最大方块数值直接翻倍！", descEn: "Instantly double your highest tile on the board!",
           apply: () => {
             let best = null;
             for (const row of state.grid) for (const t of row) {
@@ -13006,19 +13044,29 @@
               best.justMerged = true;
               state.maxTile = Math.max(state.maxTile, best.value);
               renderBoard();
+              recordArcadeBestIfNeeded();
+              updateMilestoneProgressBar();
             }
           }
         },
         {
-          id: "lucky_boost", title: "幸运升阶", desc: "随机将棋盘上 2 个较低数值方块翻倍升级",
+          id: "lucky_boost", title: "幸运升阶", titleEn: "Lucky Promotion",
+          desc: "随机将棋盘上 2 个较低数值方块翻倍升级", descEn: "Double the 2 smallest tiles on the board",
           apply: () => {
             const list = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
-            for (const t of list.slice(0, 2)) { t.value *= 2; t.justMerged = true; }
+            for (const t of list.slice(0, 2)) {
+              t.value *= 2;
+              t.justMerged = true;
+              state.maxTile = Math.max(state.maxTile, t.value);
+            }
             renderBoard();
+            recordArcadeBestIfNeeded();
+            updateMilestoneProgressBar();
           }
         },
         {
-          id: "clear_three", title: "顺势清理", desc: "立即清除棋盘上最小的 3 个数字方块腾出空间",
+          id: "clear_three", title: "顺势清理", titleEn: "Tidy Sweep",
+          desc: "立即清除棋盘上最小的 3 个数字方块腾出空间", descEn: "Clear the 3 smallest tiles to free space",
           apply: () => {
             const list = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value);
             for (const t of list.slice(0, Math.max(0, Math.min(3, list.length - 2)))) {
@@ -13028,21 +13076,25 @@
           }
         },
         {
-          id: "burst_15", title: "爆发狂潮", desc: "接下来 15 步所有合并得分额外 ×1.5 倍！",
+          id: "burst_15", title: "爆发狂潮", titleEn: "Score Surge",
+          desc: "接下来 15 步所有合并得分额外 ×1.5 倍！", descEn: "Extra ×1.5 merge score for the next 15 moves!",
           apply: () => { state.rogueBurstLeft += 15; }
         },
         {
-          id: "snake_sort", title: "空间整理", desc: "立即将棋盘所有数字按从大到小完美蛇形重排！",
+          id: "snake_sort", title: "空间整理", titleEn: "Snake Sort",
+          desc: "立即将棋盘所有数字按从大到小完美蛇形重排！", descEn: "Re-arrange all tiles into an ideal descending snake!",
           apply: () => {
             snakeSortBoard();
           }
         },
         {
-          id: "super_spawn", title: "至尊起手", desc: "之后新生成的方块最低为 8（大幅提速冲高分）！",
+          id: "super_spawn", title: "至尊起手", titleEn: "Elite Spawn",
+          desc: "之后新生成的方块最低为 8（大幅提速冲高分）！", descEn: "New spawns are at least 8 for rapid scaling!",
           apply: () => { state.rogueMinSpawn = Math.max(state.rogueMinSpawn || 2, 8); state.rogueBuffNames.push("最低出8"); }
         },
         {
-          id: "mirror_twin", title: "镜像复制", desc: "在空位直接复制 1 个当前盘面高阶方块，立刻创造大合并！",
+          id: "mirror_twin", title: "镜像复制", titleEn: "Mirror Twin",
+          desc: "在空位直接复制 1 个当前盘面高阶方块，立刻创造大合并！", descEn: "Clone a high tile into an empty cell for instant big merges!",
           apply: () => {
             const N = state.boardSize;
             const tiles = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => b.value - a.value);
@@ -13051,14 +13103,17 @@
             if (tiles.length && empties.length) {
               const targetVal = tiles.length >= 2 ? tiles[1].value : tiles[0].value;
               const [r, c] = empties[Math.floor(Math.random() * empties.length)];
-              state.grid[r][c] = { id: state.nextTileId++, value: targetVal, r, c, isNew: true, justMerged: true, frozenTurns: 0 };
+              state.grid[r][c] = { id: state.nextTileId++, value: targetVal, r, c, isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
               state.maxTile = Math.max(state.maxTile, targetVal);
               renderBoard();
+              recordArcadeBestIfNeeded();
+              updateMilestoneProgressBar();
             }
           }
         },
         {
-          id: "corner_anchor", title: "王者归位", desc: "将盘面最大方块瞬移至左上角黄金位，并清理 2 个最小杂块！",
+          id: "corner_anchor", title: "王者归位", titleEn: "Corner Anchor",
+          desc: "将盘面最大方块瞬移至左上角黄金位，并清理 2 个最小杂块！", descEn: "Teleport max tile to top-left corner and clear 2 smallest tiles!",
           apply: () => {
             let best = null;
             for (const row of state.grid) for (const t of row) {
@@ -13076,7 +13131,8 @@
           }
         },
         {
-          id: "midas_touch", title: "点石成金", desc: "立即将棋盘上所有数值 ≤ 8 的方块全部翻倍跃升！",
+          id: "midas_touch", title: "点石成金", titleEn: "Midas Touch",
+          desc: "立即将棋盘上所有数值 ≤ 8 的方块全部翻倍跃升！", descEn: "Instantly double every tile ≤ 8 on the board!",
           apply: () => {
             for (const row of state.grid) for (const t of row) {
               if (t && t.value > 0 && t.value <= 8) {
@@ -13086,10 +13142,13 @@
               }
             }
             renderBoard();
+            recordArcadeBestIfNeeded();
+            updateMilestoneProgressBar();
           }
         },
         {
-          id: "score_jackpot", title: "财神降临", desc: "立刻获得巨额奖励分（至少 +400），且得分倍率永久 +15%！",
+          id: "score_jackpot", title: "财神降临", titleEn: "Fortune Jackpot",
+          desc: "立刻获得巨额奖励分（至少 +400），且得分倍率永久 +15%！", descEn: "Instant bonus score (≥ +400) and +15% permanent score mult!",
           apply: () => {
             const bonus = Math.max(400, state.maxTile * 4);
             state.score += bonus;
@@ -13099,14 +13158,23 @@
           }
         },
         {
-          id: "phoenix_shield", title: "不死凤凰", desc: "获得 1 层免死护盾：死局瞬间自动清 4 块+蛇形重排起死回生！",
+          id: "phoenix_shield", title: "不死凤凰", titleEn: "Phoenix Shield",
+          desc: "获得 1 层免死护盾：死局瞬间自动清 4 块+蛇形重排起死回生！", descEn: "Gain 1 revive shield: auto-clears 4 tiles + snake-sorts on lockout!",
           apply: () => { state.rogueShields = (state.rogueShields || 0) + 1; state.rogueBuffNames.push("凤凰盾"); }
         },
         {
-          id: "combo_frenzy", title: "连击大师", desc: "本局永久生效：每次单步连击（2+合并）额外触发 +50% 暴击得分！",
+          id: "combo_frenzy", title: "连击大师", titleEn: "Combo Frenzy",
+          desc: "本局永久生效：每次单步连击（2+合并）额外触发 +50% 暴击得分！", descEn: "Permanent: every multi-merge move deals +50% crit score!",
           apply: () => { state.rogueComboFrenzy = true; state.rogueBuffNames.push("连击+50%"); }
         }
       ];
+
+      function getRelicTitle(r) {
+        return currentLang === "en" ? (r.titleEn || r.title) : r.title;
+      }
+      function getRelicDesc(r) {
+        return currentLang === "en" ? (r.descEn || r.desc) : r.desc;
+      }
 
       function snakeSortBoard() {
         const N = state.boardSize || 4;
@@ -13133,7 +13201,12 @@
         }
         snakeSortBoard();
         sound.playCelebration(true);
-        showMilestoneBanner("不死凤凰护盾触发！清除杂块并蛇形重排，起死回生！", true);
+        showMilestoneBanner(
+          currentLang === "en"
+            ? "🔥 Phoenix Shield Activated! Cleared 4 tiles & snake-sorted — revived!"
+            : "不死凤凰护盾触发！清除杂块并蛇形重排，起死回生！",
+          true
+        );
         renderModeHud();
       }
 
@@ -13159,7 +13232,7 @@
           const relic = picks[0];
           if (relic) {
             relic.apply();
-            showMilestoneBanner(currentLang === "en" ? `AI Picked Relic: ${relic.title}` : `AI 自动选择增益：${relic.title}`, false);
+            showMilestoneBanner(currentLang === "en" ? `AI Picked Relic: ${getRelicTitle(relic)}` : `AI 自动选择增益：${getRelicTitle(relic)}`, false);
           }
           renderModeHud();
           return;
@@ -13172,8 +13245,8 @@
         const wrap = document.getElementById("rogueCardList");
         wrap.innerHTML = picks.map((p, idx) =>
           `<button class="rogue-card" type="button" data-rg-idx="${idx}">
-            <strong>[${idx + 1}] ${escapeHtml(p.title)}</strong>
-            <span>${escapeHtml(p.desc)}</span>
+            <strong>[${idx + 1}] ${escapeHtml(getRelicTitle(p))}</strong>
+            <span>${escapeHtml(getRelicDesc(p))}</span>
           </button>`
         ).join("");
         wrap.querySelectorAll("[data-rg-idx]").forEach(btn => {
@@ -13183,7 +13256,7 @@
             if (relic) {
               relic.apply();
               sound.playCelebration(false);
-              showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${relic.title}` : `已获得增益：${relic.title}`, false);
+              showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
             }
             renderModeHud();
           });
@@ -14052,9 +14125,11 @@
             cBtn.addEventListener("click", async () => {
               try {
                 await navigator.clipboard.writeText(inviteUrl);
-                document.getElementById("pvpStageLog").textContent = "已复制房间邀请链接！发给好友点开即可直接进入本房间开战。";
+                document.getElementById("pvpStageLog").textContent = isEn
+                  ? "Invite link copied! Send it to a friend to join this room."
+                  : "已复制房间邀请链接！发给好友点开即可直接进入本房间开战。";
               } catch {
-                document.getElementById("pvpStageLog").textContent = `请复制链接：${inviteUrl}`;
+                document.getElementById("pvpStageLog").textContent = isEn ? `Copy link: ${inviteUrl}` : `请复制链接：${inviteUrl}`;
               }
             });
           }
@@ -14062,23 +14137,27 @@
           const c3 = extraState;
           const isEn3 = currentLang === "en";
           const names = isEn3 ? ["Bottom Z=1", "Middle Z=2", "Top Z=3"] : ["底层 Z=1", "中层 Z=2", "顶层 Z=3"];
-          const layersHtml = [2, 1, 0].map(z =>
-            `<div class="mini-board-card cube3d-layer">
-              <div class="mini-board-head"><span>${names[z]}</span></div>
+          const layersHtml = [2, 1, 0].map(z => {
+            const filled = c3.cube[z].flat().filter(v => v > 0).length;
+            return `<div class="mini-board-card cube3d-layer">
+              <div class="mini-board-head"><span>${names[z]}</span><span style="font-size:11px;color:var(--text-muted);">${filled}/9</span></div>
               ${renderMiniGridHtml(c3.cube[z], c3.prevCube ? c3.prevCube[z] : null)}
-            </div>`
-          ).join("");
+            </div>`;
+          }).join("");
           elExtraStage.innerHTML = `<div class="cube3d-controls">
             <button class="btn" type="button" id="cubeUpZBtn">${isEn3 ? "↑ Merge Up Z (Q)" : "↑ 向上层合并 (Q)"}</button>
             <button class="btn" type="button" id="cubeDownZBtn">${isEn3 ? "↓ Merge Down Z (E)" : "↓ 向下层合并 (E)"}</button>
             <button class="btn-sec" type="button" id="cubeTiltBtn">${c3.tilted ? (isEn3 ? "Flat View" : "平视视角") : (isEn3 ? "3D Tilt" : "3D 透视")}</button>
           </div>
           <div class="cube3d-wrap${c3.tilted ? " tilted" : ""}">${layersHtml}</div>
-          <div class="share-tip">${isEn3 ? "Arrows / WASD / Swipe move within layers · Press Q / E or buttons above to merge across Z-layers!" : "方向键 / WASD / 滑动控制层内 4 方向 · Q / E 或上方按钮沿 Z 轴跨 3 层立体合并！"}</div>`;
+          <div class="share-tip">${isEn3 ? "Arrows / WASD / Swipe move within layers · Press Q / E or buttons above to merge across Z-layers!" : "方向键 / WASD / 滑动控制层内 4 方向 · Q / E 或上方按钮沿 Z 轴跨 3 层立体合并！"}</div>
+          ${state.gameOver ? `<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn" id="cubeAgainBtn" type="button">${isEn3 ? "Play 3D Cube Again" : "再来一局三维立体"}</button></div>` : ""}`;
           c3.prevCube = c3.cube.map(layer => layer.map(r => r.slice()));
           document.getElementById("cubeUpZBtn").addEventListener("click", () => { sound.unlock(); executeExtraStageMove(4); });
           document.getElementById("cubeDownZBtn").addEventListener("click", () => { sound.unlock(); executeExtraStageMove(5); });
           document.getElementById("cubeTiltBtn").addEventListener("click", () => { c3.tilted = !c3.tilted; renderExtraStage(); });
+          const caBtn = document.getElementById("cubeAgainBtn");
+          if (caBtn) caBtn.addEventListener("click", () => resetGame());
         }
       }
 
@@ -14130,15 +14209,22 @@
           const mm = Math.max(rA.maxMerged, rB.maxMerged);
           if (mm > 0) sound.playMerge(mm); else sound.playSlide();
           updateScoresUI(rA.gained + rB.gained);
-          renderExtraStage();
           if (d.overA && d.overB) {
             state.gameOver = true;
             setHiddenAi(false);
-            showMilestoneBanner(`双棋盘结束！总分 ${state.score.toLocaleString()}`, true);
+            finalizeRunAnalytics();
+            showMilestoneBanner(
+              currentLang === "en"
+                ? `Dual-Board Complete! Combined Score ${state.score.toLocaleString()}`
+                : `双棋盘结束！总分 ${state.score.toLocaleString()}`,
+              true
+            );
           }
+          renderExtraStage();
           return true;
         } else if (state.gameMode === "battle") {
           const b = extraState;
+          const isEnB = currentLang === "en";
           const res = moveMat(b.matP, dir, b.obsP);
           if (!res.moved) return false;
           b.scoreP += res.gained;
@@ -14148,23 +14234,33 @@
           if (res.maxMerged >= 64) {
             const perm = res.maxMerged >= 256;
             if (sendBattleObstacle(b.matAi, b.obsAi, perm)) {
-              b.lastLog = `我方合成 ${res.maxMerged} → 向对手发射 1 块${perm ? "永久" : "临时(6回合)"}障碍！`;
+              b.lastLog = isEnB
+                ? `Merged ${res.maxMerged} → sent 1 ${perm ? "permanent" : "6-turn"} obstacle to opponent!`
+                : `我方合成 ${res.maxMerged} → 向对手发射 1 块${perm ? "永久" : "临时(6回合)"}障碍！`;
               showMilestoneBanner(b.lastLog, false);
             }
           }
           if (res.maxMerged > 0) sound.playMerge(res.maxMerged); else sound.playSlide();
           updateScoresUI(res.gained);
           if (!hasMatMoves(b.matP)) {
-            state.gameOver = true; setHiddenAi(false); stopBattleLoop();
-            b.statusText = "我方败北";
-            b.lastLog = `我方棋盘已无路可走，AI 获胜（我方 ${b.scoreP} vs AI ${b.scoreAi}）`;
+            state.gameOver = true; setHiddenAi(false); stopBattleLoop(); finalizeRunAnalytics();
+            b.statusText = isEnB ? "Defeat" : "我方败北";
+            b.lastLog = isEnB
+              ? `No moves left — AI wins (You ${b.scoreP} vs AI ${b.scoreAi})`
+              : `我方棋盘已无路可走，AI 获胜（我方 ${b.scoreP} vs AI ${b.scoreAi}）`;
           }
           renderExtraStage();
           return true;
         } else if (state.gameMode === "pvp") {
           const p = extraState;
+          const isEnP = currentLang === "en";
           if (p.status !== "playing") {
-            showMilestoneBanner("正在等待对手加入房间，复制邀请链接发给好友吧！", false);
+            showMilestoneBanner(
+              isEnP
+                ? "Waiting for opponent — copy the invite link to challenge a friend!"
+                : "正在等待对手加入房间，复制邀请链接发给好友吧！",
+              false
+            );
             return false;
           }
           const res = moveMat(p.matMe, dir, p.obsMe);
@@ -14177,8 +14273,9 @@
           updateScoresUI(res.gained);
           if (!hasMatMoves(p.matMe)) {
             state.gameOver = true;
+            finalizeRunAnalytics();
             p.status = "finished";
-            p.statusText = "我方败北";
+            p.statusText = isEnP ? "Defeat" : "我方败北";
           }
           renderExtraStage();
           syncPvpState(res.maxMerged >= 64 ? res.maxMerged : 0);
@@ -14227,12 +14324,18 @@
           }
           if (maxMerged > 0) sound.playMerge(maxMerged); else sound.playSlide();
           updateScoresUI(gained);
-          renderExtraStage();
           if (!hasCube3dMoves(c3.cube)) {
             state.gameOver = true;
             setHiddenAi(false);
-            showMilestoneBanner(`三维对局结束！得分 ${state.score.toLocaleString()} · 最大 ${state.maxTile}`, true);
+            finalizeRunAnalytics();
+            showMilestoneBanner(
+              currentLang === "en"
+                ? `3D Cube Complete! Score ${state.score.toLocaleString()} · Max ${state.maxTile}`
+                : `三维对局结束！得分 ${state.score.toLocaleString()} · 最大 ${state.maxTile}`,
+              true
+            );
           }
+          renderExtraStage();
           return true;
         }
         return false;
