@@ -53,7 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v12.7"
+APP_VERSION = "v12.8"
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
@@ -619,7 +619,10 @@ class GameHandler(SimpleHTTPRequestHandler):
                     self._STATIC_CACHE[file_path] = entry
             _, etag, raw, gz = entry
             inm = (self.headers.get("If-None-Match") or "").strip()
-            if inm == etag:
+            inm_tags = [t.strip() for t in inm.split(",")] if inm else []
+            etag_strong = etag[2:] if etag.startswith("W/") else etag
+            inm_strong = [(t[2:] if t.startswith("W/") else t) for t in inm_tags]
+            if inm == "*" or etag in inm_tags or etag_strong in inm_strong:
                 self.send_response(304)
                 self.send_header("ETag", etag)
                 self.send_header("Cache-Control", cache_control)
@@ -639,6 +642,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             if not head_only:
                 self.wfile.write(body)
+        except FileNotFoundError:
+            self.send_error(404, "Not Found")
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
             pass
 

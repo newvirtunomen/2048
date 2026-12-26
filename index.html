@@ -3574,6 +3574,34 @@
     }
     .rogue-skill-btn:active:not(:disabled) { transform: scale(0.97); }
     .rogue-skill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .rogue-skill-btn.urgent {
+      animation: rogueUrgentPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes rogueUrgentPulse {
+      0%, 100% { box-shadow: 0 3px 12px rgba(234, 88, 12, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 4px 18px rgba(239, 68, 68, 0.58), 0 0 0 5px rgba(251, 191, 36, 0); }
+    }
+
+    .items-rescue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .arcade-best-line.is-new {
+      color: var(--text-muted);
+      opacity: 0.85;
+      font-weight: 600;
+    }
 
     .rogue-bag-tray {
       margin-top: 4px;
@@ -4282,7 +4310,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.7</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.8</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4569,7 +4597,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.7</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.8</button>
           </div>
         </div>
       </details>
@@ -5330,6 +5358,7 @@
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">T</kbd><span data-i18n="sc_theme">局内一键轮换 15 套精选皮肤</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">P</kbd><span data-i18n="sc_save">一键打开 3 槽位存档管理器</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">V</kbd><span data-i18n="sc_watch">一键打开实时观战与 AI 机器人大厅</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">X</kbd><span data-i18n="sc_skill">肉鸽主动释放凤凰盾 / 迷雾开启透视雷达</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
@@ -5941,12 +5970,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=127"></script>
-  <script src="/js/ai.js?v=127"></script>
-  <script src="/js/sound.js?v=127"></script>
-  <script src="/js/i18n.js?v=127"></script>
-  <script src="/js/avatar.js?v=127"></script>
-  <script src="/js/quests.js?v=127"></script>
+  <script src="/js/core.js?v=128"></script>
+  <script src="/js/ai.js?v=128"></script>
+  <script src="/js/sound.js?v=128"></script>
+  <script src="/js/i18n.js?v=128"></script>
+  <script src="/js/avatar.js?v=128"></script>
+  <script src="/js/quests.js?v=128"></script>
   <script>
     (() => {
       "use strict";
@@ -5999,12 +6028,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.7",
+        version: "v12.8",
         date: "2026-12-26",
         items: [
-          "<strong>肉鸽凤凰盾升级为「主动可点 + 死局保命」双模技能 & 最低出块无限进阶</strong>：攒到凤凰盾后 HUD 直接亮起 <code>🔥 释放凤凰盾 ×N</code>（随时可点、支持撤回返还，上限 5 层防囤积）；新增 <code>📜 遗物袋</code> 与选卡 <code>🎲 换一批</code>；最低出块解除 16 封顶实现 <code>2→4→8→16→32→64→…</code> 无限动态进阶，并优化后期选卡分数递增曲线（24 款遗物）。",
-          "<strong>道具模式经济体系重做（告别道具泛滥）</strong>：开局调整为 12 种道具各 1 枚（共 12 次），单项堆叠上限 <strong>3</strong> 枚，改为按递增分数里程碑（<code>1,500 → 3,500 → 6,500 → 11,000 → …</code>）与首次合出 <code>512 / 1024 / 2048+</code> 补给，且优先补充已耗空的道具槽位！",
-          "<strong>全模式平衡性与手感巡检升级</strong>：黑洞模式新增最大核心块（≥64）防误吞保护；冰霜裂变空位紧张时不强冻防死局且破冰赏金随块值放大；重力/镜像提前 1 步醒目预警；百搭(10步)/量子(8步+空对3步复充)/磁力(6步)/金块(7步优先≥4)/狂热(6步)/迷雾(15步上限3)节奏全面调优，人机对战新增永久障碍数量上限防止卡死。"
+          "<strong>修复 7 大创意玩法误判死局 Bug + 道具模式「🛟 绝境救援」机制</strong>：修复重力坠落、冰霜破冰、量子跃迁、磁力牵引、黑洞消失、连锁脉冲与肉鸽选卡触发前提前判定 Game Over 的隐患；道具模式满盘无路时只要手中仍有可用道具，将进入绝境救援状态供你使用道具翻盘（附带一键「🏳️ 放弃并结算」），并修复百搭降临在极端盘面下可能多写入一次撤回记录的边界问题。",
+          "<strong>快捷键 <code>X</code> 一键放技能 & 危险脉冲提示</strong>：肉鸽棋盘剩余 ≤2 空位时 <code>🔥 释放凤凰盾</code> 自动亮起警示脉冲，按 <code>X</code> 键即可瞬发凤凰盾（迷雾模式按 <code>X</code> 键开启透视雷达）。",
+          "<strong>多盘/对战模式体验升级 & 后端加固</strong>：双棋盘、人机对战、1v1 联机现已完整计入每日任务与成就进度；人机对战新增生涯胜负战绩（<code>胜/负</code>）与局内快捷切换 3 档机器人对手；创意工坊卡片新增未挑战标识；后端升级 RFC 9110 多 ETag <code>304</code> 校验与静态文件 <code>404</code> 规范返回。"
         ]
       };
 
@@ -6101,6 +6130,7 @@
         items: { clear: 1, swap: 1, freeze: 1, double: 1, bomb: 1, clone: 1, halve: 1, shuffle: 1, purge: 1, upgrade_all: 1, wild_drop: 1, warp_merge: 1 },
         armedItem: "",
         swapFirst: null,
+        itemsLastStand: false,
         itemNextBonusScore: 1500,
         itemSupplyTier: 0,
         itemBestMilestone: 256,
@@ -7346,6 +7376,7 @@
         state.itemBestMilestone = Number(ms.itemBestMilestone || 256);
         state.armedItem = "";
         state.swapFirst = null;
+        state.itemsLastStand = false;
         if (elBoardStage) elBoardStage.classList.remove("item-target-mode");
         state.gravityDir = Number(ms.gravityDir ?? 1);
         state.gravityCountdown = Number(ms.gravityCountdown ?? 6);
@@ -7417,7 +7448,20 @@
       }
 
       const STORAGE_ARCADE_BESTS = "game2048_arcade_bests_v1";
+      const STORAGE_BATTLE_RECORD = "game2048_battle_rec_v1";
       const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"]);
+      function loadBattleRecord() {
+        try {
+          const d = JSON.parse(localStorage.getItem(STORAGE_BATTLE_RECORD) || "{}");
+          return { wins: Math.max(0, Number(d.wins || 0)), losses: Math.max(0, Number(d.losses || 0)) };
+        } catch { return { wins: 0, losses: 0 }; }
+      }
+      function recordBattleResult(won) {
+        const rec = loadBattleRecord();
+        if (won) rec.wins++; else rec.losses++;
+        try { localStorage.setItem(STORAGE_BATTLE_RECORD, JSON.stringify(rec)); } catch {}
+        return rec;
+      }
       function loadArcadeBests() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ARCADE_BESTS) || "{}") || {}; } catch { return {}; }
       }
@@ -7439,17 +7483,19 @@
           const m = card.getAttribute("data-arcade-mode");
           let line = card.querySelector(".arcade-best-line");
           const rec = map[m];
+          if (!line) {
+            line = document.createElement("div");
+            line.className = "arcade-best-line";
+            card.appendChild(line);
+          }
           if (rec && rec.score > 0) {
-            if (!line) {
-              line = document.createElement("div");
-              line.className = "arcade-best-line";
-              card.appendChild(line);
-            }
+            line.classList.remove("is-new");
             line.textContent = currentLang === "en"
-              ? `Best: ${Number(rec.score).toLocaleString()} pts · Max ${Number(rec.maxTile || 2)}`
-              : `个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
-          } else if (line) {
-            line.remove();
+              ? `🏆 Best: ${Number(rec.score).toLocaleString()} pts · Max ${Number(rec.maxTile || 2)}`
+              : `🏆 个人最佳：${Number(rec.score).toLocaleString()} 分 · 最大 ${Number(rec.maxTile || 2)}`;
+          } else {
+            line.classList.add("is-new");
+            line.textContent = currentLang === "en" ? "🆕 Unplayed — Tap to try" : "🆕 尚未挑战 · 点击开玩";
           }
         });
         const expEl = document.getElementById("arcadeExplorerLine");
@@ -7918,6 +7964,15 @@
 
       function executeMove(dir) {
         if (state.gameOver) return false;
+        if (state.itemsLastStand) {
+          showMilestoneBanner(
+            currentLang === "en"
+              ? "🛟 Board is locked! Click an item above to escape, or click Give Up."
+              : "🛟 棋盘已锁死！请先使用上方道具绝地翻盘，或点击「放弃并结算」。",
+            false
+          );
+          return false;
+        }
         hideHint();
         const N = state.boardSize || 4;
 
@@ -8190,24 +8245,65 @@
         updateScoresUI(gained, comboMerges);
         checkAndTriggerMilestoneFx(maxMerged, maxMergedPos, comboMerges, dir, gained);
 
-        if (!hasAnyMoves()) {
-          if (state.gameMode === "roguelike" && (state.rogueShields || 0) > 0 && typeof triggerRoguePhoenixShield === "function") {
-            triggerRoguePhoenixShield();
-          } else {
-            handleGameOver();
-          }
-        }
+        if (typeof afterArcadeSingleBoardMove === "function") afterArcadeSingleBoardMove(gained, maxMerged);
+        checkPostMoveLockout(true);
         if (preCoachSnapshot && typeof gradeManualMove === "function") {
           gradeManualMove(preCoachSnapshot, dir);
         }
         if (typeof refreshAiLabEvalUI === "function") refreshAiLabEvalUI();
         if (typeof checkAchievements === "function") checkAchievements({ comboMerges, gained });
-        if (typeof afterArcadeSingleBoardMove === "function") afterArcadeSingleBoardMove(gained, maxMerged);
         saveAutoSnapshot();
         return true;
       }
 
+      const RESCUE_ITEM_KEYS = ["clear", "bomb", "swap", "shuffle", "purge", "halve", "warp_merge", "double", "upgrade_all", "wild_drop"];
+      function hasRescueItemsAvailable() {
+        if (state.gameMode !== "items" || !state.items) return false;
+        return RESCUE_ITEM_KEYS.some(k => Number(state.items[k] || 0) > 0);
+      }
+
+      function checkPostMoveLockout(allowAutoShield = true) {
+        if (state.gameOver) return;
+        const rgModal = document.getElementById("roguelikeModal");
+        if (rgModal && rgModal.classList.contains("open")) return;
+        if (hasAnyMoves()) {
+          if (state.itemsLastStand) {
+            state.itemsLastStand = false;
+            showMilestoneBanner(
+              currentLang === "en"
+                ? "🎉 Escaped Lockout! The board is playable again!"
+                : "🎉 绝境翻盘成功！棋盘已恢复可移动！",
+              true
+            );
+            if (typeof renderModeHud === "function") renderModeHud();
+          }
+          return;
+        }
+        if (allowAutoShield && state.gameMode === "roguelike" && (state.rogueShields || 0) > 0 && typeof triggerRoguePhoenixShield === "function") {
+          triggerRoguePhoenixShield(false);
+          if (!hasAnyMoves()) handleGameOver();
+          return;
+        }
+        if (state.gameMode === "items" && hasRescueItemsAvailable()) {
+          if (state.aiRunning) return;
+          if (!state.itemsLastStand) {
+            state.itemsLastStand = true;
+            showMilestoneBanner(
+              currentLang === "en"
+                ? "🛟 Board Locked! Use an item above to escape, or click Give Up to finish!"
+                : "🛟 棋盘已无路可走！快点击上方道具绝地翻盘，或点「放弃并结算」结束本局！",
+              true
+            );
+          }
+          if (typeof renderModeHud === "function") renderModeHud();
+          return;
+        }
+        state.itemsLastStand = false;
+        handleGameOver();
+      }
+
       function handleGameOver() {
+        state.itemsLastStand = false;
         state.gameOver = true;
         setHiddenAi(false);
         finalizeRunAnalytics();
@@ -8577,6 +8673,7 @@
         state.mergeMoves = prev.mergeMoves;
         state.dirCounts = prev.dirCounts.slice();
         state.gameOver = false;
+        state.itemsLastStand = false;
         if (prev.modeState) restoreModeState(prev.modeState);
         if (state.replayFrames.length > 1) state.replayFrames.pop();
         elGameOverOverlay.classList.remove("active");
@@ -10372,13 +10469,6 @@
         openStatsModal();
       });
 
-      const elHomeFbBtn = document.getElementById("homeFeedbackBtn");
-      if (elHomeFbBtn) {
-        elHomeFbBtn.addEventListener("click", () => {
-          openChatModal("human");
-        });
-      }
-
       elLbBtn.addEventListener("click", () => { sound.unlock(); openLeaderboardModal(state.gameMode); });
       elLbRefreshBtn.addEventListener("click", () => {
         elLbStatusTip.textContent = currentLang === "en" ? "Leaderboard refreshed." : "已刷新榜单。";
@@ -10406,19 +10496,12 @@
        * ========================================================= */
       const AUTHOR_EMAIL = "newvirtunomen@gmail.com";
       const elFeedbackModal = document.getElementById("feedbackModal");
-      const elFeedbackBtn = document.getElementById("feedbackBtn");
       const elFbCategory = document.getElementById("fbCategory");
       const elFbContactInput = document.getElementById("fbContactInput");
       const elFbMessageInput = document.getElementById("fbMessageInput");
       const elFbCopyMailBtn = document.getElementById("fbCopyMailBtn");
       const elFbSubmitBtn = document.getElementById("fbSubmitBtn");
       const elFbTip = document.getElementById("fbTip");
-
-      if (elFeedbackBtn) {
-        elFeedbackBtn.addEventListener("click", () => {
-          openChatModal("human");
-        });
-      }
 
       elFbCopyMailBtn.addEventListener("click", async () => {
         try {
@@ -11193,6 +11276,14 @@
         if (key === "[") { setAiSpeed(state.aiSpeedMs + 25); return; }
         if (key === "]") { setAiSpeed(state.aiSpeedMs - 25); return; }
         if (key === "h" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); sound.unlock(); showMoveHint(); return; }
+        if (key === "x" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          if (state.gameMode === "roguelike" && (state.rogueShields || 0) > 0 && typeof triggerRoguePhoenixShield === "function") {
+            e.preventDefault(); sound.unlock(); triggerRoguePhoenixShield(true); return;
+          }
+          if (state.gameMode === "fog" && (state.fogRadarCharges || 0) > 0 && typeof triggerFogRadar === "function") {
+            e.preventDefault(); sound.unlock(); triggerFogRadar(); return;
+          }
+        }
         if (key === "z" && !e.altKey) { e.preventDefault(); sound.unlock(); performUndo(); return; }
 
         const keyMap = {
@@ -11390,7 +11481,9 @@
         state.isCustomEndgame = Boolean(snap.isCustomEndgame);
         state.usedAssistThisRun = Boolean(snap.usedAssistThisRun);
         state.submittedThisRun = Boolean(snap.submittedThisRun);
-        state.gameOver = Boolean(snap.gameOver) || !hasAnyMoves();
+        const canRescueLockedItems = !snap.gameOver && !hasAnyMoves() && state.gameMode === "items" && hasRescueItemsAvailable();
+        state.itemsLastStand = canRescueLockedItems;
+        state.gameOver = Boolean(snap.gameOver) || (!hasAnyMoves() && !canRescueLockedItems);
         state.runMilestones = new Set(MILESTONE_KEYS.filter(m => state.maxTile >= m));
         state.fxTileMilestones = new Set([512, 1024, 2048, 4096, 8192, 16384, 32768].filter(m => state.maxTile >= m));
         state.fxScoreMilestones = new Set(FX_SCORE_STEPS.filter(s => state.score >= s));
@@ -14796,6 +14889,7 @@
               showMilestoneBanner(currentLang === "en" ? `Relic Acquired: ${getRelicTitle(relic)}` : `已获得增益：${getRelicTitle(relic)}`, false);
             }
             renderModeHud();
+            checkPostMoveLockout(true);
             saveAutoSnapshot();
           });
         });
@@ -14946,6 +15040,11 @@
         } else if (kind === "wild_drop") {
           const empties = [];
           for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!state.grid[r][c]) empties.push([r, c]);
+          const smFallback = empties.length ? null : state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value)[0];
+          if (!empties.length && !smFallback) {
+            if (!isAi) showMilestoneBanner(isEn ? "No valid cell available for Wild ★." : "当前盘面暂无可放置百搭块的位置", false);
+            return false;
+          }
           pushItemUndoSnapshot();
           if (empties.length) {
             // Prefer spawning near the highest tile for immediate tactical value
@@ -14957,9 +15056,7 @@
             }
             state.grid[chosen[0]][chosen[1]] = { id: state.nextTileId++, value: -3, r: chosen[0], c: chosen[1], isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
           } else {
-            const sm = state.grid.flat().filter(t => t && t.value > 0).sort((a, b) => a.value - b.value)[0];
-            if (!sm) return false;
-            sm.value = -3; sm.justMerged = true;
+            smFallback.value = -3; smFallback.justMerged = true;
           }
           state.items.wild_drop--;
           const wPos = state.grid.flat().find(t => t && t.value === -3);
@@ -15005,6 +15102,7 @@
         elBoardStage.classList.remove("item-target-mode");
         renderBoard();
         renderModeHud();
+        if (!isAi) checkPostMoveLockout(false);
         saveAutoSnapshot();
         return true;
       }
@@ -15175,6 +15273,7 @@
         elBoardStage.classList.toggle("item-target-mode", Boolean(state.armedItem));
         renderBoard();
         renderModeHud();
+        if (!isAi) checkPostMoveLockout(false);
         saveAutoSnapshot();
         return true;
       }
@@ -15715,10 +15814,12 @@
           const comboTxt = state.rogueComboFrenzy ? (isEn ? " · Combo+50%" : " · 连击暴击") : "";
           const novaTxt = (state.rogueNovaStacks || 0) > 0 ? (isEn ? ` · Nova×${state.rogueNovaStacks}` : ` · 新星×${state.rogueNovaStacks}`) : "";
           const buffList = Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames : [];
+          const emptyCells = state.grid.flat().filter(t => !t).length;
+          const shieldUrgent = shields > 0 && emptyCells <= 2;
           const skillRowHtml = shields > 0
             ? `<div class="rogue-skill-row">
-                <button class="rogue-skill-btn" id="rogueUseShieldBtn" type="button">${isEn ? `🔥 Activate Phoenix Shield ×${shields}` : `🔥 释放凤凰盾 ×${shields}`}</button>
-                <span style="font-size:11px;color:var(--text-muted);">${isEn ? "Click to clear 4 & sort (undoable) · or save for auto-revive" : "点击主动清4小块+重排（支持撤回）· 留着死局自动保命"}</span>
+                <button class="rogue-skill-btn${shieldUrgent ? " urgent" : ""}" id="rogueUseShieldBtn" type="button">${isEn ? `🔥 Activate Phoenix Shield ×${shields} [X]` : `🔥 释放凤凰盾 ×${shields} [X]`}</button>
+                <span style="font-size:11px;color:var(--text-muted);">${isEn ? "Click or press X to clear 4 & sort (undoable) · or save for auto-revive" : "点击或按 X 主动清4小块+重排（支持撤回）· 留着死局自动保命"}</span>
               </div>`
             : "";
           const bagTrayHtml = rogueBagExpanded
@@ -15798,12 +15899,20 @@
           const cancelHtml = state.armedItem
             ? ` <button class="footer-link" id="cancelArmItemBtn" type="button" style="font-size:11.5px;margin-left:4px;">${isEn ? "✕ Cancel" : "✕ 取消选中"}</button>`
             : "";
-          elModeHudBar.innerHTML = `<div class="item-btn-row" style="gap:5px;">${btnsHtml}</div><div style="font-size:11.5px;color:var(--text-muted);text-align:center;">${tip}${cancelHtml}</div>`;
+          const rescueBarHtml = state.itemsLastStand
+            ? `<div class="items-rescue-bar" id="itemsRescueBar">
+                <span>${isEn ? "🛟 Last-Stand Rescue! Use an item below to unlock the board:" : "🛟 绝境救援！棋盘已无路可走，请使用下方道具翻盘："}</span>
+                <button class="btn-sec" id="itemsGiveUpBtn" type="button" style="padding:3px 9px;font-size:11px;border-color:rgba(239,68,68,0.5);color:#b91c1c;">${isEn ? "🏳️ Give Up & Finish" : "🏳️ 放弃并结算"}</button>
+              </div>`
+            : "";
+          elModeHudBar.innerHTML = `${rescueBarHtml}<div class="item-btn-row" style="gap:5px;">${btnsHtml}</div><div style="font-size:11.5px;color:var(--text-muted);text-align:center;">${tip}${cancelHtml}</div>`;
           elModeHudBar.querySelectorAll("[data-arm]").forEach(b => {
             b.addEventListener("click", () => armItem(b.getAttribute("data-arm")));
           });
           const cancelBtn = document.getElementById("cancelArmItemBtn");
           if (cancelBtn) cancelBtn.addEventListener("click", () => armItem(""));
+          const giveUpBtn = document.getElementById("itemsGiveUpBtn");
+          if (giveUpBtn) giveUpBtn.addEventListener("click", () => { state.itemsLastStand = false; handleGameOver(); });
         } else if (m === "gravity") {
           const gDirEn = ["↑ Up", "↓ Down", "← Left", "→ Right"][state.gravityDir] || "";
           const gWarn = (state.gravityCountdown || 6) <= 1;
@@ -15830,7 +15939,7 @@
         } else if (m === "fog") {
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip">${isEn ? `Fog of War · ${state.fogRadarActive ? "Radar Active…" : "Hides after 2 idle moves"}` : `迷雾盲棋 · ${state.fogRadarActive ? "雷达透视中..." : "静置 2 步隐身"}`}</span>
-            <button class="item-btn" id="fogRadarBtn" type="button" ${(state.fogRadarCharges || 0) <= 0 || state.fogRadarActive ? "disabled" : ""}>${isEn ? "Radar" : "透视雷达"} ×${state.fogRadarCharges || 0}</button>
+            <button class="item-btn" id="fogRadarBtn" type="button" ${(state.fogRadarCharges || 0) <= 0 || state.fogRadarActive ? "disabled" : ""}>${isEn ? "Radar" : "透视雷达"} ×${state.fogRadarCharges || 0} [X]</button>
           </div>`;
           const rb = document.getElementById("fogRadarBtn");
           if (rb) rb.addEventListener("click", triggerFogRadar);
@@ -16026,9 +16135,13 @@
           if (daBtn) daBtn.addEventListener("click", () => resetGame());
         } else if (state.gameMode === "battle") {
           const b = extraState;
-          elExtraStage.innerHTML = `<div class="spec-meta-bar">
-            <span><strong>${isEn ? "Live Duel" : "实时对战"}</strong>：${isEn ? "Merge 64+ to send stone obstacles!" : "合成 64+ 向对手发送石块障碍！"}</span>
-            <span class="lb-mode-tag">${b.statusText}</span>
+          const bRec = loadBattleRecord();
+          const botBtns = Object.values(BATTLE_BOT_PRESETS).map(bp =>
+            `<button class="btn-sec" type="button" data-battle-bot="${bp.id}" style="padding:2px 7px;font-size:11px;${activeBattleBotId === bp.id ? "border-color:var(--btn-bg);font-weight:800;" : "opacity:0.78;"}">${escapeHtml(bp.name.replace("🤖 ", ""))}</button>`
+          ).join("");
+          elExtraStage.innerHTML = `<div class="spec-meta-bar" style="flex-wrap:wrap;gap:6px;">
+            <span><strong>${isEn ? "Live Duel" : "实时对战"}</strong> · ${isEn ? `Record ${bRec.wins}W-${bRec.losses}L` : `战绩 ${bRec.wins}胜 ${bRec.losses}负`}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;">${botBtns} <span class="lb-mode-tag">${b.statusText}</span></span>
           </div>
           <div class="dual-wrap">
             <div class="mini-board-card">
@@ -16044,6 +16157,12 @@
           ${state.gameOver ? `<div style="display:flex;justify-content:center;margin-top:8px;"><button class="btn" id="battleAgainBtn" type="button">${isEn ? "Rematch" : "再来一局对战"}</button></div>` : ""}`;
           b.prevP = b.matP.map(r => r.slice());
           b.prevAi = b.matAi.map(r => r.slice());
+          elExtraStage.querySelectorAll("[data-battle-bot]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const bid = btn.getAttribute("data-battle-bot");
+              if (bid && bid !== activeBattleBotId) startBattleVsBot(bid);
+            });
+          });
           const baBtn = document.getElementById("battleAgainBtn");
           if (baBtn) baBtn.addEventListener("click", () => resetGame());
         } else if (state.gameMode === "pvp") {
@@ -16173,6 +16292,10 @@
           const mm = Math.max(rA.maxMerged, rB.maxMerged);
           if (mm > 0) sound.playMerge(mm); else sound.playSlide();
           updateScoresUI(rA.gained + rB.gained);
+          if (typeof pushDailyQuestProgress === "function") {
+            pushDailyQuestProgress({ addMoves: 1, addMerges: (rA.maxMerged > 0 ? 1 : 0) + (rB.maxMerged > 0 ? 1 : 0), maxTile: state.maxTile, score: state.score });
+          }
+          if (typeof checkAchievements === "function") checkAchievements({ gained: rA.gained + rB.gained });
           if (d.overA && d.overB) {
             state.gameOver = true;
             setHiddenAi(false);
@@ -16206,8 +16329,13 @@
           }
           if (res.maxMerged > 0) sound.playMerge(res.maxMerged); else sound.playSlide();
           updateScoresUI(res.gained);
+          if (typeof pushDailyQuestProgress === "function") {
+            pushDailyQuestProgress({ addMoves: 1, addMerges: res.maxMerged > 0 ? 1 : 0, maxTile: state.maxTile, score: state.score });
+          }
+          if (typeof checkAchievements === "function") checkAchievements({ gained: res.gained });
           if (!hasMatMoves(b.matP)) {
             state.gameOver = true; setHiddenAi(false); stopBattleLoop(); finalizeRunAnalytics();
+            recordBattleResult(false);
             b.statusText = isEnB ? "Defeat" : "我方败北";
             b.lastLog = isEnB
               ? `No moves left — AI wins (You ${b.scoreP} vs AI ${b.scoreAi})`
@@ -16235,6 +16363,10 @@
           state.maxTile = Math.max(state.maxTile, ...p.matMe.flat(), 2);
           if (res.maxMerged > 0) sound.playMerge(res.maxMerged); else sound.playSlide();
           updateScoresUI(res.gained);
+          if (typeof pushDailyQuestProgress === "function") {
+            pushDailyQuestProgress({ addMoves: 1, addMerges: res.maxMerged > 0 ? 1 : 0, maxTile: state.maxTile, score: state.score });
+          }
+          if (typeof checkAchievements === "function") checkAchievements({ gained: res.gained });
           if (!hasMatMoves(p.matMe)) {
             state.gameOver = true;
             finalizeRunAnalytics();
@@ -16288,6 +16420,7 @@
           }
           if (maxMerged > 0) sound.playMerge(maxMerged); else sound.playSlide();
           updateScoresUI(gained);
+          if (typeof checkAchievements === "function") checkAchievements({ gained });
           if (!hasCube3dMoves(c3.cube)) {
             state.gameOver = true;
             setHiddenAi(false);
@@ -16326,6 +16459,7 @@
         stopBattleLoop();
         state.armedItem = "";
         state.swapFirst = null;
+        state.itemsLastStand = false;
         elBoardStage.classList.remove("item-target-mode");
         elBoardStage.classList.remove("fever-active");
         elBoardStage.classList.remove("mirror-active");
@@ -16417,6 +16551,7 @@
             const res = solver.findBestMoveGeneral(b.matAi, { battleAttack: true });
             if (res.bestDir === -1) {
               state.gameOver = true; stopBattleLoop();
+              recordBattleResult(true);
               b.statusText = enNow ? "Victory!" : "我方胜利！";
               b.lastLog = enNow
                 ? `${b.botName} locked out! You win (${b.scoreP} vs ${b.scoreAi})!`
@@ -16438,6 +16573,7 @@
             }
             if (!hasMatMoves(b.matP)) {
               state.gameOver = true; stopBattleLoop();
+              recordBattleResult(false);
               b.statusText = enNow ? "Defeat" : "我方败北";
               b.lastLog = enNow
                 ? `No moves left — ${b.botName} wins (${b.scoreP} vs ${b.scoreAi})`
@@ -16446,7 +16582,8 @@
             renderExtraStage();
           }, botPreset.tickMs);
         } else if (state.gameMode === "pvp") {
-          elExtraStage.innerHTML = `<div class="share-tip" style="padding:24px 0;">请在对战大厅创建房间、快速匹配或输入 4 位房间码开始 1v1 对战。</div>`;
+          const isEnPvp = currentLang === "en";
+          elExtraStage.innerHTML = `<div class="share-tip" style="padding:24px 0;">${isEnPvp ? "Create a room, Quick Match, or enter a 4-char room code in the 1v1 Lobby to begin." : "请在对战大厅创建房间、快速匹配或输入 4 位房间码开始 1v1 对战。"}</div>`;
           document.getElementById("pvpModal").classList.add("open");
         } else if (state.gameMode === "cube3d") {
           const cube = [makeEmptyMat(3), makeEmptyMat(3), makeEmptyMat(3)];

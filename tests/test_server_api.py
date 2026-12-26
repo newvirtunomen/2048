@@ -499,6 +499,16 @@ def run_tests():
                     d_ah = json.loads(txt_ah)
                     assert c_ah == 200 and d_ah.get("version") == srv_mod.APP_VERSION and isinstance(d_ah.get("staticCacheEntries"), int)
                     print("[PASS] 34. v12.4 HEAD /api/health 200 probe & version/staticCacheEntries parity")
+
+                    # 35. v12.8 RFC 9110 multi-ETag If-None-Match 304 & missing static file 404
+                    c_et1, h_et1, _ = req("/js/core.js?v=128")
+                    et_val = h_et1.get("ETag") or ""
+                    assert c_et1 == 200 and et_val.startswith('W/"')
+                    c_et304, _, _ = req("/js/core.js?v=128", headers={"If-None-Match": f'"other-tag", {et_val}'})
+                    assert c_et304 == 304, f"Expected 304 for multi-ETag If-None-Match, got {c_et304}"
+                    c_404, _, _ = req("/js/does-not-exist-v128.js")
+                    assert c_404 == 404, f"Expected 404 for missing static asset, got {c_404}"
+                    print("[PASS] 35. v12.8 RFC 9110 multi-ETag If-None-Match 304 & clean 404 on missing assets")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb
