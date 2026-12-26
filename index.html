@@ -4137,7 +4137,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.9</button>
           </div>
         </div>
       </details>
@@ -4523,33 +4523,33 @@
         <img id="skinPreviewThumb" class="skin-preview-thumb" alt="背景预览" />
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <label class="btn" style="cursor:pointer;">
-            选择背景图片
+            <span data-i18n="skinChooseImg">选择背景图片</span>
             <input id="skinImgInput" type="file" accept="image/*" style="display:none;" />
           </label>
-          <button class="btn-sec" id="clearSkinImgBtn" type="button">清除图片</button>
+          <button class="btn-sec" id="clearSkinImgBtn" data-i18n="skinClearImg" type="button">清除图片</button>
         </div>
-        <span style="font-size:11.5px;color:var(--text-muted);">支持 JPG / PNG / WebP，本地自动压缩保存</span>
+        <span style="font-size:11.5px;color:var(--text-muted);" data-i18n="skinUploadNote">支持 JPG / PNG / WebP，本地自动压缩保存</span>
       </div>
 
       <div>
         <div class="skin-field-row">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input id="skinUseOnBoard" type="checkbox" checked />
-            <span>同时作为棋盘底图（方块微透）</span>
+            <span data-i18n="skinUseBoard">同时作为棋盘底图（方块微透）</span>
           </label>
         </div>
         <div class="skin-field-row">
-          <span>背景遮罩浓度</span>
+          <span data-i18n="skinDimLabel">背景遮罩浓度</span>
           <div style="display:inline-flex;align-items:center;gap:8px;">
             <input id="skinDimSlider" type="range" min="15" max="85" step="5" value="55" style="width:130px;accent-color:var(--btn-bg);" />
             <span id="skinDimVal" style="min-width:34px;text-align:right;">55%</span>
           </div>
         </div>
         <div class="skin-field-row">
-          <span>自定义配色</span>
+          <span data-i18n="skinColorsLabel">自定义配色</span>
           <div class="skin-color-group">
-            <label class="skin-color-item">棋盘 <input id="skinBoardColor" type="color" value="#bbada0" /></label>
-            <label class="skin-color-item">按钮 <input id="skinBtnColor" type="color" value="#8f7a66" /></label>
+            <label class="skin-color-item"><span data-i18n="skinBoardLbl">棋盘</span> <input id="skinBoardColor" type="color" value="#bbada0" /></label>
+            <label class="skin-color-item"><span data-i18n="skinBtnLbl">按钮</span> <input id="skinBtnColor" type="color" value="#8f7a66" /></label>
           </div>
         </div>
       </div>
@@ -4574,13 +4574,16 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
           <span data-i18n="skinSoundPackLabel">音效音色包</span>
-          <select id="soundPackSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
-            <option value="classic" data-i18n="packClassic">经典木琴</option>
-            <option value="piano" data-i18n="packPiano">水晶钢琴</option>
-            <option value="arcade" data-i18n="packArcade">8-bit 复古街机</option>
-            <option value="cyber" data-i18n="packCyber">赛博合成器</option>
-            <option value="lofi" data-i18n="packLofi">柔和 Lo-Fi</option>
-          </select>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <select id="soundPackSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
+              <option value="classic" data-i18n="packClassic">经典木琴</option>
+              <option value="piano" data-i18n="packPiano">水晶钢琴</option>
+              <option value="arcade" data-i18n="packArcade">8-bit 复古街机</option>
+              <option value="cyber" data-i18n="packCyber">赛博合成器</option>
+              <option value="lofi" data-i18n="packLofi">柔和 Lo-Fi</option>
+            </select>
+            <button class="btn-sec" id="previewSoundPackBtn" data-i18n="soundPreviewBtn" type="button" style="padding:4px 8px;font-size:11.5px;flex-shrink:0;">🔊 试听</button>
+          </div>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
           <input id="hcModeToggle" type="checkbox" />
@@ -4589,13 +4592,13 @@
       </div>
 
       <div class="skin-field-row" style="border-top:1px solid var(--border);padding-top:10px;">
-        <span style="font-size:12px;color:var(--text-muted);">皮肤配置分享</span>
+        <span style="font-size:12px;color:var(--text-muted);" data-i18n="skinShareLbl">皮肤配置分享</span>
         <div style="display:flex;gap:6px;">
           <label class="btn-sec" style="cursor:pointer;padding:5px 9px;font-size:12px;">
-            导入 JSON
+            <span data-i18n="skinImportJson">导入 JSON</span>
             <input id="skinJsonInput" type="file" accept=".json,application/json" style="display:none;" />
           </label>
-          <button class="btn-sec" id="exportSkinJsonBtn" type="button" style="padding:5px 9px;font-size:12px;">导出 JSON</button>
+          <button class="btn-sec" id="exportSkinJsonBtn" data-i18n="skinExportJson" type="button" style="padding:5px 9px;font-size:12px;">导出 JSON</button>
         </div>
       </div>
 
@@ -5452,12 +5455,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=118"></script>
-  <script src="/js/ai.js?v=118"></script>
-  <script src="/js/sound.js?v=118"></script>
-  <script src="/js/i18n.js?v=118"></script>
-  <script src="/js/avatar.js?v=118"></script>
-  <script src="/js/quests.js?v=118"></script>
+  <script src="/js/core.js?v=119"></script>
+  <script src="/js/ai.js?v=119"></script>
+  <script src="/js/sound.js?v=119"></script>
+  <script src="/js/i18n.js?v=119"></script>
+  <script src="/js/avatar.js?v=119"></script>
+  <script src="/js/quests.js?v=119"></script>
   <script>
     (() => {
       "use strict";
@@ -5509,11 +5512,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.8",
+        version: "v11.9",
         date: "2026-12-26",
         items: [
-          "<strong>创意工坊重磅新增第 17 大扩展玩法「🧲 磁力聚合（Magnet Pull）」</strong>：每走 4 步释放磁力脉冲，自动将分散的高阶相同方块（或最大双块）隔空拉到相邻格并赠送共振加分，配专属磁力和弦音效（<code>sound.playMagnet()</code>），轻松打出爽快连环合并！",
-          "<strong>底层核心模块与数据库加固修复</strong>：<code>js/core.js</code> 扩展斐波那契数列至 <code>514229</code> 防高阶断链并为 <code>decodeBoardPayload()</code> 增加异常兜底；<code>js/sound.js</code> 加固 <code>AudioContext</code> 初始化防受限浏览器报错；<code>db.py</code> 拦截 <code>NaN/Inf</code> 埋点数值并补齐工坊创建返回 <code>likes</code> 字段。"
+          "<strong>皮肤与手感弹窗新增「🔊 音效音色包一键试听」+ 全量 EN/ZH 双语化</strong>：选择 5 套音色包（木琴/钢琴/街机/赛博/Lo-Fi）时可一键连播滑动→合并→磁力和弦试听效果；同时补全皮肤弹窗全部标签与提示双语。",
+          "<strong>修复自定义皮肤 JSON 导入 CSS 注入风险 + 头像上传大图防卡死 + AI 斐波那契高阶同步</strong>：<code>sanitizeImportedSkin()</code> 严格校验图片 Data URI 白名单、<code>#RRGGBB</code> 配色与 4 MB 上限；<code>js/avatar.js</code> 新增 10 MB 体积拦截与 12 款头像英文名；<code>js/ai.js</code> 斐波那契表同步扩展至 <code>514229</code>。"
         ]
       };
 
@@ -5909,6 +5912,25 @@
       elSkinBoardColor.addEventListener("input", (e) => { draftSkin.boardColor = e.target.value; });
       elSkinBtnColor.addEventListener("input", (e) => { draftSkin.btnColor = e.target.value; });
 
+      function sanitizeImportedSkin(parsed) {
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Invalid skin object");
+        }
+        const hexRe = /^#[0-9a-fA-F]{6}$/;
+        const imgRe = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/;
+        const rawBg = typeof parsed.bgImage === "string" ? parsed.bgImage.trim() : "";
+        const safeBg = (rawBg && rawBg.length <= 2600000 && imgRe.test(rawBg)) ? rawBg : "";
+        const rawDim = Number(parsed.dim);
+        const safeDim = Number.isFinite(rawDim) ? Math.max(0.15, Math.min(0.85, rawDim)) : DEFAULT_CUSTOM_SKIN.dim;
+        return {
+          bgImage: safeBg,
+          useOnBoard: parsed.useOnBoard !== undefined ? Boolean(parsed.useOnBoard) : DEFAULT_CUSTOM_SKIN.useOnBoard,
+          dim: safeDim,
+          boardColor: hexRe.test(String(parsed.boardColor || "")) ? String(parsed.boardColor) : DEFAULT_CUSTOM_SKIN.boardColor,
+          btnColor: hexRe.test(String(parsed.btnColor || "")) ? String(parsed.btnColor) : DEFAULT_CUSTOM_SKIN.btnColor
+        };
+      }
+
       elExportSkinJsonBtn.addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(draftSkin, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -5917,21 +5939,31 @@
         a.download = "2048-custom-skin.json";
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        elSkinStatusTip.textContent = "已导出皮肤配置文件（2048-custom-skin.json）。";
+        elSkinStatusTip.textContent = currentLang === "en"
+          ? "Exported theme preset (2048-custom-skin.json)."
+          : "已导出皮肤配置文件（2048-custom-skin.json）。";
       });
 
       elSkinJsonInput.addEventListener("change", (e) => {
+        const isEnSk = currentLang === "en";
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (file.size > 4 * 1024 * 1024) {
+          elSkinStatusTip.textContent = isEnSk ? "JSON file too large (max 4 MB)." : "皮肤配置文件过大（上限 4 MB）。";
+          elSkinJsonInput.value = "";
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            draftSkin = Object.assign({}, DEFAULT_CUSTOM_SKIN, parsed);
+            draftSkin = sanitizeImportedSkin(parsed);
             syncSkinModalUI();
-            elSkinStatusTip.textContent = "已导入皮肤配置，点击「保存并应用」生效。";
+            elSkinStatusTip.textContent = isEnSk
+              ? 'Theme preset imported! Click "Save & Apply" to activate.'
+              : "已安全导入皮肤配置，点击「保存并应用」生效。";
           } catch {
-            elSkinStatusTip.textContent = "JSON 格式无效，请检查文件。";
+            elSkinStatusTip.textContent = isEnSk ? "Invalid JSON format. Please check the file." : "JSON 格式无效，请检查文件。";
           }
         };
         reader.readAsText(file);
@@ -5953,7 +5985,9 @@
           applyTheme("custom");
           elSkinModal.classList.remove("open");
         } catch {
-          elSkinStatusTip.textContent = "图片体积过大无法写入本地存储，请换一张小一点的图片。";
+          elSkinStatusTip.textContent = currentLang === "en"
+            ? "Image too large for browser storage — please choose a smaller one."
+            : "图片体积过大无法写入本地存储，请换一张小一点的图片。";
         }
       });
 
@@ -15688,6 +15722,7 @@
         });
       }
       const elSoundPackSelect = document.getElementById("soundPackSelect");
+      const elPreviewSoundPackBtn = document.getElementById("previewSoundPackBtn");
       if (elSoundPackSelect && typeof sound.setPack === "function") {
         const savedPack = localStorage.getItem("game2048_soundpack_v1") || "classic";
         sound.setPack(savedPack);
@@ -15697,6 +15732,20 @@
           localStorage.setItem("game2048_soundpack_v1", sound.getPack());
           sound.unlock();
           sound.playMerge(128);
+        });
+      }
+      if (elPreviewSoundPackBtn) {
+        elPreviewSoundPackBtn.addEventListener("click", () => {
+          const wasMuted = sound.muted;
+          if (wasMuted) sound.muted = false;
+          sound.unlock();
+          sound.playSlide();
+          setTimeout(() => sound.playMerge(256), 90);
+          setTimeout(() => {
+            if (typeof sound.playMagnet === "function") sound.playMagnet();
+            else sound.playCelebration(false);
+            if (wasMuted) setTimeout(() => { sound.muted = true; }, 320);
+          }, 220);
         });
       }
       if (elHcModeToggle) {
