@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.4</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.5</button>
           </div>
         </div>
       </details>
@@ -4411,24 +4411,32 @@
       </div>
 
       <div>
-        <div class="stats-section-title">历史总方向偏好</div>
+        <div class="stats-section-title" data-i18n="stSecDir">历史总方向偏好</div>
         <div class="bar-list" id="dirStatsBars"></div>
       </div>
 
       <div>
-        <div class="stats-section-title">高阶方块达成局数</div>
+        <div class="stats-section-title" data-i18n="stSecMile">高阶方块达成局数</div>
         <div class="bar-list" id="milestoneBars"></div>
       </div>
 
       <div>
-        <div class="stats-section-title">近 7 天每日挑战成绩趋势</div>
+        <div class="stats-section-title" data-i18n="stSecDaily7">近 7 天每日挑战成绩趋势</div>
         <div class="bar-list" id="dailyTrendBars"></div>
       </div>
 
-      <div class="modal-actions">
-        <button class="btn-sec" id="statsOpenAchBtn" type="button">查看成就</button>
-        <button class="btn-sec" id="resetStatsBtn">清空历史统计</button>
-        <button class="btn" data-close="statsModal">关闭</button>
+      <div>
+        <div class="stats-section-title" data-i18n="stSecArcadeBests">创意工坊个人纪录墙</div>
+        <div id="arcadeBestsGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"></div>
+      </div>
+
+      <div class="share-tip" id="statsActionTip" style="text-align:left;min-height:14px;"></div>
+
+      <div class="modal-actions" style="flex-wrap:wrap;gap:6px;">
+        <button class="btn-sec" id="copyCareerBtn" data-i18n="copyCareerBtn" type="button">📋 复制生涯战报</button>
+        <button class="btn-sec" id="statsOpenAchBtn" data-i18n="statsOpenAchBtn" type="button">查看成就</button>
+        <button class="btn-sec" id="resetStatsBtn" data-i18n="resetStatsBtn" type="button">清空历史统计</button>
+        <button class="btn" data-close="statsModal" data-i18n="closeBtn" type="button">关闭</button>
       </div>
     </div>
   </div>
@@ -4966,16 +4974,16 @@
   <div class="modal-backdrop" id="friendChatModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>与 <strong id="dmPeerName">好友</strong> 聊天</span>
+        <span><span data-i18n="dmModalTitle">好友私聊</span> · <strong id="dmPeerName">好友</strong></span>
         <button class="modal-close" data-close="friendChatModal">×</button>
       </div>
 
       <div class="chat-messages" id="dmMessages"></div>
 
       <div class="chat-quick-row">
-        <button class="chat-quick-chip" type="button" data-dm-q="来比一局 2048！">来比一局 2048！</button>
-        <button class="chat-quick-chip" type="button" data-dm-q="快看我刚刷的排行榜！">看我刚刷的榜！</button>
-        <button class="chat-quick-chip" type="button" data-dm-q="极速死局敢不敢挑战一下？">约战极速死局？</button>
+        <button class="chat-quick-chip" type="button" data-dm-q="来比一局 2048！" data-i18n="dmQ1">来比一局 2048！</button>
+        <button class="chat-quick-chip" type="button" data-dm-q="快看我刚刷的排行榜！" data-i18n="dmQ2">看我刚刷的榜！</button>
+        <button class="chat-quick-chip" type="button" data-dm-q="极速死局敢不敢挑战一下？" data-i18n="dmQ3">约战极速死局？</button>
       </div>
 
       <div class="sticker-tray" id="dmStickerTray"></div>
@@ -5436,12 +5444,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=114"></script>
-  <script src="/js/ai.js?v=114"></script>
-  <script src="/js/sound.js?v=114"></script>
-  <script src="/js/i18n.js?v=114"></script>
-  <script src="/js/avatar.js?v=114"></script>
-  <script src="/js/quests.js?v=114"></script>
+  <script src="/js/core.js?v=115"></script>
+  <script src="/js/ai.js?v=115"></script>
+  <script src="/js/sound.js?v=115"></script>
+  <script src="/js/i18n.js?v=115"></script>
+  <script src="/js/avatar.js?v=115"></script>
+  <script src="/js/quests.js?v=115"></script>
   <script>
     (() => {
       "use strict";
@@ -5493,12 +5501,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.4",
+        version: "v11.5",
         date: "2026-12-26",
         items: [
-          "<strong>自定义编辑器新增棋盘变换工具 + 实时可玩性体检</strong>：支持一键 <code>↻ 旋转 90°</code>、<code>⇄ 左右镜像</code>、<code>🎲 随机残局</code>（适配 3×3~6×6），底部实时提示当前编辑盘面是否可走棋与最大块；全面支持 EN/ZH 双语并修复黑洞块配色与旧工坊 ID 残留。",
-          "<strong>修复多盘/对战/3D 模式分享海报与文字战报空白 Bug</strong>：新增 <code>getShareDisplayMatrix()</code> 准确提取双棋盘、对战、PvP 与 3D 棋局画面，战绩海报同步展示当前玩法名称并全量支持 EN/ZH 双语。",
-          "<strong>修复 1v1 PvP 同回合双死局卡死与战败后发障碍 Bug</strong>：服务端新增同回合双死局按分数裁决（含平局 <code>draw</code>）及战败拦截/队列上限，客户端新增平局展示、即刻通知与双语提示。"
+          "<strong>修复限时冲刺（Time Blitz）倒计时结束崩溃 + 结算上榜路由错误 Bug</strong>：修复 <code>startBlitzTimer()</code> 误调不存在的 <code>showGameOver()</code> 导致 60s/180s 结束无结算弹窗问题，并修复结算页「上榜」按钮把限时/每日成绩误投经典榜的问题。",
+          "<strong>数据统计新增「创意工坊个人纪录墙」与「一键复制生涯战报」</strong>：<code>#statsModal</code> 实时展示 16 大创意玩法个人最佳成绩（点击可直达开玩）与一键复制生涯卡片；修复限时与 16 大创意玩法长期未计入 <code>modeGames</code> 统计的 Bug，并为「清空历史统计」增加 2 步防误触确认。",
+          "<strong>修复好友私聊发送失败丢字与表情抽屉残留 Bug + 统计/私聊全双语化</strong>：私聊发送受阻时自动保留草稿文本，切换好友自动收起表情抽屉，12 款动态表情包与统计/私聊全界面支持 EN / 中文双语。"
         ]
       };
 
@@ -6918,6 +6926,12 @@
         updateFunModeUI();
       });
 
+      const ALL_TRACKED_MODES = new Set([
+        "normal", "ranked", "daily", "blitz", "master", "obstacle", "endgame", "speeddeath", "custom",
+        "roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d",
+        "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum"
+      ]);
+
       function finalizeRunAnalytics() {
         if (state.runRecorded || state.moves === 0) return;
         state.runRecorded = true;
@@ -6925,8 +6939,8 @@
         analytics.totalPlaySec = (analytics.totalPlaySec || 0) + sec;
         const mKey = state.isCustomEndgame
           ? (state.gameMode === "endgame" ? "endgame" : "custom")
-          : (analytics.modeGames && (state.gameMode in analytics.modeGames) ? state.gameMode : "normal");
-        analytics.modeGames = analytics.modeGames || { normal: 0, ranked: 0, master: 0, obstacle: 0, endgame: 0, speeddeath: 0, custom: 0 };
+          : (ALL_TRACKED_MODES.has(state.gameMode) ? state.gameMode : "normal");
+        analytics.modeGames = analytics.modeGames || { normal: 0, ranked: 0, daily: 0, blitz: 0, master: 0, obstacle: 0, endgame: 0, speeddeath: 0, custom: 0 };
         analytics.modeGames[mKey] = (analytics.modeGames[mKey] || 0) + 1;
         if (isStandardRecordMode()) {
           analytics.games++;
@@ -7242,6 +7256,7 @@
         finalizeRunAnalytics();
 
         const isFun = state.gameMode === "speeddeath";
+        const isBlitzDone = state.gameMode === "blitz" && Number(state.blitzLeftSec || 0) <= 0;
         const isEn = currentLang === "en";
         const overTitleEl = elGameOverOverlay.querySelector("h2");
         if (isFun) {
@@ -7256,6 +7271,11 @@
           } else {
             showMilestoneBanner(isEn ? `💀 Finished in ${state.moves} moves — check the Speed-Death rank!` : `💀 ${state.moves} 步达成死局，快去极速死局榜看看排名！`, false);
           }
+        } else if (isBlitzDone) {
+          overTitleEl.textContent = isEn ? "⏱ Time's Up!" : "⏱ 时间到！限时冲刺结束";
+          elOverSummary.textContent = isEn
+            ? `Blitz ${state.blitzDurationSec || 60}s · Score ${state.score.toLocaleString()} · Max Tile ${state.maxTile.toLocaleString()} · ${state.moves} moves`
+            : `${state.blitzDurationSec || 60}秒限时冲刺 · 得分 ${state.score.toLocaleString()} · 最大方块 ${state.maxTile.toLocaleString()} · 共 ${state.moves} 步`;
         } else {
           overTitleEl.textContent = isEn ? "Game Over" : "游戏结束";
           const modeNote = state.isCustomEndgame ? (isEn ? " (Custom/Endgame)" : "（残局模式，未计入常规记录）") : "";
@@ -7288,7 +7308,11 @@
           overNameInput.value = localStorage.getItem(STORAGE_LB_NAME) || "";
           document.getElementById("overSubmitBtn").textContent = isFun
             ? (isEn ? "Submit Speed" : "上死局榜")
-            : (isEn ? "Submit Score" : "上榜");
+            : state.gameMode === "blitz"
+              ? (isEn ? "Submit Blitz" : "上限时榜")
+              : state.gameMode === "daily"
+                ? (isEn ? "Submit Daily" : "上今日榜")
+                : (isEn ? "Submit Score" : "上榜");
           document.getElementById("overSubmitBtn").disabled = false;
         }
         elGameOverOverlay.classList.add("active");
@@ -7459,8 +7483,6 @@
           updateBlitzHud();
           if (left <= 0) {
             stopBlitzTimer();
-            state.gameOver = true;
-            finalizeRunAnalytics();
             sound.playCelebration(false);
             showMilestoneBanner(
               currentLang === "en"
@@ -7468,7 +7490,7 @@
                 : `时间到！限时冲刺最终得分 ${state.score.toLocaleString()}`,
               true
             );
-            showGameOver();
+            handleGameOver();
           }
         }, 100);
       }
@@ -7924,7 +7946,7 @@
             const pct = Math.round((cnt / maxM) * 100);
             const row = document.createElement("div");
             row.className = "bar-row";
-            row.innerHTML = `<span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${cnt} 局</span>`;
+            row.innerHTML = `<span>${label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${isEn ? cnt : `${cnt} 局`}</span>`;
             modeWrap.appendChild(row);
           }
         }
@@ -7934,12 +7956,13 @@
         dirWrap.innerHTML = "";
         const dt = analytics.dirTotals || state.dirCounts;
         const totalDir = Math.max(1, dt.reduce((a, b) => a + b, 0));
+        const dirNames = isEn ? ["↑ Up", "↓ Down", "← Left", "→ Right"] : DIR_LABELS;
         for (let d = 0; d < 4; d++) {
           const cnt = dt[d] || 0;
           const pct = Math.round((cnt / totalDir) * 100);
           const row = document.createElement("div");
           row.className = "bar-row";
-          row.innerHTML = `<span>${DIR_LABELS[d]}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${cnt} (${pct}%)</span>`;
+          row.innerHTML = `<span>${dirNames[d]}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${cnt} (${pct}%)</span>`;
           dirWrap.appendChild(row);
         }
 
@@ -7952,7 +7975,7 @@
           const pct = Math.round((cnt / maxMile) * 100);
           const row = document.createElement("div");
           row.className = "bar-row";
-          row.innerHTML = `<span>${k}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${cnt} 局</span>`;
+          row.innerHTML = `<span>${k}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span class="bar-val">${isEn ? cnt : `${cnt} 局`}</span>`;
           mileWrap.appendChild(row);
         }
 
@@ -7971,7 +7994,7 @@
           }
           const maxD = Math.max(1, ...days.map(x => x.score));
           if (days.every(x => x.score === 0)) {
-            trendWrap.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:6px 0;">暂无近 7 天每日挑战记录，完成今日挑战后将自动绘制真实趋势</div>';
+            trendWrap.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:6px 0;">${isEn ? "No Daily Challenge runs in the last 7 days yet — finish today's seed to plot your trend!" : "暂无近 7 天每日挑战记录，完成今日挑战后将自动绘制真实趋势"}</div>`;
           } else {
             for (const item of days) {
               const pct = item.score > 0 ? Math.max(6, Math.round((item.score / maxD) * 100)) : 0;
@@ -7982,15 +8005,64 @@
             }
           }
         }
+
+        // Arcade 16 Personal Bests Wall (clickable to launch)
+        const arcadeGrid = document.getElementById("arcadeBestsGrid");
+        if (arcadeGrid) {
+          const bests = loadArcadeBests();
+          const entries = [...ARCADE_BEST_MODES]
+            .map(m => ({ mode: m, rec: bests[m] }))
+            .filter(x => x.rec && Number(x.rec.score || 0) > 0)
+            .sort((a, b) => Number(b.rec.score || 0) - Number(a.rec.score || 0));
+          if (!entries.length) {
+            arcadeGrid.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:6px 0;">${isEn ? "No Arcade records yet — try any of the 16 Arcade modes to start your Personal Bests wall!" : "暂无创意工坊纪录，游玩任意创意玩法后将自动收录个人最高分！"}</div>`;
+          } else {
+            arcadeGrid.innerHTML = entries.map(({ mode, rec }) => {
+              const label = typeof formatLiveModeLabel === "function" ? formatLiveModeLabel(mode, false) : mode;
+              return `<button type="button" class="stat-tile" data-stats-launch-arcade="${escapeHtml(mode)}" style="cursor:pointer;text-align:left;border:1px solid var(--border-subtle);transition:transform .12s ease;">
+                <span style="font-weight:700;color:var(--text-strong);">${escapeHtml(label)}</span>
+                <strong>${Number(rec.score).toLocaleString()} <small style="font-weight:600;color:var(--text-muted);">${isEn ? `Max ${Number(rec.maxTile || 2)}` : `最大 ${Number(rec.maxTile || 2)}`}</small></strong>
+              </button>`;
+            }).join("");
+            arcadeGrid.querySelectorAll("[data-stats-launch-arcade]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                const mode = btn.getAttribute("data-stats-launch-arcade");
+                document.getElementById("statsModal").classList.remove("open");
+                const card = document.querySelector(`#arcadeHubModal .arcade-card[data-arcade-mode="${mode}"]`);
+                if (card) card.click();
+              });
+            });
+          }
+        }
+      }
+
+      let resetStatsArmed = false;
+      let resetStatsTimer = null;
+      function disarmResetStatsBtn() {
+        resetStatsArmed = false;
+        clearTimeout(resetStatsTimer);
+        resetStatsTimer = null;
+        const btn = document.getElementById("resetStatsBtn");
+        if (btn) {
+          btn.textContent = i18nT("resetStatsBtn");
+          btn.style.background = "";
+          btn.style.color = "";
+        }
       }
 
       function openStatsModal() {
+        disarmResetStatsBtn();
+        const isEn = currentLang === "en";
+        const tipEl = document.getElementById("statsActionTip");
+        if (tipEl) tipEl.textContent = "";
         const creds = loadSyncCreds();
         if (creds) {
           elSyncNameInput.value = creds.name;
           elSyncPinInput.value = creds.pin;
           elSyncUnlinkBtn.style.display = "";
-          elSyncTip.textContent = `已关联同步档案「${creds.name}」，可点同步手动拉取最新数据。`;
+          elSyncTip.textContent = isEn
+            ? `Linked to "${creds.name}" — click Sync anytime to pull latest data.`
+            : `已关联同步档案「${creds.name}」，可点同步手动拉取最新数据。`;
         } else {
           elSyncNameInput.value = localStorage.getItem(STORAGE_LB_NAME) || "";
           elSyncPinInput.value = "";
@@ -8001,7 +8073,58 @@
         document.getElementById("statsModal").classList.add("open");
       }
 
+      const elCopyCareerBtn = document.getElementById("copyCareerBtn");
+      if (elCopyCareerBtn) {
+        elCopyCareerBtn.addEventListener("click", async () => {
+          const isEn = currentLang === "en";
+          const tipEl = document.getElementById("statsActionTip");
+          const tr = computePlayerTier(state.bestScore, state.bestTile);
+          const finishedGames = analytics.games || 0;
+          const win2048 = (analytics.milestones && analytics.milestones[2048]) || 0;
+          const winRate = finishedGames > 0 ? Math.min(100, Math.round((win2048 / finishedGames) * 100)) : 0;
+          const streak = typeof computeDailyStreak === "function" ? computeDailyStreak().streak : 0;
+          const pzCleared = typeof loadOfficialPuzzleClears === "function" ? loadOfficialPuzzleClears().size : 0;
+          const arcadeMap = loadArcadeBests();
+          const arcadeExplored = [...ARCADE_BEST_MODES].filter(m => arcadeMap[m] && Number(arcadeMap[m].score || 0) > 0).length;
+          const playerName = typeof getCurrentPlayerDisplayName === "function" ? getCurrentPlayerDisplayName() : "Player";
+          const cardText = isEn
+            ? `🏆 2048 Career Card · ${playerName} [${tr.name}]\n` +
+              `⭐ Best Score: ${state.bestScore.toLocaleString()} | Max Tile: ${state.bestTile.toLocaleString()}\n` +
+              `🎮 Games: ${finishedGames} | 2048 Wins: ${win2048} (${winRate}%)\n` +
+              `🔥 Daily Streak: ${streak}d | Puzzles: ${pzCleared}/6 | Arcade: ${arcadeExplored}/${ARCADE_BEST_MODES.size}\n` +
+              `🔗 ${location.origin}${location.pathname}`
+            : `🏆 2048 生涯战报 · ${playerName}【${tr.name}】\n` +
+              `⭐ 历史最高分：${state.bestScore.toLocaleString()} | 最高方块：${state.bestTile.toLocaleString()}\n` +
+              `🎮 标准局数：${finishedGames} | 达成 2048：${win2048} 次（${winRate}%）\n` +
+              `🔥 每日连胜：${streak} 天 | 官方残局：${pzCleared}/6 | 创意工坊探索：${arcadeExplored}/${ARCADE_BEST_MODES.size}\n` +
+              `🔗 ${location.origin}${location.pathname}`;
+          try {
+            await navigator.clipboard.writeText(cardText);
+            if (tipEl) tipEl.textContent = isEn ? "Career Card copied to clipboard!" : "已复制生涯战报到剪贴板！";
+          } catch {
+            if (tipEl) tipEl.textContent = cardText;
+          }
+          if (typeof trackEvent === "function") trackEvent("share_action", "career_card", tr.name, 1);
+        });
+      }
+
       document.getElementById("resetStatsBtn").addEventListener("click", () => {
+        const isEn = currentLang === "en";
+        const btn = document.getElementById("resetStatsBtn");
+        const tipEl = document.getElementById("statsActionTip");
+        if (!resetStatsArmed) {
+          resetStatsArmed = true;
+          btn.textContent = isEn ? "Confirm Clear?" : "再按确认清空";
+          btn.style.background = "#dc2626";
+          btn.style.color = "#fff";
+          if (tipEl) tipEl.textContent = isEn
+            ? "Click again within 4s to permanently clear lifetime stats."
+            : "4 秒内再次点击即可永久清空本地历史统计。";
+          clearTimeout(resetStatsTimer);
+          resetStatsTimer = setTimeout(disarmResetStatsBtn, 4000);
+          return;
+        }
+        disarmResetStatsBtn();
         analytics.games = 0;
         analytics.totalScore = 0;
         analytics.totalMoves = 0;
@@ -8010,10 +8133,11 @@
         analytics.maxCombo = 0;
         analytics.totalPlaySec = 0;
         analytics.dirTotals = [0, 0, 0, 0];
-        analytics.modeGames = { normal: 0, ranked: 0, master: 0, obstacle: 0, endgame: 0, speeddeath: 0, custom: 0 };
+        analytics.modeGames = { normal: 0, ranked: 0, daily: 0, blitz: 0, master: 0, obstacle: 0, endgame: 0, speeddeath: 0, custom: 0 };
         for (const k of MILESTONE_KEYS) analytics.milestones[k] = 0;
         saveAnalytics();
-        openStatsModal();
+        refreshStatsModalContent();
+        if (tipEl) tipEl.textContent = isEn ? "Lifetime stats cleared." : "历史统计数据已清空。";
       });
 
       /* =========================================================
@@ -9297,7 +9421,10 @@
 
       elOverSubmitBtn.addEventListener("click", async () => {
         elOverSubmitBtn.disabled = true;
-        const targetBoard = state.gameMode === "speeddeath" ? "speeddeath" : "normal";
+        const targetBoard = state.gameMode === "speeddeath" ? "speeddeath"
+          : state.gameMode === "blitz" ? "blitz"
+          : state.gameMode === "daily" ? "daily"
+          : "normal";
         const ok = await submitScoreToLeaderboard(elOverNameInput.value, elOverSubmitTip, targetBoard);
         if (!ok) elOverSubmitBtn.disabled = !isManualEligible() || state.submittedThisRun;
       });
@@ -11083,9 +11210,19 @@
         }
       };
 
+      const DM_STICKER_EN = {
+        win2048: "2048!", gg: "GG / Rip", fire: "On Fire", sweat: "So Close",
+        pk: "1v1 Me!", cool: "Too Cool", clap: "Legend!", wait: "Wait Up",
+        tea: "Watching", cry: "Tilted", lucky: "Lucky!", sleep: "Goodnight"
+      };
+      function getStickerLabel(id) {
+        if (currentLang === "en" && DM_STICKER_EN[id]) return DM_STICKER_EN[id];
+        return (DM_STICKERS[id] && DM_STICKERS[id].label) || id;
+      }
+
       function buildStickerTray() {
         elDmStickerTray.innerHTML = Object.entries(DM_STICKERS).map(([id, st]) =>
-          `<button class="sticker-pick-btn" type="button" data-sticker-id="${id}">${st.svg}<span>${st.label}</span></button>`
+          `<button class="sticker-pick-btn" type="button" data-sticker-id="${id}">${st.svg}<span>${escapeHtml(getStickerLabel(id))}</span></button>`
         ).join("");
         elDmStickerTray.querySelectorAll("[data-sticker-id]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -11098,18 +11235,21 @@
       buildStickerTray();
 
       elDmStickerBtn.addEventListener("click", () => {
+        buildStickerTray();
         elDmStickerTray.classList.toggle("open");
       });
 
       function stopDmPolling() {
         clearInterval(dmPollTimer);
         dmPollTimer = null;
+        if (elDmStickerTray) elDmStickerTray.classList.remove("open");
       }
 
       function renderDmMessages(msgs, myName) {
+        const isEn = currentLang === "en";
         const wasAtBottom = elDmMessages.scrollHeight - elDmMessages.scrollTop - elDmMessages.clientHeight < 40;
         if (!msgs || msgs.length === 0) {
-          elDmMessages.innerHTML = '<div class="lb-empty">还没有聊天记录，打个招呼或发个表情包吧！</div>';
+          elDmMessages.innerHTML = `<div class="lb-empty">${isEn ? "No messages yet — say hi or send a sticker!" : "还没有聊天记录，打个招呼或发个表情包吧！"}</div>`;
           return;
         }
         const myLower = (myName || "").trim().toLowerCase();
@@ -11120,7 +11260,7 @@
           if (stMatch && DM_STICKERS[stMatch[1]]) {
             const st = DM_STICKERS[stMatch[1]];
             return `<div class="chat-bubble ${isMe ? "user" : "bot"} sticker-msg">
-              <div class="dm-sticker-card">${st.svg}<span class="dm-sticker-caption">${st.label}</span></div>
+              <div class="dm-sticker-card">${st.svg}<span class="dm-sticker-caption">${escapeHtml(getStickerLabel(stMatch[1]))}</span></div>
               <span class="dm-meta" style="${isMe ? "text-align:right;" : ""}">${escapeHtml(m.from || "")} · ${escapeHtml(m.time || "")}</span>
             </div>`;
           }
@@ -11132,6 +11272,7 @@
       async function fetchDmMessages(silent = false) {
         const creds = loadSyncCreds();
         if (!creds || !activeDmPeer) return;
+        const isEn = currentLang === "en";
         try {
           const res = await apiFetch("/api/friend_chat", {
             method: "POST",
@@ -11143,22 +11284,25 @@
             renderDmMessages(data.messages || [], creds.name);
             if (!silent) elDmTip.textContent = "";
           } else if (!silent) {
-            elDmTip.textContent = (data && data.error) || "消息加载失败";
+            elDmTip.textContent = (data && data.error) || (isEn ? "Failed to load messages." : "消息加载失败");
           }
         } catch {
-          if (!silent) elDmTip.textContent = "网络暂时不可用，请稍后重试。";
+          if (!silent) elDmTip.textContent = isEn ? "Network unavailable. Please retry later." : "网络暂时不可用，请稍后重试。";
         }
       }
 
       async function sendDmMessage(rawText) {
         const text = (rawText || "").trim();
         if (!text || !activeDmPeer || elDmSendBtn.disabled) return;
+        const isEn = currentLang === "en";
         const creds = loadSyncCreds();
         if (!creds) {
-          elDmTip.textContent = "请先使用「昵称 + 4 位数字」登录后再发送消息。";
+          elDmTip.textContent = isEn
+            ? "Please sign in with Nickname + 4-digit PIN first."
+            : "请先使用「昵称 + 4 位数字」登录后再发送消息。";
           return;
         }
-        elDmInput.value = "";
+        const isFromInput = elDmInput.value.trim() === text;
         elDmSendBtn.disabled = true;
         try {
           const res = await apiFetch("/api/friend_chat", {
@@ -11168,23 +11312,27 @@
           }, { retries: 1 });
           const data = await res.json();
           if (res.ok && data && data.ok) {
+            if (isFromInput) elDmInput.value = "";
             renderDmMessages(data.messages || [], creds.name);
             elDmMessages.scrollTop = elDmMessages.scrollHeight;
             elDmTip.textContent = "";
           } else {
-            elDmTip.textContent = (data && data.error) || "发送失败";
+            elDmTip.textContent = (data && data.error) || (isEn ? "Failed to send message." : "发送失败");
           }
         } catch {
-          elDmTip.textContent = "发送失败，请检查网络连接。";
+          elDmTip.textContent = isEn ? "Send failed. Check your connection." : "发送失败，请检查网络连接。";
         } finally {
           elDmSendBtn.disabled = false;
         }
       }
 
       function openFriendChatModal(peerName) {
+        const isEn = currentLang === "en";
         const creds = loadSyncCreds();
         if (!creds) {
-          elFriendsTip.textContent = "好友私聊需要先用「昵称 + 4 位数字」登录账号！";
+          elFriendsTip.textContent = isEn
+            ? "Sign in with Nickname + 4-digit PIN to message friends!"
+            : "好友私聊需要先用「昵称 + 4 位数字」登录账号！";
           elFriendsModal.classList.remove("open");
           openAuthModal();
           return;
@@ -11192,7 +11340,9 @@
         activeDmPeer = peerName;
         elDmPeerName.textContent = peerName;
         elDmTip.textContent = "";
-        elDmMessages.innerHTML = '<div class="lb-empty">正在加载聊天记录...</div>';
+        if (elDmStickerTray) elDmStickerTray.classList.remove("open");
+        buildStickerTray();
+        elDmMessages.innerHTML = `<div class="lb-empty">${isEn ? "Loading messages..." : "正在加载聊天记录..."}</div>`;
         elFriendChatModal.classList.add("open");
         fetchDmMessages(false).then(() => { elDmMessages.scrollTop = elDmMessages.scrollHeight; });
         stopDmPolling();
@@ -11214,7 +11364,7 @@
         }
       });
       document.querySelectorAll("[data-dm-q]").forEach(btn => {
-        btn.addEventListener("click", () => sendDmMessage(btn.getAttribute("data-dm-q")));
+        btn.addEventListener("click", () => sendDmMessage((btn.textContent || btn.getAttribute("data-dm-q") || "").trim()));
       });
 
       async function openFriendsModal() {
