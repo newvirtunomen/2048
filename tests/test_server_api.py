@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -509,6 +510,25 @@ def run_tests():
                     c_404, _, _ = req("/js/does-not-exist-v128.js")
                     assert c_404 == 404, f"Expected 404 for missing static asset, got {c_404}"
                     print("[PASS] 35. v12.8 RFC 9110 multi-ETag If-None-Match 304 & clean 404 on missing assets")
+
+                    # 36. v12.9 db.py 90-day retention pruning (deletes ancient rows, keeps fresh rows)
+                    old_ts = int(time.time()) - (120 * 86400)
+                    with srv_mod.DB._connect() as conn:
+                        conn.execute(
+                            "INSERT INTO telemetry_events (event_type, category, label, value_num, session_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                            ("mode_start", "legacy_old", "old", 1, "s_old", old_ts),
+                        )
+                        conn.execute(
+                            "INSERT INTO client_errors (message, source, line_no, col_no, ua, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                            ("old_err", "old.js", 1, 1, "ua", old_ts),
+                        )
+                    pruned = srv_mod.DB.prune_old_records(retention_days=90)
+                    assert pruned >= 2, f"Expected >=2 stale rows pruned, got {pruned}"
+                    with srv_mod.DB._connect() as conn:
+                        left_old = conn.execute("SELECT COUNT(*) AS c FROM telemetry_events WHERE category = 'legacy_old'").fetchone()["c"]
+                        left_fresh = conn.execute("SELECT COUNT(*) AS c FROM telemetry_events").fetchone()["c"]
+                    assert left_old == 0 and left_fresh >= 1
+                    print("[PASS] 36. v12.9 db.py 90-day retention pruning removes stale rows while keeping fresh data")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

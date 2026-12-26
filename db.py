@@ -19,6 +19,7 @@ class GameDatabase:
     def __init__(self, db_path=DEFAULT_DB_PATH):
         self.db_path = db_path
         self.init_schema()
+        self.prune_old_records(retention_days=90)
 
     @contextlib.contextmanager
     def _connect(self):
@@ -86,6 +87,14 @@ class GameDatabase:
                     conn.execute("ALTER TABLE workshop_levels ADD COLUMN likes INTEGER NOT NULL DEFAULT 0")
                 except sqlite3.OperationalError:
                     pass
+
+    def prune_old_records(self, retention_days=90):
+        cutoff = int(time.time()) - max(1, int(retention_days or 90)) * 86400
+        with DB_LOCK:
+            with self._connect() as conn:
+                c1 = conn.execute("DELETE FROM telemetry_events WHERE created_at < ?", (cutoff,)).rowcount
+                c2 = conn.execute("DELETE FROM client_errors WHERE created_at < ?", (cutoff,)).rowcount
+        return max(0, int(c1 or 0)) + max(0, int(c2 or 0))
 
     def record_telemetry(self, event_type, category="", label="", value_num=0.0, session_id=""):
         now = int(time.time())

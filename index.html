@@ -4310,7 +4310,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.8</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.9</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4597,7 +4597,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.8</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.9</button>
           </div>
         </div>
       </details>
@@ -5627,6 +5627,7 @@
         <div id="replayAnalysisBox" style="display:none;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--score-bg);border:1px solid var(--border-subtle);font-size:12px;"></div>
 
         <div class="modal-actions" style="flex-wrap:wrap;">
+          <button class="btn-sec" id="replayBranchPlayBtn" data-i18n="replayBranchPlayBtn" type="button">🎮 从此步续玩</button>
           <button class="btn-sec" id="replayAnalyzeBtn" data-i18n="replayAnalyzeBtn" type="button">AI 逐帧复盘</button>
           <button class="btn-sec" id="replayExportBtn" type="button">导出 JSON</button>
           <button class="btn" id="replaySaveBtn" type="button">保存回放</button>
@@ -5970,12 +5971,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=128"></script>
-  <script src="/js/ai.js?v=128"></script>
-  <script src="/js/sound.js?v=128"></script>
-  <script src="/js/i18n.js?v=128"></script>
-  <script src="/js/avatar.js?v=128"></script>
-  <script src="/js/quests.js?v=128"></script>
+  <script src="/js/core.js?v=129"></script>
+  <script src="/js/ai.js?v=129"></script>
+  <script src="/js/sound.js?v=129"></script>
+  <script src="/js/i18n.js?v=129"></script>
+  <script src="/js/avatar.js?v=129"></script>
+  <script src="/js/quests.js?v=129"></script>
   <script>
     (() => {
       "use strict";
@@ -6028,12 +6029,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.8",
+        version: "v12.9",
         date: "2026-12-26",
         items: [
-          "<strong>修复 7 大创意玩法误判死局 Bug + 道具模式「🛟 绝境救援」机制</strong>：修复重力坠落、冰霜破冰、量子跃迁、磁力牵引、黑洞消失、连锁脉冲与肉鸽选卡触发前提前判定 Game Over 的隐患；道具模式满盘无路时只要手中仍有可用道具，将进入绝境救援状态供你使用道具翻盘（附带一键「🏳️ 放弃并结算」），并修复百搭降临在极端盘面下可能多写入一次撤回记录的边界问题。",
-          "<strong>快捷键 <code>X</code> 一键放技能 & 危险脉冲提示</strong>：肉鸽棋盘剩余 ≤2 空位时 <code>🔥 释放凤凰盾</code> 自动亮起警示脉冲，按 <code>X</code> 键即可瞬发凤凰盾（迷雾模式按 <code>X</code> 键开启透视雷达）。",
-          "<strong>多盘/对战模式体验升级 & 后端加固</strong>：双棋盘、人机对战、1v1 联机现已完整计入每日任务与成就进度；人机对战新增生涯胜负战绩（<code>胜/负</code>）与局内快捷切换 3 档机器人对手；创意工坊卡片新增未挑战标识；后端升级 RFC 9110 多 ETag <code>304</code> 校验与静态文件 <code>404</code> 规范返回。"
+          "<strong>回放工作室新增「🎮 从此步续玩」时空分叉功能</strong>：在回放进度条任意一帧或 AI 逐帧复盘定位到失误步后，点击 <code>🎮 从此步续玩</code> 即可直接从该步盘面无缝接管重打，验证更优走法！同时修复回放 JSON 导入数值清洗、斐波那契模式复盘校验与英文回放控件文本。",
+          "<strong>修复 3 项关键逻辑隐患</strong>：修复黑洞模式满盘且仅最大核心块（≥64）紧邻黑洞时 <code>hasAnyMoves()</code> 误判有路可走导致软卡死的 Bug；修复英文模式下重力切换与 AI 复盘分析器中 <code>Down/Left/Right</code> 方向提示错位的 Bug；后端 SQLite 新增 90 天过期日志自动清理防磁盘膨胀。",
+          "<strong>成就图鉴扩充至 24 项（全双语）</strong>：新增「🎲 肉鸽大师（单局 Lv.5）」「🛟 绝境求生（道具模式锁盘翻盘）」「⚔️ 破阵战神（人机对战取胜）」「🧭 全能探险家（体验 8+ 创意玩法）」4 项荣誉成就。"
         ]
       };
 
@@ -7425,10 +7426,11 @@
             const cur = state.grid[r][c];
             if (!cur) return true;
             if (cur.value === -1 || cur.value === -2 || cur.frozenTurns > 0) continue;
-            if (r < N - 1 && state.grid[r + 1][c] && (state.grid[r + 1][c].value === -2 || (!state.grid[r + 1][c].frozenTurns && getMergeResult(cur.value, state.grid[r + 1][c].value) > 0))) return true;
-            if (c < N - 1 && state.grid[r][c + 1] && (state.grid[r][c + 1].value === -2 || (!state.grid[r][c + 1].frozenTurns && getMergeResult(cur.value, state.grid[r][c + 1].value) > 0))) return true;
-            if (r > 0 && state.grid[r - 1][c] && state.grid[r - 1][c].value === -2) return true;
-            if (c > 0 && state.grid[r][c - 1] && state.grid[r][c - 1].value === -2) return true;
+            const canAbsorb = !(cur.value >= 64 && cur.value >= state.maxTile);
+            if (r < N - 1 && state.grid[r + 1][c] && ((canAbsorb && state.grid[r + 1][c].value === -2) || (!state.grid[r + 1][c].frozenTurns && getMergeResult(cur.value, state.grid[r + 1][c].value) > 0))) return true;
+            if (c < N - 1 && state.grid[r][c + 1] && ((canAbsorb && state.grid[r][c + 1].value === -2) || (!state.grid[r][c + 1].frozenTurns && getMergeResult(cur.value, state.grid[r][c + 1].value) > 0))) return true;
+            if (canAbsorb && r > 0 && state.grid[r - 1][c] && state.grid[r - 1][c].value === -2) return true;
+            if (canAbsorb && c > 0 && state.grid[r][c - 1] && state.grid[r][c - 1].value === -2) return true;
           }
         }
         return false;
@@ -7460,6 +7462,7 @@
         const rec = loadBattleRecord();
         if (won) rec.wins++; else rec.losses++;
         try { localStorage.setItem(STORAGE_BATTLE_RECORD, JSON.stringify(rec)); } catch {}
+        if (won && typeof unlockAchievement === "function") unlockAchievement("battle_win");
         return rec;
       }
       function loadArcadeBests() {
@@ -7476,6 +7479,8 @@
           };
           try { localStorage.setItem(STORAGE_ARCADE_BESTS, JSON.stringify(map)); } catch {}
         }
+        const exploredCount = [...ARCADE_BEST_MODES].filter(m => map[m] && map[m].score > 0).length;
+        if (exploredCount >= 8 && typeof unlockAchievement === "function") unlockAchievement("arcade_explorer");
       }
       function renderArcadeBestBadges() {
         const map = loadArcadeBests();
@@ -7822,9 +7827,11 @@
               : (isEn ? "Endgame Puzzle" : "残局挑战模式");
           } else {
             const p4 = Math.round((state.spawn4Prob ?? 0.1) * 100);
-            elEndgameBadgeText.textContent = isEn
-              ? `Custom ${state.boardSize}×${state.boardSize} · 4-Spawn ${p4}%`
-              : `自定义 ${state.boardSize}×${state.boardSize} · 出4概率 ${p4}%`;
+            elEndgameBadgeText.textContent = state.puzzleTitle
+              ? `${state.puzzleTitle} (${state.boardSize}×${state.boardSize})`
+              : (isEn
+                  ? `Custom ${state.boardSize}×${state.boardSize} · 4-Spawn ${p4}%`
+                  : `自定义 ${state.boardSize}×${state.boardSize} · 出4概率 ${p4}%`);
           }
         }
 
@@ -8269,6 +8276,7 @@
         if (hasAnyMoves()) {
           if (state.itemsLastStand) {
             state.itemsLastStand = false;
+            if (typeof unlockAchievement === "function") unlockAchievement("items_escape");
             showMilestoneBanner(
               currentLang === "en"
                 ? "🎉 Escaped Lockout! The board is playable again!"
@@ -13485,7 +13493,7 @@
         replayPlaying = false;
         clearTimeout(replayTimer);
         replayTimer = null;
-        if (elReplayPlayBtn) elReplayPlayBtn.textContent = "▶ 播放";
+        if (elReplayPlayBtn) elReplayPlayBtn.textContent = currentLang === "en" ? "▶ Play" : "▶ 播放";
       }
 
       function renderReplayFrameAt(idx, animateDiff = true) {
@@ -13560,7 +13568,9 @@
           if (!replayPlaying || !activeReplay) return;
           if (replayIndex >= activeReplay.frames.length - 1) {
             stopReplayPlayback();
-            elReplayTip.textContent = "回放已播放至终点，点击「▶ 播放」可从头重播。";
+            elReplayTip.textContent = currentLang === "en"
+              ? 'Reached end of replay. Click "▶ Play" to watch from Step 0 or "🎮 Play This Step" to branch!'
+              : "回放已播放至终点，点击「▶ 播放」可从头重播，或点击「🎮 从此步续玩」接管重打。";
             return;
           }
           renderReplayFrameAt(replayIndex + 1, true);
@@ -13570,7 +13580,9 @@
 
       function startReplayPlayback() {
         if (!activeReplay || activeReplay.frames.length <= 1) {
-          elReplayTip.textContent = "当前对局尚未走棋，请先游玩几步后再回放。";
+          elReplayTip.textContent = currentLang === "en"
+            ? "No moves recorded yet — play a few moves first."
+            : "当前对局尚未走棋，请先游玩几步后再回放。";
           return;
         }
         if (replayIndex >= activeReplay.frames.length - 1) {
@@ -13578,7 +13590,7 @@
           renderReplayFrameAt(0, false);
         }
         replayPlaying = true;
-        elReplayPlayBtn.textContent = "⏸ 暂停";
+        elReplayPlayBtn.textContent = currentLang === "en" ? "⏸ Pause" : "⏸ 暂停";
         scheduleNextReplayTick();
       }
 
@@ -13702,8 +13714,52 @@
       });
       elReplayTabSaved.addEventListener("click", () => switchReplayTab("saved"));
       document.getElementById("replayLoadCurrentBtn").addEventListener("click", () => {
-        loadReplayIntoPlayer(buildCurrentReplayObj(), "当前对局", false);
+        loadReplayIntoPlayer(buildCurrentReplayObj(), currentLang === "en" ? "Current Run" : "当前对局", false);
       });
+
+      function branchPlayFromReplayFrame(targetIdx = replayIndex) {
+        const isEn = currentLang === "en";
+        if (!activeReplay || !Array.isArray(activeReplay.frames) || !activeReplay.frames.length) return false;
+        const safeIdx = Math.max(0, Math.min(activeReplay.frames.length - 1, Number(targetIdx || 0)));
+        const frame = activeReplay.frames[safeIdx];
+        if (!frame || !Array.isArray(frame.m) || frame.m.length < 3 || frame.m.length > 6) return false;
+        const cleanMat = frame.m.map(row => row.map(rawVal => {
+          const v = Math.floor(Number(rawVal || 0));
+          if (!Number.isFinite(v)) return 0;
+          if (v === -1 || v === -2 || v === -3 || v === 0) return v;
+          return (v >= 1 && v <= 514229) ? v : 0;
+        }));
+        if (!cleanMat.some(row => row.some(v => v > 0))) return false;
+        stopReplayPlayback();
+        closeModalElement(elReplayModal);
+        if (typeof activeWorkshopLevelId !== "undefined") activeWorkshopLevelId = "";
+        const branchMode = activeReplay.mode === "fibonacci" ? "fibonacci" : "custom";
+        loadCustomMatrix(cleanMat, {
+          mode: branchMode,
+          isCustomEndgame: branchMode !== "fibonacci",
+          assistEnabled: true,
+          score: Math.max(0, Number(frame.s || 0)),
+          moves: safeIdx,
+          puzzleTitle: isEn ? `Branch · Step ${safeIdx}` : `分叉续玩 · 第 ${safeIdx} 步`
+        });
+        showView("game");
+        showMilestoneBanner(
+          isEn
+            ? `🎮 Branched from Replay Step ${safeIdx}! Rewrite the outcome!`
+            : `🎮 已从回放第 ${safeIdx} 步接管续玩！试着改写战局吧！`,
+          false
+        );
+        if (typeof trackEvent === "function") trackEvent("feature_use", "replay_branch", branchMode, safeIdx);
+        return true;
+      }
+
+      const elReplayBranchPlayBtn = document.getElementById("replayBranchPlayBtn");
+      if (elReplayBranchPlayBtn) {
+        elReplayBranchPlayBtn.addEventListener("click", () => {
+          sound.unlock();
+          branchPlayFromReplayFrame(replayIndex);
+        });
+      }
 
       elReplayPlayBtn.addEventListener("click", () => {
         if (replayPlaying) stopReplayPlayback();
@@ -13761,7 +13817,7 @@
             return;
           }
           const frames = activeReplay.frames;
-          const hasInvalidOrSpecialTile = frames.some(f => !Array.isArray(f.m) || f.m.length !== 4 || f.m.flat().some(v => v < 0));
+          const hasInvalidOrSpecialTile = activeReplay.mode === "fibonacci" || frames.some(f => !Array.isArray(f.m) || f.m.length !== 4 || f.m.flat().some(v => v < 0));
           if (hasInvalidOrSpecialTile) {
             elReplayAnalysisBox.style.display = "flex";
             elReplayAnalysisBox.innerHTML = `<div style="color:var(--text-muted);">${isEn ? "AI frame-by-frame analysis currently supports standard 4×4 obstacle-free replays." : "AI 逐帧复盘诊断当前支持标准 4×4 无障碍棋盘回放。"}</div>`;
@@ -13792,7 +13848,7 @@
           mistakes.sort((a, b) => b.lossPct - a.lossPct);
           const acc = checked > 0 ? Math.round((goodOrBest / checked) * 100) : 100;
           const top3 = mistakes.slice(0, 3);
-          const dirNames = isEn ? ["Up ↑", "Right →", "Down ↓", "Left ←"] : DIR_LABELS;
+          const dirNames = isEn ? ["Up ↑", "Down ↓", "Left ←", "Right →"] : DIR_LABELS;
           elReplayAnalysisBox.style.display = "flex";
           elReplayAnalysisBox.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
@@ -13801,12 +13857,21 @@
             </div>
             ${top3.length ? top3.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <span>${isEn ? `Move ${m.step}: played ${dirNames[m.chosen]}, AI prefers <strong>${dirNames[m.best]}</strong> (-${m.lossPct}%)` : `第 ${m.step} 步：走了 ${dirNames[m.chosen]}，AI 推荐 <strong>${dirNames[m.best]}</strong>（损失 ${m.lossPct}%）`}</span>
-              <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;flex-shrink:0;">${isEn ? "Jump" : "定位此步"}</button>
+              <span style="display:inline-flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Jump" : "定位"}</button>
+                <button type="button" class="btn-sec" data-branch-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Play" : "续玩"}</button>
+              </span>
             </div>`).join("") : `<div style="color:#059669;font-weight:600;">${isEn ? "Super solid play — no major blunders found!" : "本局走法极其稳健，未发现明显失误！"}</div>`}
           `;
           elReplayAnalysisBox.querySelectorAll("[data-jump-step]").forEach(btn => {
             btn.addEventListener("click", () => {
               renderReplayFrameAt(Number(btn.getAttribute("data-jump-step")), false);
+            });
+          });
+          elReplayAnalysisBox.querySelectorAll("[data-branch-step]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              sound.unlock();
+              branchPlayFromReplayFrame(Number(btn.getAttribute("data-branch-step")));
             });
           });
         });
@@ -13837,7 +13902,16 @@
             const validFrames = parsed.frames.slice(0, 4000).filter(f =>
               f && Array.isArray(f.m) && f.m.length >= 3 && f.m.length <= 6 &&
               f.m.every(row => Array.isArray(row) && row.length === f.m.length)
-            );
+            ).map(f => ({
+              d: Number.isFinite(Number(f.d)) ? Math.max(-1, Math.min(5, Math.floor(Number(f.d)))) : -1,
+              s: Math.max(0, Math.floor(Number(f.s || 0)) || 0),
+              m: f.m.map(row => row.map(rawVal => {
+                const v = Math.floor(Number(rawVal || 0));
+                if (!Number.isFinite(v)) return 0;
+                if (v === -1 || v === -2 || v === -3 || v === 0) return v;
+                return (v >= 1 && v <= 514229) ? v : 0;
+              }))
+            }));
             if (!validFrames.length) throw new Error("no valid frames");
             const rp = {
               id: parsed.id || ("imp_" + Date.now().toString(36)),
@@ -13888,7 +13962,11 @@
         { id: "daily_first", title: "每日打卡", titleEn: "Daily Pioneer", desc: "首次完成一局每日同种子挑战", descEn: "Finish your first Daily Challenge" },
         { id: "daily_streak3", title: "持之以恒", titleEn: "3-Day Streak", desc: "每日挑战连续打卡达到 3 天", descEn: "Reach a 3-day Daily Challenge streak" },
         { id: "pvp_play", title: "联机对决", titleEn: "1v1 Duelist", desc: "创建或加入一次 1v1 真人障碍对战", descEn: "Create or join a 1v1 live PvP duel" },
-        { id: "workshop_play", title: "工坊探险", titleEn: "Workshop Explorer", desc: "游玩或发布一个玩家社区工坊关卡", descEn: "Play or publish a Community Workshop level" }
+        { id: "workshop_play", title: "工坊探险", titleEn: "Workshop Explorer", desc: "游玩或发布一个玩家社区工坊关卡", descEn: "Play or publish a Community Workshop level" },
+        { id: "rogue_lv5", title: "肉鸽大师", titleEn: "Relic Master", desc: "肉鸽模式单局达到 Lv.5 遗物阶梯", descEn: "Reach Roguelike Lv.5 in a single run" },
+        { id: "items_escape", title: "绝境求生", titleEn: "Last-Stand Survivor", desc: "道具模式满盘锁死时使用道具成功脱困", descEn: "Escape a locked board in Items Mode using a rescue item" },
+        { id: "battle_win", title: "破阵战神", titleEn: "Bot Conqueror", desc: "在人机障碍对战中击败任意 AI 机器人", descEn: "Defeat any AI Bot in Live Battle Mode" },
+        { id: "arcade_explorer", title: "全能探险家", titleEn: "Arcade Explorer", desc: "在创意工坊体验并得分 8 种以上扩展玩法", descEn: "Play and score in 8+ different Arcade modes" }
       ];
 
       const STORAGE_PUZZLE_CLEARS = "game2048_puzzle_clears_v1";
@@ -14806,6 +14884,7 @@
       function openRoguelikeDraft(isReroll = false) {
         if (!isReroll) {
           state.rogueLevel++;
+          if (state.rogueLevel >= 5 && typeof unlockAchievement === "function") unlockAchievement("rogue_lv5");
           if (state.rogueLevel % 3 === 0) {
             state.rogueRerolls = (state.rogueRerolls ?? 2) + 1;
           }
@@ -15423,7 +15502,7 @@
           renderModeHud();
         } else if (state.gameMode === "gravity") {
           const isEnG = currentLang === "en";
-          const dirNames = isEnG ? ["Up ↑", "Right →", "Down ↓", "Left ←"] : DIR_LABELS;
+          const dirNames = isEnG ? ["Up ↑", "Down ↓", "Left ←", "Right →"] : DIR_LABELS;
           state.gravityCountdown--;
           if (state.gravityCountdown <= 0) {
             const cycle = [1, 2, 0, 3];
