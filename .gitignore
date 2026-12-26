@@ -39,6 +39,7 @@ android/local.properties
 android/keystore.properties
 android/app/src/main/assets/public/
 downloads/
+backups/
 *.keystore
 *.jks
 *.apk

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>2048 Arena — Privacy Policy & Data Safety / 隐私政策与数据安全</title>
+  <style>
+    :root { --bg:#faf8ef; --card:#ffffff; --border:#e2dacd; --ink:#3c3a32; --muted:#6f675e; --accent:#8f7a66; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#161513; --card:#22201d; --border:#36322d; --ink:#f2ede4; --muted:#b5aca2; --accent:#c8a46e; }
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; padding:24px 16px 60px; }
+    .wrap { max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 24px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    h1 { font-size:22px; font-weight:800; }
+    h2 { font-size:16px; font-weight:800; margin:16px 0 8px; }
+    p, li { font-size:14px; color:var(--ink); }
+    ul { padding-left:20px; display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .btn { display:inline-block; padding:7px 14px; border-radius:9px; background:var(--accent); color:#fff; text-decoration:none; font-size:13px; font-weight:700; border:none; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    th, td { text-align:left; border:1px solid var(--border); padding:8px 10px; }
+    th { background:rgba(143,122,102,0.12); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card topbar">
+      <div>
+        <h1>2048 Arena · 隐私政策 / Privacy Policy</h1>
+        <div class="muted">Effective Date / 生效日期：2026-12-26 · Version 14.0</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn" href="/terms">服务条款 / Terms</a>
+        <a class="btn" href="/">← 返回游戏 / Back to Game</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>一、中文版隐私政策与数据安全说明</h2>
+      <p><strong>2048 Arena</strong> 坚持「免费、零广告、最小化数据收集」原则。你无需注册、无需提供邮箱或手机号即可作为游客完整离线畅玩全部游戏模式。</p>
+      <h2>1. 我们收集哪些数据（仅在你主动使用联网功能时）</h2>
+      <table>
+        <thead><tr><th>数据类型</th><th>收集场景</th><th>用途与保留</th><th>是否共享第三方</th></tr></thead>
+        <tbody>
+          <tr><td>游戏昵称与加盐哈希口令（PBKDF2-SHA256）</td><td>你主动开启云端同步时</td><td>跨设备同步最高分、头像、称号与统计；服务端绝不存储明文口令</td><td>绝不出售或共享</td></tr>
+          <tr><td>对局成绩、自定义残局与社区发言</td><td>主动提交排行榜、发布工坊关卡、广场留言或好友私聊</td><td>榜单展示、残局分享与社交功能，受内容安全过滤与举报审核约束</td><td>仅公开展示你主动发布的内容</td></tr>
+          <tr><td>匿名运行指标与前端错误日志</td><td>在线游玩时自动记录（不含个人身份）</td><td>定位崩溃 Bug 与优化性能，服务端自动滚动清理 90 天以上旧记录</td><td>绝不用于广告追踪</td></tr>
+        </tbody>
+      </table>
+      <h2>2. 零第三方广告与权限最小化</h2>
+      <ul>
+        <li>本应用<strong>不集成任何广告 SDK、不收集设备 IMEI/通讯录/定位/相册权限</strong>，Android 版仅声明基础网络权限（<code>INTERNET</code>）。</li>
+        <li>本地存档、设置与回放保存在你的设备本地存储（<code>localStorage</code>），离线完全可用。</li>
+      </ul>
+      <h2>3. 你的数据权利（导出、屏蔽与永久注销账号）</h2>
+      <ul>
+        <li><strong>数据导出</strong>：登录账号后，可在「个人中心 → 账号管理」中一键导出你的全部云端数据（JSON）。</li>
+        <li><strong>屏蔽与举报</strong>：可随时在社区广场、残局工坊或私聊中举报违规内容或拉黑特定玩家。</li>
+        <li><strong>永久注销账号</strong>：打开 2048 Arena →「个人中心」→「账号与安全」→「永久注销账号」（校验口令并输入 <code>DELETE</code> 确认），系统将立即且不可逆地彻底删除你在服务器上的账号档案、会话令牌、排行榜记录、好友与私聊记录。如你无法访问应用，也可通过邮箱 <strong>newvirtunomen@gmail.com</strong> 申请人工核验删除（7 个工作日内完成）。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>II. English Privacy Policy &amp; Google Play Data Safety Summary</h2>
+      <p><strong>2048 Arena</strong> is a free, ad-free puzzle game designed around strict data minimization. You can play offline as a guest without creating an account or providing an email address or phone number.</p>
+      <h2>1. Data Collected (Only When You Use Optional Online Features)</h2>
+      <ul>
+        <li><strong>Optional Account Credentials</strong>: A player-chosen nickname and a 4–16 character passphrase stored solely as a salted PBKDF2-SHA256 hash (plaintext passphrases are never stored on our servers), plus revocable session tokens.</li>
+        <li><strong>Gameplay &amp; User-Generated Content</strong>: Voluntary leaderboard scores, custom Workshop puzzles, avatars (presets or &le;64 KB compressed image), Community Plaza posts, friend lists, and direct messages.</li>
+        <li><strong>Diagnostics &amp; Crash Logs</strong>: Pseudonymous session metrics and client JS error messages used strictly to fix bugs and improve stability; automatically pruned after 90 days.</li>
+      </ul>
+      <h2>2. No Ads, No Data Selling, Minimal Permissions</h2>
+      <ul>
+        <li>We do <strong>not</strong> use third-party advertising networks, behavioral tracking SDKs, or data brokers.</li>
+        <li>The Android app requests only <code>android.permission.INTERNET</code>. No contacts, location, microphone, camera, or external storage permissions are requested.</li>
+        <li>All network traffic between the app and our server is encrypted in transit via HTTPS (TLS).</li>
+      </ul>
+      <h2>3. Data Export, UGC Safety &amp; Account Deletion</h2>
+      <ul>
+        <li><strong>Export Your Data</strong>: Signed-in players can export their full cloud account archive (JSON) at any time from <em>Me &rarr; Account &amp; Security</em>.</li>
+        <li><strong>Report &amp; Block</strong>: Players can report abusive UGC (posts, puzzles, messages, nicknames) and block other users directly inside the app.</li>
+        <li><strong>Delete Account &amp; Data</strong>: Go to <em>Me &rarr; Account &amp; Security &rarr; Permanently Delete Account</em> inside 2048 Arena (or on the web at <a href="/">2048 Arena</a>) to immediately erase your cloud profile, active sessions, leaderboard entries, friends list, and direct messages. You may also request deletion via email at <strong>newvirtunomen@gmail.com</strong>.</li>
+      </ul>
+      <h2>4. Children's Privacy</h2>
+      <p>2048 Arena does not knowingly collect personally identifiable information (such as real names, email addresses, or phone numbers) from children under 13. Parents or guardians may contact <strong>newvirtunomen@gmail.com</strong> to request immediate removal of any nickname or UGC entry.</p>
+    </div>
+  </div>
+</body>
+</html>

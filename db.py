@@ -80,13 +80,58 @@ class GameDatabase:
                     );
                     CREATE INDEX IF NOT EXISTS idx_ws_created ON workshop_levels(created_at DESC);
                     CREATE INDEX IF NOT EXISTS idx_ws_plays ON workshop_levels(plays DESC);
+
+                    CREATE TABLE IF NOT EXISTS auth_sessions (
+                        token_hash TEXT PRIMARY KEY,
+                        user_key TEXT NOT NULL,
+                        created_at INTEGER NOT NULL,
+                        expires_at INTEGER NOT NULL,
+                        last_used_at INTEGER NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_sess_user ON auth_sessions(user_key);
+                    CREATE INDEX IF NOT EXISTS idx_sess_exp ON auth_sessions(expires_at);
+
+                    CREATE TABLE IF NOT EXISTS ugc_reports (
+                        id TEXT PRIMARY KEY,
+                        target_type TEXT NOT NULL,
+                        target_id TEXT NOT NULL,
+                        target_author TEXT NOT NULL DEFAULT '',
+                        reason TEXT NOT NULL,
+                        reporter TEXT NOT NULL DEFAULT 'guest',
+                        snippet TEXT NOT NULL DEFAULT '',
+                        status TEXT NOT NULL DEFAULT 'open',
+                        created_at INTEGER NOT NULL,
+                        resolved_at INTEGER NOT NULL DEFAULT 0
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_rep_status_time ON ugc_reports(status, created_at DESC);
+
+                    CREATE TABLE IF NOT EXISTS user_blocks (
+                        blocker_key TEXT NOT NULL,
+                        blocked_key TEXT NOT NULL,
+                        created_at INTEGER NOT NULL,
+                        PRIMARY KEY (blocker_key, blocked_key)
+                    );
+
+                    CREATE TABLE IF NOT EXISTS security_logs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        event_type TEXT NOT NULL,
+                        actor TEXT NOT NULL DEFAULT '',
+                        ip TEXT NOT NULL DEFAULT '',
+                        detail TEXT NOT NULL DEFAULT '',
+                        created_at INTEGER NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_sec_time ON security_logs(created_at DESC);
                     """
                 )
-                # Safe non-destructive migration for existing databases
-                try:
-                    conn.execute("ALTER TABLE workshop_levels ADD COLUMN likes INTEGER NOT NULL DEFAULT 0")
-                except sqlite3.OperationalError:
-                    pass
+                # Safe non-destructive migrations for existing databases
+                for alter_sql in (
+                    "ALTER TABLE workshop_levels ADD COLUMN likes INTEGER NOT NULL DEFAULT 0",
+                    "ALTER TABLE telemetry_events ADD COLUMN env TEXT NOT NULL DEFAULT 'prod'",
+                ):
+                    try:
+                        conn.execute(alter_sql)
+                    except sqlite3.OperationalError:
+                        pass
 
     def prune_old_records(self, retention_days=90):
         cutoff = int(time.time()) - max(1, int(retention_days or 90)) * 86400
@@ -95,7 +140,9 @@ class GameDatabase:
             with self._connect() as conn:
                 c1 = conn.execute("DELETE FROM telemetry_events WHERE created_at < ?", (cutoff,)).rowcount
                 c2 = conn.execute("DELETE FROM client_errors WHERE created_at < ?", (cutoff,)).rowcount
-                deleted = max(0, int(c1 or 0)) + max(0, int(c2 or 0))
+                c3 = conn.execute("DELETE FROM security_logs WHERE created_at < ?", (cutoff,)).rowcount
+                c4 = conn.execute("DELETE FROM auth_sessions WHERE expires_at < ?", (int(time.time()),)).rowcount
+                deleted = max(0, int(c1 or 0)) + max(0, int(c2 or 0)) + max(0, int(c3 or 0)) + max(0, int(c4 or 0))
             if deleted > 0:
                 try:
                     vconn = sqlite3.connect(self.db_path, timeout=10.0, isolation_level=None, check_same_thread=False)
@@ -108,7 +155,7 @@ class GameDatabase:
                     pass
         return deleted
 
-    def record_telemetry(self, event_type, category="", label="", value_num=0.0, session_id=""):
+    def record_telemetry(self, event_type, category="", label="", value_num=0.0, session_id="", env="prod"):
         now = int(time.time())
         et = str(event_type or "").strip()[:32]
         if not et:
@@ -116,6 +163,7 @@ class GameDatabase:
         cat = str(category or "").strip()[:40]
         lbl = str(label or "").strip()[:64]
         sid = str(session_id or "").strip()[:40]
+        env_s = "dev" if str(env or "").strip().lower() in ("dev", "test", "local") else "prod"
         try:
             vnum = float(value_num or 0)
             if not math.isfinite(vnum):
@@ -125,10 +173,181 @@ class GameDatabase:
         with DB_LOCK:
             with self._connect() as conn:
                 conn.execute(
-                    "INSERT INTO telemetry_events (event_type, category, label, value_num, session_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    (et, cat, lbl, vnum, sid, now),
+                    "INSERT INTO telemetry_events (event_type, category, label, value_num, session_id, created_at, env) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (et, cat, lbl, vnum, sid, now, env_s),
                 )
         return True
+
+    def create_session(self, token_hash, user_key, ttl_seconds=30 * 86400):
+        now = int(time.time())
+        exp = now + max(300, int(ttl_seconds))
+        uk = str(user_key or "").strip().lower()[:32]
+        with DB_LOCK:
+            with self._connect() as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO auth_sessions (token_hash, user_key, created_at, expires_at, last_used_at) VALUES (?, ?, ?, ?, ?)",
+                    (str(token_hash), uk, now, exp, now),
+                )
+                # Cap active sessions per user at 12 (evict oldest)
+                conn.execute(
+                    "DELETE FROM auth_sessions WHERE user_key = ? AND token_hash NOT IN "
+                    "(SELECT token_hash FROM auth_sessions WHERE user_key = ? ORDER BY last_used_at DESC LIMIT 12)",
+                    (uk, uk),
+                )
+        return exp
+
+    def lookup_session(self, token_hash):
+        if not token_hash:
+            return None
+        now = int(time.time())
+        with DB_LOCK:
+            with self._connect() as conn:
+                row = conn.execute(
+                    "SELECT user_key, expires_at FROM auth_sessions WHERE token_hash = ?",
+                    (str(token_hash),),
+                ).fetchone()
+                if not row:
+                    return None
+                if int(row["expires_at"]) < now:
+                    conn.execute("DELETE FROM auth_sessions WHERE token_hash = ?", (str(token_hash),))
+                    return None
+                conn.execute("UPDATE auth_sessions SET last_used_at = ? WHERE token_hash = ?", (now, str(token_hash)))
+                return str(row["user_key"])
+
+    def revoke_session(self, token_hash=None, user_key=None):
+        with DB_LOCK:
+            with self._connect() as conn:
+                if token_hash:
+                    conn.execute("DELETE FROM auth_sessions WHERE token_hash = ?", (str(token_hash),))
+                if user_key:
+                    conn.execute("DELETE FROM auth_sessions WHERE user_key = ?", (str(user_key).strip().lower(),))
+
+    def rename_session_user(self, old_key, new_key):
+        with DB_LOCK:
+            with self._connect() as conn:
+                conn.execute("UPDATE auth_sessions SET user_key = ? WHERE user_key = ?", (new_key.lower(), old_key.lower()))
+                conn.execute("UPDATE OR IGNORE user_blocks SET blocker_key = ? WHERE blocker_key = ?", (new_key.lower(), old_key.lower()))
+                conn.execute("UPDATE OR IGNORE user_blocks SET blocked_key = ? WHERE blocked_key = ?", (new_key.lower(), old_key.lower()))
+
+    def record_security_event(self, event_type, actor="", ip="", detail=""):
+        now = int(time.time())
+        with DB_LOCK:
+            with self._connect() as conn:
+                conn.execute(
+                    "INSERT INTO security_logs (event_type, actor, ip, detail, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (str(event_type)[:32], str(actor)[:32], str(ip)[:48], str(detail)[:240], now),
+                )
+
+    def list_security_events(self, limit=40):
+        lim = max(1, min(100, int(limit or 40)))
+        with DB_LOCK:
+            with self._connect() as conn:
+                rows = conn.execute(
+                    "SELECT id, event_type, actor, ip, detail, created_at FROM security_logs ORDER BY created_at DESC LIMIT ?",
+                    (lim,),
+                ).fetchall()
+        return [dict(r) for r in rows]
+
+    def create_ugc_report(self, target_type, target_id, target_author, reason, reporter="guest", snippet=""):
+        rid = "rep_" + uuid.uuid4().hex[:10]
+        now = int(time.time())
+        tt = str(target_type or "").strip().lower()[:24]
+        if tt not in ("plaza", "workshop", "dm", "profile", "live"):
+            return None
+        tid = str(target_id or "").strip()[:48]
+        tauth = str(target_author or "").strip()[:32]
+        rsn = str(reason or "").strip()[:120] or "inappropriate"
+        rep = str(reporter or "guest").strip()[:32]
+        snip = str(snippet or "").strip()[:200]
+        with DB_LOCK:
+            with self._connect() as conn:
+                conn.execute(
+                    "INSERT INTO ugc_reports (id, target_type, target_id, target_author, reason, reporter, snippet, status, created_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?)",
+                    (rid, tt, tid, tauth, rsn, rep, snip, now),
+                )
+        return {"id": rid, "targetType": tt, "targetId": tid, "targetAuthor": tauth, "reason": rsn, "status": "open", "createdAt": now}
+
+    def list_ugc_reports(self, status="open", limit=60):
+        lim = max(1, min(100, int(limit or 60)))
+        with DB_LOCK:
+            with self._connect() as conn:
+                if status in ("open", "resolved", "dismissed"):
+                    rows = conn.execute(
+                        "SELECT * FROM ugc_reports WHERE status = ? ORDER BY created_at DESC LIMIT ?",
+                        (status, lim),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT * FROM ugc_reports ORDER BY created_at DESC LIMIT ?",
+                        (lim,),
+                    ).fetchall()
+        return [dict(r) for r in rows]
+
+    def resolve_ugc_report(self, report_id, new_status="resolved"):
+        st = "dismissed" if new_status == "dismissed" else "resolved"
+        now = int(time.time())
+        with DB_LOCK:
+            with self._connect() as conn:
+                row = conn.execute("SELECT * FROM ugc_reports WHERE id = ?", (str(report_id),)).fetchone()
+                if not row:
+                    return None
+                conn.execute("UPDATE ugc_reports SET status = ?, resolved_at = ? WHERE id = ?", (st, now, str(report_id)))
+                return dict(row)
+
+    def delete_workshop_level(self, level_id):
+        with DB_LOCK:
+            with self._connect() as conn:
+                cur = conn.execute("DELETE FROM workshop_levels WHERE id = ?", (str(level_id or "").strip()[:32],))
+                return cur.rowcount > 0
+
+    def set_user_block(self, blocker_key, blocked_key, blocked=True):
+        bk = str(blocker_key or "").strip().lower()[:32]
+        tk = str(blocked_key or "").strip().lower()[:32]
+        if not bk or not tk or bk == tk:
+            return False
+        now = int(time.time())
+        with DB_LOCK:
+            with self._connect() as conn:
+                if blocked:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO user_blocks (blocker_key, blocked_key, created_at) VALUES (?, ?, ?)",
+                        (bk, tk, now),
+                    )
+                else:
+                    conn.execute("DELETE FROM user_blocks WHERE blocker_key = ? AND blocked_key = ?", (bk, tk))
+        return True
+
+    def list_blocked_users(self, blocker_key):
+        bk = str(blocker_key or "").strip().lower()[:32]
+        if not bk:
+            return []
+        with DB_LOCK:
+            with self._connect() as conn:
+                rows = conn.execute(
+                    "SELECT blocked_key FROM user_blocks WHERE blocker_key = ? ORDER BY created_at DESC LIMIT 100",
+                    (bk,),
+                ).fetchall()
+        return [str(r["blocked_key"]) for r in rows]
+
+    def is_blocked_between(self, user_a, user_b):
+        ka = str(user_a or "").strip().lower()[:32]
+        kb = str(user_b or "").strip().lower()[:32]
+        if not ka or not kb:
+            return False
+        with DB_LOCK:
+            with self._connect() as conn:
+                row = conn.execute(
+                    "SELECT 1 FROM user_blocks WHERE (blocker_key = ? AND blocked_key = ?) OR (blocker_key = ? AND blocked_key = ?) LIMIT 1",
+                    (ka, kb, kb, ka),
+                ).fetchone()
+        return row is not None
+
+    def delete_user_blocks(self, user_key):
+        uk = str(user_key or "").strip().lower()[:32]
+        with DB_LOCK:
+            with self._connect() as conn:
+                conn.execute("DELETE FROM user_blocks WHERE blocker_key = ? OR blocked_key = ?", (uk, uk))
 
     def record_client_error(self, message, source="", line_no=0, col_no=0, ua=""):
         now = int(time.time())

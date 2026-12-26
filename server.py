@@ -53,22 +53,27 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.9"
-APP_VERSION_NAME = "13.6.0"
-APP_VERSION_CODE = 136
+APP_VERSION = "v14.0"
+APP_VERSION_NAME = "14.0.0"
+APP_VERSION_CODE = 140
 DOWNLOADS_DIR = os.path.join(BASE_DIR, "downloads")
 APK_LATEST_FILE = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 APK_RELEASE_META_FILE = os.path.join(DOWNLOADS_DIR, "app_release.json")
 APK_HASH_CACHE = {"key": None, "sha256": ""}
+AUTH_LOCKOUT = {}
+AUTH_MAX_FAILS = 5
+AUTH_LOCKOUT_SEC = 900
+RECENT_LB_NONCES = {}
+PVP_DISCONNECT_TIMEOUT = 25.0
 STARTED_AT = time.time()
 
 DEFAULT_APP_RELEASE_NOTES = {
-    "zh": "正式签名版发布：支持应用内自动检测更新、一键下载无损覆盖安装，并完整支持 6 国语言。",
-    "zh-TW": "正式簽名版發布：支援應用內自動偵測更新、一鍵下載無損覆蓋安裝，並完整支援 6 國語言。",
-    "en": "Signed release: built-in automatic update check with one-tap in-place APK update, plus full 6-language UI.",
-    "ja": "正式署名版リリース：アプリ内自動アップデート確認とワンタップ上書き更新、6言語完全対応。",
-    "ko": "정식 서명판 출시: 앱 내 자동 업데이트 확인 및 원탭 덮어쓰기 설치, 6개 언어 완전 지원.",
-    "es": "Versión firmada: comprobación automática de actualizaciones con descarga en un toque y soporte completo de 6 idiomas.",
+    "zh": "v14.0 正式发行版：五模块全新大厅、独立 Web Worker AI 实验室（固定种子评测/UCB1 MCTS）、PBKDF2+会话令牌安全加固、UGC 举报屏蔽与安卓返回键适配。",
+    "zh-TW": "v14.0 正式發行版：五模組全新大廳、獨立 Web Worker AI 實驗室、PBKDF2+會話權杖安全加固、UGC 檢舉封鎖與安卓返回鍵適配。",
+    "en": "v14.0 Release: 5-module UI, Web Worker AI Lab (seeded benchmarks & UCB1 MCTS), PBKDF2 + session tokens, UGC report/block, colorblind & instant animation modes, Android back-button support.",
+    "ja": "v14.0 正式版：5モジュールUI、Web Worker AIラボ、PBKDF2＋セッショントークン認証、通報・ブロック機能、色覚補助、Android戻るボタン対応。",
+    "ko": "v14.0 정식판: 5모듈 UI, Web Worker AI 랩, PBKDF2+세션 토큰 보안 강화, 신고/차단 기능, 색각 보조 및 Android 뒤로가기 지원.",
+    "es": "v14.0 Oficial: UI de 5 módulos, Laboratorio IA en Web Worker, seguridad PBKDF2 + tokens de sesión, reportes/bloqueos UGC, modo daltónico y botón Atrás en Android.",
 }
 
 
@@ -136,15 +141,22 @@ BLOCKED_HTTP_FILES = {
 
 GLM_ENDPOINT = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
 SUPPORT_SYSTEM_PROMPT = (
-    "你是「经典 2048」网页游戏的官方智能客服，语气友好简洁、回答准确（尽量控制在 150 字以内）。"
+    "你是「2048 Arena」游戏平台的官方智能客服，语气友好简洁、回答准确（尽量控制在 150 字以内）。"
     "你熟悉本游戏的全部功能：\n"
-    "1. 模式：经典模式（4×4，开局可选关闭辅助纯手打冲榜，或开启辅助自由畅玩）、每日同种子挑战（14天打卡日历）、限时冲刺（60s独立限时榜/180s）、极速死局（最少步数死局榜）、大师模式（3×3/5×5/6×6）、障碍模式、残局模式（6大关卡+社区工坊）、自定义模式，以及创意工坊 16 大扩展玩法（量子跃迁、幸运金块、连锁充能、引力黑洞、Roguelike 15遗物、道具模式 8道具、双棋盘、重力、目标、AI/真人1v1联机对战、Fibonacci斐波那契、三维3×3×3、迷雾盲棋、狂热连击、镜像反转、冰霜裂变，支持搜索与随机开局）。\n"
-    "2. 账号与同步：支持「游客直接开始」或用「昵称 + 4 位数字口令」登录/注册，自动跨设备双向同步最高分、头像、荣誉称号与统计数据；支持全站中/英双语即时切换。\n"
-    "3. 排行榜规则：常规高分榜、每周赛季榜、每日挑战榜、60秒限时榜与极速死局榜五大榜单，仅纯手动对局可提交上榜，支持昵称即时筛选。\n"
-    "4. 存档、皮肤与快捷键：每步自动存档 + 3 个手动存档槽位；内置 15 套精选皮肤（含深海星渊、京都抹茶、琥珀胶片、薰衣草梦境、北欧极夜、焦糖拿铁等）+ 5 套音效包（含柔和 Lo-Fi）+ 自定义背景图；支持全域 V 速开观战、L 速开榜单，以及局内 F 专注、T 实时换肤、P 速开存档、? 查规则。\n"
-    "5. 分享、观战机器人与真人客服：支持一键生成高清战绩 PNG 图片、实时观战真人玩家及 4 台 24/7 真实对弈 AI 观战机器人并喝彩互动（对战模式还内置 3 档具名 AI 陪练机器人）；如需联系作者本人、反馈 Bug 或提建议，请引导玩家切换到顶部「真人客服 / 反馈」标签直接发消息（作者会在 Telegram 实时收到并回复），或联系 @newvirtunom / newvirtunomen@gmail.com。\n"
-    "注意：如果玩家问起彩蛋，保持神秘微笑即可，绝不要透露任何隐藏彩蛋触发方式。"
+    "1. 模式：经典模式（4×4，开局可选关闭辅助纯手打冲榜，或开启辅助自由畅玩）、每日同种子挑战（14天打卡日历与30天历史日榜）、限时冲刺（60s独立限时榜/180s）、极速死局（最少步数死局榜）、大师模式（3×3/5×5/6×6）、障碍模式、残局模式（8大官方关卡含黑洞与百搭残局+社区工坊）、自定义模式，以及创意工坊 18 大扩展玩法（万能百搭、磁力聚合、量子跃迁、幸运金块、连锁充能、引力黑洞、Roguelike 24遗物、道具模式 12大道具、双棋盘、重力、目标、AI/真人1v1联机对战、Fibonacci斐波那契、三维3×3×3、迷雾盲棋、狂热连击、镜像反转、冰霜裂变）。\n"
+    "2. 账号与安全：支持游客零门槛直接游玩，或使用「昵称 + 4~16 位口令/密码」登录（PBKDF2-SHA256 慢哈希 + 会话令牌保护），跨设备同步最高分、头像、称号与统计，支持数据一键导出与永久注销；支持 6 国语言（简中/繁中/英/日/韩/西）切换。\n"
+    "3. 排行榜与 AI 实验室：五大榜单仅纯手打对局可提交，经服务端防作弊校验；内置独立 Web Worker AI 实验室，支持 Expectimax、MCTS(UCB1)、Greedy、Random 固定种子可复现评测与残局概率分析。\n"
+    "4. 社区与无障碍：支持 15 套皮肤、色觉障碍辅助配色、高对比度、无动画/快慢速动画、5 套音效包与主音量调节；社区广场、残局工坊与私聊内置「举报」与「拉黑」安全机制。\n"
+    "5. 隐私与联系：隐私政策见 /privacy，服务条款见 /terms；如需联系作者本人、反馈 Bug 或申诉，请引导玩家切换到顶部「真人客服 / 反馈」标签直接发消息，或联系 newvirtunomen@gmail.com。\n"
 )
+
+
+def is_public_plaza_enabled():
+    file_cfg = load_env_config()
+    raw = os.environ.get("ENABLE_PUBLIC_PLAZA")
+    if raw is None:
+        raw = file_cfg.get("ENABLE_PUBLIC_PLAZA", "1")
+    return str(raw).strip().lower() not in ("0", "false", "no", "off")
 
 
 def load_env_config():
@@ -555,8 +567,194 @@ def save_json(path, data):
                 pass
 
 
-def hash_pin(pin, salt):
+def hash_pin_legacy(pin, salt):
     return hashlib.sha256(f"{salt}:{pin}".encode("utf-8")).hexdigest()
+
+
+def hash_pin(pin, salt, iterations=120000):
+    dk = hashlib.pbkdf2_hmac("sha256", str(pin).encode("utf-8"), str(salt).encode("utf-8"), iterations)
+    return f"pbkdf2${iterations}${dk.hex()}"
+
+
+def verify_profile_pin(prof, pin):
+    """Constant-time PIN/passphrase verification with transparent PBKDF2 upgrade flag."""
+    if not isinstance(prof, dict) or not pin:
+        return False, False
+    stored = str(prof.get("pinHash") or "")
+    salt = str(prof.get("salt") or "")
+    if not stored:
+        return False, False
+    if stored.startswith("pbkdf2$"):
+        parts = stored.split("$")
+        if len(parts) != 3:
+            return False, False
+        try:
+            iters = max(10000, min(600000, int(parts[1])))
+        except ValueError:
+            return False, False
+        cand = hash_pin(pin, salt, iterations=iters)
+        return hmac.compare_digest(cand, stored), False
+    # Legacy single-round SHA-256 fallback (marks profile for immediate transparent PBKDF2 rehash)
+    cand_legacy = hash_pin_legacy(pin, salt)
+    if hmac.compare_digest(cand_legacy, stored):
+        return True, True
+    return False, False
+
+
+def is_valid_passphrase(pin):
+    s = str(pin or "").strip()
+    return 4 <= len(s) <= 16 and not any(ch.isspace() or ord(ch) < 32 for ch in s)
+
+
+def hash_session_token(raw_token):
+    return hashlib.sha256(str(raw_token or "").encode("utf-8")).hexdigest()
+
+
+def check_account_lockout_locked(user_key):
+    now = time.time()
+    rec = AUTH_LOCKOUT.get(user_key)
+    if not rec:
+        return False, 0
+    locked_until = float(rec.get("until", 0))
+    if locked_until > now:
+        return True, int(locked_until - now)
+    if now - float(rec.get("lastFail", 0)) > AUTH_LOCKOUT_SEC:
+        AUTH_LOCKOUT.pop(user_key, None)
+    return False, 0
+
+
+def record_auth_failure_locked(user_key, ip=""):
+    now = time.time()
+    rec = AUTH_LOCKOUT.get(user_key)
+    if not rec or now - float(rec.get("lastFail", 0)) > AUTH_LOCKOUT_SEC:
+        rec = {"fails": 0, "until": 0.0, "lastFail": now}
+    rec["fails"] = int(rec.get("fails", 0)) + 1
+    rec["lastFail"] = now
+    if rec["fails"] >= AUTH_MAX_FAILS:
+        rec["until"] = now + AUTH_LOCKOUT_SEC
+        DB.record_security_event("auth_lockout", actor=user_key, ip=ip, detail=f"{rec['fails']} failed attempts; locked {AUTH_LOCKOUT_SEC}s")
+    AUTH_LOCKOUT[user_key] = rec
+    return rec["fails"], max(0, int(rec["until"] - now))
+
+
+def clear_auth_failures_locked(user_key):
+    AUTH_LOCKOUT.pop(user_key, None)
+
+
+def issue_session_token_for_user(user_key):
+    raw_tok = secrets.token_urlsafe(32)
+    DB.create_session(hash_session_token(raw_tok), user_key)
+    return raw_tok
+
+
+def validate_leaderboard_plausibility(board, score, max_tile, moves):
+    """Server-side mathematical plausibility guard against forged leaderboard submissions."""
+    if max_tile < 2 or max_tile > 131072 or (max_tile & (max_tile - 1)) != 0:
+        return False, "最高方块数值不合法（必须为 2 至 131072 之间的 2 的幂次）"
+    if board == "speeddeath":
+        if moves < 14 or moves > 200 or score < 0 or score > 4000:
+            return False, "极速死局数据超出合理范围"
+        return True, ""
+    if score <= 0 or score > 4000000 or moves < 0 or moves > 200000:
+        return False, "分数或步数超出合法范围"
+    # Theoretical minimum moves to forge high tiles on 4x4 (very generous lower bound to avoid false positives)
+    min_moves_map = {512: 40, 1024: 100, 2048: 220, 4096: 500, 8192: 1100, 16384: 2400, 32768: 5000}
+    for tile_thr, min_mv in min_moves_map.items():
+        if max_tile >= tile_thr and moves < min_mv:
+            return False, f"达成 {max_tile} 的步数 ({moves}) 低于数学合理下限"
+    # Upper bound on score vs moves & max_tile
+    if moves > 0 and score > max(8000, moves * max_tile * 2):
+        return False, "得分与步数/最大方块比例异常"
+    if board == "blitz" and (moves > 650 or score > 150000):
+        return False, "60 秒限时冲刺成绩超出物理操作上限"
+    return True, ""
+
+
+def update_all_leaderboards_locked(old_key, action="rename", new_name=None, avatar=None, title=None):
+    """Keep all 5 leaderboards (normal, speeddeath, blitz, daily, weekly) atomically synchronized."""
+    for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE, LB_BLITZ_FILE):
+        entries = load_json(lb_file, [])
+        if not isinstance(entries, list):
+            continue
+        changed = False
+        if action == "delete":
+            kept = [e for e in entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == old_key)]
+            if len(kept) != len(entries):
+                save_json(lb_file, kept)
+        else:
+            for e in entries:
+                if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
+                    if new_name is not None:
+                        e["name"] = new_name
+                        changed = True
+                    if avatar is not None:
+                        e["avatar"] = avatar
+                        changed = True
+                    if title is not None:
+                        e["title"] = title
+                        changed = True
+            if changed:
+                save_json(lb_file, entries)
+    for map_file in (LB_DAILY_FILE, LB_WEEKLY_FILE):
+        bucket_map = load_json(map_file, {})
+        if not isinstance(bucket_map, dict):
+            continue
+        m_changed = False
+        for bk, b_entries in list(bucket_map.items()):
+            if not isinstance(b_entries, list):
+                continue
+            if action == "delete":
+                kept = [e for e in b_entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == old_key)]
+                if len(kept) != len(b_entries):
+                    bucket_map[bk] = kept
+                    m_changed = True
+            else:
+                for e in b_entries:
+                    if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
+                        if new_name is not None:
+                            e["name"] = new_name
+                            m_changed = True
+                        if avatar is not None:
+                            e["avatar"] = avatar
+                            m_changed = True
+                        if title is not None:
+                            e["title"] = title
+                            m_changed = True
+        if m_changed:
+            save_json(map_file, bucket_map)
+
+
+def update_pvp_elo_locked(p1_name, p2_name, winner_slot):
+    """Update lightweight Elo rating (base 1200, K=24) for signed-in PvP players."""
+    profiles = load_json(PROFILE_FILE, {})
+    if not isinstance(profiles, dict):
+        return None
+    k1 = str(p1_name or "").strip().lower()
+    k2 = str(p2_name or "").strip().lower()
+    if not k1 or not k2 or k1 == k2:
+        return None
+    prof1 = profiles.get(k1)
+    prof2 = profiles.get(k2)
+    r1 = int((prof1 or {}).get("elo", 1200))
+    r2 = int((prof2 or {}).get("elo", 1200))
+    e1 = 1.0 / (1.0 + 10.0 ** ((r2 - r1) / 400.0))
+    e2 = 1.0 - e1
+    s1 = 1.0 if winner_slot == "p1" else (0.5 if winner_slot == "draw" else 0.0)
+    s2 = 1.0 - s1
+    n1 = max(100, round(r1 + 24 * (s1 - e1)))
+    n2 = max(100, round(r2 + 24 * (s2 - e2)))
+    changed = False
+    if isinstance(prof1, dict):
+        prof1["elo"] = n1
+        profiles[k1] = prof1
+        changed = True
+    if isinstance(prof2, dict):
+        prof2["elo"] = n2
+        profiles[k2] = prof2
+        changed = True
+    if changed:
+        save_json(PROFILE_FILE, profiles)
+    return {"p1": n1, "p2": n2, "delta1": n1 - r1, "delta2": n2 - r2}
 
 
 def normalize_analytics(raw):
@@ -629,7 +827,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         if cors_origin:
             self.send_header("Access-Control-Allow-Origin", cors_origin)
             self.send_header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Admin-Token")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Admin-Token, X-Session-Token")
             self.send_header("Vary", "Origin")
         super().end_headers()
 
@@ -763,14 +961,67 @@ class GameHandler(SimpleHTTPRequestHandler):
             or basename.endswith(".db")
             or basename.endswith(".keystore")
             or basename.endswith(".jks")
+            or basename.endswith(".aab")
+            or basename.endswith(".apk")
             or clean_path.startswith("tests/")
             or clean_path.startswith("android/")
             or clean_path.startswith("dist/")
             or clean_path.startswith("node_modules/")
             or clean_path.startswith("scripts/")
             or clean_path.startswith("downloads/")
+            or clean_path.startswith("backups/")
+            or clean_path.startswith("docs/")
             or clean_path.startswith("__pycache__/")
         )
+
+    def _get_request_session_token(self, payload=None):
+        hdr = (self.headers.get("X-Session-Token") or "").strip()
+        if hdr:
+            return hdr
+        if isinstance(payload, dict):
+            return str(payload.get("sessionToken") or "").strip()
+        return ""
+
+    def _authenticate_account_locked(self, profiles, payload, name_field="name"):
+        """Authenticate via Session Token (preferred) OR legacy/new passphrase with PBKDF2 & lockout guard.
+        Returns (ok, status_code, error_msg, user_key, prof).
+        """
+        raw_tok = self._get_request_session_token(payload)
+        if raw_tok:
+            tok_user = DB.lookup_session(hash_session_token(raw_tok))
+            if tok_user and tok_user in profiles:
+                req_name = str((payload or {}).get(name_field, "")).strip().lower()
+                if not req_name or req_name == tok_user:
+                    return True, 200, "", tok_user, profiles[tok_user]
+            return False, 401, "登录会话已过期，请重新登录", "", None
+
+        raw_name = str((payload or {}).get(name_field, "")).strip()[:16]
+        pin = str((payload or {}).get("pin", "")).strip()
+        if not raw_name or not is_valid_passphrase(pin):
+            return False, 401, "请先使用「昵称 + 4~16 位口令」登录", "", None
+
+        key = raw_name.lower()
+        locked, wait_sec = check_account_lockout_locked(key)
+        if locked:
+            return False, 429, f"口令错误次数过多，该账号已临时锁定（请 {max(1, wait_sec // 60)} 分钟后再试）", key, None
+
+        prof = profiles.get(key)
+        if not prof:
+            return False, 403, "账号不存在或口令校验失败", key, None
+
+        ok, needs_upgrade = verify_profile_pin(prof, pin)
+        if not ok:
+            record_auth_failure_locked(key, self.get_client_ip())
+            return False, 403, "账号口令校验失败，请重新登录", key, None
+
+        clear_auth_failures_locked(key)
+        if needs_upgrade:
+            new_salt = secrets.token_hex(12)
+            prof["salt"] = new_salt
+            prof["pinHash"] = hash_pin(pin, new_salt)
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+        return True, 200, "", key, prof
 
     def _serve_apk_download(self, head_only=False):
         if not os.path.isfile(APK_LATEST_FILE):
@@ -820,6 +1071,28 @@ class GameHandler(SimpleHTTPRequestHandler):
             else:
                 self.send_error(404, "Admin dashboard not found")
             return True
+        if parsed.path in ("/privacy", "/privacy.html"):
+            p_path = os.path.join(BASE_DIR, "privacy.html")
+            if os.path.isfile(p_path):
+                self.send_gzip_html(p_path, head_only=head_only)
+                return True
+        if parsed.path in ("/terms", "/terms.html"):
+            t_path = os.path.join(BASE_DIR, "terms.html")
+            if os.path.isfile(t_path):
+                self.send_gzip_html(t_path, head_only=head_only)
+                return True
+        if parsed.path in ("/license", "/LICENSE"):
+            lic_path = os.path.join(BASE_DIR, "LICENSE")
+            if os.path.isfile(lic_path):
+                self.send_gzip_static(lic_path, "text/plain; charset=utf-8", "public, max-age=86400", head_only=head_only)
+                return True
+        if parsed.path.startswith("/css/") and parsed.path.endswith(".css"):
+            css_name = os.path.basename(parsed.path)
+            css_path = os.path.join(BASE_DIR, "css", css_name)
+            if os.path.isfile(css_path) and parsed.path == f"/css/{css_name}":
+                cc = "public, max-age=31536000, immutable" if "v=" in parsed.query else "no-cache"
+                self.send_gzip_static(css_path, "text/css; charset=utf-8", cc, head_only=head_only)
+                return True
         if parsed.path.startswith("/js/") and parsed.path.endswith(".js"):
             js_name = os.path.basename(parsed.path)
             js_path = os.path.join(BASE_DIR, "js", js_name)
@@ -996,7 +1269,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/plaza":
-            self.handle_plaza_get()
+            self.handle_plaza_get(parsed)
             return
 
         if parsed.path == "/api/admin/analytics":
@@ -1005,6 +1278,10 @@ class GameHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/admin/moderation":
             self.handle_admin_moderation_get(parsed)
+            return
+
+        if parsed.path == "/api/admin/reports":
+            self.handle_admin_reports_get(parsed)
             return
 
         if parsed.path == "/api/admin/health":
@@ -1053,6 +1330,23 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "操作过于频繁，请稍后再试"})
                 return
             self.handle_profile_delete_post()
+        elif path == "/api/profile/export":
+            if not self.check_rate_limit("export_acct", 6):
+                self.send_json(429, {"ok": False, "error": "导出过于频繁，请稍后再试"})
+                return
+            self.handle_profile_export_post()
+        elif path == "/api/auth/logout":
+            self.handle_auth_logout_post()
+        elif path == "/api/ugc/report":
+            if not self.check_rate_limit("ugc_report", 12):
+                self.send_json(429, {"ok": False, "error": "举报过于频繁，请稍后再试"})
+                return
+            self.handle_ugc_report_post()
+        elif path == "/api/user/block":
+            if not self.check_rate_limit("user_block", 30):
+                self.send_json(429, {"ok": False, "error": "操作过于频繁，请稍后再试"})
+                return
+            self.handle_user_block_post()
         elif path == "/api/feedback":
             if not self.check_rate_limit("fb", 12):
                 self.send_json(429, {"ok": False, "error": "提交过于频繁，请稍后再试"})
@@ -1131,6 +1425,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_pvp_sync_post()
         elif path == "/api/admin/moderation":
             self.handle_admin_moderation_post()
+        elif path == "/api/admin/reports/resolve":
+            self.handle_admin_report_resolve_post()
         elif path == "/api/admin/prune":
             self.handle_admin_prune_post()
         else:
@@ -1185,6 +1481,26 @@ class GameHandler(SimpleHTTPRequestHandler):
             if score <= 0 or max_tile < 2 or moves < 0:
                 self.send_json(400, {"ok": False, "error": "Score must be positive"})
                 return
+
+        ok_plaus, err_plaus = validate_leaderboard_plausibility(board, score, max_tile, moves)
+        if not ok_plaus:
+            DB.record_security_event("lb_anomaly", actor=name, ip=self.get_client_ip(), detail=f"board={board} score={score} max={max_tile} moves={moves}: {err_plaus}")
+            self.send_json(400, {"ok": False, "error": err_plaus})
+            return
+
+        run_nonce = str(payload.get("runNonce", "")).strip()[:40]
+        if run_nonce:
+            now_ts = time.time()
+            with LOCK:
+                if len(RECENT_LB_NONCES) > 1000:
+                    stale_n = [k for k, ts in RECENT_LB_NONCES.items() if now_ts - ts > 1800]
+                    for k in stale_n:
+                        RECENT_LB_NONCES.pop(k, None)
+                nonce_key = f"{board}:{run_nonce}"
+                if nonce_key in RECENT_LB_NONCES:
+                    self.send_json(409, {"ok": False, "error": "该对局成绩已提交过，请勿重复提交"})
+                    return
+                RECENT_LB_NONCES[nonce_key] = now_ts
 
         entry = {
             "id": uuid.uuid4().hex[:10],
@@ -1301,13 +1617,8 @@ class GameHandler(SimpleHTTPRequestHandler):
 
         raw_name = str(payload.get("name", "")).strip()
         pin = str(payload.get("pin", "")).strip()
-        ok_name, name, err_name = moderation.validate_nickname(raw_name)
-        if not ok_name:
-            self.send_json(400, {"ok": False, "error": err_name})
-            return
-        if len(pin) != 4:
-            self.send_json(400, {"ok": False, "error": "请输入 4 位口令"})
-            return
+        raw_tok = self._get_request_session_token(payload)
+
         req_avatar = payload.get("avatar")
         avatar_to_set = None
         if req_avatar is not None and str(req_avatar).strip():
@@ -1317,7 +1628,6 @@ class GameHandler(SimpleHTTPRequestHandler):
                 return
             avatar_to_set = clean_av
 
-        key = name.lower()
         try:
             incoming = {
                 "bestScore": max(0, int(payload.get("bestScore", 0))),
@@ -1333,41 +1643,105 @@ class GameHandler(SimpleHTTPRequestHandler):
             if not isinstance(profiles, dict):
                 profiles = {}
 
+            # Session-token sync path (preferred: no raw PIN needed)
+            if raw_tok and not pin:
+                tok_user = DB.lookup_session(hash_session_token(raw_tok))
+                if not tok_user or tok_user not in profiles:
+                    self.send_json(401, {"ok": False, "error": "登录会话已过期，请重新登录"})
+                    return
+                existing = profiles[tok_user]
+                merged = merge_profile_data(existing.get("data", {}), incoming)
+                existing["data"] = merged
+                if not existing.get("avatar"):
+                    existing["avatar"] = avatar_to_set or "tile2048"
+                elif avatar_to_set and avatar_to_set != "tile2048" and existing.get("avatar") == "tile2048":
+                    existing["avatar"] = avatar_to_set
+                profiles[tok_user] = existing
+                save_json(PROFILE_FILE, profiles)
+                self.send_json(200, {
+                    "ok": True,
+                    "created": False,
+                    "name": existing.get("name", tok_user),
+                    "avatar": existing.get("avatar", "tile2048"),
+                    "title": existing.get("title", ""),
+                    "elo": int(existing.get("elo", 1200)),
+                    "data": merged,
+                    "blockedUsers": DB.list_blocked_users(tok_user),
+                })
+                return
+
+            ok_name, name, err_name = moderation.validate_nickname(raw_name)
+            if not ok_name:
+                self.send_json(400, {"ok": False, "error": err_name})
+                return
+            if not is_valid_passphrase(pin):
+                self.send_json(400, {"ok": False, "error": "请输入 4~16 位口令或密码（不含空格）"})
+                return
+
+            key = name.lower()
+            locked, wait_sec = check_account_lockout_locked(key)
+            if locked:
+                self.send_json(429, {"ok": False, "error": f"口令错误次数过多，账号已临时锁定（请 {max(1, wait_sec // 60)} 分钟后再试）"})
+                return
+
             existing = profiles.get(key)
             if existing is None:
-                salt = secrets.token_hex(8)
+                salt = secrets.token_hex(12)
                 merged = merge_profile_data({}, incoming)
                 profiles[key] = {
                     "name": name,
                     "avatar": avatar_to_set or "tile2048",
                     "salt": salt,
                     "pinHash": hash_pin(pin, salt),
+                    "elo": 1200,
                     "data": merged,
                 }
                 save_json(PROFILE_FILE, profiles)
-                self.send_json(200, {"ok": True, "created": True, "name": name, "avatar": profiles[key]["avatar"], "data": merged})
+                sess_tok = issue_session_token_for_user(key)
+                self.send_json(200, {
+                    "ok": True,
+                    "created": True,
+                    "name": name,
+                    "avatar": profiles[key]["avatar"],
+                    "elo": 1200,
+                    "sessionToken": sess_tok,
+                    "data": merged,
+                    "blockedUsers": [],
+                })
                 return
 
-            if hash_pin(pin, existing.get("salt", "")) != existing.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "该昵称已存在且 4 位口令不匹配"})
+            ok_pin, needs_upgrade = verify_profile_pin(existing, pin)
+            if not ok_pin:
+                fails, lock_s = record_auth_failure_locked(key, self.get_client_ip())
+                msg = f"口令错误过多，账号已锁定 {max(1, lock_s // 60)} 分钟" if lock_s > 0 else "该昵称已存在且口令不匹配"
+                self.send_json(429 if lock_s > 0 else 403, {"ok": False, "error": msg})
                 return
+
+            clear_auth_failures_locked(key)
+            if needs_upgrade:
+                new_salt = secrets.token_hex(12)
+                existing["salt"] = new_salt
+                existing["pinHash"] = hash_pin(pin, new_salt)
 
             merged = merge_profile_data(existing.get("data", {}), incoming)
             existing["data"] = merged
-            # Never overwrite an already-customized cloud avatar with default "tile2048" during sync
             if not existing.get("avatar"):
                 existing["avatar"] = avatar_to_set or "tile2048"
             elif avatar_to_set and avatar_to_set != "tile2048" and existing.get("avatar") == "tile2048":
                 existing["avatar"] = avatar_to_set
             profiles[key] = existing
             save_json(PROFILE_FILE, profiles)
+            sess_tok = issue_session_token_for_user(key)
             self.send_json(200, {
                 "ok": True,
                 "created": False,
                 "name": existing.get("name", name),
                 "avatar": existing.get("avatar", "tile2048"),
                 "title": existing.get("title", ""),
+                "elo": int(existing.get("elo", 1200)),
+                "sessionToken": sess_tok,
                 "data": merged,
+                "blockedUsers": DB.list_blocked_users(key),
             })
 
     def handle_avatars_get(self):
@@ -1476,43 +1850,19 @@ class GameHandler(SimpleHTTPRequestHandler):
         if not ok_av:
             self.send_json(400, {"ok": False, "error": err_av})
             return
-        if not name or len(pin) != 4:
-            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位口令」登录后再保存云端头像"})
-            return
 
-        key = name.lower()
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
             if not isinstance(profiles, dict):
                 profiles = {}
-            prof = profiles.get(key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
             prof["avatar"] = clean_av
             profiles[key] = prof
             save_json(PROFILE_FILE, profiles)
-            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
-                entries = load_json(lb_file, [])
-                if isinstance(entries, list):
-                    changed = False
-                    for e in entries:
-                        if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
-                            e["avatar"] = clean_av
-                            changed = True
-                    if changed:
-                        save_json(lb_file, entries)
-            daily_map = load_json(LB_DAILY_FILE, {})
-            if isinstance(daily_map, dict):
-                d_changed = False
-                for dk, d_entries in daily_map.items():
-                    if isinstance(d_entries, list):
-                        for e in d_entries:
-                            if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
-                                e["avatar"] = clean_av
-                                d_changed = True
-                if d_changed:
-                    save_json(LB_DAILY_FILE, daily_map)
+            update_all_leaderboards_locked(key, action="update", avatar=clean_av)
         self.send_json(200, {"ok": True, "name": prof.get("name", name), "avatar": clean_av})
 
     def handle_profile_title_post(self):
@@ -1525,48 +1875,23 @@ class GameHandler(SimpleHTTPRequestHandler):
             return
 
         name = str(payload.get("name", "")).strip()[:16]
-        pin = str(payload.get("pin", "")).strip()
         ok_t, clean_t, err_t = moderation.validate_title_id(str(payload.get("title", "")))
         if not ok_t:
             self.send_json(400, {"ok": False, "error": err_t})
             return
-        if not name or len(pin) != 4:
-            self.send_json(401, {"ok": False, "error": "请先登录后再同步佩戴称号"})
-            return
 
-        key = name.lower()
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
             if not isinstance(profiles, dict):
                 profiles = {}
-            prof = profiles.get(key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败"})
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
             prof["title"] = clean_t
             profiles[key] = prof
             save_json(PROFILE_FILE, profiles)
-            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
-                entries = load_json(lb_file, [])
-                if isinstance(entries, list):
-                    changed = False
-                    for e in entries:
-                        if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
-                            e["title"] = clean_t
-                            changed = True
-                    if changed:
-                        save_json(lb_file, entries)
-            daily_map = load_json(LB_DAILY_FILE, {})
-            if isinstance(daily_map, dict):
-                d_changed = False
-                for dk, d_entries in daily_map.items():
-                    if isinstance(d_entries, list):
-                        for e in d_entries:
-                            if isinstance(e, dict) and str(e.get("name", "")).lower() == key:
-                                e["title"] = clean_t
-                                d_changed = True
-                if d_changed:
-                    save_json(LB_DAILY_FILE, daily_map)
+            update_all_leaderboards_locked(key, action="update", title=clean_t)
         self.send_json(200, {"ok": True, "name": prof.get("name", name), "title": clean_t})
 
     def handle_profile_rename_post(self):
@@ -1578,35 +1903,28 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"ok": False, "error": "请求格式无效"})
             return
 
-        old_name = str(payload.get("oldName", "")).strip()[:16]
-        pin = str(payload.get("pin", "")).strip()
         raw_new = str(payload.get("newName", "")).strip()
-        if not old_name or len(pin) != 4:
-            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位口令」登录后再修改昵称"})
-            return
-
         ok_name, new_name, err_name = moderation.validate_nickname(raw_new)
         if not ok_name:
             self.send_json(400, {"ok": False, "error": err_name})
             return
 
-        old_key = old_name.lower()
         new_key = new_name.lower()
 
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
             if not isinstance(profiles, dict):
                 profiles = {}
-            prof = profiles.get(old_key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败，无法改名"})
+            ok_a, code_a, err_a, old_key, prof = self._authenticate_account_locked(profiles, payload, "oldName")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
 
             if new_key != old_key and new_key in profiles:
                 self.send_json(409, {"ok": False, "error": "该昵称已被其他玩家使用，请换一个"})
                 return
 
-            actual_old = prof.get("name", old_name)
+            actual_old = prof.get("name", old_key)
             prof["name"] = new_name
             prof["renamedAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             if new_key != old_key:
@@ -1628,28 +1946,9 @@ class GameHandler(SimpleHTTPRequestHandler):
                     pdata["friends"] = updated_fl
             save_json(PROFILE_FILE, profiles)
 
-            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
-                entries = load_json(lb_file, [])
-                if isinstance(entries, list):
-                    changed = False
-                    for e in entries:
-                        if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
-                            e["name"] = new_name
-                            changed = True
-                    if changed:
-                        save_json(lb_file, entries)
-
-            daily_map = load_json(LB_DAILY_FILE, {})
-            if isinstance(daily_map, dict):
-                d_changed = False
-                for dk, d_entries in daily_map.items():
-                    if isinstance(d_entries, list):
-                        for e in d_entries:
-                            if isinstance(e, dict) and str(e.get("name", "")).lower() == old_key:
-                                e["name"] = new_name
-                                d_changed = True
-                if d_changed:
-                    save_json(LB_DAILY_FILE, daily_map)
+            update_all_leaderboards_locked(old_key, action="rename", new_name=new_name)
+            if old_key != new_key:
+                DB.rename_session_user(old_key, new_key)
 
             # Migrate friend chat threads & sender names
             all_threads = load_json(FRIEND_MSG_FILE, {})
@@ -1690,51 +1989,31 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"ok": False, "error": "请求格式无效"})
             return
 
-        name = str(payload.get("name", "")).strip()[:16]
-        pin = str(payload.get("pin", "")).strip()
         confirm = str(payload.get("confirm", "")).strip().upper()
-        if not name or len(pin) != 4:
-            self.send_json(401, {"ok": False, "error": "需要提供当前昵称与 4 位口令以验证身份"})
-            return
         if confirm != "DELETE":
             self.send_json(400, {"ok": False, "error": "缺少注销确认标记"})
             return
 
-        key = name.lower()
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
             if not isinstance(profiles, dict):
                 profiles = {}
-            prof = profiles.get(key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败，无法注销"})
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
 
-            deleted_name = prof.get("name", name)
+            deleted_name = prof.get("name", key)
             profiles.pop(key, None)
             for pk, pdata in profiles.items():
                 if isinstance(pdata, dict) and isinstance(pdata.get("friends"), list):
                     pdata["friends"] = [fn for fn in pdata["friends"] if str(fn).lower() != key]
             save_json(PROFILE_FILE, profiles)
 
-            for lb_file in (LB_FILE, LB_SPEEDDEATH_FILE):
-                entries = load_json(lb_file, [])
-                if isinstance(entries, list):
-                    kept = [e for e in entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == key)]
-                    if len(kept) != len(entries):
-                        save_json(lb_file, kept)
-
-            daily_map = load_json(LB_DAILY_FILE, {})
-            if isinstance(daily_map, dict):
-                d_changed = False
-                for dk, d_entries in list(daily_map.items()):
-                    if isinstance(d_entries, list):
-                        kept = [e for e in d_entries if not (isinstance(e, dict) and str(e.get("name", "")).lower() == key)]
-                        if len(kept) != len(d_entries):
-                            daily_map[dk] = kept
-                            d_changed = True
-                if d_changed:
-                    save_json(LB_DAILY_FILE, daily_map)
+            update_all_leaderboards_locked(key, action="delete")
+            DB.revoke_session(user_key=key)
+            DB.delete_user_blocks(key)
+            DB.record_security_event("account_deleted", actor=deleted_name, ip=self.get_client_ip(), detail="User-initiated permanent deletion")
 
             all_threads = load_json(FRIEND_MSG_FILE, {})
             if isinstance(all_threads, dict):
@@ -1746,6 +2025,110 @@ class GameHandler(SimpleHTTPRequestHandler):
                     save_json(FRIEND_MSG_FILE, kept_threads)
 
         self.send_json(200, {"ok": True, "deletedName": deleted_name})
+
+    def handle_profile_export_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                payload = {}
+        except Exception:
+            payload = {}
+
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
+                return
+            export_prof = {
+                "name": prof.get("name", key),
+                "avatar": prof.get("avatar", "tile2048"),
+                "title": prof.get("title", ""),
+                "elo": int(prof.get("elo", 1200)),
+                "friends": prof.get("friends", []),
+                "data": prof.get("data", {}),
+            }
+            my_dms = {}
+            all_threads = load_json(FRIEND_MSG_FILE, {})
+            if isinstance(all_threads, dict):
+                for tk, msgs in all_threads.items():
+                    if key in str(tk).split("::"):
+                        my_dms[tk] = msgs
+            my_lbs = {}
+            for label, lbf in (("normal", LB_FILE), ("speeddeath", LB_SPEEDDEATH_FILE), ("blitz", LB_BLITZ_FILE)):
+                arr = load_json(lbf, [])
+                if isinstance(arr, list):
+                    my_lbs[label] = [e for e in arr if isinstance(e, dict) and str(e.get("name", "")).lower() == key]
+            blocks = DB.list_blocked_users(key)
+        self.send_json(200, {
+            "ok": True,
+            "exportedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "account": export_prof,
+            "blockedUsers": blocks,
+            "leaderboards": my_lbs,
+            "directMessages": my_dms,
+        })
+
+    def handle_auth_logout_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                payload = {}
+        except Exception:
+            payload = {}
+        raw_tok = self._get_request_session_token(payload)
+        if raw_tok:
+            DB.revoke_session(token_hash=hash_session_token(raw_tok))
+        self.send_json(200, {"ok": True})
+
+    def handle_ugc_report_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        rep = DB.create_ugc_report(
+            payload.get("targetType", ""),
+            payload.get("targetId", ""),
+            payload.get("targetAuthor", ""),
+            payload.get("reason", "inappropriate"),
+            payload.get("reporter", "guest"),
+            payload.get("snippet", ""),
+        )
+        if not rep:
+            self.send_json(400, {"ok": False, "error": "举报类型无效"})
+            return
+        DB.record_security_event("ugc_report", actor=str(payload.get("reporter", "guest"))[:32], ip=self.get_client_ip(), detail=f"{rep['targetType']}:{rep['targetId']} ({rep['reason']})")
+        self.send_json(200, {"ok": True, "report": rep})
+
+    def handle_user_block_post(self):
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        action = str(payload.get("action", "block")).strip().lower()
+        target = str(payload.get("target", "")).strip()[:16]
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            ok_a, code_a, err_a, key, _ = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
+                return
+        if action in ("block", "unblock"):
+            if not target or target.lower() == key:
+                self.send_json(400, {"ok": False, "error": "屏蔽目标无效"})
+                return
+            DB.set_user_block(key, target.lower(), blocked=(action == "block"))
+        self.send_json(200, {"ok": True, "blockedUsers": DB.list_blocked_users(key)})
 
     def handle_feedback_post(self):
         try:
@@ -1940,7 +2323,8 @@ class GameHandler(SimpleHTTPRequestHandler):
                 lb_entries = []
 
             # Guest lookup mode: enrich a client-supplied local friend list
-            if not name or not pin:
+            raw_tok = self._get_request_session_token(payload)
+            if not raw_tok and (not name or not pin):
                 local_list = payload.get("localFriends")
                 if not isinstance(local_list, list):
                     local_list = []
@@ -1948,10 +2332,9 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(200, {"ok": True, "mode": "guest", "friends": enriched})
                 return
 
-            key = name.lower()
-            prof = profiles.get(key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
 
             friends = prof.get("friends")
@@ -1992,26 +2375,21 @@ class GameHandler(SimpleHTTPRequestHandler):
         name = str(payload.get("name", "")).strip()[:16]
         pin = str(payload.get("pin", "")).strip()
         peer = str(payload.get("peer", "")).strip()[:16]
-
-        if not name or not pin:
-            self.send_json(401, {"ok": False, "error": "请先使用「昵称 + 4 位数字」登录后再与好友聊天"})
-            return
         if not peer:
             self.send_json(400, {"ok": False, "error": "缺少好友昵称"})
             return
 
-        key = name.lower()
         peer_key = peer.lower()
-        thread_key = "::".join(sorted([key, peer_key]))
 
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
             if not isinstance(profiles, dict):
                 profiles = {}
-            prof = profiles.get(key)
-            if not prof or hash_pin(pin, prof.get("salt", "")) != prof.get("pinHash", ""):
-                self.send_json(403, {"ok": False, "error": "账号口令校验失败，请重新登录"})
+            ok_a, code_a, err_a, key, prof = self._authenticate_account_locked(profiles, payload, "name")
+            if not ok_a:
+                self.send_json(code_a, {"ok": False, "error": err_a})
                 return
+            thread_key = "::".join(sorted([key, peer_key]))
 
             all_threads = load_json(FRIEND_MSG_FILE, {})
             if not isinstance(all_threads, dict):
@@ -2021,6 +2399,9 @@ class GameHandler(SimpleHTTPRequestHandler):
                 msgs = []
 
             if action == "send":
+                if DB.is_blocked_between(key, peer_key):
+                    self.send_json(403, {"ok": False, "error": "双方存在屏蔽关系，无法发送私聊消息"})
+                    return
                 text = str(payload.get("text", "")).strip()[:300]
                 if not text:
                     self.send_json(400, {"ok": False, "error": "消息不能为空"})
@@ -2339,12 +2720,16 @@ class GameHandler(SimpleHTTPRequestHandler):
         except Exception:
             self.send_json(400, {"ok": False, "error": "Invalid JSON"})
             return
+        host_hdr = (self.headers.get("Host") or "").lower()
+        raw_env = str(payload.get("env", "")).strip().lower()
+        inferred_env = raw_env if raw_env in ("prod", "dev", "test") else ("dev" if ("127.0.0.1" in host_hdr or "localhost" in host_hdr) else "prod")
         ok = DB.record_telemetry(
             payload.get("eventType", ""),
             payload.get("category", ""),
             payload.get("label", ""),
             payload.get("value", 0),
             payload.get("sessionId", ""),
+            env=inferred_env,
         )
         self.send_json(200 if ok else 400, {"ok": ok})
 
@@ -2467,16 +2852,21 @@ class GameHandler(SimpleHTTPRequestHandler):
             "moves": 0,
             "gameOver": False,
             "pendingObstacles": [],
+            "lastAttackAt": 0.0,
             "updatedAt": time.time(),
         }
 
     def _pvp_public_view(self, rm, my_slot):
         opp_slot = "p2" if my_slot == "p1" else "p1"
         opp = rm.get(opp_slot)
+        now = time.time()
         return {
             "code": rm["code"],
+            "seed": rm.get("seed", ""),
+            "ranked": bool(rm.get("ranked", False)),
             "status": rm["status"],
             "winner": rm["winner"],
+            "eloResult": rm.get("eloResult"),
             "mySlot": my_slot,
             "opponent": {
                 "name": opp["name"],
@@ -2485,6 +2875,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "maxTile": opp["maxTile"],
                 "moves": opp["moves"],
                 "gameOver": opp["gameOver"],
+                "offlineSec": max(0, int(now - float(opp.get("updatedAt", now)))),
             } if opp else None,
             "events": rm["events"][-8:],
         }
@@ -2532,8 +2923,11 @@ class GameHandler(SimpleHTTPRequestHandler):
 
             rm = {
                 "code": code,
+                "seed": "pvp-" + secrets.token_hex(4),
+                "ranked": bool(payload.get("ranked", False)),
                 "status": "waiting",
                 "winner": "",
+                "eloResult": None,
                 "quickMatch": quick,
                 "p1": self._make_pvp_player(pid, name, grid),
                 "p2": None,
@@ -2626,20 +3020,27 @@ class GameHandler(SimpleHTTPRequestHandler):
             me["updatedAt"] = now
             rm["updatedAt"] = now
 
-            # Queue obstacle attack onto opponent when merging >= 64 (blocked after game over & capped)
+            # Queue obstacle attack onto opponent when merging >= 64 (valid power-of-2, cooldown guarded & blocked after game over)
             try:
                 atk = int(payload.get("attackPower", 0))
             except (TypeError, ValueError):
                 atk = 0
-            if atk >= 64 and not me["gameOver"] and opp and rm["status"] == "playing" and len(opp["pendingObstacles"]) < 20:
+            valid_atk = atk >= 64 and atk <= 65536 and (atk & (atk - 1)) == 0
+            if valid_atk and not me["gameOver"] and opp and rm["status"] == "playing" and len(opp["pendingObstacles"]) < 20 and (now - float(me.get("lastAttackAt", 0.0))) >= 0.8:
+                me["lastAttackAt"] = now
                 perm = atk >= 256
                 opp["pendingObstacles"].append({"permanent": perm, "power": atk, "from": me["name"]})
                 rm["events"].append(f"{me['name']} 合成 {atk} → 向 {opp['name']} 发射 1 块{'永久' if perm else '临时'}障碍！")
                 rm["events"] = rm["events"][-12:]
 
-            # Check victory condition (including simultaneous double-knockout tie-breaker)
+            # Check disconnect forfeit (>25s silence while opponent is active) & standard victory / double-KO tie-breaker
             if rm["status"] == "playing" and opp:
-                if me["gameOver"] and not opp["gameOver"]:
+                opp_silence = now - float(opp.get("updatedAt", now))
+                if opp_silence >= PVP_DISCONNECT_TIMEOUT and not me["gameOver"]:
+                    rm["status"] = "finished"
+                    rm["winner"] = my_slot
+                    rm["events"].append(f"{opp['name']} 断线超时，{me['name']} 自动获胜！")
+                elif me["gameOver"] and not opp["gameOver"]:
                     rm["status"] = "finished"
                     rm["winner"] = opp_slot
                     rm["events"].append(f"{me['name']} 已无路可走，{opp['name']} 赢得胜利！")
@@ -2658,6 +3059,8 @@ class GameHandler(SimpleHTTPRequestHandler):
                     else:
                         rm["winner"] = "draw"
                         rm["events"].append("双方同回合死局且分数相同，本局平局！")
+                if rm["status"] == "finished" and rm.get("eloResult") is None:
+                    rm["eloResult"] = update_pvp_elo_locked(rm["p1"]["name"], rm["p2"]["name"], rm["winner"])
 
             # Atomically drain incoming obstacles for this player
             incoming = list(me["pendingObstacles"])
@@ -2930,14 +3333,78 @@ class GameHandler(SimpleHTTPRequestHandler):
             "customWords": custom,
         })
 
-    def handle_plaza_get(self):
+    def handle_admin_reports_get(self, parsed):
+        if not self._is_admin_authed(parsed):
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        qs = parse_qs(parsed.query)
+        st = (qs.get("status", ["open"])[0] or "open").strip().lower()
+        self.send_json(200, {
+            "ok": True,
+            "reports": DB.list_ugc_reports(status=st, limit=60),
+            "securityLogs": DB.list_security_events(limit=40),
+        })
+
+    def handle_admin_report_resolve_post(self):
+        if not self._is_admin_authed():
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "Invalid JSON"})
+            return
+        rid = str(payload.get("id", "")).strip()[:32]
+        action = str(payload.get("action", "dismiss")).strip().lower()
+        new_st = "resolved" if action == "delete_content" else "dismissed"
+        rep = DB.resolve_ugc_report(rid, new_status=new_st)
+        if not rep:
+            self.send_json(404, {"ok": False, "error": "Report not found"})
+            return
+        content_deleted = False
+        if action == "delete_content":
+            tt = rep.get("target_type", "")
+            tid = rep.get("target_id", "")
+            if tt == "workshop" and tid:
+                content_deleted = DB.delete_workshop_level(tid)
+            elif tt == "plaza" and tid:
+                with LOCK:
+                    msgs = load_json(PLAZA_FILE, [])
+                    if isinstance(msgs, list):
+                        kept = [m for m in msgs if not (isinstance(m, dict) and str(m.get("id", "")) == tid)]
+                        if len(kept) != len(msgs):
+                            save_json(PLAZA_FILE, kept)
+                            content_deleted = True
+        self.send_json(200, {"ok": True, "id": rid, "status": new_st, "contentDeleted": content_deleted})
+
+    def handle_plaza_get(self, parsed=None):
+        if not is_public_plaza_enabled():
+            self.send_json(200, {"ok": True, "disabled": True, "messages": []})
+            return
+        blocked = set()
+        raw_tok = self._get_request_session_token(None)
+        if raw_tok:
+            uk = DB.lookup_session(hash_session_token(raw_tok))
+            if uk:
+                blocked = set(DB.list_blocked_users(uk))
+        elif parsed is not None:
+            viewer = (parse_qs(parsed.query).get("viewer", [""])[0] or "").strip().lower()
+            if viewer:
+                blocked = set(DB.list_blocked_users(viewer))
         with LOCK:
             msgs = load_json(PLAZA_FILE, [])
             if not isinstance(msgs, list):
                 msgs = []
+        if blocked:
+            msgs = [m for m in msgs if not (isinstance(m, dict) and str(m.get("name", "")).strip().lower() in blocked)]
         self.send_json(200, {"ok": True, "messages": msgs[:40]})
 
     def handle_plaza_post(self):
+        if not is_public_plaza_enabled():
+            self.send_json(403, {"ok": False, "error": "当前版本已暂停公开留言广场"})
+            return
         try:
             payload = self.read_json_body(max_bytes=98304)
             if not isinstance(payload, dict):

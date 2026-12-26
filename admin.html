@@ -137,6 +137,12 @@
           <h2>24/7 AI 展示机器人实时看板</h2>
           <div id="botArenaBox"><div class="empty">加载中...</div></div>
         </div>
+        <div class="panel" style="grid-column:1 / -1;">
+          <h2>社区 UGC 举报审核队列与安全审计日志</h2>
+          <div id="ugcReportsBox"><div class="empty">加载中...</div></div>
+          <div style="font-size:12.5px;font-weight:700;margin-top:8px;">近期安全审计事件（防爆破锁定 / 榜单异常拦截 / 账号注销 / 举报）</div>
+          <div id="secLogsBox"><div class="empty">加载中...</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -196,6 +202,7 @@
           root.style.display = "flex";
           loadHealthInfo();
           loadModerationInfo();
+          loadReportsAndSecurity();
 
           document.getElementById("kpiGrid").innerHTML = [
             ["独立访问会话", a.uniqueSessions],
@@ -260,7 +267,7 @@
           const upMin = Math.floor((d.uptimeSec || 0) / 60);
           const upTxt = upMin >= 60 ? `${Math.floor(upMin / 60)}h ${upMin % 60}m` : `${upMin}m`;
           const lb = d.leaderboardCounts || {};
-          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v13.9")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
+          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v14.0")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
             `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/周${lb.weekly || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords} <button id="pruneDbBtn" type="button" style="padding:3px 9px;font-size:11.5px;background:#57534e;">清理 90 天旧日志</button></span>`;
           const pruneBtn = document.getElementById("pruneDbBtn");
           if (pruneBtn) {
@@ -294,6 +301,50 @@
                 ).join("")}</tbody></table>`
               : '<div class="empty">暂无运行中的 AI 展示机器人</div>';
           }
+        } catch {}
+      }
+
+      async function loadReportsAndSecurity() {
+        const tok = tokenEl.value.trim();
+        const repBox = document.getElementById("ugcReportsBox");
+        const secBox = document.getElementById("secLogsBox");
+        if (!tok || !repBox || !secBox) return;
+        try {
+          const res = await fetch("/api/admin/reports?status=open", { headers: { "X-Admin-Token": tok }, cache: "no-store" });
+          const d = await res.json();
+          if (!res.ok || !d.ok) return;
+          const reps = Array.isArray(d.reports) ? d.reports : [];
+          repBox.innerHTML = reps.length
+            ? `<table><thead><tr><th>类型/ID</th><th>被举报作者</th><th>原因与摘录</th><th>操作</th></tr></thead><tbody>${reps.map(r =>
+                `<tr><td>${esc(r.target_type)} · <code>${esc(r.target_id)}</code></td><td>${esc(r.target_author || "-")}</td><td><strong>${esc(r.reason)}</strong> ${esc(r.snippet || "")}</td><td style="display:flex;gap:6px;flex-wrap:wrap;"><button data-rep-del="${esc(r.id)}" type="button" style="background:var(--err);padding:4px 8px;font-size:11.5px;">下架内容</button><button data-rep-dis="${esc(r.id)}" type="button" style="background:#57534e;padding:4px 8px;font-size:11.5px;">忽略</button></td></tr>`
+              ).join("")}</tbody></table>`
+            : '<div class="empty">当前无待处理 UGC 举报</div>';
+          repBox.querySelectorAll("[data-rep-del]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              await fetch("/api/admin/reports/resolve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+                body: JSON.stringify({ id: btn.getAttribute("data-rep-del"), action: "delete_content" })
+              });
+              loadReportsAndSecurity();
+            });
+          });
+          repBox.querySelectorAll("[data-rep-dis]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              await fetch("/api/admin/reports/resolve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+                body: JSON.stringify({ id: btn.getAttribute("data-rep-dis"), action: "dismiss" })
+              });
+              loadReportsAndSecurity();
+            });
+          });
+          const logs = Array.isArray(d.securityLogs) ? d.securityLogs : [];
+          secBox.innerHTML = logs.length
+            ? `<table><thead><tr><th>事件</th><th>账号/主体</th><th>IP</th><th>详情</th></tr></thead><tbody>${logs.slice(0, 15).map(l =>
+                `<tr><td><code>${esc(l.event_type)}</code></td><td>${esc(l.actor || "-")}</td><td>${esc(l.ip || "-")}</td><td>${esc(l.detail || "")}</td></tr>`
+              ).join("")}</tbody></table>`
+            : '<div class="empty">暂无安全审计事件</div>';
         } catch {}
       }
 

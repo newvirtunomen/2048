@@ -108,18 +108,32 @@ async function main() {
   console.log(`[OK] Rendered ${targets.length} PNG icon sets from icon.svg`);
 
   // Prepare clean static web bundle in dist/ for Capacitor Android (zero .py/.db/.env!)
+  const flavorArg = process.argv.find((a) => a.startsWith("--flavor="));
+  const flavor = flavorArg ? flavorArg.split("=")[1].trim() : "direct";
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST_DIR, "js"), { recursive: true });
-  for (const f of ["index.html", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "wechat-tip.jpg"]) {
+  fs.mkdirSync(path.join(DIST_DIR, "css"), { recursive: true });
+  for (const f of ["index.html", "privacy.html", "terms.html", "LICENSE", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "wechat-tip.jpg"]) {
     const src = path.join(APP_DIR, f);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIST_DIR, f));
+  }
+  if (flavor === "playStore") {
+    const idxDist = path.join(DIST_DIR, "index.html");
+    const rawIdx = fs.readFileSync(idxDist, "utf8");
+    const flagged = rawIdx.replace("<head>", "<head>\n  <script>window.__PLAY_STORE_BUILD__ = true;</script>");
+    fs.writeFileSync(idxDist, flagged, "utf8");
+  }
+  if (fs.existsSync(path.join(APP_DIR, "css"))) {
+    for (const f of fs.readdirSync(path.join(APP_DIR, "css"))) {
+      if (f.endsWith(".css")) fs.copyFileSync(path.join(APP_DIR, "css", f), path.join(DIST_DIR, "css", f));
+    }
   }
   for (const f of fs.readdirSync(path.join(APP_DIR, "js"))) {
     if (f.endsWith(".js")) {
       fs.copyFileSync(path.join(APP_DIR, "js", f), path.join(DIST_DIR, "js", f));
     }
   }
-  console.log(`[OK] Prepared clean Capacitor webDir in ${DIST_DIR}`);
+  console.log(`[OK] Prepared clean Capacitor webDir (${flavor}) in ${DIST_DIR}`);
 }
 
 main().catch((err) => {

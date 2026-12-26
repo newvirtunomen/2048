@@ -1,13 +1,17 @@
-const CACHE_NAME = "game2048-static-v139";
+const CACHE_NAME = "game2048-static-v140";
 const STATIC_ASSETS = [
   "/",
+  "/css/app.css",
   "/icon.svg",
   "/icon-192.png",
   "/icon-512.png",
   "/wechat-tip.jpg",
   "/manifest.json",
+  "/privacy",
+  "/terms",
   "/js/core.js",
   "/js/ai.js",
+  "/js/ai_worker.js",
   "/js/sound.js",
   "/js/i18n.js",
   "/js/avatar.js",
@@ -35,8 +39,8 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/downloads/")) return;
 
-  // Versioned modular JS (?v=...) is immutable -> instant Cache-First (0ms repeat load!)
-  if (url.pathname.startsWith("/js/") && url.searchParams.has("v")) {
+  // Versioned modular JS/CSS (?v=...) is immutable -> instant Cache-First (0ms repeat load!)
+  if ((url.pathname.startsWith("/js/") || url.pathname.startsWith("/css/")) && url.searchParams.has("v")) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

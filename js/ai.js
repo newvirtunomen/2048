@@ -348,12 +348,12 @@
     return { grid: g, moved, gained };
   }
 
-  function simSpawn4(g) {
+  function simSpawn4(g, rng = Math.random) {
     const emp = [];
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (g[r][c] === 0) emp.push([r, c]);
     if (!emp.length) return false;
-    const [r, c] = emp[Math.floor(Math.random() * emp.length)];
-    g[r][c] = Math.random() < 0.9 ? 2 : 4;
+    const [r, c] = emp[Math.floor(rng() * emp.length)];
+    g[r][c] = rng() < 0.9 ? 2 : 4;
     return true;
   }
 
@@ -399,75 +399,114 @@
     return { bestDir, bestScore, scores, elapsedMs: nowMs() - t0 };
   }
 
-  function runMctsMove(gridMatrix, rolloutsPerDir = 18, maxPlayoutSteps = 22) {
+  function runMctsMove(gridMatrix, rolloutsPerDir = 18, maxPlayoutSteps = 22, rng = Math.random) {
     const t0 = nowMs();
     const legal = [];
     for (let d = 0; d < 4; d++) {
       const res = simMove4(gridMatrix, d);
-      if (res.moved) legal.push({ dir: d, grid: res.grid, gained: res.gained });
+      if (res.moved) legal.push({ dir: d, grid: res.grid, gained: res.gained, visits: 0, sumNorm: 0, sumRaw: 0 });
     }
-    if (!legal.length) return { bestDir: -1, depth: 0, elapsedMs: nowMs() - t0 };
-    let bestDir = legal[0].dir, bestVal = -Infinity;
-    for (const item of legal) {
-      let totalReturn = 0;
-      for (let k = 0; k < rolloutsPerDir; k++) {
-        const g = item.grid.map(r => r.slice());
-        simSpawn4(g);
-        let sc = item.gained;
-        for (let step = 0; step < maxPlayoutSteps; step++) {
-          const dirs = [0, 1, 2, 3];
-          let did = false;
-          for (let i = 3; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
-          }
-          for (const d of dirs) {
-            const r2 = simMove4(g, d);
-            if (r2.moved) {
-              for (let rr = 0; rr < 4; rr++) g[rr] = r2.grid[rr];
-              simSpawn4(g);
-              sc += r2.gained;
-              did = true;
-              break;
-            }
-          }
-          if (!did) break;
-        }
-        const r4 = encodeMatrixToRows(g);
-        totalReturn += sc * 150 + evaluateBoard(r4[0], r4[1], r4[2], r4[3]) * 0.02;
+    if (!legal.length) return { bestDir: -1, depth: 0, nodes: 0, elapsedMs: nowMs() - t0 };
+    if (legal.length === 1) return { bestDir: legal[0].dir, depth: maxPlayoutSteps, nodes: 1, elapsedMs: nowMs() - t0 };
+
+    const totalBudget = Math.max(legal.length * 2, legal.length * rolloutsPerDir);
+    const C_UCB = 1.414;
+    let totalNodes = 0;
+
+    for (let iter = 1; iter <= totalBudget; iter++) {
+      let chosen = null;
+      let bestUcb = -Infinity;
+      for (const item of legal) {
+        if (item.visits === 0) { chosen = item; break; }
+        const mean = item.sumNorm / item.visits;
+        const ucb = mean + C_UCB * Math.sqrt(Math.log(iter) / item.visits);
+        if (ucb > bestUcb) { bestUcb = ucb; chosen = item; }
       }
-      const avg = totalReturn / rolloutsPerDir;
-      if (avg > bestVal) { bestVal = avg; bestDir = item.dir; }
+      const g = chosen.grid.map(r => r.slice());
+      simSpawn4(g, rng);
+      let sc = chosen.gained;
+      for (let step = 0; step < maxPlayoutSteps; step++) {
+        const dirs = [0, 1, 2, 3];
+        let did = false;
+        for (let i = 3; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+        }
+        for (const d of dirs) {
+          const r2 = simMove4(g, d);
+          totalNodes++;
+          if (r2.moved) {
+            for (let rr = 0; rr < 4; rr++) g[rr] = r2.grid[rr];
+            simSpawn4(g, rng);
+            sc += r2.gained;
+            did = true;
+            break;
+          }
+        }
+        if (!did) break;
+      }
+      const r4 = encodeMatrixToRows(g);
+      const rawVal = sc * 150 + evaluateBoard(r4[0], r4[1], r4[2], r4[3]) * 0.02;
+      // Bounded smooth normalization into (0, 1) so UCB1 exploration term is scale-invariant
+      const normVal = 0.5 + 0.5 * Math.tanh(rawVal / 250000);
+      chosen.visits++;
+      chosen.sumNorm += normVal;
+      chosen.sumRaw += rawVal;
     }
-    return { bestDir, depth: maxPlayoutSteps, elapsedMs: nowMs() - t0 };
+
+    let bestItem = legal[0];
+    for (const item of legal) {
+      if ((item.sumRaw / item.visits) > (bestItem.sumRaw / bestItem.visits)) bestItem = item;
+    }
+    return {
+      bestDir: bestItem.dir,
+      depth: maxPlayoutSteps,
+      nodes: totalNodes,
+      rollouts: totalBudget,
+      elapsedMs: nowMs() - t0
+    };
   }
 
   function runGreedyMove(gridMatrix, solverInst = defaultSolver) {
     const t0 = nowMs();
     const r = evaluateDirectionsExpectimax(gridMatrix, 1, solverInst);
-    return { bestDir: r.bestDir, depth: 1, elapsedMs: nowMs() - t0 };
+    return { bestDir: r.bestDir, depth: 1, nodes: 4, elapsedMs: nowMs() - t0 };
   }
 
-  function runRandomMove(gridMatrix) {
+  function runRandomMove(gridMatrix, rng = Math.random) {
     const t0 = nowMs();
     const legal = [];
     for (let d = 0; d < 4; d++) if (simMove4(gridMatrix, d).moved) legal.push(d);
-    const bestDir = legal.length ? legal[Math.floor(Math.random() * legal.length)] : -1;
-    return { bestDir, depth: 0, elapsedMs: nowMs() - t0 };
+    const bestDir = legal.length ? legal[Math.floor(rng() * legal.length)] : -1;
+    return { bestDir, depth: 0, nodes: legal.length, elapsedMs: nowMs() - t0 };
   }
 
-  function runSelectedAlgo(gridMatrix, algo = "expectimax", fastArena = false, solverInst = defaultSolver) {
+  function runSelectedAlgo(gridMatrix, algo = "expectimax", fastArena = false, solverInst = defaultSolver, rng = Math.random) {
     if (gridMatrix.length !== 4 || gridMatrix.flat().some(v => v < 0)) {
       return solverInst.findBestMoveGeneral(gridMatrix);
     }
-    if (algo === "mcts") return runMctsMove(gridMatrix, fastArena ? 8 : 16, fastArena ? 14 : 20);
+    if (algo === "mcts") return runMctsMove(gridMatrix, fastArena ? 8 : 16, fastArena ? 14 : 20, rng);
     if (algo === "greedy") return runGreedyMove(gridMatrix, solverInst);
-    if (algo === "random") return runRandomMove(gridMatrix);
+    if (algo === "random") return runRandomMove(gridMatrix, rng);
     if (fastArena) {
       const r = evaluateDirectionsExpectimax(gridMatrix, 2, solverInst);
-      return { bestDir: r.bestDir, depth: 2, elapsedMs: r.elapsedMs };
+      return { bestDir: r.bestDir, depth: 2, nodes: solverInst.nodes || 16, elapsedMs: r.elapsedMs };
     }
     return solverInst.findBestMove(gridMatrix);
+  }
+
+  function computeWilsonCI(wins, total, z = 1.96) {
+    if (!total || total <= 0) return { rate: 0, low: 0, high: 0 };
+    const p = wins / total;
+    const z2 = z * z;
+    const denom = 1 + z2 / total;
+    const center = (p + z2 / (2 * total)) / denom;
+    const half = (z * Math.sqrt((p * (1 - p) + z2 / (4 * total)) / total)) / denom;
+    return {
+      rate: Math.round(p * 1000) / 10,
+      low: Math.max(0, Math.round((center - half) * 1000) / 10),
+      high: Math.min(100, Math.round((center + half) * 1000) / 10)
+    };
   }
 
   function analyzeBoardMetrics(mat) {
@@ -1203,6 +1242,7 @@
     runGreedyMove,
     runRandomMove,
     runSelectedAlgo,
+    computeWilsonCI,
     analyzeBoardMetrics
   };
 

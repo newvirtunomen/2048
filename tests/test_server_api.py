@@ -64,11 +64,15 @@ def run_tests():
             assert hdrs.get("Content-Encoding") == "gzip", "Expected gzip on index.html"
             assert hdrs.get("X-Content-Type-Options") == "nosniff"
             assert hdrs.get("X-Frame-Options") == "SAMEORIGIN"
-            assert "<title>2048</title>" in txt
-            print("[PASS] 1. Gzip compression & security headers on GET /")
+            assert "<title>2048 Arena</title>" in txt
+            c_css, _, txt_css = req("/css/app.css?v=140")
+            assert c_css == 200 and ".home-module-nav" in txt_css, f"GET /css/app.css failed: {c_css}"
+            c_wk, _, txt_wk = req("/js/ai_worker.js?v=140")
+            assert c_wk == 200 and "runArenaTask" in txt_wk, f"GET /js/ai_worker.js failed: {c_wk}"
+            print("[PASS] 1. Gzip compression, security headers, external CSS & AI worker on GET /")
 
             # 2. Sensitive files blocked with 403
-            for secret_path in ["/.env", "/server.py", "/db.py", "/game2048.db", "/profiles.json", "/support_sessions.json", "/tests/test_server_api.py"]:
+            for secret_path in ["/.env", "/server.py", "/db.py", "/game2048.db", "/profiles.json", "/support_sessions.json", "/tests/test_server_api.py", "/docs/GOOGLE_PLAY_CHECKLIST.md", "/backups/x.zip", "/android/keystore.properties"]:
                 c, _, _ = req(secret_path)
                 assert c == 403, f"Expected 403 for {secret_path}, got {c}"
             print("[PASS] 2. Sensitive server/DB/test files blocked with HTTP 403")
@@ -645,6 +649,146 @@ def run_tests():
                         srv_mod.APK_LATEST_FILE = orig_apk
                         srv_mod.APK_RELEASE_META_FILE = orig_meta
                         srv_mod.APK_HASH_CACHE = orig_cache
+
+                    # 41. v14.0 Online SQLite + JSON Backup & Checksum-Verified Rollback
+                    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+                    import backup_data as bk_mod
+                    bk_root = os.path.join(tmpdir, "bk_root")
+                    bk_store = os.path.join(tmpdir, "bk_store")
+                    os.makedirs(bk_root, exist_ok=True)
+                    tmp_db_p = os.path.join(bk_root, "game2048.db")
+                    tmp_db_obj = db_mod.GameDatabase(tmp_db_p)
+                    tmp_db_obj.record_telemetry("mode_start", "normal", "4x4", 1, "bk_sess")
+                    with open(os.path.join(bk_root, "profiles.json"), "w", encoding="utf-8") as f:
+                        json.dump({"alice": {"name": "Alice"}}, f)
+                    arc_path, arc_manifest = bk_mod.create_backup(root_dir=bk_root, backup_dir=bk_store, keep=5, tag="unit")
+                    assert os.path.isfile(arc_path) and "game2048.db" in arc_manifest["files"] and "profiles.json" in arc_manifest["files"]
+                    # Mutate live files & verify dry-run + full restore rollback
+                    with open(os.path.join(bk_root, "profiles.json"), "w", encoding="utf-8") as f:
+                        json.dump({"corrupted": True}, f)
+                    dry_res = bk_mod.verify_and_restore(arc_path, root_dir=bk_root, backup_dir=bk_store, dry_run=True)
+                    assert dry_res["ok"] is True and dry_res["dryRun"] is True
+                    res_res = bk_mod.verify_and_restore(arc_path, root_dir=bk_root, backup_dir=bk_store, dry_run=False)
+                    assert res_res["ok"] is True and "profiles.json" in res_res["restoredFiles"]
+                    restored_prof = json.loads(open(os.path.join(bk_root, "profiles.json"), encoding="utf-8").read())
+                    assert "alice" in restored_prof and "corrupted" not in restored_prof
+                    print("[PASS] 41. v14.0 SQLite hot backup & SHA-256 verified rollback restore")
+
+                    # 42. v14.0 PBKDF2-SHA256 hashing, legacy SHA-256 transparent migration, 4-16 char passphrases & brute-force lockout
+                    srv_mod.API_RATE.clear()
+                    srv_mod.AUTH_LOCKOUT.clear()
+                    # Seed a legacy single-round SHA-256 account directly in PROFILE_FILE
+                    with srv_mod.LOCK:
+                        profs = srv_mod.load_json(srv_mod.PROFILE_FILE, {})
+                        profs["legacyhero"] = {
+                            "name": "LegacyHero",
+                            "avatar": "tile2048",
+                            "salt": "oldsalt1",
+                            "pinHash": srv_mod.hash_pin_legacy("4321", "oldsalt1"),
+                            "data": {"bestScore": 1000, "bestTile": 256, "analytics": {}},
+                        }
+                        srv_mod.save_json(srv_mod.PROFILE_FILE, profs)
+                    c_mig, _, b_mig = req("/api/sync", method="POST", body={"name": "LegacyHero", "pin": "4321", "bestScore": 1200, "bestTile": 256})
+                    assert c_mig == 200
+                    d_mig = json.loads(b_mig)
+                    assert d_mig["ok"] is True and d_mig.get("sessionToken"), "Login must issue a sessionToken"
+                    with srv_mod.LOCK:
+                        upgraded = srv_mod.load_json(srv_mod.PROFILE_FILE, {})["legacyhero"]
+                    assert upgraded["pinHash"].startswith("pbkdf2$"), f"Legacy hash must auto-upgrade to PBKDF2: {upgraded['pinHash']}"
+                    # Create account with strong 10-char passphrase & verify 5-failure lockout -> 429
+                    c_sp, _, b_sp = req("/api/sync", method="POST", body={"name": "StrongPass", "pin": "Arena#2048", "bestScore": 500, "bestTile": 64})
+                    assert c_sp == 200 and json.loads(b_sp).get("sessionToken")
+                    for attempt in range(4):
+                        c_f, _, _ = req("/api/sync", method="POST", body={"name": "StrongPass", "pin": "WrongPass!"})
+                        assert c_f == 403
+                    c_lock, _, _ = req("/api/sync", method="POST", body={"name": "StrongPass", "pin": "WrongPass!"})
+                    assert c_lock == 429, f"Expected 429 lockout on 5th wrong passphrase, got {c_lock}"
+                    c_still_locked, _, _ = req("/api/sync", method="POST", body={"name": "StrongPass", "pin": "Arena#2048"})
+                    assert c_still_locked == 429, "Locked account must reject even right password during cooldown"
+                    srv_mod.AUTH_LOCKOUT.clear()
+                    print("[PASS] 42. v14.0 PBKDF2-SHA256 transparent migration, 4-16 char passphrases & 5-strike brute-force lockout")
+
+                    # 43. v14.0 Session Token auth across sync/export/logout (no raw PIN needed!)
+                    sess_tok = d_mig["sessionToken"]
+                    c_tsync, _, b_tsync = req("/api/sync", method="POST", body={"bestScore": 2400, "bestTile": 512}, headers={"X-Session-Token": sess_tok})
+                    assert c_tsync == 200 and json.loads(b_tsync)["data"]["bestScore"] == 2400
+                    c_exp, _, b_exp = req("/api/profile/export", method="POST", body={}, headers={"X-Session-Token": sess_tok})
+                    assert c_exp == 200
+                    d_exp = json.loads(b_exp)
+                    assert d_exp["ok"] is True and d_exp["account"]["name"] == "LegacyHero" and "pinHash" not in d_exp["account"]
+                    c_out, _, _ = req("/api/auth/logout", method="POST", body={}, headers={"X-Session-Token": sess_tok})
+                    assert c_out == 200
+                    c_revoked, _, _ = req("/api/sync", method="POST", body={"bestScore": 3000}, headers={"X-Session-Token": sess_tok})
+                    assert c_revoked == 401, f"Revoked session token must return 401, got {c_revoked}"
+                    print("[PASS] 43. v14.0 Session Token auth (sync/export) & instant logout revocation (401)")
+
+                    # 44. v14.0 Leaderboard mathematical anti-cheat & runNonce deduplication
+                    srv_mod.API_RATE.clear()
+                    c_badtile, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "Hacker1", "score": 5000, "maxTile": 1234, "moves": 200, "manual": True})
+                    assert c_badtile == 400, f"Non-power-of-2 maxTile must be rejected: {c_badtile}"
+                    c_badmv, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "Hacker2", "score": 20000, "maxTile": 2048, "moves": 10, "manual": True})
+                    assert c_badmv == 400, f"Impossible 2048 in 10 moves must be rejected: {c_badmv}"
+                    c_badblitz, _, _ = req("/api/leaderboard", method="POST", body={"board": "blitz", "name": "Hacker3", "score": 250000, "maxTile": 1024, "moves": 900, "manual": True})
+                    assert c_badblitz == 400, f"Superhuman blitz submission must be rejected: {c_badblitz}"
+                    c_ok1, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "FairAce", "score": 16000, "maxTile": 2048, "moves": 450, "manual": True, "runNonce": "nonce_v14_abc"})
+                    assert c_ok1 == 200
+                    c_dup, _, _ = req("/api/leaderboard", method="POST", body={"board": "normal", "name": "FairAce", "score": 16000, "maxTile": 2048, "moves": 450, "manual": True, "runNonce": "nonce_v14_abc"})
+                    assert c_dup == 409, f"Duplicate runNonce must return 409, got {c_dup}"
+                    print("[PASS] 44. v14.0 Leaderboard mathematical anti-cheat & duplicate runNonce protection (409)")
+
+                    # 45. v14.0 PvP shared deterministic seed, 25s disconnect forfeit & Elo rating update
+                    srv_mod.API_RATE.clear()
+                    c_pc, _, b_pc = req("/api/pvp/create", method="POST", body={"playerId": "p_elo1", "name": "LegacyHero", "ranked": True})
+                    d_pc = json.loads(b_pc)
+                    assert c_pc == 200 and d_pc["room"]["seed"].startswith("pvp-") and d_pc["room"]["ranked"] is True
+                    pcode = d_pc["room"]["code"]
+                    c_pj, _, b_pj = req("/api/pvp/join", method="POST", body={"code": pcode, "playerId": "p_elo2", "name": "StrongPass"})
+                    d_pj = json.loads(b_pj)
+                    assert c_pj == 200 and d_pj["room"]["seed"] == d_pc["room"]["seed"]
+                    # Simulate opponent offline for 30s -> connected player automatically wins by disconnect forfeit + Elo updates!
+                    with srv_mod.LOCK:
+                        srv_mod.PVP_ROOMS[pcode]["p2"]["updatedAt"] = time.time() - 30.0
+                    c_ps, _, b_ps = req("/api/pvp/sync", method="POST", body={"code": pcode, "playerId": "p_elo1", "score": 1200, "maxTile": 256, "moves": 40})
+                    d_ps = json.loads(b_ps)
+                    assert c_ps == 200 and d_ps["room"]["status"] == "finished" and d_ps["room"]["winner"] == "p1"
+                    assert d_ps["room"]["eloResult"] and d_ps["room"]["eloResult"]["p1"] > 1200 and d_ps["room"]["eloResult"]["p2"] < 1200
+                    print("[PASS] 45. v14.0 PvP shared seed, 25s disconnect forfeit & Elo rating calculation")
+
+                    # 46. v14.0 UGC Report + Admin Delete Resolution + User Block (Plaza & DM) + Legal Routes (/privacy /terms /license) + /backups 403
+                    srv_mod.API_RATE.clear()
+                    # Re-login LegacyHero to get fresh session token
+                    c_re, _, b_re = req("/api/sync", method="POST", body={"name": "LegacyHero", "pin": "4321"})
+                    tok_lh = json.loads(b_re)["sessionToken"]
+                    c_sp2, _, b_sp2 = req("/api/sync", method="POST", body={"name": "StrongPass", "pin": "Arena#2048"})
+                    tok_sp = json.loads(b_sp2)["sessionToken"]
+                    # Post a Plaza message from StrongPass, report it, verify admin deletes it cleanly
+                    c_pl, _, b_pl = req("/api/plaza", method="POST", body={"name": "StrongPass", "text": "Testing report flow"})
+                    mid = json.loads(b_pl)["message"]["id"]
+                    c_rep, _, b_rep = req("/api/ugc/report", method="POST", body={"targetType": "plaza", "targetId": mid, "targetAuthor": "StrongPass", "reason": "spam", "reporter": "LegacyHero", "snippet": "Testing report flow"})
+                    assert c_rep == 200
+                    rep_id = json.loads(b_rep)["report"]["id"]
+                    c_ar401, _, _ = req("/api/admin/reports")
+                    assert c_ar401 == 401
+                    c_ar, _, b_ar = req("/api/admin/reports", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    d_ar = json.loads(b_ar)
+                    assert c_ar == 200 and any(r["id"] == rep_id for r in d_ar["reports"]) and len(d_ar["securityLogs"]) >= 1
+                    c_res, _, b_res = req("/api/admin/reports/resolve", method="POST", body={"id": rep_id, "action": "delete_content"}, headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    assert c_res == 200 and json.loads(b_res)["contentDeleted"] is True
+                    # Block StrongPass -> Plaza hides StrongPass posts & DM returns 403!
+                    c_pl2, _, _ = req("/api/plaza", method="POST", body={"name": "StrongPass", "text": "Second post from blocked user"})
+                    c_blk, _, b_blk = req("/api/user/block", method="POST", body={"action": "block", "target": "StrongPass"}, headers={"X-Session-Token": tok_lh})
+                    assert c_blk == 200 and "strongpass" in json.loads(b_blk)["blockedUsers"]
+                    c_pl_get, _, b_pl_get = req("/api/plaza", headers={"X-Session-Token": tok_lh})
+                    assert c_pl_get == 200 and all(m["name"] != "StrongPass" for m in json.loads(b_pl_get)["messages"])
+                    c_dm_blk, _, _ = req("/api/friend_chat", method="POST", body={"action": "send", "peer": "LegacyHero", "text": "hello"}, headers={"X-Session-Token": tok_sp})
+                    assert c_dm_blk == 403, f"Blocked user DM must return 403, got {c_dm_blk}"
+                    # Legal routes & backups 403
+                    for legal_p in ["/privacy", "/terms", "/license"]:
+                        c_lg, _, _ = req(legal_p)
+                        assert c_lg == 200, f"Legal page {legal_p} must return 200, got {c_lg}"
+                    c_bk403, _, _ = req("/backups/anything.zip")
+                    assert c_bk403 == 403, f"/backups/ must return 403, got {c_bk403}"
+                    print("[PASS] 46. v14.0 UGC report/delete resolution, user block (Plaza+DM 403), legal pages (200) & /backups 403")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

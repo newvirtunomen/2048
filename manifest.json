@@ -1,7 +1,7 @@
 {
-  "name": "2048 — 经典数字益智与算法实验室",
-  "short_name": "2048",
-  "description": "多模式 2048 游戏平台：经典、大师多尺寸、障碍、残局、18 大创意玩法、回放、实时观战、1v1 PvP、社区工坊与算法实验室。",
+  "name": "2048 Arena",
+  "short_name": "2048 Arena",
+  "description": "2048 Arena — Free, ad-free 2048 puzzle platform with 18+ modes, Web Worker AI Lab, 1v1 PvP, 6 languages, and offline play.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#faf8ef",

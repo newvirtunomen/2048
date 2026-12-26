@@ -32,12 +32,12 @@ LATEST_APK_DEST = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 RELEASE_META_DEST = os.path.join(DOWNLOADS_DIR, "app_release.json")
 
 DEFAULT_RELEASE_NOTES = {
-    "zh": "正式签名版发布：支持应用内自动检测更新、一键下载无损覆盖安装，并完整支持 6 国语言。",
-    "zh-TW": "正式簽名版發布：支援應用內自動偵測更新、一鍵下載無損覆蓋安裝，並完整支援 6 國語言。",
-    "en": "Signed release: built-in automatic update check with one-tap in-place APK update, plus full 6-language UI.",
-    "ja": "正式署名版リリース：アプリ内自動アップデート確認とワンタップ上書き更新、6言語完全対応。",
-    "ko": "정식 서명판 출시: 앱 내 자동 업데이트 확인 및 원탭 덮어쓰기 설치, 6개 언어 완전 지원.",
-    "es": "Versión firmada: comprobación automática de actualizaciones con descarga en un toque y soporte completo de 6 idiomas.",
+    "zh": "v14.0 正式发行版：游客优先 5 大模块全新界面、Web Worker AI 实验室与 UCB1-MCTS、色盲/无动画无障碍模式、统一暂停遮罩、物理返回键适配，以及 PBKDF2 口令与反作弊安全全面升级。",
+    "zh-TW": "v14.0 正式發行版：遊客優先 5 大模組全新介面、Web Worker AI 實驗室與 UCB1-MCTS、色盲/無動畫無障礙模式、統一暫停遮罩、實體返回鍵適配，以及 PBKDF2 口令與反作弊安全全面升級。",
+    "en": "v14.0 Global Release: Guest-first 5-module lobby, Web Worker AI Lab with UCB1-MCTS & Wilson CI, Colorblind & 0ms No-Animation accessibility, unified Pause overlay, hardware Back navigation, PBKDF2 auth & anti-cheat hardening.",
+    "ja": "v14.0 正式版：ゲスト優先の5モジュールロビー、Web Worker AIラボ（UCB1-MCTS対応）、色覚バリアフリー・アニメーションOFF、一時停止画面、PBKDF2認証・不正対策を全面強化。",
+    "ko": "v14.0 정식 출시: 게스트 우선 5모듈 로비, Web Worker AI 연구실(UCB1-MCTS), 색각 보조 및 무애니메이션 모드, 일시정지 화면, PBKDF2 인증 및 치트 방지 전면 강화.",
+    "es": "v14.0 Lanzamiento global: lobby de 5 módulos sin registro obligatorio, Laboratorio IA en Web Worker (UCB1-MCTS), modo daltónico y sin animaciones, pausa unificada y seguridad PBKDF2 reforzada.",
 }
 
 
@@ -198,13 +198,18 @@ def run_step(cmd, cwd, env):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build signed Android APK for 2048 Arena")
-    parser.add_argument("--debug", action="store_true", help="Build debug APK instead of signed release APK")
+    parser = argparse.ArgumentParser(description="Build signed Android APK or AAB for 2048 Arena")
+    parser.add_argument("--debug", action="store_true", help="Build debug APK instead of signed release artifact")
+    parser.add_argument("--flavor", choices=("direct", "playStore"), default="direct", help="Distribution flavor (direct or playStore)")
+    parser.add_argument("--aab", action="store_true", help="Build signed Android App Bundle (.aab) instead of .apk")
     parser.add_argument("--notes-zh", default="", help="Optional custom Chinese release notes")
     parser.add_argument("--notes-en", default="", help="Optional custom English release notes")
     args = parser.parse_args()
 
     mode = "debug" if args.debug else "release"
+    flavor = args.flavor
+    flavor_cap = "Direct" if flavor == "direct" else "PlayStore"
+    build_aab = bool(args.aab)
     ver_code, ver_name, short_ver = read_gradle_version()
 
     java_home = find_java_home()
@@ -224,74 +229,109 @@ def main():
     env["ANDROID_SDK_ROOT"] = sdk_dir
     env["PATH"] = os.path.join(java_home, "bin") + os.pathsep + env.get("PATH", "")
 
-    print(f"[build_apk] MODE        = {mode.upper()} ({short_ver} / {ver_name} / code {ver_code})")
+    artifact_kind = "AAB" if build_aab else "APK"
+    print(f"[build_apk] TARGET      = {flavor}/{mode.upper()} {artifact_kind} ({short_ver} / {ver_name} / code {ver_code})")
     print(f"[build_apk] JAVA_HOME   = {java_home}")
     print(f"[build_apk] ANDROID_SDK = {sdk_dir}")
 
     if mode == "release":
         ensure_release_keystore(java_home, env)
 
-    # 1. Rebuild clean web bundle + sync Capacitor assets
-    run_step(["node", os.path.join(ROOT, "scripts", "build_android_assets.mjs")], cwd=ROOT, env=env)
+    # 1. Rebuild clean web bundle for the requested flavor + sync Capacitor assets
+    run_step(["node", os.path.join(ROOT, "scripts", "build_android_assets.mjs"), f"--flavor={flavor}"], cwd=ROOT, env=env)
     cap_bin = os.path.join(ROOT, "node_modules", ".bin", "cap.cmd" if os.name == "nt" else "cap")
     run_step([cap_bin, "sync", "android"], cwd=ROOT, env=env)
 
     # 2. Write android/local.properties
     write_local_properties(sdk_dir)
 
-    # 3. Compile APK with Gradle Wrapper (honoring Windows/OS proxy if configured)
+    # 3. Compile APK or AAB with Gradle Wrapper (honoring Windows/OS proxy if configured)
     proxy_flags = detect_proxy_jvm_args()
     existing_opts = env.get("GRADLE_OPTS", "").strip()
     env["GRADLE_OPTS"] = (existing_opts + " " + " ".join(proxy_flags)).strip()
     print(f"[build_apk] GRADLE_OPTS = {env['GRADLE_OPTS']}")
     gradlew = os.path.join(ANDROID_DIR, "gradlew.bat" if os.name == "nt" else "gradlew")
-    gradle_task = "assembleDebug" if mode == "debug" else "assembleRelease"
+    mode_cap = "Debug" if mode == "debug" else "Release"
+    gradle_task = f"bundle{flavor_cap}{mode_cap}" if build_aab else f"assemble{flavor_cap}{mode_cap}"
     run_step([gradlew, gradle_task, "--no-daemon"] + proxy_flags, cwd=ANDROID_DIR, env=env)
 
-    apk_source = os.path.join(
-        ANDROID_DIR, "app", "build", "outputs", "apk", mode,
-        "app-debug.apk" if mode == "debug" else "app-release.apk",
-    )
-    if not os.path.isfile(apk_source):
-        print(f"[build_apk] ERROR: Expected APK not found at {apk_source}", file=sys.stderr)
+    if build_aab:
+        out_source = os.path.join(
+            ANDROID_DIR, "app", "build", "outputs", "bundle", f"{flavor}{mode_cap}",
+            f"app-{flavor}-{mode}.aab",
+        )
+        root_out = os.path.join(ROOT, f"2048-Arena-{short_ver}-{flavor}-{mode}.aab")
+    else:
+        out_source = os.path.join(
+            ANDROID_DIR, "app", "build", "outputs", "apk", flavor, mode,
+            f"app-{flavor}-{mode}.apk",
+        )
+        root_out = os.path.join(ROOT, f"2048-Arena-{short_ver}-{flavor}-{mode}.apk")
+
+    if not os.path.isfile(out_source):
+        print(f"[build_apk] ERROR: Expected {artifact_kind} not found at {out_source}", file=sys.stderr)
         sys.exit(1)
 
-    # 4. Copy to project root & downloads/ + verify ZIP integrity and signature
-    apk_root_out = os.path.join(ROOT, f"2048-Arena-{short_ver}-{mode}.apk")
-    shutil.copy2(apk_source, apk_root_out)
-    size_bytes = os.path.getsize(apk_root_out)
-    digest = sha256_file(apk_root_out)
+    # 4. Copy to project root & verify archive integrity and cryptographic signature
+    shutil.copy2(out_source, root_out)
+    size_bytes = os.path.getsize(root_out)
+    digest = sha256_file(root_out)
 
-    with zipfile.ZipFile(apk_root_out, "r") as zf:
+    with zipfile.ZipFile(root_out, "r") as zf:
         names = set(zf.namelist())
-        required = [
-            "AndroidManifest.xml",
-            "classes.dex",
-            "assets/public/index.html",
-            "assets/public/js/i18n.js",
-            "assets/public/js/core.js",
-        ]
+        if build_aab:
+            required = [
+                "base/manifest/AndroidManifest.xml",
+                "base/assets/public/index.html",
+                "base/assets/public/css/app.css",
+                "base/assets/public/js/i18n.js",
+                "base/assets/public/js/core.js",
+                "base/assets/public/js/ai_worker.js",
+            ]
+        else:
+            required = [
+                "AndroidManifest.xml",
+                "classes.dex",
+                "assets/public/index.html",
+                "assets/public/css/app.css",
+                "assets/public/js/i18n.js",
+                "assets/public/js/core.js",
+                "assets/public/js/ai_worker.js",
+            ]
         missing = [r for r in required if r not in names]
         if missing:
-            print(f"[build_apk] ERROR: APK missing required entries: {missing}", file=sys.stderr)
+            print(f"[build_apk] ERROR: {artifact_kind} missing required entries: {missing}", file=sys.stderr)
             sys.exit(1)
         total_entries = len(names)
 
-    apksigner = find_apksigner(sdk_dir)
-    if apksigner:
-        print(f"[build_apk] Verifying cryptographic signature with {apksigner}...")
-        verify = subprocess.run([apksigner, "verify", "--verbose", apk_root_out], env=env, capture_output=True, text=True)
-        if verify.returncode != 0:
-            print(verify.stdout, file=sys.stderr)
-            print(verify.stderr, file=sys.stderr)
-            sys.exit(verify.returncode)
-        for line in verify.stdout.splitlines():
-            if "Verified using" in line or "Verifies" in line:
-                print(f"[build_apk] {line.strip()}")
+    if build_aab:
+        jarsigner = os.path.join(java_home, "bin", "jarsigner.exe" if os.name == "nt" else "jarsigner")
+        if os.path.isfile(jarsigner):
+            print(f"[build_apk] Verifying AAB cryptographic signature with {jarsigner}...")
+            verify = subprocess.run([jarsigner, "-verify", "-verbose:summary", "-certs", root_out], env=env, capture_output=True, text=True)
+            if verify.returncode != 0:
+                print(verify.stdout, file=sys.stderr)
+                print(verify.stderr, file=sys.stderr)
+                sys.exit(verify.returncode)
+            for line in verify.stdout.splitlines():
+                if any(tok in line for tok in ("jar verified", "CN=", "s =", "已验证", "Signed by", "由")):
+                    print(f"[build_apk] {line.strip()}")
+    else:
+        apksigner = find_apksigner(sdk_dir)
+        if apksigner:
+            print(f"[build_apk] Verifying APK cryptographic signature with {apksigner}...")
+            verify = subprocess.run([apksigner, "verify", "--verbose", root_out], env=env, capture_output=True, text=True)
+            if verify.returncode != 0:
+                print(verify.stdout, file=sys.stderr)
+                print(verify.stderr, file=sys.stderr)
+                sys.exit(verify.returncode)
+            for line in verify.stdout.splitlines():
+                if "Verified using" in line or "Verifies" in line:
+                    print(f"[build_apk] {line.strip()}")
 
-    if mode == "release":
+    if mode == "release" and flavor == "direct" and not build_aab:
         os.makedirs(DOWNLOADS_DIR, exist_ok=True)
-        shutil.copy2(apk_root_out, LATEST_APK_DEST)
+        shutil.copy2(root_out, LATEST_APK_DEST)
         notes = dict(DEFAULT_RELEASE_NOTES)
         if args.notes_zh:
             notes["zh"] = args.notes_zh
@@ -314,7 +354,7 @@ def main():
         print(f"[build_apk] Published release artifact -> {LATEST_APK_DEST}")
         print(f"[build_apk] Published release metadata -> {RELEASE_META_DEST}")
 
-    print(f"[build_apk] SUCCESS! Built {apk_root_out}")
+    print(f"[build_apk] SUCCESS! Built {root_out}")
     print(f"[build_apk] Size: {size_bytes:,} bytes ({size_bytes / (1024 * 1024):.2f} MB), Entries: {total_entries}")
     print(f"[build_apk] SHA-256: {digest}")
 
