@@ -4282,6 +4282,61 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .tip-voluntary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tip-amt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .tip-amt-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--score-bg);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .tip-amt-btn:hover {
+      border-color: #0070ba;
+    }
+    .tip-amt-btn.active {
+      border-color: #0070ba;
+      background: rgba(0, 112, 186, 0.14);
+      color: #005ea6;
+      transform: translateY(-1px);
+    }
+    .tip-paypal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #0070ba;
+      color: #ffffff !important;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      text-align: center;
+    }
+    .tip-paypal-btn:hover {
+      background: #005ea6;
+    }
     .milestone-prog-bar {
       display: flex;
       align-items: center;
@@ -4380,7 +4435,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.6</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.7</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -4692,7 +4747,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.7</button>
           </div>
         </div>
       </details>
@@ -4724,6 +4779,7 @@
         <button class="footer-link" id="homeAchBtn" type="button">成就</button>
         <button class="footer-link" id="homeChatBtn" type="button">客服 / 反馈</button>
         <button class="footer-link" id="homeAppUpdateBtn" type="button" data-i18n="appUpdateBtn">安卓 App / 更新</button>
+        <button class="footer-link" id="homeTipBtn" type="button" data-i18n="footerTip">☕ 支持作者</button>
       </div>
     </section>
 
@@ -5500,6 +5556,34 @@
     </div>
   </div>
 
+  <!-- 9.5 Voluntary Developer Support (PayPal.Me) Modal -->
+  <div class="modal-backdrop" id="tipModal">
+    <div class="modal-dialog" style="width:min(420px,94vw);">
+      <div class="modal-head">
+        <span data-i18n="tipModalTitle">☕ 支持作者 · 请喝杯咖啡</span>
+        <button class="modal-close" data-close="tipModal">×</button>
+      </div>
+      <div class="tip-voluntary-badge" data-i18n="tipVoluntaryBadge">100% 纯自愿打赏 · 零广告 · 绝不影响游戏公平性</div>
+      <p style="font-size:13px;line-height:1.6;color:var(--text-main);margin:2px 0;" data-i18n="tipIntro">2048 Arena 完全免费、零广告，持续维护 24/7 公网联机、观战机器人与安卓正式版。如果这款游戏给你带来了快乐，欢迎自愿通过 PayPal 请作者喝杯咖啡！</p>
+      <div style="font-size:12px;font-weight:700;color:var(--text-muted);" data-i18n="tipPickAmt">选择快捷打赏金额（美元 USD，纯自愿）</div>
+      <div class="tip-amt-grid" id="tipAmtGrid">
+        <button class="tip-amt-btn" type="button" data-tip-amt="2">$2</button>
+        <button class="tip-amt-btn active" type="button" data-tip-amt="5">$5</button>
+        <button class="tip-amt-btn" type="button" data-tip-amt="10">$10</button>
+        <button class="tip-amt-btn" type="button" data-tip-amt="" data-i18n="tipCustomAmt">自定义金额</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <a class="btn tip-paypal-btn" id="tipPayPalLink" href="https://paypal.me/newvirtunom/5" target="_blank" rel="noopener noreferrer" data-i18n="tipGoPayPal">前往 PayPal 安全打赏 →</a>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sec" id="tipCopyLinkBtn" type="button" style="flex:1;" data-i18n="tipCopyBtn">复制 PayPal 链接</button>
+          <button class="btn-sec" data-close="tipModal" data-i18n="closeBtn" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="share-tip" id="tipStatusLine" style="min-height:16px;text-align:left;font-weight:700;"></div>
+      <div style="font-size:11.5px;line-height:1.5;color:var(--text-muted);" data-i18n="tipSafeNote">将直接跳转至官方 PayPal.Me 页面完成支付，本站不接触、不保存任何支付或银行卡信息。感谢支持！</div>
+    </div>
+  </div>
+
   <!-- 10. Unified AI & Human Support + Feedback Modal -->
   <div class="modal-backdrop" id="chatModal">
     <div class="modal-dialog">
@@ -6075,12 +6159,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=136"></script>
-  <script src="/js/ai.js?v=136"></script>
-  <script src="/js/sound.js?v=136"></script>
-  <script src="/js/i18n.js?v=136"></script>
-  <script src="/js/avatar.js?v=136"></script>
-  <script src="/js/quests.js?v=136"></script>
+  <script src="/js/core.js?v=137"></script>
+  <script src="/js/ai.js?v=137"></script>
+  <script src="/js/sound.js?v=137"></script>
+  <script src="/js/i18n.js?v=137"></script>
+  <script src="/js/avatar.js?v=137"></script>
+  <script src="/js/quests.js?v=137"></script>
   <script>
     (() => {
       "use strict";
@@ -6164,12 +6248,12 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.6",
+        version: "v13.7",
         date: "2026-12-26",
         items: [
-          "<strong>安卓正式签名版 & 应用内自动检测更新上线</strong>：安卓 App 已切换永久 Release 正式签名，后续每次大版本发布时打开 App 即可自动检测更新并一键下载无损覆盖安装（保留全部本地存档与设置）。",
-          "<strong>网页端新增「安卓 App / 更新」入口</strong>：大厅底部点击即可查看最新正式版版本号、大小与 6 国语言更新日志并一键下载官方签名 APK。",
-          "<strong>6 国语言完整国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：全站 453 词条原生覆盖，自动匹配系统语言并支持登录页与大厅随时切换。"
+          "<strong>新增「☕ 支持作者」PayPal 纯自愿打赏入口</strong>：支持 $2 / $5 / $10 与自定义金额快捷跳转官方 PayPal.Me，一键复制链接，全 6 国语言原生适配；本站保持 100% 免费、零广告且绝不影响游戏公平性。",
+          "<strong>安卓正式签名版 & 应用内自动检测更新上线</strong>：已切换永久 Release 正式签名，后续攒够大版本统一发布 APK 时打开 App 即可自动检测并一键无损覆盖升级。",
+          "<strong>6 国语言完整国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：全站 463 词条原生覆盖，自动匹配系统语言并支持登录页与大厅随时切换。"
         ]
       };
 
@@ -12422,6 +12506,76 @@
           if (elAppUpdateBanner) elAppUpdateBanner.style.display = "none";
           if (IS_CAPACITOR_APP && latestAppReleaseInfo && latestAppReleaseInfo.versionCode) {
             localStorage.setItem(STORAGE_DISMISSED_APP_VER, String(latestAppReleaseInfo.versionCode));
+          }
+        });
+      }
+
+      // v13.7 Voluntary Developer Support (PayPal.Me) Modal Logic
+      const PAYPAL_TIP_BASE_URL = "https://paypal.me/newvirtunom";
+      const elTipModal = document.getElementById("tipModal");
+      const elHomeTipBtn = document.getElementById("homeTipBtn");
+      const elTipAmtGrid = document.getElementById("tipAmtGrid");
+      const elTipPayPalLink = document.getElementById("tipPayPalLink");
+      const elTipCopyLinkBtn = document.getElementById("tipCopyLinkBtn");
+      const elTipStatusLine = document.getElementById("tipStatusLine");
+      let selectedTipAmount = "5";
+
+      function syncTipPayPalLink() {
+        if (!elTipPayPalLink) return;
+        const url = selectedTipAmount ? `${PAYPAL_TIP_BASE_URL}/${selectedTipAmount}` : PAYPAL_TIP_BASE_URL;
+        elTipPayPalLink.href = url;
+        if (IS_CAPACITOR_APP) {
+          elTipPayPalLink.removeAttribute("target");
+        } else {
+          elTipPayPalLink.setAttribute("target", "_blank");
+        }
+      }
+
+      function openTipModal() {
+        if (!elTipModal) return;
+        if (elTipStatusLine) elTipStatusLine.textContent = "";
+        syncTipPayPalLink();
+        elTipModal.classList.add("open");
+      }
+
+      if (elHomeTipBtn) {
+        elHomeTipBtn.addEventListener("click", openTipModal);
+      }
+      if (elTipAmtGrid) {
+        elTipAmtGrid.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("[data-tip-amt]");
+          if (!btn) return;
+          selectedTipAmount = btn.getAttribute("data-tip-amt") || "";
+          elTipAmtGrid.querySelectorAll("[data-tip-amt]").forEach(b => b.classList.toggle("active", b === btn));
+          syncTipPayPalLink();
+        });
+      }
+      if (elTipPayPalLink) {
+        elTipPayPalLink.addEventListener("click", () => {
+          if (typeof trackEvent === "function") {
+            trackEvent("tip_click", selectedTipAmount || "custom", "paypal", Number(selectedTipAmount) || 0);
+          }
+        });
+      }
+      if (elTipCopyLinkBtn) {
+        elTipCopyLinkBtn.addEventListener("click", async () => {
+          const tFn = (k, fb) => (window.Game2048I18n && window.Game2048I18n.t ? window.Game2048I18n.t(k, currentLang) : fb) || fb;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(PAYPAL_TIP_BASE_URL);
+            } else {
+              const ta = document.createElement("textarea");
+              ta.value = PAYPAL_TIP_BASE_URL;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+            }
+            if (elTipStatusLine) elTipStatusLine.textContent = `✓ ${tFn("tipCopied", "已复制：" + PAYPAL_TIP_BASE_URL)}`;
+          } catch {
+            if (elTipStatusLine) elTipStatusLine.textContent = PAYPAL_TIP_BASE_URL;
           }
         });
       }
