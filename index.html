@@ -3548,6 +3548,42 @@
       font-size: 28px !important;
       animation: bhPulse 1.5s ease-in-out infinite;
     }
+    @keyframes wildPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.72), 0 0 14px rgba(168, 85, 247, 0.55); }
+      50% { box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.92), 0 0 22px rgba(236, 72, 153, 0.85); }
+    }
+    .v-wildcard .tile-inner {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 48%, #06b6d4 100%) !important;
+      color: #ffffff !important;
+      font-size: 32px !important;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      animation: wildPulse 1.6s ease-in-out infinite;
+    }
+    .spec-cell.v-wildcard {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #06b6d4 100%) !important;
+      color: #ffffff !important;
+      font-weight: 900;
+    }
+    .login-gate-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .login-gate-status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .login-gate-status-pill.done {
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
     @keyframes goldShimmer {
       0%, 100% { box-shadow: 0 0 0 2.5px #fbbf24, 0 0 14px rgba(251, 191, 36, 0.65) !important; }
       50% { box-shadow: 0 0 0 4px #fef08a, 0 0 24px rgba(245, 158, 11, 0.9) !important; }
@@ -3578,6 +3614,7 @@
     @media (prefers-reduced-motion: reduce) {
       .board-stage.board-danger,
       .v-blackhole .tile-inner,
+      .v-wildcard .tile-inner,
       .tile.tile-golden .tile-inner {
         animation: none !important;
       }
@@ -4087,7 +4124,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.2</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.3</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4110,6 +4147,7 @@
                 <div style="font-size:12px;color:var(--text-muted);margin-top:2px;" id="gateUserStats"></div>
               </div>
             </div>
+            <div class="login-gate-status-row" id="gateStatusRow"></div>
             <button class="btn" id="gateEnterLobbyBtn" data-i18n="gateEnterLobbyBtn" type="button" style="width:100%;padding:12px 16px;font-size:15px;">进入游戏大厅 →</button>
             <button class="btn-sec" id="gateQuickPlayBtn" type="button" style="width:100%;padding:10px 14px;font-size:13.5px;font-weight:700;">⚡ 快速开一局经典</button>
             <div style="text-align:center;margin-top:2px;">
@@ -4142,7 +4180,7 @@
         </div>
 
         <div class="login-gate-feats">
-          <span class="login-gate-feat-pill" data-i18n="gateFeat1">17 大扩展玩法</span>
+          <span class="login-gate-feat-pill" data-i18n="gateFeat1">18 大扩展玩法</span>
           <span class="login-gate-feat-pill" data-i18n="gateFeat2">24/7 AI 机器人观战</span>
           <span class="login-gate-feat-pill" data-i18n="gateFeat3">全服排行榜 & 1v1 联机</span>
         </div>
@@ -4211,14 +4249,15 @@
               <svg class="ui-ico" viewBox="0 0 24 24"><path d="m12 3-9 4.5 9 4.5 9-4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
             </div>
             <div>
-              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 16 大扩展玩法</div>
-              <div class="mode-card-desc" data-i18n="m_arcade_desc">量子跃迁 · 幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽15遗物 · 8大道具 · 迷雾盲棋等</div>
+              <div class="mode-card-title" data-i18n="m_arcade">创意工坊 · 18 大扩展玩法</div>
+              <div class="mode-card-desc" data-i18n="m_arcade_desc">万能百搭 · 磁力聚合 · 量子跃迁 · 幸运金块 · 连锁充能 · 引力黑洞 · 肉鸽15遗物 · 8大道具等</div>
             </div>
           </div>
           <span class="mode-card-arrow"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
         </button>
 
         <div class="home-quick-modes" id="homeQuickModes" aria-label="扩展玩法一键直达" style="grid-column:1 / -1;">
+          <button class="quick-mode-pill is-new" type="button" data-arcade-mode="wildcard" data-i18n="qm_wildcard">万能百搭★</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="magnet" data-i18n="qm_magnet">磁力聚合</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="quantum" data-i18n="qm_quantum">量子跃迁</button>
           <button class="quick-mode-pill is-new" type="button" data-arcade-mode="goldenrush" data-i18n="qm_goldenrush">幸运金块</button>
@@ -4372,7 +4411,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.2</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.3</button>
           </div>
         </div>
       </details>
@@ -5547,6 +5586,10 @@
           <div class="arcade-card-head"><span data-i18n="ac_magnet_t">磁力聚合模式</span><span class="lb-mode-tag" data-i18n="ac_magnet_tag">隔空相吸</span></div>
           <p data-i18n="ac_magnet_d">每走 4 步触发磁力脉冲，将分散的高阶相同方块瞬间拉到相邻格并赠共振加分，轻松打出连环大合！</p>
         </button>
+        <button class="arcade-card" type="button" data-arcade-mode="wildcard">
+          <div class="arcade-card-head"><span data-i18n="ac_wildcard_t">万能百搭模式</span><span class="lb-mode-tag" data-i18n="ac_wildcard_tag">百搭翻倍 ★</span></div>
+          <p data-i18n="ac_wildcard_d">每走 6 步刷新一块炫彩「★」万能方块，撞上任意数字即可直接将其翻倍升级！双星相撞触发星爆奖分！</p>
+        </button>
       </div>
     </div>
   </div>
@@ -5732,12 +5775,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=122"></script>
-  <script src="/js/ai.js?v=122"></script>
-  <script src="/js/sound.js?v=122"></script>
-  <script src="/js/i18n.js?v=122"></script>
-  <script src="/js/avatar.js?v=122"></script>
-  <script src="/js/quests.js?v=122"></script>
+  <script src="/js/core.js?v=123"></script>
+  <script src="/js/ai.js?v=123"></script>
+  <script src="/js/sound.js?v=123"></script>
+  <script src="/js/i18n.js?v=123"></script>
+  <script src="/js/avatar.js?v=123"></script>
+  <script src="/js/quests.js?v=123"></script>
   <script>
     (() => {
       "use strict";
@@ -5790,11 +5833,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.2",
+        version: "v12.3",
         date: "2026-12-26",
         items: [
-          "<strong>修复启动登录页卡死点不动的致命初始化 Bug</strong>：提前声明全局 <code>currentLang</code>，根除首屏加载期间因暂时性死区异常导致脚本中断与按钮失灵的问题，并补齐真机无头 Chrome 端到端点击回归验证。",
-          "<strong>登录页与静态资源极速加载升级</strong>：服务端新增内存级 Gzip 预压缩缓存，<code>/js/*.js</code> 全面开启 Gzip（传输体积压缩 ~75%）与 <code>?v=</code> 不可变长缓存；Service Worker 对带版本号 JS 改为缓存优先；登录页停留期间零多余榜单请求，点击「登录并进入下一页」秒响应并附带即时状态反馈。"
+          "<strong>创意工坊第 18 大扩展玩法：🃏 万能百搭模式（Wildcard Prism）</strong>：每走 6 步刷新一块炫彩「★」万能方块，滑向任意数字即可瞬间将其翻倍升级；双「★」相撞还可触发星爆合 64 与 +256 额外奖分！并配套专属 2 层前瞻 AI 求解器、观战/回放/分享海报全渲染与个人最佳记录。",
+          "<strong>启动登录页体验增强</strong>：老玩家欢迎卡新增「今日挑战打卡/连胜」与「今日悬赏进度」实时状态条，支持直接按 <code>Enter</code> 键秒进大厅；所有 4 位数字口令框自动过滤空格与非数字字符；屏蔽登录页误触全局快捷键。",
+          "<strong>核心与服务端 4 项安全/Bug 修复</strong>：补齐 <code>HEAD</code> 请求与 <code>GET</code> 同级敏感文件 403 安全拦截；扩容头像/同步/榜单/广场 JSON 接收上限至 96 KB 修复 64 KB 自定义头像上传被拒问题；统一主页面斐波那契数列至 <code>js/core.js</code> 单一真源（支持至 514229）。"
         ]
       };
 
@@ -6689,10 +6733,16 @@
         el.style.transform = `translate3d(${c * (cellSize + gap)}px, ${r * (cellSize + gap)}px, 0)`;
       }
 
-      const FIB_SEQ = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765, 10946, 17711, 28657, 46368];
-      const FIB_POW_MAP = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192];
+      const FIB_SEQ = (window.Game2048Core && window.Game2048Core.FIB_SEQ) || [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765, 10946, 17711, 28657, 46368, 75025, 121393, 196418, 317811, 514229];
+      const FIB_POW_MAP = (window.Game2048Core && window.Game2048Core.FIB_POW_MAP) || [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192];
 
       function getMergeResult(a, b) {
+        if (window.Game2048Core && typeof window.Game2048Core.getMergeResult === "function") {
+          return window.Game2048Core.getMergeResult(a, b, state.gameMode);
+        }
+        if (a === -3 && b === -3) return 64;
+        if (a === -3 && b > 0) return b * 2;
+        if (b === -3 && a > 0) return a * 2;
         if (a <= 0 || b <= 0) return 0;
         if (state.gameMode === "fibonacci") {
           if (a === 1 && b === 1) return 2;
@@ -6716,6 +6766,7 @@
         const szCls = state.boardSize !== 4 ? ` board-sz-${state.boardSize}` : "";
         if (val === -1) return `v-obstacle${szCls}`;
         if (val === -2) return `v-blackhole${szCls}`;
+        if (val === -3) return `v-wildcard${szCls}`;
         const cv = mapColorKeyVal(val);
         const base = cv <= 8192 ? `v-${cv}` : "v-super";
         const digits = String(val).length;
@@ -6737,7 +6788,7 @@
         el.className = `tile ${tileClassForValue(tile.value)}${tile.isNew ? " tile-new" : ""}${frzCls}${goldCls}${fogCls}`;
         const inner = document.createElement("div");
         inner.className = "tile-inner";
-        inner.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value)));
+        inner.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (tile.value === -3 ? "★" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value))));
         el.appendChild(inner);
         el.dataset.tileId = String(tile.id);
         el.addEventListener("click", (e) => {
@@ -6807,7 +6858,7 @@
               const fogCls = isTileFogHidden(tile) ? " tile-fog" : "";
               const pickCls = (state.swapFirst && state.swapFirst.r === tile.r && state.swapFirst.c === tile.c) ? " tile-swap-pick" : "";
               el.className = `tile ${tileClassForValue(tile.value)}${frzCls}${goldCls}${fogCls}${pickCls}${kingCls}`;
-              el.firstChild.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value)));
+              el.firstChild.textContent = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : (tile.value === -3 ? "★" : (fogCls ? "?" : (tile.frozenTurns > 0 ? `${tile.value}*` : tile.value))));
               positionTileEl(el, tile.r, tile.c);
             }
           }
@@ -6868,7 +6919,7 @@
           for (let c = 0; c < N; c++) {
             const cur = state.grid[r][c];
             if (!cur) return true;
-            if (cur.value < 0 || cur.frozenTurns > 0) continue;
+            if (cur.value === -1 || cur.value === -2 || cur.frozenTurns > 0) continue;
             if (r < N - 1 && state.grid[r + 1][c] && (state.grid[r + 1][c].value === -2 || (!state.grid[r + 1][c].frozenTurns && getMergeResult(cur.value, state.grid[r + 1][c].value) > 0))) return true;
             if (c < N - 1 && state.grid[r][c + 1] && (state.grid[r][c + 1].value === -2 || (!state.grid[r][c + 1].frozenTurns && getMergeResult(cur.value, state.grid[r][c + 1].value) > 0))) return true;
             if (r > 0 && state.grid[r - 1][c] && state.grid[r - 1][c].value === -2) return true;
@@ -6892,7 +6943,7 @@
       }
 
       const STORAGE_ARCADE_BESTS = "game2048_arcade_bests_v1";
-      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet"]);
+      const ARCADE_BEST_MODES = new Set(["roguelike", "items", "dual", "gravity", "goal", "battle", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"]);
       function loadArcadeBests() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ARCADE_BESTS) || "{}") || {}; } catch { return {}; }
       }
@@ -7113,6 +7164,36 @@
               ? (isEn ? `⚡ Resume Last Run (${state.score.toLocaleString()} pts)` : `⚡ 继续上次对局（${state.score.toLocaleString()} 分）`)
               : (isEn ? "⚡ Quick Play Classic 4×4" : "⚡ 快速开一局经典 4×4");
           }
+          const stRow = document.getElementById("gateStatusRow");
+          if (stRow) {
+            const pills = [];
+            try {
+              const todayKey = window.Game2048Core ? window.Game2048Core.getTodayKey() : "";
+              const dh = (analytics && analytics.dailyHistory) || {};
+              const doneToday = Boolean(todayKey && dh[todayKey]);
+              let streak = 0;
+              if (todayKey) {
+                const base = new Date(todayKey + "T00:00:00");
+                for (let d = 0; d < 60; d++) {
+                  const dt = new Date(base.getTime() - d * 86400000);
+                  const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+                  if (dh[k]) streak++;
+                  else if (d === 0) continue;
+                  else break;
+                }
+              }
+              pills.push(`<span class="login-gate-status-pill${doneToday ? " done" : ""}">${doneToday ? (isEn ? `🔥 Daily Done · ${streak}d streak` : `🔥 今日挑战已打卡 · 连胜 ${streak} 天`) : (isEn ? `📅 Daily Ready${streak > 0 ? ` · ${streak}d streak` : ""}` : `📅 今日挑战待完成${streak > 0 ? ` · 连胜 ${streak} 天` : ""}`)}</span>`);
+            } catch {}
+            try {
+              if (typeof questState !== "undefined" && questState && window.Game2048Quests && typeof getTodayQuestKey === "function") {
+                const dailyQs = window.Game2048Quests.getDailyQuests(getTodayQuestKey());
+                const claimedCnt = dailyQs.filter(q => questState.claimed && questState.claimed[q.id]).length;
+                pills.push(`<span class="login-gate-status-pill${claimedCnt >= dailyQs.length ? " done" : ""}">${isEn ? `🎯 Quests ${claimedCnt}/${dailyQs.length}` : `🎯 今日悬赏 ${claimedCnt}/${dailyQs.length}`}</span>`);
+              }
+            } catch {}
+            pills.push(`<span class="login-gate-status-pill">${isEn ? "↵ Press Enter to Start" : "↵ 按 Enter 秒进大厅"}</span>`);
+            stRow.innerHTML = pills.join("");
+          }
         } else {
           const nameIn = document.getElementById("gateNameInput");
           if (nameIn && !nameIn.value) {
@@ -7284,6 +7365,8 @@
           elGameModeChip.textContent = i18nT("mode_quantum");
         } else if (state.gameMode === "magnet") {
           elGameModeChip.textContent = i18nT("mode_magnet");
+        } else if (state.gameMode === "wildcard") {
+          elGameModeChip.textContent = i18nT("mode_wildcard");
         } else if (state.isCustomEndgame || state.gameMode === "custom") {
           elGameModeChip.textContent = `${i18nT("mode_custom")} ${state.boardSize}×${state.boardSize}`;
         } else if (state.gameMode === "blitz") {
@@ -7308,7 +7391,7 @@
       const ALL_TRACKED_MODES = new Set([
         "normal", "ranked", "daily", "blitz", "master", "obstacle", "endgame", "speeddeath", "custom",
         "roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d",
-        "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet"
+        "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"
       ]);
 
       function finalizeRunAnalytics() {
@@ -7413,7 +7496,7 @@
         for (const r of rOrder) {
           for (const c of cOrder) {
             const tile = state.grid[r][c];
-            if (!tile || tile.value < 0 || tile.frozenTurns > 0) continue;
+            if (!tile || tile.value === -1 || tile.value === -2 || tile.frozenTurns > 0) continue;
 
             let nr = r, nc = c;
             while (true) {
@@ -7428,7 +7511,7 @@
               state.grid[r][c] = null;
               ghostTiles.push({ id: tile.id, targetR: nextR, targetC: nextC });
               moved = true;
-              gained += tile.value * 2;
+              gained += Math.max(0, tile.value) * 2;
               state.bhAbsorbed = (state.bhAbsorbed || 0) + 1;
               continue;
             }
@@ -7437,6 +7520,8 @@
               : 0;
             if (mergeVal > 0) {
               const target = targetCell;
+              const hitWild = (tile.value === -3 || target.value === -3);
+              const twinWild = (tile.value === -3 && target.value === -3);
               state.grid[r][c] = null;
               ghostTiles.push({ id: tile.id, targetR: nextR, targetC: nextC });
               ghostTiles.push({ id: target.id, targetR: nextR, targetC: nextC });
@@ -7453,8 +7538,18 @@
               };
               merged[nextR][nextC] = true;
               const hitGold = ((tile.goldenTurns || 0) > 0 || (target.goldenTurns || 0) > 0);
-              gained += hitGold ? (newVal * 3) : newVal;
-              if (hitGold) {
+              gained += (hitGold ? (newVal * 3) : newVal) + (twinWild ? 256 : 0);
+              if (hitWild) {
+                state.wildMerges = (state.wildMerges || 0) + 1;
+                if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+                else sound.playCelebration(newVal >= 512);
+                showMilestoneBanner(
+                  currentLang === "en"
+                    ? (twinWild ? "🃏 Twin Star Fusion! ★ + ★ → 64 (+256 bonus)!" : `🃏 Wildcard Fusion! ★ doubled tile into ${newVal}!`)
+                    : (twinWild ? "🃏 双星爆裂融合！★ + ★ → 64（+256 奖励分）！" : `🃏 万能百搭融合！★ 直接翻倍合成 ${newVal}！`),
+                  newVal >= 512 || twinWild
+                );
+              } else if (hitGold) {
                 state.goldenHits = (state.goldenHits || 0) + 1;
                 sound.playCelebration(false);
                 showMilestoneBanner(
@@ -8042,6 +8137,9 @@
         if (state.gameMode === "fibonacci" && aiMod && aiMod.findBestMoveFibonacci) {
           return Object.assign({ tag: "FIB-2PLY" }, aiMod.findBestMoveFibonacci(mat));
         }
+        if (state.gameMode === "wildcard" && aiMod && aiMod.findBestMoveWildcard) {
+          return Object.assign({ tag: "WILD-2PLY" }, aiMod.findBestMoveWildcard(mat));
+        }
         if (state.gameMode === "speeddeath" && aiMod && aiMod.findBestMoveSpeedDeath) {
           return Object.assign({ tag: "ANTI-2048" }, aiMod.findBestMoveSpeedDeath(mat));
         }
@@ -8310,13 +8408,13 @@
         if (modeWrap) {
           modeWrap.innerHTML = "";
           const mg = analytics.modeGames || {};
-          const arcadeCnt = ["roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet"]
+          const arcadeCnt = ["roguelike", "items", "dual", "gravity", "goal", "battle", "pvp", "fibonacci", "cube3d", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"]
             .reduce((s, k) => s + Number(mg[k] || 0), 0);
           const modeEntries = [
             [isEn ? "Classic" : "经典休闲", mg.normal || 0],
             [isEn ? "Daily" : "每日挑战", mg.daily || 0],
             [isEn ? "Blitz" : "限时冲刺", mg.blitz || 0],
-            [isEn ? "Arcade 17" : "创意工坊", arcadeCnt],
+            [isEn ? "Arcade 18" : "创意工坊", arcadeCnt],
             [isEn ? "Master" : "大师模式", mg.master || 0],
             [isEn ? "Obstacle" : "障碍模式", mg.obstacle || 0],
             [isEn ? "Endgame" : "残局模式", mg.endgame || 0],
@@ -8577,6 +8675,7 @@
 
       function getTileCssColors(val) {
         const cs = getComputedStyle(document.documentElement);
+        if (val === -3) return { bg: "#8b5cf6", fg: "#ffffff" };
         if (val === -2) return { bg: "#312e81", fg: "#f5d0fe" };
         if (val === -1) return { bg: "#64748b", fg: "rgba(255,255,255,0.8)" };
         if (val === 0) return { bg: cs.getPropertyValue("--cell-bg").trim(), fg: cs.getPropertyValue("--text-muted").trim() };
@@ -8951,7 +9050,7 @@
               ctx.fillRect(cx, cy, cellSize, 1.5);
               ctx.restore();
 
-              const text = tileVal === -1 ? "■" : (tileVal === -2 ? "🕳" : String(tileVal));
+              const text = tileVal === -1 ? "■" : (tileVal === -2 ? "🕳" : (tileVal === -3 ? "★" : String(tileVal)));
               const scale = 4 / N;
               let fontSize = Math.round(40 * scale);
               if (text.length === 3) fontSize = Math.round(34 * scale);
@@ -10468,6 +10567,7 @@
         goldenrush: "幸运金块：每 6 步随机点金 1 块方块持续 5 回合，在金光消散前将其合并即可触发 ×3 黄金暴击大奖！",
         quantum: "量子跃迁：每走 6 步量子核心充能满格，自动将盘面任意位置的最高一对相同数字隔空跃迁合并升级！",
         magnet: "磁力聚合：每走 4 步触发磁力脉冲，将分散的高阶相同方块（或最大双块）隔空吸引到相邻格并赠送共振加分！",
+        wildcard: "万能百搭：每走 6 步刷新一块炫彩「★」万能方块，滑向任意数字即可瞬间翻倍升级；双「★」相撞合 64 并赠 +256 分！",
         dual: "双棋盘联动：一次操作同时控制左右两个 4×4 棋盘，统筹双盘冲总分。",
         gravity: "动态重力：每 5 步切换重力方向，方块自动向重力侧坠落并触发连锁合并。",
         goal: "组合目标：逐关完成指定数字组合（如双 64、128+64）赢取通关奖励分。",
@@ -10492,6 +10592,7 @@
         goldenrush: "Golden Rush: Turns a random tile Golden for 5 turns every 6 moves — merge it before it fades for a ×3 score jackpot!",
         quantum: "Quantum Leap: Every 6 moves teleports and merges the highest pair of matching tiles anywhere on the board!",
         magnet: "Magnet Pull: Every 4 moves snaps matching high tiles (or top 2 tiles) side-by-side with a resonance bonus!",
+        wildcard: "Wildcard Prism: Every 6 moves spawns a prismatic ★ Wildcard that merges with ANY tile to double it! Two ★ fuse into 64 (+256 bonus)!",
         dual: "Dual Boards: Control both left and right 4×4 boards with every single move — keep both alive!",
         gravity: "Gravity Shift: Gravity rotates every 5 moves, pulling tiles automatically into chain merges.",
         goal: "Goal Rush: Reach target tile combos (e.g. dual 64, 128+64) stage by stage for bonus points.",
@@ -10542,6 +10643,15 @@
         }
         const tag = (e.target && e.target.tagName || "").toUpperCase();
         const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        const onLoginScreen = Boolean(elLoginView && elLoginView.classList.contains("active"));
+        if (onLoginScreen) {
+          if (e.key === "Enter" && !isTyping && !openModal) {
+            const wb = document.getElementById("gateWelcomeBox");
+            const eb = document.getElementById("gateEnterLobbyBtn");
+            if (wb && wb.style.display !== "none" && eb) { e.preventDefault(); eb.click(); }
+          }
+          return;
+        }
         if (e.key === "?" && !isTyping && !openModal) {
           e.preventDefault();
           refreshShortcutsModeRule();
@@ -10759,7 +10869,7 @@
         state.dirCounts = Array.isArray(snap.dirCounts) && snap.dirCounts.length === 4 ? snap.dirCounts.map(Number) : [0, 0, 0, 0];
         const validRestoreModes = new Set([
           "normal", "ranked", "speeddeath", "master", "obstacle", "endgame", "custom",
-          "roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet"
+          "roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"
         ]);
         state.gameMode = validRestoreModes.has(snap.gameMode) ? snap.gameMode : "normal";
         state.seededRng = null;
@@ -11212,6 +11322,14 @@
       const elGateNoticeBtn = document.getElementById("gateNoticeBtn");
       const elGateLangBtn = document.getElementById("gateLangBtn");
       const elHomeBackLoginBtn = document.getElementById("homeBackLoginBtn");
+
+      [elGatePinInput, elAuthPinInput, elSyncPinInput].forEach(pinEl => {
+        if (!pinEl) return;
+        pinEl.addEventListener("input", () => {
+          const clean = pinEl.value.replace(/\D/g, "").slice(0, 4);
+          if (pinEl.value !== clean) pinEl.value = clean;
+        });
+      });
 
       if (elGatePinEyeBtn && elGatePinInput) {
         elGatePinEyeBtn.addEventListener("click", () => {
@@ -12450,6 +12568,8 @@
               cls += " filled v-obstacle";
             } else if (val === -2) {
               cls += " filled v-blackhole";
+            } else if (val === -3) {
+              cls += " filled v-wildcard";
             } else if (val > 0) {
               cls += ` filled ${val <= 8192 ? "v-" + val : "v-super"}`;
               if (prevWatchMatrix && prevWatchMatrix.length === N && val !== prevVal) cls += " changed";
@@ -12459,6 +12579,8 @@
               cell.textContent = "■";
             } else if (val === -2) {
               cell.textContent = "🕳";
+            } else if (val === -3) {
+              cell.textContent = "★";
             } else if (val > 0) {
               const digits = String(val).length;
               const baseSz = N >= 6 ? 13 : N === 5 ? 16 : 22;
@@ -12591,7 +12713,7 @@
         const sanitizeLiveTile = (rawVal) => {
           const v = Math.floor(Number(rawVal || 0));
           if (!Number.isFinite(v)) return 0;
-          if (v === -1 || v === -2 || v === 0) return v;
+          if (v === -1 || v === -2 || v === -3 || v === 0) return v;
           return (v >= 1 && v <= 131072) ? v : 0;
         };
         const cloned = rm.grid.map(row => row.map(sanitizeLiveTile));
@@ -12799,6 +12921,8 @@
               cls += " filled v-obstacle";
             } else if (val === -2) {
               cls += " filled v-blackhole";
+            } else if (val === -3) {
+              cls += " filled v-wildcard";
             } else if (val > 0) {
               cls += ` filled ${val <= 8192 ? "v-" + val : "v-super"}`;
               if (animateDiff && prevReplayMatrix && prevReplayMatrix.length === N && val !== prevVal) cls += " changed";
@@ -12808,6 +12932,8 @@
               cell.textContent = "■";
             } else if (val === -2) {
               cell.textContent = "🕳";
+            } else if (val === -3) {
+              cell.textContent = "★";
             } else if (val > 0) {
               const digits = String(val).length;
               const baseSz = N >= 6 ? 13 : N === 5 ? 16 : 22;
@@ -13502,7 +13628,7 @@
           const sanitizeSharedTile = (rawVal) => {
             const v = Math.floor(Number(rawVal || 0));
             if (!Number.isFinite(v)) return 0;
-            if (v === -1 || v === -2 || v === 0) return v;
+            if (v === -1 || v === -2 || v === -3 || v === 0) return v;
             return (v >= 1 && v <= 131072) ? v : 0;
           };
           const mat = [];
@@ -13581,7 +13707,7 @@
       if (elCopyTextReportBtn) {
         elCopyTextReportBtn.addEventListener("click", async () => {
           const mat = getShareDisplayMatrix();
-          const emojiFor = (v) => v === -2 ? "🕳️" : v === -1 ? "⬛" : v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
+          const emojiFor = (v) => v === -3 ? "🌟" : v === -2 ? "🕳️" : v === -1 ? "⬛" : v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
           const gridLines = mat.map(row => row.map(emojiFor).join("")).join("\n");
           const isEn = currentLang === "en";
           const modeTxt = elGameModeChip ? elGameModeChip.textContent : (isEn ? "Classic 2048" : "经典 2048");
@@ -14465,6 +14591,35 @@
             }
           }
           renderModeHud();
+        } else if (state.gameMode === "wildcard") {
+          state.wildCountdown = (state.wildCountdown || 6) - 1;
+          if (state.wildCountdown <= 0) {
+            state.wildCountdown = 6;
+            const N = state.boardSize || 4;
+            const wildCount = state.grid.flat().filter(t => t && t.value === -3).length;
+            if (wildCount < 2) {
+              const empties = [];
+              for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!state.grid[r][c]) empties.push([r, c]);
+              if (empties.length) {
+                const [wr, wc] = empties[Math.floor(Math.random() * empties.length)];
+                state.grid[wr][wc] = { id: state.nextTileId++, value: -3, r: wr, c: wc, isNew: true, justMerged: false, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
+                if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
+                else sound.playCelebration(false);
+                showMilestoneBanner(
+                  currentLang === "en"
+                    ? "🃏 Prismatic ★ Wildcard spawned! Slide into your biggest tile to double it!"
+                    : "🃏 炫彩「★」万能百搭块降临！撞上最大数字即可直接翻倍升级！",
+                  false
+                );
+                renderBoard();
+              } else {
+                state.wildCountdown = 2;
+              }
+            } else {
+              state.wildCountdown = 3;
+            }
+          }
+          renderModeHud();
         }
       }
 
@@ -14486,7 +14641,7 @@
 
       function renderModeHud() {
         const m = state.gameMode;
-        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet"].includes(m)) {
+        if (!["roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"].includes(m)) {
           elModeHudBar.classList.remove("show");
           elModeHudBar.innerHTML = "";
           return;
@@ -14604,6 +14759,12 @@
           elModeHudBar.innerHTML = `<div class="hud-row">
             <span class="hud-chip" style="background:rgba(99,102,241,0.16);color:#4338ca;border-color:#6366f1;">${isEn ? `🧲 Magnet Pulse in ${state.magnetCountdown || 4} moves` : `🧲 ${state.magnetCountdown || 4} 步后释放磁力聚合脉冲`}</span>
             <span class="hud-chip">${isEn ? `Pulls: ${state.magnetPulls || 0}` : `已磁吸：${state.magnetPulls || 0} 次`}</span>
+          </div>`;
+        } else if (m === "wildcard") {
+          const onBoard = state.grid.flat().filter(t => t && t.value === -3).length;
+          elModeHudBar.innerHTML = `<div class="hud-row">
+            <span class="hud-chip" style="background:rgba(236,72,153,0.15);color:#be185d;border-color:#ec4899;">${onBoard > 0 ? (isEn ? `🃏 ${onBoard} ★ Wildcard on board! Next in ${state.wildCountdown || 6}` : `🃏 盘面已有 ${onBoard} 块 ★ 百搭 · ${state.wildCountdown || 6} 步后刷新`) : (isEn ? `🃏 Next ★ Wildcard in ${state.wildCountdown || 6} moves` : `🃏 ${state.wildCountdown || 6} 步后刷新 ★ 万能百搭块`)}</span>
+            <span class="hud-chip">${isEn ? `Fusions: ${state.wildMerges || 0}` : `已百搭翻倍：${state.wildMerges || 0} 次`}</span>
           </div>`;
         }
       }
@@ -15086,6 +15247,9 @@
         } else if (state.gameMode === "magnet") {
           state.boardSize = 4; state.spawn4Prob = 0.1;
           state.magnetCountdown = 4; state.magnetPulls = 0;
+        } else if (state.gameMode === "wildcard") {
+          state.boardSize = 4; state.spawn4Prob = 0.1;
+          state.wildCountdown = 5; state.wildMerges = 0;
         } else if (state.gameMode === "dual") {
           const matA = makeEmptyMat(4), matB = makeEmptyMat(4);
           spawnMatTile(matA); spawnMatTile(matA);
@@ -15371,7 +15535,7 @@
 
       // Wire Arcade Hub modal & category filters
       const ARCADE_CATS = {
-        boost: new Set(["roguelike", "items", "fever", "chainsurge", "goldenrush"]),
+        boost: new Set(["roguelike", "items", "fever", "chainsurge", "goldenrush", "wildcard"]),
         brain: new Set(["fog", "mirror", "icemelt", "blackhole", "quantum", "magnet", "gravity", "goal", "fibonacci"]),
         multi: new Set(["dual", "battle", "cube3d"])
       };

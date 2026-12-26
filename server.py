@@ -603,7 +603,7 @@ class GameHandler(SimpleHTTPRequestHandler):
     _STATIC_CACHE = {}
     _STATIC_CACHE_LOCK = threading.Lock()
 
-    def send_gzip_static(self, file_path, content_type, cache_control="no-cache"):
+    def send_gzip_static(self, file_path, content_type, cache_control="no-cache", head_only=False):
         try:
             st = os.stat(file_path)
             sig = (st.st_mtime_ns, st.st_size)
@@ -636,19 +636,86 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", cache_control)
             self.end_headers()
-            self.wfile.write(body)
+            if not head_only:
+                self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
             pass
 
-    def send_gzip_html(self, file_path):
-        self.send_gzip_static(file_path, "text/html; charset=utf-8", "no-cache")
+    def send_gzip_html(self, file_path, head_only=False):
+        self.send_gzip_static(file_path, "text/html; charset=utf-8", "no-cache", head_only=head_only)
 
-    def read_json_body(self):
+    def read_json_body(self, max_bytes=16384):
         length = int(self.headers.get("Content-Length", "0"))
-        if length <= 0 or length > 16384:
+        if length <= 0 or length > max_bytes:
             return None
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
+
+    def _is_blocked_http_path(self, parsed_path):
+        clean_path = parsed_path.lstrip("/")
+        basename = os.path.basename(parsed_path.rstrip("/"))
+        return (
+            basename in BLOCKED_HTTP_FILES
+            or basename.startswith(".")
+            or basename.endswith(".tmp")
+            or basename.endswith(".py")
+            or basename.endswith(".pyw")
+            or basename.endswith(".db")
+            or clean_path.startswith("tests/")
+            or clean_path.startswith("__pycache__/")
+        )
+
+    def _serve_static_or_guard(self, parsed, head_only=False):
+        if parsed.path in ("/", "/index.html"):
+            self.send_gzip_html(os.path.join(BASE_DIR, "index.html"), head_only=head_only)
+            return True
+        if parsed.path in ("/admin", "/admin.html"):
+            admin_path = os.path.join(BASE_DIR, "admin.html")
+            if os.path.exists(admin_path):
+                self.send_gzip_html(admin_path, head_only=head_only)
+            else:
+                self.send_error(404, "Admin dashboard not found")
+            return True
+        if parsed.path.startswith("/js/") and parsed.path.endswith(".js"):
+            js_name = os.path.basename(parsed.path)
+            js_path = os.path.join(BASE_DIR, "js", js_name)
+            if os.path.isfile(js_path) and parsed.path == f"/js/{js_name}":
+                cc = "public, max-age=31536000, immutable" if "v=" in parsed.query else "no-cache"
+                self.send_gzip_static(js_path, "application/javascript; charset=utf-8", cc, head_only=head_only)
+                return True
+        if parsed.path == "/sw.js":
+            sw_path = os.path.join(BASE_DIR, "sw.js")
+            if os.path.isfile(sw_path):
+                self.send_gzip_static(sw_path, "application/javascript; charset=utf-8", "no-cache", head_only=head_only)
+                return True
+        if parsed.path == "/manifest.json":
+            mf_path = os.path.join(BASE_DIR, "manifest.json")
+            if os.path.isfile(mf_path):
+                self.send_gzip_static(mf_path, "application/manifest+json; charset=utf-8", "public, max-age=3600", head_only=head_only)
+                return True
+        if parsed.path == "/icon.svg":
+            ic_path = os.path.join(BASE_DIR, "icon.svg")
+            if os.path.isfile(ic_path):
+                self.send_gzip_static(ic_path, "image/svg+xml", "public, max-age=86400", head_only=head_only)
+                return True
+        if self._is_blocked_http_path(parsed.path):
+            self.send_error(403, "Forbidden")
+            return True
+        return False
+
+    def do_HEAD(self):
+        parsed = urlparse(self.path)
+        if parsed.path.startswith("/api/"):
+            self.send_response(405)
+            self.send_header("Allow", "GET, POST")
+            self.end_headers()
+            return
+        if self._serve_static_or_guard(parsed, head_only=True):
+            return
+        try:
+            super().do_HEAD()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
+            pass
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -770,58 +837,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_admin_health_get(parsed)
             return
 
-        if parsed.path in ("/", "/index.html"):
-            self.send_gzip_html(os.path.join(BASE_DIR, "index.html"))
-            return
-
-        if parsed.path in ("/admin", "/admin.html"):
-            admin_path = os.path.join(BASE_DIR, "admin.html")
-            if os.path.exists(admin_path):
-                self.send_gzip_html(admin_path)
-            else:
-                self.send_error(404, "Admin dashboard not found")
-            return
-
-        if parsed.path.startswith("/js/") and parsed.path.endswith(".js"):
-            js_name = os.path.basename(parsed.path)
-            js_path = os.path.join(BASE_DIR, "js", js_name)
-            if os.path.isfile(js_path) and parsed.path == f"/js/{js_name}":
-                cc = "public, max-age=31536000, immutable" if "v=" in parsed.query else "no-cache"
-                self.send_gzip_static(js_path, "application/javascript; charset=utf-8", cc)
-                return
-
-        if parsed.path == "/sw.js":
-            sw_path = os.path.join(BASE_DIR, "sw.js")
-            if os.path.isfile(sw_path):
-                self.send_gzip_static(sw_path, "application/javascript; charset=utf-8", "no-cache")
-                return
-
-        if parsed.path == "/manifest.json":
-            mf_path = os.path.join(BASE_DIR, "manifest.json")
-            if os.path.isfile(mf_path):
-                self.send_gzip_static(mf_path, "application/manifest+json; charset=utf-8", "public, max-age=3600")
-                return
-
-        if parsed.path == "/icon.svg":
-            ic_path = os.path.join(BASE_DIR, "icon.svg")
-            if os.path.isfile(ic_path):
-                self.send_gzip_static(ic_path, "image/svg+xml", "public, max-age=86400")
-                return
-
-        # Block direct download of sensitive server/data/test files
-        clean_path = parsed.path.lstrip("/")
-        basename = os.path.basename(parsed.path.rstrip("/"))
-        if (
-            basename in BLOCKED_HTTP_FILES
-            or basename.startswith(".")
-            or basename.endswith(".tmp")
-            or basename.endswith(".py")
-            or basename.endswith(".pyw")
-            or basename.endswith(".db")
-            or clean_path.startswith("tests/")
-            or clean_path.startswith("__pycache__/")
-        ):
-            self.send_error(403, "Forbidden")
+        if self._serve_static_or_guard(parsed, head_only=False):
             return
         try:
             super().do_GET()
@@ -946,7 +962,7 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def handle_leaderboard_post(self):
         try:
-            payload = self.read_json_body()
+            payload = self.read_json_body(max_bytes=98304)
             if not isinstance(payload, dict):
                 raise ValueError("Invalid body")
         except Exception:
@@ -1100,7 +1116,7 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def handle_sync_post(self):
         try:
-            payload = self.read_json_body()
+            payload = self.read_json_body(max_bytes=98304)
             if not isinstance(payload, dict):
                 raise ValueError("Invalid body")
         except Exception:
@@ -1270,7 +1286,7 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def handle_profile_avatar_post(self):
         try:
-            payload = self.read_json_body()
+            payload = self.read_json_body(max_bytes=98304)
             if not isinstance(payload, dict):
                 raise ValueError("Invalid body")
         except Exception:
@@ -2721,7 +2737,7 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def handle_plaza_post(self):
         try:
-            payload = self.read_json_body()
+            payload = self.read_json_body(max_bytes=98304)
             if not isinstance(payload, dict):
                 raise ValueError("Invalid body")
         except Exception:

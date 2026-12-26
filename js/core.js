@@ -12,7 +12,12 @@
   const FIB_POW_MAP = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192];
 
   function getMergeResult(a, b, mode) {
-    if (a <= 0 || b <= 0) return 0;
+    if (a === 0 || b === 0 || a === -1 || b === -1 || a === -2 || b === -2) return 0;
+    if (a === -3 || b === -3) {
+      if (a === -3 && b === -3) return 64;
+      return a === -3 ? (b > 0 ? b * 2 : 0) : (a > 0 ? a * 2 : 0);
+    }
+    if (a < 0 || b < 0) return 0;
     if (mode === "fibonacci") {
       if (a === 1 && b === 1) return 2;
       const ia = FIB_SEQ.indexOf(a);
@@ -66,7 +71,7 @@
     for (const r of rOrd) {
       for (const c of cOrd) {
         const v = g[r][c];
-        if (v <= 0) continue;
+        if (v === 0 || v === -1 || v === -2 || (v < 0 && v !== -3)) continue;
         let nr = r, nc = c;
         while (true) {
           const tr = nr + dr, tc = nc + dc;

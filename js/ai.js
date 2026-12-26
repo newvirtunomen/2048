@@ -969,6 +969,103 @@
     return bestAction;
   }
 
+  function simMoveWildcard(mat, dir) {
+    const N = mat.length;
+    const g = mat.map(r => r.slice());
+    const vecs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const [dr, dc] = vecs[dir];
+    const rOrd = dr === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+    const cOrd = dc === 1 ? Array.from({ length: N }, (_, i) => N - 1 - i) : Array.from({ length: N }, (_, i) => i);
+    const merged = Array.from({ length: N }, () => Array(N).fill(false));
+    let moved = false, gained = 0, wildFusedVal = 0;
+    for (const r of rOrd) {
+      for (const c of cOrd) {
+        const v = g[r][c];
+        if (v === 0 || v === -1 || v === -2) continue;
+        let nr = r, nc = c;
+        while (true) {
+          const tr = nr + dr, tc = nc + dc;
+          if (tr < 0 || tr >= N || tc < 0 || tc >= N || g[tr][tc] !== 0) break;
+          nr = tr; nc = tc;
+        }
+        const xr = nr + dr, xc = nc + dc;
+        let mv = 0;
+        if (xr >= 0 && xr < N && xc >= 0 && xc < N && !merged[xr][xc]) {
+          const tv = g[xr][xc];
+          if (tv > 0 && v > 0 && tv === v) mv = v * 2;
+          else if (v === -3 && tv === -3) mv = 64;
+          else if (v === -3 && tv > 0) mv = tv * 2;
+          else if (tv === -3 && v > 0) mv = v * 2;
+        }
+        if (mv > 0) {
+          const hitWild = (v === -3 || g[xr][xc] === -3);
+          g[r][c] = 0;
+          g[xr][xc] = mv;
+          merged[xr][xc] = true;
+          gained += mv + (v === -3 && mv === 64 ? 256 : 0);
+          if (hitWild && mv > wildFusedVal) wildFusedVal = mv;
+          moved = true;
+        } else if (nr !== r || nc !== c) {
+          g[r][c] = 0;
+          g[nr][nc] = v;
+          moved = true;
+        }
+      }
+    }
+    return { grid: g, moved, gained, wildFusedVal };
+  }
+
+  function evalWildcardBoard(mat) {
+    const N = mat.length;
+    let maxVal = 0, wildCount = 0, wildMaxAdj = 0;
+    const clean = mat.map(row => row.map(v => {
+      if (v === -3) { wildCount++; return 0; }
+      if (v > maxVal) maxVal = v;
+      return v;
+    }));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (mat[r][c] === -3) {
+          const adj = [
+            r > 0 ? mat[r - 1][c] : 0, r + 1 < N ? mat[r + 1][c] : 0,
+            c > 0 ? mat[r][c - 1] : 0, c + 1 < N ? mat[r][c + 1] : 0
+          ];
+          for (const av of adj) if (av > wildMaxAdj) wildMaxAdj = av;
+        }
+      }
+    }
+    return evalGeneralBoard(clean, {}) + wildCount * (Math.max(16, maxVal) * 2.4) + wildMaxAdj * 3.5;
+  }
+
+  function findBestMoveWildcard(mat) {
+    const t0 = nowMs();
+    const curMax = Math.max(2, ...mat.flat().filter(v => v > 0));
+    let bestDir = -1, bestScore = -Infinity;
+    for (let dir = 0; dir < 4; dir++) {
+      const m1 = simMoveWildcard(mat, dir);
+      if (!m1.moved) continue;
+      // Strongly reward fusing Wildcard into the top tile; lightly penalize wasting Wildcard on tiny tiles when big tiles exist
+      let fuseBonus = 0;
+      if (m1.wildFusedVal > 0) {
+        fuseBonus = m1.wildFusedVal >= curMax * 2 ? m1.wildFusedVal * 28
+          : m1.wildFusedVal >= curMax ? m1.wildFusedVal * 12
+          : -curMax * 2.5;
+      }
+      let score = evalWildcardBoard(m1.grid) + m1.gained * 1.4 + fuseBonus;
+      let best2 = -Infinity;
+      for (let d2 = 0; d2 < 4; d2++) {
+        const m2 = simMoveWildcard(m1.grid, d2);
+        if (!m2.moved) continue;
+        const f2 = m2.wildFusedVal >= curMax * 2 ? m2.wildFusedVal * 16 : 0;
+        const s2 = evalWildcardBoard(m2.grid) + m2.gained * 0.9 + f2;
+        if (s2 > best2) best2 = s2;
+      }
+      if (best2 > -Infinity) score = score * 0.45 + best2 * 0.55;
+      if (score > bestScore) { bestScore = score; bestDir = dir; }
+    }
+    return { bestDir, score: bestScore, depth: 2, nodes: 16, elapsedMs: nowMs() - t0 };
+  }
+
   // Upgrade SolverEngine's general fallback to use the smarter 2-ply lookahead solver
   SolverEngine.prototype.findBestMoveGeneral = function (gridMatrix, opts) {
     return findBestMoveSmartGeneral(gridMatrix, opts || {});
@@ -986,6 +1083,7 @@
     evalGeneralBoard,
     findBestMoveSmartGeneral,
     findBestMoveFibonacci,
+    findBestMoveWildcard,
     findBestMoveDual,
     findBestMoveCube3D,
     findBestMoveSpeedDeath,

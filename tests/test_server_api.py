@@ -474,6 +474,20 @@ def run_tests():
                     c_js304, _, _ = req("/js/ai.js?v=122", headers={"Accept-Encoding": "gzip", "If-None-Match": js_etag})
                     assert c_js304 == 304
                     print("[PASS] 32. v12.2 Cached Gzip, ETag 304 & immutable Cache-Control on /js/*.js")
+
+                    # 33. v12.3 HEAD security 403 parity + large (>16KB) compressed avatar upload acceptance
+                    for blocked_head in ("/.env", "/server.py", "/db.py", "/game2048.db", "/profiles.json", "/tests/test_server_api.py"):
+                        c_hd, _, _ = req(blocked_head, method="HEAD")
+                        assert c_hd == 403, f"Expected HEAD 403 for {blocked_head}, got {c_hd}"
+                    c_hjs, h_hjs, _ = req("/js/ai.js?v=123", method="HEAD", headers={"Accept-Encoding": "gzip"})
+                    assert c_hjs == 200 and h_hjs.get("Content-Encoding") == "gzip" and "immutable" in (h_hjs.get("Cache-Control") or "")
+                    # Test 24KB valid raster data-URI avatar (> old 16KB body cap, <= 64KB avatar cap)
+                    big_av = "data:image/jpeg;base64," + ("A" * 24000)
+                    c_sybig, _, txt_sybig = req("/api/sync", method="POST", body={"name": "BigAvHero", "pin": "4321", "avatar": big_av, "bestScore": 1024, "bestTile": 256})
+                    assert c_sybig == 200 and json.loads(txt_sybig)["ok"] is True
+                    c_avbig, _, txt_avbig = req("/api/profile/avatar", method="POST", body={"name": "BigAvHero", "pin": "4321", "avatar": big_av})
+                    assert c_avbig == 200 and json.loads(txt_avbig)["ok"] is True
+                    print("[PASS] 33. v12.3 HEAD 403 security parity, HEAD gzip headers & 96KB avatar JSON body support")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb
