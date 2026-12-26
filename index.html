@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.3</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.4</button>
           </div>
         </div>
       </details>
@@ -4345,7 +4345,7 @@
         <button class="btn-sec" id="copyBoardLinkBtn" type="button">复制棋局链接</button>
         <button class="btn-sec" id="copyDuelLinkBtn" type="button">下战书(同种子)</button>
         <button class="btn-sec" id="copyTextReportBtn" type="button">复制文字战报</button>
-        <button class="btn-sec" id="nativeShareBtn" style="display:none;">系统分享</button>
+        <button class="btn-sec" id="nativeShareBtn" data-i18n="nativeShareBtn" style="display:none;">系统分享</button>
       </div>
       <div class="share-tip" id="shareTip" data-i18n="shareTipDefault">复制棋局链接发给好友，点开链接即可直接从当前盘面继续游玩</div>
     </div>
@@ -4437,13 +4437,13 @@
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-dialog">
       <div class="modal-head">
-        <span>自定义模式编辑器</span>
+        <span data-i18n="editorTitle">自定义模式编辑器</span>
         <button class="modal-close" data-close="editorModal">×</button>
       </div>
 
       <div class="spec-meta-bar" style="gap:10px;">
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-          <span style="font-weight:700;">棋盘大小：</span>
+          <span style="font-weight:700;" data-i18n="edSizeLabel">棋盘大小：</span>
           <button class="replay-speed-btn" type="button" data-ed-size="3">3×3</button>
           <button class="replay-speed-btn active" type="button" data-ed-size="4">4×4</button>
           <button class="replay-speed-btn" type="button" data-ed-size="5">5×5</button>
@@ -4452,7 +4452,7 @@
       </div>
 
       <div class="spec-meta-bar">
-        <span>生成数字 4 的概率：</span>
+        <span data-i18n="edProb4Label">生成数字 4 的概率：</span>
         <div style="display:inline-flex;align-items:center;gap:8px;">
           <input id="editorProb4Slider" type="range" min="0" max="50" step="5" value="10" style="width:120px;accent-color:var(--btn-bg);" />
           <strong id="editorProb4Val" style="min-width:96px;text-align:right;font-size:11.5px;">2: 90% / 4: 10%</strong>
@@ -4460,23 +4460,27 @@
       </div>
 
       <div>
-        <div class="stats-section-title">快速预设与操作</div>
+        <div class="stats-section-title" data-i18n="edPresetsHead">快速预设与棋盘变换</div>
         <div class="preset-row">
-          <button class="preset-btn" data-preset="near2048">2048 临门一脚</button>
-          <button class="preset-btn" data-preset="snake4096">4096 蛇形冲击</button>
-          <button class="preset-btn" data-preset="tight">极限残局求生</button>
-          <button class="preset-btn" data-preset="current">载入当前盘面</button>
-          <button class="preset-btn" data-preset="clear">清空</button>
+          <button class="preset-btn" data-preset="near2048" data-i18n="edPresetNear">2048 临门一脚</button>
+          <button class="preset-btn" data-preset="snake4096" data-i18n="edPresetSnake">4096 蛇形冲击</button>
+          <button class="preset-btn" data-preset="tight" data-i18n="edPresetTight">极限残局求生</button>
+          <button class="preset-btn" data-preset="current" data-i18n="edPresetCur">载入当前盘面</button>
+          <button class="preset-btn" data-preset="clear" data-i18n="edPresetClear">清空</button>
+          <button class="preset-btn" id="editorRotateBtn" type="button" data-i18n="edRotateBtn">↻ 旋转 90°</button>
+          <button class="preset-btn" id="editorMirrorBtn" type="button" data-i18n="edMirrorBtn">⇄ 左右镜像</button>
+          <button class="preset-btn" id="editorRandomBtn" type="button" data-i18n="edRandomBtn">🎲 随机残局</button>
         </div>
       </div>
 
       <div>
-        <div class="stats-section-title">画笔（左键填入 / 右键清空 · 支持放置「障碍」块）</div>
+        <div class="stats-section-title" data-i18n="edPaletteHead">画笔（左键填入 / 右键清空 · 支持放置「障碍」块）</div>
         <div class="palette-grid" id="editorPalette"></div>
       </div>
 
       <div class="editor-board" id="editorBoard"></div>
-      <div class="editor-hint">可自由组合棋盘大小、出 4 概率、障碍块与数字方块（自定义对局不计入常规榜）</div>
+      <div class="share-tip" id="editorBoardHealth" style="text-align:center;min-height:15px;font-weight:700;"></div>
+      <div class="editor-hint" data-i18n="edHint">可自由组合棋盘大小、出 4 概率、障碍块与数字方块（自定义对局不计入常规榜）</div>
 
       <div class="lb-submit-bar">
         <input class="lb-input" id="workshopTitleInput" data-i18n-placeholder="workshopTitlePh" type="text" maxlength="28" placeholder="关卡标题（发布到社区工坊时填写）" />
@@ -5432,12 +5436,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=113"></script>
-  <script src="/js/ai.js?v=113"></script>
-  <script src="/js/sound.js?v=113"></script>
-  <script src="/js/i18n.js?v=113"></script>
-  <script src="/js/avatar.js?v=113"></script>
-  <script src="/js/quests.js?v=113"></script>
+  <script src="/js/core.js?v=114"></script>
+  <script src="/js/ai.js?v=114"></script>
+  <script src="/js/sound.js?v=114"></script>
+  <script src="/js/i18n.js?v=114"></script>
+  <script src="/js/avatar.js?v=114"></script>
+  <script src="/js/quests.js?v=114"></script>
   <script>
     (() => {
       "use strict";
@@ -5489,12 +5493,12 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.3",
+        version: "v11.4",
         date: "2026-12-26",
         items: [
-          "<strong>观战间重磅新功能「一键复刻此盘面开玩」</strong>：围观 24/7 AI 机器人或真人直播时，可点击 <code>🎮 复刻此盘面开玩</code> 瞬间把当前实时盘面克隆到自己棋盘接管挑战（自动标记为自由残局，保障竞技公平）；同时全量补齐 23 种模式与喝彩栏 EN/ZH 双语。",
-          "<strong>修复存档管理器在多盘/限时/每日模式与主页误存 Bug</strong>：自动存档不再被限时、每日同盘、3D 或双盘/对战覆盖；手动槽位增加模式与容量校验，并补全说明与提示双语。",
-          "<strong>修复算法实验室后台残留算力与随机种子串台 Bug</strong>：关闭 <code>#aiLabModal</code> 立即中止竞技场与求解器计算；修复斐波那契/多盘求解与走法评分越界、过期首步误执行，以及切入自定义/存档盘面时残留每日/切磋 <code>seededRng</code> 问题。"
+          "<strong>自定义编辑器新增棋盘变换工具 + 实时可玩性体检</strong>：支持一键 <code>↻ 旋转 90°</code>、<code>⇄ 左右镜像</code>、<code>🎲 随机残局</code>（适配 3×3~6×6），底部实时提示当前编辑盘面是否可走棋与最大块；全面支持 EN/ZH 双语并修复黑洞块配色与旧工坊 ID 残留。",
+          "<strong>修复多盘/对战/3D 模式分享海报与文字战报空白 Bug</strong>：新增 <code>getShareDisplayMatrix()</code> 准确提取双棋盘、对战、PvP 与 3D 棋局画面，战绩海报同步展示当前玩法名称并全量支持 EN/ZH 双语。",
+          "<strong>修复 1v1 PvP 同回合双死局卡死与战败后发障碍 Bug</strong>：服务端新增同回合双死局按分数裁决（含平局 <code>draw</code>）及战败拦截/队列上限，客户端新增平局展示、即刻通知与双语提示。"
         ]
       };
 
@@ -8046,11 +8050,28 @@
       let editorBrush = 1024;
       const elEditorPalette = document.getElementById("editorPalette");
       const elEditorBoard = document.getElementById("editorBoard");
+      const elEditorBoardHealth = document.getElementById("editorBoardHealth");
       const elEditorProb4Slider = document.getElementById("editorProb4Slider");
       const elEditorProb4Val = document.getElementById("editorProb4Val");
 
+      function getShareDisplayMatrix() {
+        if (typeof extraState !== "undefined" && extraState) {
+          if (state.gameMode === "pvp" && Array.isArray(extraState.matMe)) return extraState.matMe.map(r => r.slice());
+          if (state.gameMode === "battle" && Array.isArray(extraState.matP)) return extraState.matP.map(r => r.slice());
+          if (state.gameMode === "dual" && Array.isArray(extraState.matA)) {
+            const pick = (extraState.overA && Array.isArray(extraState.matB)) ? extraState.matB : extraState.matA;
+            return pick.map(r => r.slice());
+          }
+          if (state.gameMode === "cube3d" && Array.isArray(extraState.cube) && Array.isArray(extraState.cube[0])) {
+            return extraState.cube[0].map(r => r.slice());
+          }
+        }
+        return getValueMatrix();
+      }
+
       function getTileCssColors(val) {
         const cs = getComputedStyle(document.documentElement);
+        if (val === -2) return { bg: "#312e81", fg: "#f5d0fe" };
         if (val === -1) return { bg: "#64748b", fg: "rgba(255,255,255,0.8)" };
         if (val === 0) return { bg: cs.getPropertyValue("--cell-bg").trim(), fg: cs.getPropertyValue("--text-muted").trim() };
         const cv = mapColorKeyVal(val);
@@ -8081,16 +8102,62 @@
       }
 
       function renderEditorPalette() {
+        const isEn = currentLang === "en";
         elEditorPalette.innerHTML = "";
         for (const v of PALETTE_VALS) {
           const btn = document.createElement("button");
           btn.className = `palette-chip${editorBrush === v ? " active" : ""}`;
-          btn.textContent = v === 0 ? "空" : v === -1 ? "障碍■" : String(v);
+          btn.textContent = v === 0 ? (isEn ? "Empty" : "空") : v === -1 ? (isEn ? "Wall■" : "障碍■") : String(v);
           btn.addEventListener("click", () => {
             editorBrush = v;
             renderEditorPalette();
           });
           elEditorPalette.appendChild(btn);
+        }
+      }
+
+      function updateEditorBoardHealth() {
+        if (!elEditorBoardHealth) return;
+        const N = editorSize;
+        const isEn = currentLang === "en";
+        let posCount = 0, emptyCount = 0, obsCount = 0, maxV = 0;
+        let hasMove = false;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const v = Number((editorMatrix[r] && editorMatrix[r][c]) || 0);
+            if (v === 0) emptyCount++;
+            else if (v === -1) obsCount++;
+            else if (v > 0) {
+              posCount++;
+              if (v > maxV) maxV = v;
+              if (!hasMove) {
+                for (const [dr, dc] of dirs) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+                    const nb = Number((editorMatrix[nr] && editorMatrix[nr][nc]) || 0);
+                    if (nb === 0 || nb === v || nb === -2) { hasMove = true; break; }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (posCount === 0 && emptyCount >= 2) {
+          elEditorBoardHealth.style.color = "var(--text-muted)";
+          elEditorBoardHealth.textContent = isEn
+            ? `✨ Blank ${N}×${N} canvas (${emptyCount} open cells · auto-spawns 2 tiles on start)`
+            : `✨ 空白 ${N}×${N} 棋盘（${emptyCount} 空位 · 开局自动生成 2 块）`;
+        } else if (hasMove) {
+          elEditorBoardHealth.style.color = "#059669";
+          elEditorBoardHealth.textContent = isEn
+            ? `✅ Playable · ${posCount} tiles · Max ${maxV}${obsCount ? ` · ${obsCount} walls` : ""}`
+            : `✅ 可正常走棋 · ${posCount} 个数字块 · 最大 ${maxV}${obsCount ? ` · ${obsCount} 障碍` : ""}`;
+        } else {
+          elEditorBoardHealth.style.color = "#dc2626";
+          elEditorBoardHealth.textContent = isEn
+            ? "⚠️ No legal moves — starting this board will immediately trigger Game Over"
+            : "⚠️ 当前盘面无路可走 — 开局将直接死局，请留出空位或相邻相同数字";
         }
       }
 
@@ -8111,6 +8178,9 @@
             if (val === -1) {
               cell.style.fontSize = N >= 5 ? "14px" : "18px";
               cell.textContent = "■";
+            } else if (val === -2) {
+              cell.style.fontSize = N >= 5 ? "14px" : "18px";
+              cell.textContent = "🕳";
             } else if (val > 0) {
               const s = String(val);
               const baseSz = N >= 6 ? 12 : N === 5 ? 14 : 18;
@@ -8129,6 +8199,7 @@
             elEditorBoard.appendChild(cell);
           }
         }
+        updateEditorBoardHealth();
       }
 
       document.querySelectorAll("[data-ed-size]").forEach(btn => {
@@ -8141,11 +8212,61 @@
         });
       }
 
+      const elEditorRotateBtn = document.getElementById("editorRotateBtn");
+      if (elEditorRotateBtn) {
+        elEditorRotateBtn.addEventListener("click", () => {
+          const N = editorSize;
+          editorMatrix = Array.from({ length: N }, (_, r) =>
+            Array.from({ length: N }, (_, c) => editorMatrix[N - 1 - c][r])
+          );
+          renderEditorBoard();
+        });
+      }
+      const elEditorMirrorBtn = document.getElementById("editorMirrorBtn");
+      if (elEditorMirrorBtn) {
+        elEditorMirrorBtn.addEventListener("click", () => {
+          editorMatrix = editorMatrix.map(row => row.slice().reverse());
+          renderEditorBoard();
+        });
+      }
+      const elEditorRandomBtn = document.getElementById("editorRandomBtn");
+      if (elEditorRandomBtn) {
+        elEditorRandomBtn.addEventListener("click", () => {
+          const N = editorSize;
+          const mat = Array.from({ length: N }, () => Array(N).fill(0));
+          const chain = N === 3 ? [256, 128, 64, 32, 16, 8]
+            : N === 4 ? [1024, 512, 256, 128, 64, 32, 16, 8, 4, 2]
+            : [2048, 1024, 512, 256, 128, 64, 32, 16, 16, 8, 4, 2, 2];
+          // Snake placement starting from a random corner for realistic mid/late-game practice
+          const coords = [];
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              coords.push([r, r % 2 === 0 ? c : N - 1 - c]);
+            }
+          }
+          const maxFill = Math.min(chain.length, Math.max(4, Math.floor(N * N * 0.65)));
+          for (let i = 0; i < maxFill; i++) {
+            const [r, c] = coords[i];
+            mat[r][c] = chain[i];
+          }
+          // Random orientation (0..3 rotations + optional mirror)
+          let cur = mat;
+          const rot = Math.floor(Math.random() * 4);
+          for (let k = 0; k < rot; k++) {
+            cur = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => cur[N - 1 - c][r]));
+          }
+          if (Math.random() < 0.5) cur = cur.map(row => row.slice().reverse());
+          editorMatrix = cur;
+          renderEditorBoard();
+        });
+      }
+
       document.getElementById("startEndgameBtn").addEventListener("click", () => {
         sound.unlock();
-        editorSize = state.boardSize || 4;
+        const liveMat = getShareDisplayMatrix();
+        editorSize = Math.max(3, Math.min(6, liveMat.length || state.boardSize || 4));
         editorProb4 = state.spawn4Prob ?? 0.1;
-        editorMatrix = getValueMatrix();
+        editorMatrix = liveMat.map(row => row.slice());
         document.querySelectorAll("[data-ed-size]").forEach(btn => {
           btn.classList.toggle("active", Number(btn.getAttribute("data-ed-size")) === editorSize);
         });
@@ -8161,8 +8282,9 @@
           if (key === "clear") {
             editorMatrix = Array.from({ length: editorSize }, () => Array(editorSize).fill(0));
           } else if (key === "current") {
-            editorSize = state.boardSize || 4;
-            editorMatrix = getValueMatrix();
+            const liveMat = getShareDisplayMatrix();
+            editorSize = Math.max(3, Math.min(6, liveMat.length || state.boardSize || 4));
+            editorMatrix = liveMat.map(row => row.slice());
           } else {
             editorSize = 4;
             editorMatrix = PRESETS[key].map(row => row.slice());
@@ -8175,6 +8297,7 @@
       });
 
       document.getElementById("applyEditorBtn").addEventListener("click", () => {
+        if (typeof activeWorkshopLevelId !== "undefined") activeWorkshopLevelId = "";
         loadCustomMatrix(editorMatrix, {
           mode: "custom",
           spawn4Prob: editorProb4,
@@ -8255,17 +8378,21 @@
         ctx.textBaseline = "top";
         ctx.fillText("2048", 36, 32);
 
+        const isEn = currentLang === "en";
         const now = new Date();
         const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const modeTitle = typeof formatLiveModeLabel === "function"
+          ? formatLiveModeLabel(state.gameMode, state.isCustomEndgame)
+          : (isEn ? "Classic" : "经典模式");
         ctx.fillStyle = textMuted;
-        ctx.font = `500 13px ${fontSans}`;
+        ctx.font = `600 13px ${fontSans}`;
         ctx.textAlign = "right";
-        ctx.fillText(`战绩快照 · ${dateStr}`, W - 36, 48);
+        ctx.fillText(isEn ? `${modeTitle} · ${dateStr}` : `${modeTitle} · 战绩快照 ${dateStr}`, W - 36, 48);
 
         const stats = [
-          { label: "当前分数", val: state.score.toLocaleString() },
-          { label: "历史最高", val: state.bestScore.toLocaleString() },
-          { label: "最高方块", val: state.bestTile.toLocaleString() }
+          { label: isEn ? "Score" : "当前分数", val: state.score.toLocaleString() },
+          { label: isEn ? "Best Score" : "历史最高", val: state.bestScore.toLocaleString() },
+          { label: isEn ? "Best Tile" : "最高方块", val: state.bestTile.toLocaleString() }
         ];
         const boxGap = 10, boxW = (W - 72 - boxGap * 2) / 3, boxY = 104, boxH = 62;
         stats.forEach((st, i) => {
@@ -8285,7 +8412,8 @@
           ctx.fillText(st.val, bx + boxW / 2, boxY + 30);
         });
 
-        const N = state.boardSize || 4;
+        const posterMat = getShareDisplayMatrix();
+        const N = Array.isArray(posterMat) && posterMat.length >= 3 && posterMat.length <= 6 ? posterMat.length : (state.boardSize || 4);
         const boardX = 36, boardY = 184, boardSize = W - 72;
         const gap = N >= 6 ? 7 : N === 5 ? 9 : 12;
         const cellSize = (boardSize - gap * (N + 1)) / N;
@@ -8297,13 +8425,13 @@
           for (let c = 0; c < N; c++) {
             const cx = boardX + gap + c * (cellSize + gap);
             const cy = boardY + gap + r * (cellSize + gap);
-            const tile = state.grid[r] && state.grid[r][c];
+            const tileVal = Number((posterMat[r] && posterMat[r][c]) || 0);
             drawRoundRect(ctx, cx, cy, cellSize, cellSize, 7);
-            if (!tile) {
+            if (!tileVal) {
               ctx.fillStyle = cellBg;
               ctx.fill();
             } else {
-              const col = tile.value === -2 ? { bg: "#312e81", fg: "#f5d0fe" } : getTileCssColors(tile.value);
+              const col = getTileCssColors(tileVal);
               // Tactile 3D card shadow base
               drawRoundRect(ctx, cx, cy, cellSize, cellSize, 9);
               ctx.fillStyle = col.bg;
@@ -8317,7 +8445,7 @@
               ctx.fillRect(cx, cy, cellSize, 1.5);
               ctx.restore();
 
-              const text = tile.value === -1 ? "■" : (tile.value === -2 ? "🕳" : String(tile.value));
+              const text = tileVal === -1 ? "■" : (tileVal === -2 ? "🕳" : String(tileVal));
               const scale = 4 / N;
               let fontSize = Math.round(40 * scale);
               if (text.length === 3) fontSize = Math.round(34 * scale);
@@ -8370,15 +8498,20 @@
 
       document.getElementById("copyImgBtn").addEventListener("click", async () => {
         if (!lastShareBlob) return;
+        const isEn = currentLang === "en";
         try {
           if (navigator.clipboard && window.ClipboardItem) {
             await navigator.clipboard.write([new ClipboardItem({ "image/png": lastShareBlob })]);
-            elShareTip.textContent = "已复制图片到剪贴板，可直接粘贴发送！";
+            elShareTip.textContent = isEn
+              ? "Image copied to clipboard! Paste anywhere to share."
+              : "已复制图片到剪贴板，可直接粘贴发送！";
             return;
           }
           throw new Error("unsupported");
         } catch {
-          elShareTip.textContent = "当前环境不支持一键复制，请点击「保存 PNG」或右键复制图片。";
+          elShareTip.textContent = isEn
+            ? "Direct copy unsupported here — click Save PNG or right-click the image."
+            : "当前环境不支持一键复制，请点击「保存 PNG」或右键复制图片。";
         }
       });
 
@@ -8388,17 +8521,22 @@
         a.href = lastShareDataUrl;
         a.download = `2048-score-${state.score}-max-${state.maxTile}.png`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        elShareTip.textContent = "已保存高清 PNG 战绩图片！";
+        elShareTip.textContent = currentLang === "en" ? "Saved HD PNG score card!" : "已保存高清 PNG 战绩图片！";
       });
 
       elNativeShareBtn.addEventListener("click", async () => {
         if (!lastShareBlob || !navigator.share) return;
+        const isEn = currentLang === "en";
         try {
           const file = new File([lastShareBlob], `2048-${state.score}.png`, { type: "image/png" });
-          await navigator.share({ title: "2048 战绩分享", files: [file] });
-          elShareTip.textContent = "分享成功！";
+          await navigator.share({ title: isEn ? "2048 Score Card" : "2048 战绩分享", files: [file] });
+          elShareTip.textContent = isEn ? "Shared successfully!" : "分享成功！";
         } catch (err) {
-          if (err && err.name !== "AbortError") elShareTip.textContent = "系统分享未完成，可点击复制或保存 PNG。";
+          if (err && err.name !== "AbortError") {
+            elShareTip.textContent = isEn
+              ? "System share did not complete — try Copy or Save PNG."
+              : "系统分享未完成，可点击复制或保存 PNG。";
+          }
         }
       });
 
@@ -12656,7 +12794,7 @@
       const elCopyTextReportBtn = document.getElementById("copyTextReportBtn");
       if (elCopyTextReportBtn) {
         elCopyTextReportBtn.addEventListener("click", async () => {
-          const mat = getValueMatrix();
+          const mat = getShareDisplayMatrix();
           const emojiFor = (v) => v === -2 ? "🕳️" : v === -1 ? "⬛" : v <= 0 ? "⬜" : v <= 4 ? "🟦" : v <= 16 ? "🟩" : v <= 64 ? "🟨" : v <= 256 ? "🟧" : v <= 1024 ? "🟥" : v === 2048 ? "🟪" : "🌟";
           const gridLines = mat.map(row => row.map(emojiFor).join("")).join("\n");
           const isEn = currentLang === "en";
@@ -14131,33 +14269,44 @@
           if (Array.isArray(rm.events) && rm.events.length) {
             p.lastLog = rm.events[rm.events.length - 1];
           }
+          const isEn = currentLang === "en";
+          let triggerDefeatSync = false;
           if (Array.isArray(data.incomingObstacles) && data.incomingObstacles.length && !state.gameOver) {
             for (const atk of data.incomingObstacles) {
               sendBattleObstacle(p.matMe, p.obsMe, Boolean(atk.permanent));
             }
-            showMilestoneBanner(`对手发起进攻！投放了 ${data.incomingObstacles.length} 块障碍！`, false);
+            showMilestoneBanner(
+              isEn
+                ? `Opponent attacked! Dropped ${data.incomingObstacles.length} obstacle(s)!`
+                : `对手发起进攻！投放了 ${data.incomingObstacles.length} 块障碍！`,
+              false
+            );
             if (!hasMatMoves(p.matMe)) {
               state.gameOver = true;
               p.status = "finished";
-              p.statusText = "我方败北";
+              p.statusText = isEn ? "Defeat" : "我方败北";
+              triggerDefeatSync = true;
             }
           }
           if (rm.status === "waiting") {
-            p.statusText = "等待对手加入...";
+            p.statusText = isEn ? "Waiting for opponent..." : "等待对手加入...";
           } else if (rm.status === "playing") {
-            p.statusText = "1v1 激战中";
+            if (!state.gameOver) p.statusText = isEn ? "1v1 Live Battle" : "1v1 激战中";
           } else if (rm.status === "finished") {
             stopBattleLoop();
             state.gameOver = true;
-            if (rm.winner === rm.mySlot) {
-              p.statusText = "我方胜利！";
+            if (rm.winner === "draw") {
+              p.statusText = isEn ? "Draw!" : "平局！";
+            } else if (rm.winner === rm.mySlot) {
+              p.statusText = isEn ? "You Win!" : "我方胜利！";
               sound.playCelebration(true);
               launchGrandCelebration("VICTORY!");
             } else {
-              p.statusText = "对手获胜";
+              p.statusText = isEn ? "Opponent Wins" : "对手获胜";
             }
           }
           renderExtraStage();
+          if (triggerDefeatSync) setTimeout(() => syncPvpState(0), 60);
         } catch {
         } finally {
           pvpSyncInFlight = false;

@@ -2390,18 +2390,18 @@ class GameHandler(SimpleHTTPRequestHandler):
             me["updatedAt"] = now
             rm["updatedAt"] = now
 
-            # Queue obstacle attack onto opponent when merging >= 64
+            # Queue obstacle attack onto opponent when merging >= 64 (blocked after game over & capped)
             try:
                 atk = int(payload.get("attackPower", 0))
             except (TypeError, ValueError):
                 atk = 0
-            if atk >= 64 and opp and rm["status"] == "playing":
+            if atk >= 64 and not me["gameOver"] and opp and rm["status"] == "playing" and len(opp["pendingObstacles"]) < 20:
                 perm = atk >= 256
                 opp["pendingObstacles"].append({"permanent": perm, "power": atk, "from": me["name"]})
                 rm["events"].append(f"{me['name']} 合成 {atk} → 向 {opp['name']} 发射 1 块{'永久' if perm else '临时'}障碍！")
                 rm["events"] = rm["events"][-12:]
 
-            # Check victory condition
+            # Check victory condition (including simultaneous double-knockout tie-breaker)
             if rm["status"] == "playing" and opp:
                 if me["gameOver"] and not opp["gameOver"]:
                     rm["status"] = "finished"
@@ -2411,6 +2411,17 @@ class GameHandler(SimpleHTTPRequestHandler):
                     rm["status"] = "finished"
                     rm["winner"] = my_slot
                     rm["events"].append(f"{opp['name']} 已无路可走，{me['name']} 赢得胜利！")
+                elif me["gameOver"] and opp["gameOver"]:
+                    rm["status"] = "finished"
+                    if me["score"] > opp["score"]:
+                        rm["winner"] = my_slot
+                        rm["events"].append(f"双方同回合死局，{me['name']} 凭更高分获胜！")
+                    elif opp["score"] > me["score"]:
+                        rm["winner"] = opp_slot
+                        rm["events"].append(f"双方同回合死局，{opp['name']} 凭更高分获胜！")
+                    else:
+                        rm["winner"] = "draw"
+                        rm["events"].append("双方同回合死局且分数相同，本局平局！")
 
             # Atomically drain incoming obstacles for this player
             incoming = list(me["pendingObstacles"])

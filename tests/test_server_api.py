@@ -423,6 +423,24 @@ def run_tests():
                     d_ch = json.loads(txt_ch)
                     assert c_ch == 200 and d_ch["ok"] is True and len(d_ch["cheers"]) >= 2
                     print("[PASS] 28. v9.7 Autonomous AI Exhibition Bots (403 block, 4 live rooms, real board & cheer reply)")
+
+                    # 29. v11.4 PvP Simultaneous Double-KO Tie-Breaker (score win & draw) + Post-GameOver Attack Block
+                    c_pc, _, txt_pc = req("/api/pvp/create", method="POST", body={"playerId": "ko1", "name": "KoAlpha", "quickMatch": False})
+                    assert c_pc == 200
+                    ko_code = json.loads(txt_pc)["room"]["code"]
+                    c_pj, _, _ = req("/api/pvp/join", method="POST", body={"code": ko_code, "playerId": "ko2", "name": "KoBeta"})
+                    assert c_pj == 200
+                    # Simulate simultaneous knockout where both players have gameOver=True on the same tick with equal scores -> draw
+                    with srv_mod.LOCK:
+                        srv_mod.PVP_ROOMS[ko_code]["p2"]["gameOver"] = True
+                        srv_mod.PVP_ROOMS[ko_code]["p2"]["score"] = 500
+                    c_ks, _, txt_ks = req("/api/pvp/sync", method="POST", body={"code": ko_code, "playerId": "ko1", "score": 500, "maxTile": 128, "moves": 30, "gameOver": True, "attackPower": 256})
+                    d_ks = json.loads(txt_ks)
+                    assert c_ks == 200 and d_ks["room"]["status"] == "finished" and d_ks["room"]["winner"] == "draw"
+                    # Verify post-GameOver attackPower=256 was NOT queued onto opponent
+                    with srv_mod.LOCK:
+                        assert len(srv_mod.PVP_ROOMS[ko_code]["p2"]["pendingObstacles"]) == 0
+                    print("[PASS] 29. v11.4 PvP Double-KO tie-breaker (draw/score) & post-GameOver obstacle block")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

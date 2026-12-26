@@ -1,4 +1,4 @@
-# 2048 Platform (v11.3)
+# 2048 Platform (v11.4)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端架构的完整 2048 游戏平台。
 
@@ -14,7 +14,7 @@
   - `js/core.js`：纯规则合并引擎、Fibonacci 规则、Mulberry32 随机种子、`?board=` 棋局编解码
   - `js/ai.js`：Expectimax 16 位查表、MCTS、Greedy/Random、斐波那契 2 层前瞻、双棋盘双保活、三维 6 向立体、极速死局反 2048 与障碍/对战 2 层求解器
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器
-  - `js/i18n.js`：全站中 / 英双语词典（364 词条 + 257 项 DOM 绑定，覆盖主页、16 大玩法、HUD、统计、存档、观战、回放与动态状态）
+  - `js/i18n.js`：全站中 / 英双语词典（379 词条 + 272 项 DOM 绑定，覆盖主页、16 大玩法、HUD、编辑器、分享、统计、存档、观战与回放）
   - `js/avatar.js`：12 款零外链矢量头像 + 自定义图片裁剪压缩
   - `js/quests.js`：每日确定性悬赏任务池 + 8 款可解锁/佩戴荣誉称号
 - **社交、安全与合规**：
@@ -36,7 +36,7 @@
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（51 / 51）
+## 自动化测试（52 / 52）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py
