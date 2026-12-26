@@ -621,7 +621,7 @@
     html, body {
       min-height: 100vh;
       background-color: var(--bg-page);
-      background-image: var(--bg-gradient, none);
+      background-image: var(--bg-gradient, radial-gradient(ellipse 90% 420px at 50% -110px, rgba(237, 194, 46, 0.14), transparent 72%));
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       display: flex;
@@ -748,16 +748,19 @@
       100% { opacity: 1; }
     }
 
-    /* Home Page UI — Calm Indie Studio Editorial Aesthetic (Zero GPU Blur Lag) */
+    /* Home Page UI — Refined Editorial Studio Aesthetic (Zero GPU Blur Lag) */
     .home-hero {
+      position: relative;
+      overflow: hidden;
       padding: 20px 20px 18px;
-      border-radius: 16px;
-      background: var(--bg-surface);
+      border-radius: 18px;
+      background-color: var(--bg-surface);
+      background-image: radial-gradient(circle at 100% 0%, rgba(237, 194, 46, 0.14), transparent 54%);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       contain: layout style;
     }
 
@@ -770,16 +773,18 @@
     .home-badge {
       width: 58px;
       height: 58px;
-      border-radius: 13px;
-      background: var(--t2048-bg);
+      border-radius: 14px;
+      background-color: var(--t2048-bg);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 54%, rgba(0, 0, 0, 0.14) 100%);
       color: var(--t2048-fg);
       display: grid;
       place-items: center;
       font-size: 20px;
-      font-weight: 800;
+      font-weight: 900;
       letter-spacing: -0.6px;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 16px rgba(237, 194, 46, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.16);
     }
 
     .home-title-group {
@@ -866,7 +871,7 @@
     .mode-card {
       width: 100%;
       padding: 13px 15px;
-      border-radius: 13px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
       color: var(--text-main);
@@ -876,28 +881,34 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       contain: layout style;
-      transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
     }
 
     .mode-card:hover {
       border-color: var(--btn-bg);
       background: var(--bg-subtle);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
     }
 
     .mode-card:active {
-      transform: scale(0.99);
+      transform: translateY(0) scale(0.99);
     }
 
     .mode-card.primary {
-      background: var(--btn-bg);
+      background-color: var(--btn-bg);
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 56%, rgba(0, 0, 0, 0.12) 100%);
       color: var(--btn-fg);
       border-color: var(--btn-bg);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
     .mode-card.primary:hover {
-      background: var(--btn-hover);
+      background-color: var(--btn-hover);
       border-color: var(--btn-hover);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .mode-card-left {
@@ -975,7 +986,7 @@
 
     .dock-btn {
       padding: 10px 12px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
       color: var(--text-main);
@@ -986,12 +997,15 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
     }
 
     .dock-btn:hover {
       background: var(--bg-subtle);
       border-color: var(--btn-bg);
+      transform: translateY(-1.5px);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
     }
 
     .home-theme-bar {
@@ -1762,16 +1776,22 @@
       position: relative;
       width: var(--board-size);
       height: var(--board-size);
-      border-radius: 16px;
+      border-radius: 18px;
       background: var(--board-bg);
       padding: var(--cell-gap);
       touch-action: none;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       box-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.14),
-        0 4px 12px rgba(0, 0, 0, 0.08),
-        inset 0 2px 8px rgba(0, 0, 0, 0.12);
+        0 20px 50px rgba(0, 0, 0, 0.16),
+        0 6px 16px rgba(0, 0, 0, 0.09),
+        inset 0 2px 8px rgba(0, 0, 0, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .board-stage.recoil-0 { transform: translateY(-2.5px); }
+    .board-stage.recoil-1 { transform: translateY(2.5px); }
+    .board-stage.recoil-2 { transform: translateX(-2.5px); }
+    .board-stage.recoil-3 { transform: translateX(2.5px); }
 
     .grid-bg {
       display: grid;
@@ -1900,60 +1920,84 @@
     }
 
     .tile-inner {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       height: 100%;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.09) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.12) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow:
-        0 4px 10px rgba(0, 0, 0, 0.12),
-        inset 0 1px 1px rgba(255, 255, 255, 0.34);
+        0 4px 10px rgba(0, 0, 0, 0.13),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.14);
     }
 
     .v-128 .tile-inner, .v-256 .tile-inner, .v-512 .tile-inner {
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16), 0 0 14px rgba(237, 194, 46, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16), 0 0 16px rgba(237, 194, 46, 0.26), inset 0 1.5px 0 rgba(255, 255, 255, 0.44), inset 0 -3px 0 rgba(0, 0, 0, 0.16);
     }
     .v-1024 .tile-inner, .v-2048 .tile-inner {
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2), 0 0 22px rgba(237, 194, 46, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.22), 0 0 24px rgba(237, 194, 46, 0.48), inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
     }
     .v-4096 .tile-inner, .v-8192 .tile-inner, .v-super .tile-inner {
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26), 0 0 26px rgba(129, 140, 248, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.52);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), 0 0 28px rgba(129, 140, 248, 0.52), inset 0 1.5px 0 rgba(255, 255, 255, 0.56), inset 0 -3px 0 rgba(0, 0, 0, 0.22);
     }
 
-    .tile.tile-new .tile-inner { animation: tileSpawn 135ms ease-out; }
+    /* Subtle GPU-composited metallic luster sweep on high-tier 1024+ tiles */
+    @keyframes tileLusterSweep {
+      0%, 72% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      82% { opacity: 0.72; }
+      100% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
+    }
+    body:not(.fx-lite) .v-1024 .tile-inner::after,
+    body:not(.fx-lite) .v-2048 .tile-inner::after,
+    body:not(.fx-lite) .v-4096 .tile-inner::after,
+    body:not(.fx-lite) .v-8192 .tile-inner::after,
+    body:not(.fx-lite) .v-super .tile-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      pointer-events: none;
+      animation: tileLusterSweep 3.8s ease-in-out infinite;
+    }
+
+    .tile.tile-new .tile-inner { animation: tileSpawn 160ms cubic-bezier(0.22, 1, 0.36, 1); }
     .tile.tile-merged { z-index: 4; }
-    .tile.tile-merged .tile-inner { animation: tileMerge 155ms ease-out; }
+    .tile.tile-merged .tile-inner { animation: tileMerge 185ms cubic-bezier(0.22, 1, 0.36, 1); }
     .tile.tile-ghost { z-index: 1; }
 
     @keyframes tileSpawn {
-      0% { transform: scale(0.4); opacity: 0.25; }
+      0% { transform: scale(0.32); opacity: 0.2; }
+      68% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
 
     @keyframes tileMerge {
-      0% { transform: scale(0.88); }
-      50% { transform: scale(1.12); }
+      0% { transform: scale(0.84); }
+      45% { transform: scale(1.16); }
       100% { transform: scale(1); }
     }
 
-    /* Theme-driven Tile Palette */
-    .v-2 .tile-inner     { background: var(--t2-bg); color: var(--t2-fg); font-size: 40px; }
-    .v-4 .tile-inner     { background: var(--t4-bg); color: var(--t4-fg); font-size: 40px; }
-    .v-8 .tile-inner     { background: var(--t8-bg); color: var(--t8-fg); font-size: 40px; }
-    .v-16 .tile-inner    { background: var(--t16-bg); color: var(--t16-fg); font-size: 38px; }
-    .v-32 .tile-inner    { background: var(--t32-bg); color: var(--t32-fg); font-size: 38px; }
-    .v-64 .tile-inner    { background: var(--t64-bg); color: var(--t64-fg); font-size: 38px; }
-    .v-128 .tile-inner   { background: var(--t128-bg); color: var(--t128-fg); font-size: 34px; }
-    .v-256 .tile-inner   { background: var(--t256-bg); color: var(--t256-fg); font-size: 34px; }
-    .v-512 .tile-inner   { background: var(--t512-bg); color: var(--t512-fg); font-size: 34px; }
-    .v-1024 .tile-inner  { background: var(--t1024-bg); color: var(--t1024-fg); font-size: 28px; }
-    .v-2048 .tile-inner  { background: var(--t2048-bg); color: var(--t2048-fg); font-size: 28px; }
-    .v-4096 .tile-inner  { background: var(--t4096-bg); color: var(--t4096-fg); font-size: 28px; }
-    .v-8192 .tile-inner  { background: var(--t8192-bg); color: var(--t8192-fg); font-size: 26px; }
-    .v-super .tile-inner { background: var(--tsuper-bg); color: var(--tsuper-fg); font-size: 24px; }
+    /* Theme-driven Tile Palette (use background-color to preserve 3D porcelain specular sheen!) */
+    .v-2 .tile-inner     { background-color: var(--t2-bg); color: var(--t2-fg); font-size: 40px; }
+    .v-4 .tile-inner     { background-color: var(--t4-bg); color: var(--t4-fg); font-size: 40px; }
+    .v-8 .tile-inner     { background-color: var(--t8-bg); color: var(--t8-fg); font-size: 40px; }
+    .v-16 .tile-inner    { background-color: var(--t16-bg); color: var(--t16-fg); font-size: 38px; }
+    .v-32 .tile-inner    { background-color: var(--t32-bg); color: var(--t32-fg); font-size: 38px; }
+    .v-64 .tile-inner    { background-color: var(--t64-bg); color: var(--t64-fg); font-size: 38px; }
+    .v-128 .tile-inner   { background-color: var(--t128-bg); color: var(--t128-fg); font-size: 34px; }
+    .v-256 .tile-inner   { background-color: var(--t256-bg); color: var(--t256-fg); font-size: 34px; }
+    .v-512 .tile-inner   { background-color: var(--t512-bg); color: var(--t512-fg); font-size: 34px; }
+    .v-1024 .tile-inner  { background-color: var(--t1024-bg); color: var(--t1024-fg); font-size: 28px; }
+    .v-2048 .tile-inner  { background-color: var(--t2048-bg); color: var(--t2048-fg); font-size: 28px; }
+    .v-4096 .tile-inner  { background-color: var(--t4096-bg); color: var(--t4096-fg); font-size: 28px; }
+    .v-8192 .tile-inner  { background-color: var(--t8192-bg); color: var(--t8192-fg); font-size: 26px; }
+    .v-super .tile-inner { background-color: var(--tsuper-bg); color: var(--tsuper-fg); font-size: 24px; }
     .v-digits-5 .tile-inner { font-size: 21px; letter-spacing: -0.6px; }
     .v-digits-6 .tile-inner { font-size: 17px; letter-spacing: -0.6px; }
     .v-digits-7 .tile-inner { font-size: 14px; letter-spacing: -0.6px; }
@@ -2311,26 +2355,41 @@
       padding: 8px 0 2px;
     }
     .login-gate-emblem {
-      width: 68px;
-      height: 68px;
-      border-radius: 17px;
-      background: var(--t2048-bg);
-      color: var(--t2048-fg);
+      width: 74px;
+      height: 74px;
+      border-radius: 19px;
+      background: var(--board-bg);
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
+      gap: 4px;
+      padding: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 12px 28px rgba(237, 194, 46, 0.26), 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .login-gate-emblem:hover { transform: translateY(-2px) scale(1.04); }
+    .login-gate-emblem > span {
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 900;
       line-height: 1;
-      padding: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.15);
     }
+    .login-gate-emblem > span:nth-child(1) { background: linear-gradient(145deg, #f2b179, #e59352); }
+    .login-gate-emblem > span:nth-child(2) { background: linear-gradient(145deg, #f67c5f, #e1563d); }
+    .login-gate-emblem > span:nth-child(3) { background: linear-gradient(145deg, #edcf72, #dca93a); }
+    .login-gate-emblem > span:nth-child(4) { background: linear-gradient(145deg, #edc22e, #d99b16); }
     .login-gate-title {
-      font-size: 34px;
+      font-size: 36px;
       font-weight: 900;
       color: var(--text-strong);
-      letter-spacing: -1px;
+      letter-spacing: -1.2px;
       line-height: 1.05;
     }
     .login-gate-sub {
@@ -2338,23 +2397,35 @@
       color: var(--text-muted);
     }
     .login-gate-card {
+      position: relative;
+      overflow: hidden;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 18px;
+      border-radius: 20px;
+      padding: 22px 20px 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.08), 0 3px 10px rgba(0, 0, 0, 0.04);
       contain: layout style;
+    }
+    .login-gate-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #f59e0b 0%, #ec4899 50%, #6366f1 100%);
     }
     .login-gate-user {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px;
-      border-radius: 13px;
-      background: var(--bg-subtle);
+      padding: 12px 13px;
+      border-radius: 14px;
+      background-color: var(--bg-subtle);
+      background-image: linear-gradient(135deg, rgba(237, 194, 46, 0.1) 0%, transparent 60%);
       border: 1px solid var(--border);
     }
     .login-gate-feats {
@@ -2364,13 +2435,19 @@
       gap: 7px;
     }
     .login-gate-feat-pill {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
       background: var(--bg-surface);
       border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .lb-input:focus {
+      outline: none;
+      border-color: var(--btn-bg);
+      box-shadow: 0 0 0 3px rgba(237, 194, 46, 0.22);
     }
 
     .modal-head {
@@ -3615,7 +3692,12 @@
       .board-stage.board-danger,
       .v-blackhole .tile-inner,
       .v-wildcard .tile-inner,
-      .tile.tile-golden .tile-inner {
+      .tile.tile-golden .tile-inner,
+      .v-1024 .tile-inner::after,
+      .v-2048 .tile-inner::after,
+      .v-4096 .tile-inner::after,
+      .v-8192 .tile-inner::after,
+      .v-super .tile-inner::after {
         animation: none !important;
       }
       .board-stage.board-danger {
@@ -3997,23 +4079,26 @@
       border: 1px solid var(--border-subtle);
     }
     .quick-mode-pill {
-      padding: 4px 9px;
+      padding: 5px 11px;
       border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--card-bg);
-      color: var(--text-dark);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-strong);
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 120ms ease, border-color 120ms ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+      transition: transform 130ms ease, border-color 130ms ease, box-shadow 130ms ease, background-color 130ms ease;
     }
     .quick-mode-pill:hover {
       border-color: var(--btn-bg);
-      transform: translateY(-1px);
+      background: var(--bg-subtle);
+      transform: translateY(-1.5px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     }
     .quick-mode-pill.is-new {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.62);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(236, 72, 153, 0.1));
     }
     .home-champion-bar {
       display: flex;
@@ -4126,7 +4211,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.5</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.6</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4413,7 +4498,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.6</button>
           </div>
         </div>
       </details>
@@ -4860,6 +4945,13 @@
             </select>
             <button class="btn-sec" id="previewSoundPackBtn" data-i18n="soundPreviewBtn" type="button" style="padding:4px 8px;font-size:11.5px;flex-shrink:0;">🔊 试听</button>
           </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <span data-i18n="skinFxLabel">视觉特效强度</span>
+          <select id="fxLevelSelect" class="theme-select" style="padding:4px 8px;font-size:12px;">
+            <option value="rich" selected data-i18n="fxRich">✨ 绚丽（粒子/光弧/微震）</option>
+            <option value="lite" data-i18n="fxLite">🍃 简约（轻量护眼）</option>
+          </select>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
           <input id="hcModeToggle" type="checkbox" />
@@ -5777,12 +5869,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=125"></script>
-  <script src="/js/ai.js?v=125"></script>
-  <script src="/js/sound.js?v=125"></script>
-  <script src="/js/i18n.js?v=125"></script>
-  <script src="/js/avatar.js?v=125"></script>
-  <script src="/js/quests.js?v=125"></script>
+  <script src="/js/core.js?v=126"></script>
+  <script src="/js/ai.js?v=126"></script>
+  <script src="/js/sound.js?v=126"></script>
+  <script src="/js/i18n.js?v=126"></script>
+  <script src="/js/avatar.js?v=126"></script>
+  <script src="/js/quests.js?v=126"></script>
   <script>
     (() => {
       "use strict";
@@ -5835,12 +5927,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.5",
+        version: "v12.6",
         date: "2026-12-26",
         items: [
-          "<strong>肉鸽模式重磅扩容（15 → 22 款遗物增能）</strong>：全新加入「🃏 炫彩百搭赐福」「⚛️ 量子共振」「🧲 磁力聚首」「✨ 黄金点石」「👑 泰坦降临（最低出16）」「⚡ 连锁新星」「🛡️ 圣光双盾」7 大遗物，抽卡池自动过滤已满级出块遗物绝不重复浪费！",
-          "<strong>道具赛全面升级（8 → 12 大道具 · 开局 32 次充沛补给）</strong>：全新上线「🪞 镜像复制」「✂️ 精准减半」「🃏 百搭降临★」「⚛️ 隔空瞬合」4 大战略道具；每 800 分或合出 128+ 自动掉落补给；AI 自动用道具引擎同步覆盖全部 12 款道具。",
-          "<strong>道具赛 5 项实战 Bug 修复与全道具真机逐一验收</strong>：修复选定目标道具时滑动手势抢占点击、修复撤回无法回滚误用道具并返还次数、修复冻结最后可走方块导致死局软锁、修复翻倍/跃升未更新历史最大块、修复蛇形整理误删百搭块，并在无头 Chrome 中逐一实测全部 12 款道具 100% 正常生效！"
+          "<strong>页面与方块美术全面焕新（零模糊零卡顿）</strong>：修复方块色值简写覆盖 3D 高光的样式 Bug，全面呈现立体陶瓷斜向高光与底部质感厚度边；为 <code>1024+</code> 高阶方块新增 GPU 合成斜向微光泽流光；升级启动页四色宝石魔方徽章、顶部炫彩装饰条与大厅氛围微光；修复大厅快捷玩法胶囊主题配色变量。",
+          "<strong>60fps 多层 Canvas 视觉特效引擎大升级</strong>：新增<strong>能量光弧连线层（<code>fxBeams</code>）</strong>与<strong>棋盘内浮动战报层（<code>fxPopups</code>）</strong>；16+ 合成即享灵动微火花、128+ 释放双环冲击波与原位飘字、连击触发火焰冲击波与方向微震反馈；全部 12 款道具、量子跃迁、磁力牵引与万能百搭融合全面接入专属粒子/冰晶/光弧特效。",
+          "<strong>视觉特效强度自由切换</strong>：在皮肤与手感设置中新增「✨ 绚丽 / 🍃 简约」特效档位（并自动尊重系统减弱动态偏好）。"
         ]
       };
 
@@ -6320,19 +6412,135 @@
       applyTheme(localStorage.getItem(STORAGE_THEME) || "classic");
 
       /* =========================================================
-       * 4.5 FULL-VIEWPORT GRAND FIREWORKS & MERGE FX (60fps Canvas)
+       * 4.5 FULL-VIEWPORT GRAND FIREWORKS, BEAMS, POPUPS & MERGE VFX (60fps Canvas)
        * ========================================================= */
       const fxCtx = elFxCanvas.getContext("2d");
       const fxParticles = [];
       const fxRipples = [];
+      const fxBeams = [];
+      const fxPopups = [];
       let fxRafId = 0;
       let bannerTimer = null;
+      let boardRecoilTimer = 0;
+      let fxLevelMode = (() => {
+        const saved = localStorage.getItem("game2048_fx_level_v1");
+        if (saved === "lite" || saved === "rich") return saved;
+        try {
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "lite";
+        } catch {}
+        return "rich";
+      })();
+      document.body.classList.toggle("fx-lite", fxLevelMode === "lite");
+      function isRichFxEnabled() { return fxLevelMode !== "lite"; }
 
       const FX_SCORE_STEPS = [10000, 25000, 50000, 100000, 200000, 500000, 1000000];
       const FX_PALETTE = [
         "#facc15", "#f59e0b", "#fb7185", "#f43f5e",
         "#38bdf8", "#818cf8", "#34d399", "#f97316", "#fde047"
       ];
+
+      function triggerBoardRecoil(dir) {
+        if (!isRichFxEnabled() || !elBoardStage || state.aiRunning) return;
+        elBoardStage.classList.remove("recoil-0", "recoil-1", "recoil-2", "recoil-3");
+        if (dir >= 0 && dir <= 3) {
+          elBoardStage.classList.add(`recoil-${dir}`);
+          clearTimeout(boardRecoilTimer);
+          boardRecoilTimer = setTimeout(() => {
+            elBoardStage.classList.remove("recoil-0", "recoil-1", "recoil-2", "recoil-3");
+          }, 95);
+        }
+      }
+
+      function spawnTilePopup(r, c, text, color = "#fef08a", scale = 1) {
+        if (!text || (state.aiRunning && state.aiSpeedMs < 60)) return;
+        resizeFxCanvas();
+        const pos = getTileViewportCenter(r, c);
+        if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+        if (fxPopups.length > 14) fxPopups.shift();
+        fxPopups.push({
+          x: pos.x,
+          y: pos.y - pos.cellSize * 0.14,
+          vy: -1.15,
+          text: String(text),
+          color,
+          scale,
+          life: 0,
+          maxLife: 38
+        });
+        startFxLoop();
+      }
+
+      function spawnEnergyBeam(r1, c1, r2, c2, color = "#38bdf8", accent = "#f472b6") {
+        if (!isRichFxEnabled()) return;
+        resizeFxCanvas();
+        const p1 = getTileViewportCenter(r1, c1);
+        const p2 = getTileViewportCenter(r2, c2);
+        const mx = (p1.x + p2.x) * 0.5;
+        const my = (p1.y + p2.y) * 0.5;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const bend = Math.min(54, dist * 0.28);
+        const cx = mx - (dy / dist) * bend;
+        const cy = my + (dx / dist) * bend;
+        fxBeams.push({ x1: p1.x, y1: p1.y, cx, cy, x2: p2.x, y2: p2.y, color, accent, life: 0, maxLife: 24 });
+        fxRipples.push({ x: p1.x, y: p1.y, radius: 6, maxRadius: p1.cellSize * 0.75, alpha: 0.78, lineWidth: 2.5, color });
+        fxRipples.push({ x: p2.x, y: p2.y, radius: 6, maxRadius: p2.cellSize * 1.05, alpha: 0.9, lineWidth: 3.2, color: accent });
+        const cap = Math.max(0, 260 - fxParticles.length);
+        const n = Math.min(14, cap);
+        for (let i = 0; i < n; i++) {
+          const t = i / Math.max(1, n - 1);
+          const inv = 1 - t;
+          const bx = inv * inv * p1.x + 2 * inv * t * cx + t * t * p2.x;
+          const by = inv * inv * p1.y + 2 * inv * t * cy + t * t * p2.y;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.1 + Math.random() * 2.4;
+          fxParticles.push({
+            x: bx, y: by, px: bx, py: by,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            size: 2.5 + Math.random() * 2.5,
+            rot: ang, vrot: 0.18, phase: Math.random() * 6,
+            color: i % 2 === 0 ? color : accent,
+            alpha: 1, life: 0, maxLife: 22 + Math.floor(Math.random() * 12),
+            kind: i % 3 === 0 ? "star" : "spark", gravity: 0.04, drag: 0.93
+          });
+        }
+        startFxLoop();
+      }
+
+      function spawnTileBurst(r, c, kind = "gold", label = "") {
+        resizeFxCanvas();
+        const pos = getTileViewportCenter(r, c);
+        if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+        const themeMap = {
+          gold: { c1: "#facc15", c2: "#f97316", pKind: "star", cnt: 14 },
+          prism: { c1: "#ec4899", c2: "#06b6d4", pKind: "star", cnt: 18 },
+          ice: { c1: "#38bdf8", c2: "#bae6fd", pKind: "ice", cnt: 14 },
+          fire: { c1: "#ef4444", c2: "#fbbf24", pKind: "spark", cnt: 16 },
+          emerald: { c1: "#10b981", c2: "#6ee7b7", pKind: "spark", cnt: 12 },
+          clear: { c1: "#94a3b8", c2: "#f8fafc", pKind: "spark", cnt: 10 }
+        };
+        const cfg = themeMap[kind] || themeMap.gold;
+        if (label) spawnTilePopup(r, c, label, cfg.c1, 1.05);
+        if (!isRichFxEnabled()) return;
+        fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.18, maxRadius: pos.cellSize * 1.15, alpha: 0.85, lineWidth: 3, color: cfg.c1 });
+        const cap = Math.max(0, 260 - fxParticles.length);
+        const n = Math.min(cfg.cnt, cap);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / Math.max(1, n) + (Math.random() - 0.5) * 0.25;
+          const spd = 2 + Math.random() * 3.8;
+          fxParticles.push({
+            x: pos.x, y: pos.y, px: pos.x, py: pos.y,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5,
+            size: cfg.pKind === "star" || cfg.pKind === "ice" ? (3.5 + Math.random() * 3) : (2.4 + Math.random() * 2.4),
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.22,
+            phase: Math.random() * 6,
+            color: i % 2 === 0 ? cfg.c1 : cfg.c2,
+            alpha: 1, life: 0, maxLife: 24 + Math.floor(Math.random() * 14),
+            kind: cfg.pKind, gravity: cfg.pKind === "ice" ? 0.03 : 0.08, drag: 0.94
+          });
+        }
+        startFxLoop();
+      }
 
       function resizeFxCanvas() {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -6380,29 +6588,37 @@
       }
 
       function spawnTileImpact(r, c, color, value) {
+        if (!isRichFxEnabled()) return;
         resizeFxCanvas();
         const pos = getTileViewportCenter(r, c);
-        // Double concentric shockwave ring
-        fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.3, maxRadius: pos.cellSize * 1.15, alpha: 0.85, lineWidth: 3.5, color });
-        fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.15, maxRadius: pos.cellSize * 1.5, alpha: 0.55, lineWidth: 2, color: "#facc15" });
+        if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return;
+        // Tiered shockwaves: gentle ring for 16-64, double for 128-256, triple prism for 512+
+        fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.28, maxRadius: pos.cellSize * (value >= 128 ? 1.2 : 0.85), alpha: value >= 128 ? 0.88 : 0.52, lineWidth: value >= 128 ? 3.5 : 2.2, color });
+        if (value >= 128) {
+          fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.14, maxRadius: pos.cellSize * 1.55, alpha: 0.58, lineWidth: 2, color: "#facc15" });
+        }
+        if (value >= 512) {
+          fxRipples.push({ x: pos.x, y: pos.y, radius: pos.cellSize * 0.08, maxRadius: pos.cellSize * 1.9, alpha: 0.45, lineWidth: 2, color: "#ec4899" });
+        }
 
-        // Radial golden sparks shooting out from merged tile
-        const sparkCount = value >= 1024 ? 22 : value >= 512 ? 16 : 10;
+        // Radial sparks & stars shooting out from merged tile
+        const sparkCount = value >= 1024 ? 24 : value >= 512 ? 18 : value >= 128 ? 12 : 6;
         const cap = Math.max(0, 260 - fxParticles.length);
         const n = Math.min(sparkCount, cap);
         for (let i = 0; i < n; i++) {
-          const angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
-          const speed = 2.4 + Math.random() * 4.2;
+          const angle = (Math.PI * 2 * i) / Math.max(1, n) + (Math.random() - 0.5) * 0.3;
+          const speed = (value >= 128 ? 2.5 : 1.6) + Math.random() * (value >= 128 ? 4.4 : 2.4);
+          const useStar = value >= 512 && i % 3 === 0;
           fxParticles.push({
             x: pos.x, y: pos.y,
             px: pos.x, py: pos.y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 0.8,
-            size: 2.5 + Math.random() * 2.5,
-            rot: angle, vrot: 0, phase: Math.random() * 6,
+            vy: Math.sin(angle) * speed - (value >= 128 ? 0.8 : 0.3),
+            size: useStar ? (3.5 + Math.random() * 3) : (2.2 + Math.random() * 2.4),
+            rot: angle, vrot: useStar ? 0.18 : 0, phase: Math.random() * 6,
             color: i % 2 === 0 ? "#fde047" : color,
-            alpha: 1, life: 0, maxLife: 24 + Math.floor(Math.random() * 14),
-            kind: "spark", gravity: 0.08, drag: 0.94
+            alpha: 1, life: 0, maxLife: (value >= 128 ? 24 : 16) + Math.floor(Math.random() * 12),
+            kind: useStar ? "star" : "spark", gravity: 0.08, drag: 0.94
           });
         }
         startFxLoop();
@@ -6581,6 +6797,36 @@
             fxCtx.restore();
           }
 
+          for (let i = fxBeams.length - 1; i >= 0; i--) {
+            const bm = fxBeams[i];
+            bm.life++;
+            const prog = bm.life / bm.maxLife;
+            if (prog >= 1) { fxBeams.splice(i, 1); continue; }
+            const alpha = Math.max(0, 1 - prog);
+            fxCtx.save();
+            fxCtx.globalAlpha = alpha * 0.45;
+            fxCtx.strokeStyle = bm.color;
+            fxCtx.lineWidth = 7 * (1 - prog * 0.5);
+            fxCtx.lineCap = "round";
+            fxCtx.beginPath();
+            fxCtx.moveTo(bm.x1, bm.y1);
+            fxCtx.quadraticCurveTo(bm.cx, bm.cy, bm.x2, bm.y2);
+            fxCtx.stroke();
+            fxCtx.globalAlpha = alpha;
+            fxCtx.strokeStyle = "#ffffff";
+            fxCtx.lineWidth = 2.2 * (1 - prog * 0.4);
+            fxCtx.stroke();
+            const t = Math.min(1, prog * 1.55);
+            const inv = 1 - t;
+            const hx = inv * inv * bm.x1 + 2 * inv * t * bm.cx + t * t * bm.x2;
+            const hy = inv * inv * bm.y1 + 2 * inv * t * bm.cy + t * t * bm.y2;
+            fxCtx.fillStyle = bm.accent;
+            fxCtx.beginPath();
+            fxCtx.arc(hx, hy, 5.5 * (1 - prog * 0.4), 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+
           for (let i = fxParticles.length - 1; i >= 0; i--) {
             const p = fxParticles[i];
             p.life++;
@@ -6611,6 +6857,17 @@
               fxCtx.fillStyle = p.color;
               const twinkle = 0.75 + 0.35 * Math.sin(p.phase * 1.8);
               drawFourPointStar(fxCtx, p.size * twinkle);
+            } else if (p.kind === "ice") {
+              fxCtx.translate(p.x, p.y);
+              fxCtx.rotate(p.rot);
+              fxCtx.fillStyle = p.color;
+              fxCtx.beginPath();
+              fxCtx.moveTo(0, -p.size * 1.15);
+              fxCtx.lineTo(p.size * 0.72, 0);
+              fxCtx.lineTo(0, p.size * 1.15);
+              fxCtx.lineTo(-p.size * 0.72, 0);
+              fxCtx.closePath();
+              fxCtx.fill();
             } else {
               // 3D tumbling metallic ribbon
               fxCtx.translate(p.x, p.y);
@@ -6619,6 +6876,30 @@
               fxCtx.fillStyle = p.color;
               fxCtx.fillRect(-p.size * 0.65, -p.size * 0.32, p.size * 1.3, p.size * 0.64);
             }
+            fxCtx.restore();
+          }
+
+          for (let i = fxPopups.length - 1; i >= 0; i--) {
+            const pop = fxPopups[i];
+            pop.life++;
+            const prog = pop.life / pop.maxLife;
+            if (prog >= 1) { fxPopups.splice(i, 1); continue; }
+            pop.y += pop.vy;
+            pop.vy *= 0.94;
+            const sc = prog < 0.18 ? (0.65 + (prog / 0.18) * 0.45) : (1.1 - Math.min(0.15, (prog - 0.18) * 0.25));
+            const alpha = prog > 0.62 ? Math.max(0, 1 - (prog - 0.62) / 0.38) : 1;
+            fxCtx.save();
+            fxCtx.globalAlpha = alpha;
+            fxCtx.translate(pop.x, pop.y);
+            fxCtx.scale(sc * pop.scale, sc * pop.scale);
+            fxCtx.font = "900 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif";
+            fxCtx.textAlign = "center";
+            fxCtx.textBaseline = "middle";
+            fxCtx.lineWidth = 3.5;
+            fxCtx.strokeStyle = "rgba(15, 23, 42, 0.78)";
+            fxCtx.strokeText(pop.text, 0, 0);
+            fxCtx.fillStyle = pop.color;
+            fxCtx.fillText(pop.text, 0, 0);
             fxCtx.restore();
           }
 
@@ -6647,7 +6928,7 @@
             }
           }
 
-          if (fxParticles.length > 0 || fxRipples.length > 0 || fxRockets.length > 0) {
+          if (fxParticles.length > 0 || fxRipples.length > 0 || fxRockets.length > 0 || fxBeams.length > 0 || fxPopups.length > 0) {
             fxRafId = requestAnimationFrame(step);
           } else {
             fxRafId = 0;
@@ -6656,11 +6937,18 @@
         fxRafId = requestAnimationFrame(step);
       }
 
-      function checkAndTriggerMilestoneFx(maxMergedVal, mergedPos) {
-        // 1. Double ring + golden sparks on every 128+ merge
-        if (maxMergedVal >= 128 && mergedPos) {
+      function checkAndTriggerMilestoneFx(maxMergedVal, mergedPos, comboMerges = 0, moveDir = -1, gained = 0) {
+        // 1. Tactile sparks & shockwaves starting from 16+ merges, plus floating callouts & micro-recoil
+        if (maxMergedVal >= 16 && mergedPos) {
           const col = getTileCssColors(maxMergedVal);
           spawnTileImpact(mergedPos.r, mergedPos.c, col.bg || "#edc22e", maxMergedVal);
+          if (comboMerges >= 2) {
+            spawnTilePopup(mergedPos.r, mergedPos.c, `🔥 COMBO ×${comboMerges}!`, "#fbbf24", comboMerges >= 3 ? 1.18 : 1.04);
+            triggerBoardRecoil(moveDir);
+          } else if (maxMergedVal >= 128) {
+            spawnTilePopup(mergedPos.r, mergedPos.c, `+${(gained || maxMergedVal).toLocaleString()}`, "#fde047", maxMergedVal >= 512 ? 1.15 : 0.98);
+            triggerBoardRecoil(moveDir);
+          }
         }
 
         // 2. Tile milestone effects (512, 1024, 2048, 4096, 8192, 16384...)
@@ -7651,6 +7939,7 @@
               gained += (hitGold ? (newVal * 3) : newVal) + (twinWild ? 256 : 0);
               if (hitWild) {
                 state.wildMerges = (state.wildMerges || 0) + 1;
+                spawnTileBurst(nextR, nextC, "prism", twinWild ? "★×2 +256!" : `★ → ${newVal}!`);
                 if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
                 else sound.playCelebration(newVal >= 512);
                 showMilestoneBanner(
@@ -7818,7 +8107,7 @@
 
         renderBoard(ghostTiles);
         updateScoresUI(gained, comboMerges);
-        checkAndTriggerMilestoneFx(maxMerged, maxMergedPos);
+        checkAndTriggerMilestoneFx(maxMerged, maxMergedPos, comboMerges, dir, gained);
 
         if (!hasAnyMoves()) {
           if (state.gameMode === "roguelike" && (state.rogueShields || 0) > 0 && typeof triggerRoguePhoenixShield === "function") {
@@ -14391,6 +14680,8 @@
             sm.value = -3; sm.justMerged = true;
           }
           state.items.wild_drop--;
+          const wPos = state.grid.flat().find(t => t && t.value === -3);
+          if (wPos) spawnTileBurst(wPos.r, wPos.c, "prism", "★ WILD!");
           if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
           else sound.playCelebration(false);
           showMilestoneBanner(isEn ? `${prefix}Prismatic ★ Wildcard dropped! Slide into any tile to double it!` : `${prefix}炫彩「★」百搭块降临！撞上任意数字即可翻倍！`, false);
@@ -14418,6 +14709,8 @@
           state.score += newVal;
           state.maxTile = Math.max(state.maxTile, newVal);
           state.items.warp_merge--;
+          spawnEnergyBeam(drop.r, drop.c, keep.r, keep.c, "#06b6d4", "#facc15");
+          spawnTilePopup(keep.r, keep.c, `⚛️ ${newVal}!`, "#67e8f9", 1.15);
           updateScoresUI(newVal);
           syncBestTileAfterItem();
           sound.playCelebration(newVal >= 512);
@@ -14477,6 +14770,7 @@
           state.grid[r][c] = null;
           state.items.clear--;
           state.armedItem = "";
+          spawnTileBurst(r, c, "clear", "✕");
           sound.playSlide();
           showMilestoneBanner(isEn ? `${prefix}Cleared tile ${tile.value === -3 ? "★" : tile.value}` : `${prefix}已消除方块 ${tile.value === -3 ? "★" : tile.value}`, false);
         } else if (kind === "bomb") {
@@ -14493,6 +14787,8 @@
           }
           state.items.bomb--;
           state.armedItem = "";
+          for (const [rr, cc] of targets) spawnTileBurst(rr, cc, "fire", rr === r && cc === c ? "💥 BOOM!" : "");
+          triggerBoardPulse(false);
           sound.playCelebration(false);
           showMilestoneBanner(isEn ? `${prefix}Cross Bomb! Cleared ${blown} tiles` : `${prefix}十字爆破！清除 ${blown} 个方块`, false);
         } else if (kind === "double") {
@@ -14503,6 +14799,7 @@
           state.maxTile = Math.max(state.maxTile, tile.value);
           state.items.double--;
           state.armedItem = "";
+          spawnTileBurst(r, c, "gold", `×2 → ${tile.value}!`);
           sound.playMerge(tile.value);
           showMilestoneBanner(isEn ? `${prefix}Tile doubled → ${tile.value}!` : `${prefix}方块翻倍 → ${tile.value}！`, false);
           syncBestTileAfterItem();
@@ -14520,6 +14817,8 @@
           state.grid[tr][tc] = { id: state.nextTileId++, value: tile.value, r: tr, c: tc, isNew: true, justMerged: true, frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0 };
           state.items.clone--;
           state.armedItem = "";
+          spawnEnergyBeam(r, c, tr, tc, "#a855f7", "#38bdf8");
+          spawnTilePopup(tr, tc, "🪞 CLONE!", "#e879f9", 1.05);
           if (sound && typeof sound.playMagnet === "function") sound.playMagnet();
           else sound.playCelebration(false);
           showMilestoneBanner(isEn ? `${prefix}Cloned ${tile.value} nearby!` : `${prefix}已在附近镜像复制方块 ${tile.value}！`, false);
@@ -14534,6 +14833,7 @@
           tile.justMerged = true;
           state.items.halve--;
           state.armedItem = "";
+          spawnTileBurst(r, c, "emerald", `✂️ ${tile.value}`);
           sound.playSlide();
           showMilestoneBanner(isEn ? `${prefix}Halved ${oldV} → ${tile.value}!` : `${prefix}精准减半：${oldV} → ${tile.value}！`, false);
         } else if (kind === "freeze") {
@@ -14554,6 +14854,7 @@
           tile.frozenTurns = nextFrz;
           state.items.freeze--;
           state.armedItem = "";
+          spawnTileBurst(r, c, "ice", tile.frozenTurns > 0 ? "❄️ LOCK" : "✨ THAW");
           sound.playSlide();
           showMilestoneBanner(
             tile.frozenTurns > 0
@@ -14582,6 +14883,7 @@
             state.grid[f.r][f.c] = t2; t2.r = f.r; t2.c = f.c;
             state.grid[r][c] = t1; t1.r = r; t1.c = c;
             state.items.swap--;
+            spawnEnergyBeam(f.r, f.c, r, c, "#f59e0b", "#38bdf8");
             sound.playSlide();
             showMilestoneBanner(isEn ? `${prefix}Swapped ${t1.value === -3 ? "★" : t1.value} ↔ ${t2.value === -3 ? "★" : t2.value}` : `${prefix}已交换 ${t1.value === -3 ? "★" : t1.value} ↔ ${t2.value === -3 ? "★" : t2.value}`, false);
           }
@@ -14947,6 +15249,8 @@
               state.score += newVal;
               if (newVal > state.maxTile) state.maxTile = newVal;
               state.quantumLeaps = (state.quantumLeaps || 0) + 1;
+              spawnEnergyBeam(drop.r, drop.c, keep.r, keep.c, "#06b6d4", "#facc15");
+              spawnTilePopup(keep.r, keep.c, `⚛️ ${newVal}!`, "#67e8f9", 1.15);
               updateScoresUI(newVal);
               updateMilestoneProgressBar();
               sound.playCelebration(newVal >= 512);
@@ -15000,11 +15304,13 @@
             }
             if (anchor && pulled && targetCell) {
               const [nr, nc] = targetCell;
+              const prevPullR = pulled.r, prevPullC = pulled.c;
               state.grid[pulled.r][pulled.c] = null;
               pulled.r = nr; pulled.c = nc;
               pulled.justMerged = true;
               anchor.justMerged = true;
               state.grid[nr][nc] = pulled;
+              spawnEnergyBeam(prevPullR, prevPullC, nr, nc, "#6366f1", "#f472b6");
               const bonus = isExactMatch ? Math.max(16, anchor.value) : Math.max(8, pulled.value);
               state.score += bonus;
               state.magnetPulls = (state.magnetPulls || 0) + 1;
@@ -16875,6 +17181,19 @@
             else sound.playCelebration(false);
             if (wasMuted) setTimeout(() => { sound.muted = true; }, 320);
           }, 220);
+        });
+      }
+      const elFxLevelSelect = document.getElementById("fxLevelSelect");
+      if (elFxLevelSelect) {
+        elFxLevelSelect.value = fxLevelMode;
+        elFxLevelSelect.addEventListener("change", () => {
+          fxLevelMode = elFxLevelSelect.value === "lite" ? "lite" : "rich";
+          localStorage.setItem("game2048_fx_level_v1", fxLevelMode);
+          document.body.classList.toggle("fx-lite", fxLevelMode === "lite");
+          if (fxLevelMode === "rich") {
+            const rect = elBoardStage ? elBoardStage.getBoundingClientRect() : null;
+            if (rect && rect.width > 0) spawnFireworkShell(rect.left + rect.width / 2, rect.top + rect.height / 2, 24);
+          }
         });
       }
       if (elHcModeToggle) {

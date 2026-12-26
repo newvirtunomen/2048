@@ -449,7 +449,9 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.equal(clonePlan && clonePlan.kind, "clone", "AI item planner must trigger clone next to 256");
   const halvePlan = ai.planBestItemAction([[128, 64, 32, 16], [8, 4, 2, 8], [4, 2, 8, 4], [2, 4, 2, 8]], { halve: 1 }, { cooldown: 0, forceRescue: true });
   assert.equal(halvePlan && halvePlan.kind, "halve", "AI item planner must trigger halve to rescue deadlock");
-  console.log(`[PASS] 23. v7.0-v12.5 Bug-Fix Guards (22Relics/12Items32Charges/FullStateUndoSave/Wildcard18/TDZFix/ZeroLag) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  assert.ok(html.includes('function spawnEnergyBeam(') && html.includes('function spawnTilePopup(') && html.includes('function spawnTileBurst(') && html.includes('id="fxLevelSelect"') && html.includes('tileLusterSweep') && html.includes('background-color: var(--t2-bg)'), "v12.6 Canvas VFX beams/popups/bursts, FX level selector & 3D tile specular craft must exist");
+  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 442, "v12.6 i18n dictionary must have 442+ keys");
+  console.log(`[PASS] 23. v7.0-v12.6 Bug-Fix Guards (ArtVFX/BeamsPopups/22Relics/12Items32Charges/FullStateUndoSave/NoBlur) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
