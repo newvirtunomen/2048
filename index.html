@@ -2123,6 +2123,22 @@
       flex-wrap: wrap;
     }
 
+    .save-mini-thumb {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: grid;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 7px;
+      background: var(--board-bg);
+    }
+
+    .save-mini-cell {
+      border-radius: 2px;
+      background: var(--cell-bg);
+    }
+
     .save-slot-info {
       min-width: 0;
       flex: 1;
@@ -4324,7 +4340,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.3</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.4</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4611,7 +4627,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.3</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.4</button>
           </div>
         </div>
       </details>
@@ -5993,12 +6009,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=133"></script>
-  <script src="/js/ai.js?v=133"></script>
-  <script src="/js/sound.js?v=133"></script>
-  <script src="/js/i18n.js?v=133"></script>
-  <script src="/js/avatar.js?v=133"></script>
-  <script src="/js/quests.js?v=133"></script>
+  <script src="/js/core.js?v=134"></script>
+  <script src="/js/ai.js?v=134"></script>
+  <script src="/js/sound.js?v=134"></script>
+  <script src="/js/i18n.js?v=134"></script>
+  <script src="/js/avatar.js?v=134"></script>
+  <script src="/js/quests.js?v=134"></script>
   <script>
     (() => {
       "use strict";
@@ -6051,12 +6067,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.3",
+        version: "v13.4",
         date: "2026-12-26",
         items: [
-          "<strong>双棋盘联动 & 3×3×3 三维立体全面支持多步撤销（Z）</strong>：现已支持在双棋盘与三维立体模式中随时撤回走错的步数（含跨层 Z 轴合并），并补全全扩展模式滑动方向提示反馈！",
-          "<strong>官方残局挑战扩容至 8 大关卡</strong>：新增「🕳️ 黑洞清场 1024」与「🃏 百搭决胜 2048」两道融合特殊方块的官方战术残局，支持通关勋章记录与中英双语提示。",
-          "<strong>服务端观战与社区工坊深层 Bug 修复</strong>：修复实时观战同步与社区工坊发布时误将黑洞（<code>-2</code>）和百搭（<code>-3</code>）方块清零或转为石块、以及观战白名单漏掉 18 大创意模式名称的问题；SQLite 日志维护新增自动 <code>VACUUM</code> 真正回收磁盘空间。"
+          "<strong>存档位新增彩色迷你盘面缩略图</strong>：打开 3 槽位存档管理器即可一眼辨认每份存档的实时棋盘格局（含石块/黑洞/百搭配色）与规范化存档时间。",
+          "<strong>社区工坊新增搜索、尺寸筛选与特殊方块徽标</strong>：支持按关键词搜索关卡名/作者、按 <code>3×3 ~ 6×6</code> 快速筛选，并自动展示通关率（%）与 <code>■ 障碍 / 🕳 黑洞 / ★ 百搭</code> 机制徽标！",
+          "<strong>编辑器体检、棋局链接与观战复刻 4 项精度修复</strong>：编辑器可玩性体检现精确匹配 <code>★ ≤512</code> 封顶与黑洞护王规则；棋局分享链接全面兼容双棋盘/3D/对战与斐波那契模式；观战复刻支持完整保留斐波那契高阶数字。"
         ]
       };
 
@@ -9433,30 +9449,42 @@
         if (!elEditorBoardHealth) return;
         const N = editorSize;
         const isEn = currentLang === "en";
-        let posCount = 0, emptyCount = 0, obsCount = 0, maxV = 0;
-        let hasMove = false;
-        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        let posCount = 0, emptyCount = 0, obsCount = 0, bhCount = 0, wildCount = 0, maxV = 0;
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
             const v = Number((editorMatrix[r] && editorMatrix[r][c]) || 0);
             if (v === 0) emptyCount++;
             else if (v === -1) obsCount++;
-            else if (v > 0 || v === -3) {
-              if (v > 0) posCount++;
+            else if (v === -2) bhCount++;
+            else if (v === -3) wildCount++;
+            else if (v > 0) {
+              posCount++;
               if (v > maxV) maxV = v;
-              if (!hasMove) {
-                for (const [dr, dc] of dirs) {
-                  const nr = r + dr, nc = c + dc;
-                  if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
-                    const nb = Number((editorMatrix[nr] && editorMatrix[nr][nc]) || 0);
-                    if (nb === 0 || nb === v || nb === -2 || nb === -3 || (v === -3 && nb > 0)) { hasMove = true; break; }
-                  }
-                }
-              }
             }
           }
         }
-        if (posCount === 0 && emptyCount >= 2) {
+        let hasMove = false;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (let r = 0; r < N && !hasMove; r++) {
+          for (let c = 0; c < N && !hasMove; c++) {
+            const v = Number((editorMatrix[r] && editorMatrix[r][c]) || 0);
+            if (v <= 0 && v !== -3) continue;
+            for (const [dr, dc] of dirs) {
+              const nr = r + dr, nc = c + dc;
+              if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+              const nb = Number((editorMatrix[nr] && editorMatrix[nr][nc]) || 0);
+              const canBh = nb === -2 && !(v >= 64 && v >= maxV);
+              const canWild = (v === -3 && (nb === -3 || (nb > 0 && nb <= 512))) || (nb === -3 && v > 0 && v <= 512);
+              if (nb === 0 || (v > 0 && nb === v) || canBh || canWild) { hasMove = true; break; }
+            }
+          }
+        }
+        const specials = [
+          obsCount ? (isEn ? `${obsCount} walls` : `${obsCount} 障碍`) : "",
+          bhCount ? `🕳 ${bhCount}` : "",
+          wildCount ? `★ ${wildCount}` : ""
+        ].filter(Boolean).join(" · ");
+        if (posCount === 0 && wildCount === 0 && emptyCount >= 2) {
           elEditorBoardHealth.style.color = "var(--text-muted)";
           elEditorBoardHealth.textContent = isEn
             ? `✨ Blank ${N}×${N} canvas (${emptyCount} open cells · auto-spawns 2 tiles on start)`
@@ -9464,13 +9492,13 @@
         } else if (hasMove) {
           elEditorBoardHealth.style.color = "#059669";
           elEditorBoardHealth.textContent = isEn
-            ? `✅ Playable · ${posCount} tiles · Max ${maxV}${obsCount ? ` · ${obsCount} walls` : ""}`
-            : `✅ 可正常走棋 · ${posCount} 个数字块 · 最大 ${maxV}${obsCount ? ` · ${obsCount} 障碍` : ""}`;
+            ? `✅ Playable · ${posCount} tiles · Max ${maxV}${specials ? ` · ${specials}` : ""}`
+            : `✅ 可正常走棋 · ${posCount} 个数字块 · 最大 ${maxV}${specials ? ` · ${specials}` : ""}`;
         } else {
           elEditorBoardHealth.style.color = "#dc2626";
           elEditorBoardHealth.textContent = isEn
             ? "⚠️ No legal moves — starting this board will immediately trigger Game Over"
-            : "⚠️ 当前盘面无路可走 — 开局将直接死局，请留出空位或相邻相同数字";
+            : "⚠️ 当前盘面无路可走 — 开局将直接死局，请留出空位或合法可合相邻块";
         }
       }
 
@@ -11672,6 +11700,37 @@
         }
       }
 
+      function formatSaveTimeLabel(raw) {
+        if (!raw) return "";
+        if (typeof raw === "number" || /^\d{10,13}$/.test(String(raw))) {
+          const ms = Number(raw) < 1e11 ? Number(raw) * 1000 : Number(raw);
+          const d = new Date(ms);
+          if (!Number.isNaN(d.getTime())) {
+            const p = n => String(n).padStart(2, "0");
+            return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+          }
+        }
+        return String(raw);
+      }
+
+      function renderMiniSaveThumbHtml(matrix) {
+        if (!Array.isArray(matrix) || matrix.length < 3 || matrix.length > 6) return "";
+        const N = matrix.length;
+        const cells = [];
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const v = Number((matrix[r] && matrix[r][c]) || 0);
+            let bg = "";
+            if (v === -1) bg = "#64748b";
+            else if (v === -2) bg = "#4c1d95";
+            else if (v === -3) bg = "linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)";
+            else if (v > 0) bg = `var(--t${Math.min(8192, v <= 8192 ? v : 8192)}-bg, #edc22e)`;
+            cells.push(`<span class="save-mini-cell"${bg ? ` style="background:${bg};"` : ""}></span>`);
+          }
+        }
+        return `<div class="save-mini-thumb" style="grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);" aria-hidden="true">${cells.join("")}</div>`;
+      }
+
       function renderSaveSlotsModal() {
         const slots = loadSaveSlots();
         const isEn = currentLang === "en";
@@ -11684,10 +11743,11 @@
             : slot.gameMode === "normal" ? i18nT("m_classic")
             : slot.gameMode === "speeddeath" ? i18nT("m_speed")
             : (i18nT(mKey) !== mKey ? i18nT(mKey) : (slot.gameMode || i18nT("m_classic")));
+          const timeLbl = slot ? formatSaveTimeLabel(slot.savedAt) : "";
           card.innerHTML = slot
-            ? `<div class="save-slot-info">
+            ? `${renderMiniSaveThumbHtml(slot.matrix)}<div class="save-slot-info">
                  <div class="save-slot-title">${isEn ? `Slot ${idx + 1}` : `存档位 ${idx + 1}`} · ${escapeHtml(modeLabel)}</div>
-                 <div class="save-slot-meta">${isEn ? `Score ${Number(slot.score || 0).toLocaleString()} · Max ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)}m` : `得分 ${Number(slot.score || 0).toLocaleString()} · 最大块 ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)} 步`} · ${escapeHtml(slot.savedAt || "")}</div>
+                 <div class="save-slot-meta">${isEn ? `Score ${Number(slot.score || 0).toLocaleString()} · Max ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)}m` : `得分 ${Number(slot.score || 0).toLocaleString()} · 最大块 ${Number(slot.maxTile || 2).toLocaleString()} · ${Number(slot.moves || 0)} 步`}${timeLbl ? ` · ${escapeHtml(timeLbl)}` : ""}</div>
                </div>
                <div class="save-slot-btns">
                  <button class="btn" data-slot-load="${idx}" type="button">${isEn ? "Load" : "读取"}</button>
@@ -13455,7 +13515,7 @@
           const v = Math.floor(Number(rawVal || 0));
           if (!Number.isFinite(v)) return 0;
           if (v === -1 || v === -2 || v === -3 || v === 0) return v;
-          return (v >= 1 && v <= 131072) ? v : 0;
+          return (v >= 1 && v <= 514229) ? v : 0;
         };
         const cloned = rm.grid.map(row => row.map(sanitizeLiveTile));
         const hasPositiveTile = cloned.some(row => row.some(v => v > 0));
@@ -13466,9 +13526,10 @@
         const hostMax = Number(rm.maxTile || 2);
         closeModalElement(elSpectateModal);
         if (typeof activeWorkshopLevelId !== "undefined") activeWorkshopLevelId = "";
+        const cloneMode = rm.mode === "fibonacci" ? "fibonacci" : "custom";
         loadCustomMatrix(cloned, {
-          mode: "custom",
-          isCustomEndgame: true,
+          mode: cloneMode,
+          isCustomEndgame: cloneMode !== "fibonacci",
           assistEnabled: true,
           score: 0,
           moves: 0,
@@ -14425,11 +14486,12 @@
 
       // Shareable Board Link (?board=...) — Click link to continue exact board!
       function encodeCurrentBoardToUrl() {
-        const N = state.boardSize || 4;
+        const mat = getShareDisplayMatrix();
+        const N = Array.isArray(mat) && mat.length >= 3 && mat.length <= 6 ? mat.length : (state.boardSize || 4);
         const flat = [];
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
-            flat.push(state.grid[r] && state.grid[r][c] ? state.grid[r][c].value : 0);
+            flat.push(Number((mat[r] && mat[r][c]) || 0));
           }
         }
         const payload = {
@@ -14460,7 +14522,7 @@
             const v = Math.floor(Number(rawVal || 0));
             if (!Number.isFinite(v)) return 0;
             if (v === -1 || v === -2 || v === -3 || v === 0) return v;
-            return (v >= 1 && v <= 131072) ? v : 0;
+            return (v >= 1 && v <= 514229) ? v : 0;
           };
           const mat = [];
           for (let r = 0; r < N; r++) {
@@ -14468,12 +14530,13 @@
           }
           const safeScore = Number.isFinite(Number(data.sc)) ? Math.max(0, Math.floor(Number(data.sc))) : 0;
           const safeMoves = Number.isFinite(Number(data.mv)) ? Math.max(0, Math.floor(Number(data.mv))) : 0;
+          const targetMode = ["master", "obstacle", "endgame", "custom", "fibonacci"].includes(data.m) ? data.m : "custom";
           loadCustomMatrix(mat, {
-            mode: ["master", "obstacle", "endgame", "custom"].includes(data.m) ? data.m : "custom",
+            mode: targetMode,
             spawn4Prob: Math.max(0, Math.min(0.5, Number(data.p ?? 10) / 100)),
             score: safeScore,
             moves: safeMoves,
-            isCustomEndgame: true
+            isCustomEndgame: targetMode !== "fibonacci"
           });
           if (history.replaceState) {
             history.replaceState(null, "", location.pathname);
@@ -17830,6 +17893,9 @@
         try { return new Set(JSON.parse(localStorage.getItem(STORAGE_WS_LIKED) || "[]")); } catch { return new Set(); }
       }
 
+      let workshopSizeFilter = 0;
+      let workshopSearchQuery = "";
+
       async function renderWorkshopLevelsTab(sortBy = workshopSortBy) {
         workshopSortBy = sortBy === "new" ? "new" : "hot";
         const isEn = currentLang === "en";
@@ -17839,85 +17905,127 @@
         try {
           const res = await apiFetch(`/api/workshop?sort=${encodeURIComponent(workshopSortBy)}`, { cache: "no-store" }, { retries: 1 });
           const data = await res.json();
-          const levels = (res.ok && data && data.ok && Array.isArray(data.levels)) ? data.levels : [];
-          const sortBar = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
-            <span style="font-size:12px;color:var(--text-muted);">${isEn ? `${levels.length} community levels` : `共 ${levels.length} 个玩家投稿关卡`}</span>
-            <div style="display:flex;gap:6px;">
-              <button class="${workshopSortBy === "hot" ? "btn" : "btn-sec"}" id="wsSortHotBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Hot" : "最热"}</button>
-              <button class="${workshopSortBy === "new" ? "btn" : "btn-sec"}" id="wsSortNewBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Newest" : "最新"}</button>
-            </div>
-          </div>`;
-          if (!levels.length) {
-            wrap.innerHTML = sortBar + `<div class="lb-empty">${isEn ? "No community levels yet. Design a board in Custom mode and click Publish to be the first creator!" : "社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！"}</div>`;
-          } else {
-            const likedSet = getLikedWorkshopSet();
-            wrap.innerHTML = sortBar + levels.map((lv, idx) => {
-              const liked = likedSet.has(lv.id);
-              return `<div class="friend-card">
-                <div class="save-slot-info">
-                  <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · ${isEn ? "Goal" : "目标"} ${lv.goalTile}</span></div>
-                  <div class="save-slot-meta">${isEn ? `By ${escapeHtml(lv.author)} · Plays ${lv.plays} · Clears ${lv.clears} · 👍 ${Number(lv.likes || 0)}` : `作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} · 通关 ${lv.clears} · 👍 ${Number(lv.likes || 0)}`}</div>
+          const allLevels = (res.ok && data && data.ok && Array.isArray(data.levels)) ? data.levels : [];
+          const renderFilteredWorkshop = () => {
+            const q = workshopSearchQuery.trim().toLowerCase();
+            const levels = allLevels.filter(lv => {
+              if (workshopSizeFilter > 0 && Number(lv.boardSize) !== workshopSizeFilter) return false;
+              if (q && !(`${lv.title || ""} ${lv.author || ""}`).toLowerCase().includes(q)) return false;
+              return true;
+            });
+            const sizeBtns = [0, 3, 4, 5, 6].map(sz =>
+              `<button class="${workshopSizeFilter === sz ? "btn" : "btn-sec"}" data-ws-size="${sz}" type="button" style="padding:2px 8px;font-size:11px;">${sz === 0 ? (isEn ? "All" : "全部") : `${sz}×${sz}`}</button>`
+            ).join("");
+            const sortBar = `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--text-muted);">${isEn ? `${levels.length} / ${allLevels.length} levels` : `显示 ${levels.length} / ${allLevels.length} 个玩家关卡`}</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="${workshopSortBy === "hot" ? "btn" : "btn-sec"}" id="wsSortHotBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Hot" : "最热"}</button>
+                  <button class="${workshopSortBy === "new" ? "btn" : "btn-sec"}" id="wsSortNewBtn" type="button" style="padding:3px 9px;font-size:11.5px;">${isEn ? "Newest" : "最新"}</button>
                 </div>
-                <div style="display:flex;gap:5px;flex-shrink:0;">
-                  <button class="${liked ? "btn" : "btn-sec"}" data-ws-like="${lv.id}" type="button" style="padding:6px 8px;font-size:11.5px;">👍 ${Number(lv.likes || 0)}</button>
-                  <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;">${isEn ? "Play" : "挑战"}</button>
-                </div>
-              </div>`;
-            }).join("");
-          }
-          const hBtn = document.getElementById("wsSortHotBtn");
-          const nBtn = document.getElementById("wsSortNewBtn");
-          if (hBtn) hBtn.addEventListener("click", () => renderWorkshopLevelsTab("hot"));
-          if (nBtn) nBtn.addEventListener("click", () => renderWorkshopLevelsTab("new"));
-          wrap.querySelectorAll("[data-ws-like]").forEach(btn => {
-            btn.addEventListener("click", async () => {
-              const lid = btn.getAttribute("data-ws-like");
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <input class="lb-input" id="wsSearchInput" type="search" maxlength="24" value="${escapeHtml(workshopSearchQuery)}" placeholder="${isEn ? "Search title or author..." : "搜索关卡名或作者..."}" style="flex:1;min-width:130px;padding:4px 9px;font-size:12px;" />
+                <div style="display:flex;gap:4px;">${sizeBtns}</div>
+              </div>
+            </div>`;
+            if (!levels.length) {
+              wrap.innerHTML = sortBar + `<div class="lb-empty">${allLevels.length
+                ? (isEn ? "No matching levels — try clearing search or size filter." : "没有符合筛选条件的关卡，试试切换尺寸或清空搜索词。")
+                : (isEn ? "No community levels yet. Design a board in Custom mode and click Publish to be the first creator!" : "社区工坊暂无玩家投稿。去「自定义模式」设计棋盘并点击「发布到社区」成为首位创作者吧！")}</div>`;
+            } else {
               const likedSet = getLikedWorkshopSet();
-              if (likedSet.has(lid)) return;
-              btn.disabled = true;
-              try {
-                const r = await apiFetch("/api/workshop/like", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ id: lid })
-                }, { retries: 0 });
-                const d = await r.json();
-                if (r.ok && d && d.ok) {
-                  likedSet.add(lid);
-                  localStorage.setItem(STORAGE_WS_LIKED, JSON.stringify([...likedSet]));
-                  renderWorkshopLevelsTab(workshopSortBy);
-                } else {
+              wrap.innerHTML = sortBar + levels.map((lv, idx) => {
+                const liked = likedSet.has(lv.id);
+                const flat = Array.isArray(lv.matrix) ? lv.matrix.flat() : [];
+                const badges = [];
+                if (flat.includes(-1)) badges.push(isEn ? "■ Wall" : "■ 障碍");
+                if (flat.includes(-2)) badges.push(isEn ? "🕳 Hole" : "🕳 黑洞");
+                if (flat.includes(-3)) badges.push(isEn ? "★ Wild" : "★ 百搭");
+                const specialHtml = badges.length ? ` <span class="lb-mode-tag" style="background:rgba(139,92,246,0.14);color:#6d28d9;">${badges.join(" · ")}</span>` : "";
+                const clearRate = lv.plays > 0 ? ` · ${isEn ? "Clear" : "通关率"} ${Math.min(100, Math.round((lv.clears / lv.plays) * 100))}%` : "";
+                return `<div class="friend-card">
+                  <div class="save-slot-info">
+                    <div class="save-slot-title">${escapeHtml(lv.title)} <span class="lb-mode-tag">${lv.boardSize}×${lv.boardSize} · ${isEn ? "Goal" : "目标"} ${lv.goalTile}</span>${specialHtml}</div>
+                    <div class="save-slot-meta">${isEn ? `By ${escapeHtml(lv.author)} · Plays ${lv.plays} · Clears ${lv.clears}${clearRate} · 👍 ${Number(lv.likes || 0)}` : `作者：${escapeHtml(lv.author)} · 游玩 ${lv.plays} · 通关 ${lv.clears}${clearRate} · 👍 ${Number(lv.likes || 0)}`}</div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-shrink:0;">
+                    <button class="${liked ? "btn" : "btn-sec"}" data-ws-like="${lv.id}" type="button" style="padding:6px 8px;font-size:11.5px;">👍 ${Number(lv.likes || 0)}</button>
+                    <button class="btn" data-ws-idx="${idx}" type="button" style="padding:6px 11px;font-size:12px;">${isEn ? "Play" : "挑战"}</button>
+                  </div>
+                </div>`;
+              }).join("");
+            }
+            const hBtn = document.getElementById("wsSortHotBtn");
+            const nBtn = document.getElementById("wsSortNewBtn");
+            if (hBtn) hBtn.addEventListener("click", () => renderWorkshopLevelsTab("hot"));
+            if (nBtn) nBtn.addEventListener("click", () => renderWorkshopLevelsTab("new"));
+            const sInp = document.getElementById("wsSearchInput");
+            if (sInp) {
+              sInp.addEventListener("input", () => {
+                workshopSearchQuery = sInp.value;
+                renderFilteredWorkshop();
+                const restored = document.getElementById("wsSearchInput");
+                if (restored) { restored.focus(); restored.setSelectionRange(restored.value.length, restored.value.length); }
+              });
+            }
+            wrap.querySelectorAll("[data-ws-size]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                workshopSizeFilter = Number(btn.getAttribute("data-ws-size") || 0);
+                renderFilteredWorkshop();
+              });
+            });
+            wrap.querySelectorAll("[data-ws-like]").forEach(btn => {
+              btn.addEventListener("click", async () => {
+                const lid = btn.getAttribute("data-ws-like");
+                const likedSet = getLikedWorkshopSet();
+                if (likedSet.has(lid)) return;
+                btn.disabled = true;
+                try {
+                  const r = await apiFetch("/api/workshop/like", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: lid })
+                  }, { retries: 0 });
+                  const d = await r.json();
+                  if (r.ok && d && d.ok) {
+                    likedSet.add(lid);
+                    localStorage.setItem(STORAGE_WS_LIKED, JSON.stringify([...likedSet]));
+                    renderWorkshopLevelsTab(workshopSortBy);
+                  } else {
+                    btn.disabled = false;
+                  }
+                } catch {
                   btn.disabled = false;
                 }
-              } catch {
-                btn.disabled = false;
-              }
-            });
-          });
-          wrap.querySelectorAll("[data-ws-idx]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              const lv = levels[Number(btn.getAttribute("data-ws-idx"))];
-              if (!lv) return;
-              activeOfficialPuzzleId = "";
-              activeWorkshopLevelId = lv.id;
-              document.getElementById("puzzleModal").classList.remove("open");
-              trackEvent("challenge_start", "workshop", lv.id, 1);
-              if (typeof unlockAchievement === "function") unlockAchievement("workshop_play");
-              fetch("/api/workshop/stat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: lv.id, cleared: false })
-              }).catch(() => {});
-              loadCustomMatrix(lv.matrix, {
-                mode: "endgame",
-                spawn4Prob: lv.spawn4Prob,
-                puzzleGoal: lv.goalTile,
-                puzzleTitle: lv.title,
-                isCustomEndgame: true
               });
-              showView("game");
             });
-          });
+            wrap.querySelectorAll("[data-ws-idx]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                const lv = levels[Number(btn.getAttribute("data-ws-idx"))];
+                if (!lv) return;
+                activeOfficialPuzzleId = "";
+                activeWorkshopLevelId = lv.id;
+                document.getElementById("puzzleModal").classList.remove("open");
+                trackEvent("challenge_start", "workshop", lv.id, 1);
+                if (typeof unlockAchievement === "function") unlockAchievement("workshop_play");
+                fetch("/api/workshop/stat", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id: lv.id, cleared: false })
+                }).catch(() => {});
+                loadCustomMatrix(lv.matrix, {
+                  mode: "endgame",
+                  spawn4Prob: lv.spawn4Prob,
+                  puzzleGoal: lv.goalTile,
+                  puzzleTitle: lv.title,
+                  isCustomEndgame: true
+                });
+                showView("game");
+              });
+            });
+          };
+          renderFilteredWorkshop();
         } catch {
           wrap.innerHTML = `<div class="lb-empty">${isEn ? "Failed to load Community Workshop. Please try again." : "社区工坊加载失败，请稍后重试。"}</div>`;
         }
