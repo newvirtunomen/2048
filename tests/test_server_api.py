@@ -441,6 +441,17 @@ def run_tests():
                     with srv_mod.LOCK:
                         assert len(srv_mod.PVP_ROOMS[ko_code]["p2"]["pendingObstacles"]) == 0
                     print("[PASS] 29. v11.4 PvP Double-KO tie-breaker (draw/score) & post-GameOver obstacle block")
+
+                    # 30. v11.7 Autonomous AI Bot real session telemetry (botRuns, botBestScore, botBestTile, lastDir)
+                    c_b30, _, txt_b30 = req("/api/live/room?roomId=bot_alpha&viewerId=v_stat_check")
+                    d_b30 = json.loads(txt_b30)
+                    rm_b30 = d_b30.get("room", {})
+                    assert c_b30 == 200 and rm_b30.get("isBot") is True
+                    assert isinstance(rm_b30.get("botRuns"), int) and rm_b30.get("botRuns") >= 0
+                    assert isinstance(rm_b30.get("botBestScore"), int) and rm_b30.get("botBestScore") >= rm_b30.get("score", 0)
+                    assert isinstance(rm_b30.get("botBestTile"), int) and rm_b30.get("botBestTile") >= rm_b30.get("maxTile", 2)
+                    assert rm_b30.get("lastDir") in ("↑", "→", "↓", "←", "")
+                    print("[PASS] 30. v11.7 AI Bot real session telemetry (botRuns, botBestScore, botBestTile, lastDir)")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

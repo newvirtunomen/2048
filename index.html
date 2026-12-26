@@ -4136,7 +4136,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.6</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v11.7</button>
           </div>
         </div>
       </details>
@@ -5037,6 +5037,8 @@
 
         <div class="spec-board" id="specBoardGrid"></div>
 
+        <div class="share-tip" id="specBotMetaLine" style="display:none;text-align:center;font-weight:600;"></div>
+
         <div class="chat-quick-row" style="justify-content:center;">
           <button class="chat-quick-chip" type="button" data-spec-cheer="稳！" data-i18n="specCheer1">稳！</button>
           <button class="chat-quick-chip" type="button" data-spec-cheer="神操作！" data-i18n="specCheer2">神操作！</button>
@@ -5052,6 +5054,7 @@
         <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
           <button class="btn-sec" id="specBackLobbyBtn" data-i18n="specBackLobbyBtn" type="button">← 返回大厅</button>
           <button class="btn" id="specCloneBoardBtn" data-i18n="specCloneBtn" type="button" disabled>🎮 复刻此盘面开玩</button>
+          <button class="btn-sec" id="specSparBotBtn" data-i18n="specSparBotBtn" type="button" style="display:none;">⚔️ 1v1 切磋此机器人</button>
           <button class="btn-sec" data-close="spectateModal" data-i18n="closeBtn" type="button">关闭</button>
         </div>
       </div>
@@ -5444,12 +5447,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=116"></script>
-  <script src="/js/ai.js?v=116"></script>
-  <script src="/js/sound.js?v=116"></script>
-  <script src="/js/i18n.js?v=116"></script>
-  <script src="/js/avatar.js?v=116"></script>
-  <script src="/js/quests.js?v=116"></script>
+  <script src="/js/core.js?v=117"></script>
+  <script src="/js/ai.js?v=117"></script>
+  <script src="/js/sound.js?v=117"></script>
+  <script src="/js/i18n.js?v=117"></script>
+  <script src="/js/avatar.js?v=117"></script>
+  <script src="/js/quests.js?v=117"></script>
   <script>
     (() => {
       "use strict";
@@ -5501,12 +5504,11 @@
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
 
       const APP_ANNOUNCEMENT = {
-        version: "v11.6",
+        version: "v11.7",
         date: "2026-12-26",
         items: [
-          "<strong>修复每日挑战 14 天日历「挑战今日/历史种子」点击崩溃 Bug</strong>：修复 <code>closeModal(\"lbModal\")</code> 未定义报错，现点开日历即可丝滑切入任意历史日期种子挑战。",
-          "<strong>修复双棋盘/三维模式结束无「再来一局」按钮与统计漏记 Bug</strong>：修复 <code>dual</code>/<code>cube3d</code> 先渲染后置 <code>gameOver</code> 导致重开按钮不显示的问题，新增三维 <code>#cubeAgainBtn</code> 重开按钮与各层格数显示，并统一补全多盘/3D 结束埋点与空位危险态计数。",
-          "<strong>肉鸽 15 款遗物全双语图鉴 + 客服弹窗轮询清理与草稿保护</strong>：15 款遗物全面支持 EN/ZH 并修复升阶后进度条未刷新；修复关闭客服窗未立即停掉轮询的命名错误，发送反馈失败时自动保留输入草稿。"
+          "<strong>24/7 AI 机器人大厅升级真实战绩追踪 + 观战间「⚔️ 一键 1v1 切磋此机器人」</strong>：<code>bots.py</code> 现记录每台 AI 机器人本轮运行以来的真实最高分、最高方块、最快锁盘步数、完赛局数与最新出招方向（<code>↑/↓/←/→</code>）；围观任意 AI 机器人时可一键直达 1v1 障碍切磋对决！",
+          "<strong>修复生涯战报官方残局通关数恒为 0/6 的 Bug</strong>：全量静态符号扫描发现 <code>#copyCareerBtn</code> 误调旧函数名，现已修正为 <code>getClearedOfficialPuzzles()</code> 实时读取真实通关数；同时补齐排行榜刷新提示双语与冷启动静默热身。"
         ]
       };
 
@@ -8090,7 +8092,7 @@
           const win2048 = (analytics.milestones && analytics.milestones[2048]) || 0;
           const winRate = finishedGames > 0 ? Math.min(100, Math.round((win2048 / finishedGames) * 100)) : 0;
           const streak = typeof computeDailyStreak === "function" ? computeDailyStreak().streak : 0;
-          const pzCleared = typeof loadOfficialPuzzleClears === "function" ? loadOfficialPuzzleClears().size : 0;
+          const pzCleared = typeof getClearedOfficialPuzzles === "function" ? getClearedOfficialPuzzles().size : 0;
           const arcadeMap = loadArcadeBests();
           const arcadeExplored = [...ARCADE_BEST_MODES].filter(m => arcadeMap[m] && Number(arcadeMap[m].score || 0) > 0).length;
           const playerName = typeof getCurrentPlayerDisplayName === "function" ? getCurrentPlayerDisplayName() : "Player";
@@ -9416,7 +9418,7 @@
 
       elLbBtn.addEventListener("click", () => { sound.unlock(); openLeaderboardModal(state.gameMode); });
       elLbRefreshBtn.addEventListener("click", () => {
-        elLbStatusTip.textContent = "已刷新榜单。";
+        elLbStatusTip.textContent = currentLang === "en" ? "Leaderboard refreshed." : "已刷新榜单。";
         fetchLeaderboard(activeLbBoard);
       });
 
@@ -11628,6 +11630,8 @@
       const elSpecBoardGrid = document.getElementById("specBoardGrid");
       const elSpecCheerFeed = document.getElementById("specCheerFeed");
       const elSpecCloneBoardBtn = document.getElementById("specCloneBoardBtn");
+      const elSpecSparBotBtn = document.getElementById("specSparBotBtn");
+      const elSpecBotMetaLine = document.getElementById("specBotMetaLine");
       const elLiveStatusPill = document.getElementById("liveStatusPill");
       const elLiveStatusText = document.getElementById("liveStatusText");
       const elHomeSpectateLabel = document.getElementById("homeSpectateLabel");
@@ -11817,6 +11821,17 @@
           const metaTxt = isEn
             ? `${modeLabel} · Score ${Number(r.score || 0).toLocaleString()} · Max ${Number(r.maxTile || 2).toLocaleString()} · ${Number(r.moves || 0)} moves · ${Number(r.viewersCount || 0)} watching · ${statusTxt}`
             : `${modeLabel} · 分数 ${Number(r.score || 0).toLocaleString()} · 最大 ${Number(r.maxTile || 2).toLocaleString()} · ${Number(r.moves || 0)} 步 · ${Number(r.viewersCount || 0)} 人观战 · ${statusTxt}`;
+          let botSessionLine = "";
+          if (isBot) {
+            const runs = Number(r.botRuns || 0);
+            const bestSc = Number(r.botBestScore || r.score || 0);
+            const bestTl = Number(r.botBestTile || r.maxTile || 2);
+            const bestLock = Number(r.botBestLockout || 0);
+            const dirTag = r.lastDir ? (isEn ? ` · Last ${r.lastDir}` : ` · 刚走 ${r.lastDir}`) : "";
+            botSessionLine = (r.mode === "speeddeath" && bestLock > 0)
+              ? `<div class="save-slot-meta" style="color:#4f46e5;font-weight:600;">${isEn ? `Arena Record: Fastest Lockout ${bestLock}m · ${runs} runs${dirTag}` : `直播间实绩：最快锁盘 ${bestLock} 步 · 已完赛 ${runs} 局${dirTag}`}</div>`
+              : `<div class="save-slot-meta" style="color:#4f46e5;font-weight:600;">${isEn ? `Arena Record: Best ${bestSc.toLocaleString()} · Max ${bestTl} · ${runs} runs${dirTag}` : `直播间实绩：最高 ${bestSc.toLocaleString()} 分 · 最大 ${bestTl} · 已完赛 ${runs} 局${dirTag}`}</div>`;
+          }
           return `<div class="friend-card">
             <div class="save-slot-info">
               <div class="save-slot-title">
@@ -11824,6 +11839,7 @@
                 ${botTag}
               </div>
               <div class="save-slot-meta">${metaTxt}</div>
+              ${botSessionLine}
             </div>
             <button class="btn" data-watch-room="${escapeHtml(r.roomId)}" type="button" style="padding:6px 11px;font-size:12px;flex-shrink:0;">${isEn ? "Watch" : "围观"}</button>
           </div>`;
@@ -11931,6 +11947,8 @@
           if (!res.ok || !data || !data.ok || !data.room) {
             activeWatchRoomSnapshot = null;
             if (elSpecCloneBoardBtn) elSpecCloneBoardBtn.disabled = true;
+            if (elSpecSparBotBtn) elSpecSparBotBtn.style.display = "none";
+            if (elSpecBotMetaLine) elSpecBotMetaLine.style.display = "none";
             elSpecHeadTag.textContent = isEn ? "Offline" : "已离线";
             elSpecWatchDot.style.background = "var(--text-muted)";
             elSpecWatchDot.style.animation = "none";
@@ -11944,6 +11962,24 @@
           if (elSpecCloneBoardBtn) {
             const validGrid = Array.isArray(rm.grid) && rm.grid.length >= 3 && rm.grid.length <= 6;
             elSpecCloneBoardBtn.disabled = !validGrid;
+          }
+          if (elSpecSparBotBtn) {
+            elSpecSparBotBtn.style.display = rm.isBot ? "" : "none";
+          }
+          if (elSpecBotMetaLine) {
+            if (rm.isBot) {
+              const runs = Number(rm.botRuns || 0);
+              const bestSc = Number(rm.botBestScore || rm.score || 0);
+              const bestTl = Number(rm.botBestTile || rm.maxTile || 2);
+              const bestLock = Number(rm.botBestLockout || 0);
+              const dirPart = rm.lastDir ? (isEn ? `Last Move: ${rm.lastDir} · ` : `刚走方向：${rm.lastDir} · `) : "";
+              elSpecBotMetaLine.style.display = "";
+              elSpecBotMetaLine.textContent = (rm.mode === "speeddeath" && bestLock > 0)
+                ? (isEn ? `🤖 ${dirPart}Fastest Lockout ${bestLock} moves · ${runs} runs completed` : `🤖 ${dirPart}最快锁盘 ${bestLock} 步 · 本轮已完赛 ${runs} 局`)
+                : (isEn ? `🤖 ${dirPart}Session Best ${bestSc.toLocaleString()} pts (Max ${bestTl}) · ${runs} runs` : `🤖 ${dirPart}本轮最高 ${bestSc.toLocaleString()} 分（最大 ${bestTl}）· 已完赛 ${runs} 局`);
+            } else {
+              elSpecBotMetaLine.style.display = "none";
+            }
           }
           elSpecHeadTag.textContent = rm.gameOver ? (isEn ? "Ended" : "已结束") : (rm.isBot ? (isEn ? "AI LIVE" : "AI 直播") : (isEn ? "LIVE" : "直播中"));
           elSpecWatchDot.style.background = rm.gameOver ? "#f59e0b" : "#10b981";
@@ -11967,6 +12003,8 @@
         activeWatchRoomSnapshot = null;
         prevWatchMatrix = null;
         if (elSpecCloneBoardBtn) elSpecCloneBoardBtn.disabled = true;
+        if (elSpecSparBotBtn) elSpecSparBotBtn.style.display = "none";
+        if (elSpecBotMetaLine) elSpecBotMetaLine.style.display = "none";
         elSpecHeadTag.textContent = currentLang === "en" ? "Lobby" : "大厅";
         elSpecWatchView.style.display = "none";
         elSpecLobbyView.style.display = "flex";
@@ -11985,6 +12023,8 @@
         activeWatchRoomSnapshot = null;
         prevWatchMatrix = null;
         if (elSpecCloneBoardBtn) elSpecCloneBoardBtn.disabled = true;
+        if (elSpecSparBotBtn) elSpecSparBotBtn.style.display = "none";
+        if (elSpecBotMetaLine) elSpecBotMetaLine.style.display = "none";
         elSpecLobbyView.style.display = "none";
         elSpecWatchView.style.display = "flex";
         elSpecHeadTag.textContent = currentLang === "en" ? "Connecting..." : "连接中...";
@@ -12036,6 +12076,17 @@
         elSpecCloneBoardBtn.addEventListener("click", () => {
           sound.unlock();
           cloneWatchedBoardAndPlay();
+        });
+      }
+
+      if (elSpecSparBotBtn) {
+        elSpecSparBotBtn.addEventListener("click", () => {
+          const rm = activeWatchRoomSnapshot;
+          if (!rm || !rm.isBot || typeof startBattleVsBot !== "function") return;
+          sound.unlock();
+          const tier = rm.roomId === "bot_alpha" ? "alpha" : rm.roomId === "bot_reaper" ? "novice" : "sage";
+          closeModalElement(elSpectateModal);
+          startBattleVsBot(tier);
         });
       }
 

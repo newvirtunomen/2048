@@ -16,6 +16,7 @@ import time
 import uuid
 
 LIVE_VIEWER_TTL = 25.0
+DIR_ARROWS = ("↑", "→", "↓", "←")
 
 SNAKE_WEIGHTS = (
     (65536, 32768, 16384, 8192),
@@ -266,10 +267,15 @@ class ExhibitionBot:
         self.game_over_at = 0.0
         self.next_move_at = 0.0
         self.announced_milestones = set()
+        self.runs_completed = 0
+        self.best_score = 0
+        self.best_tile = 2
+        self.best_lockout_moves = 0
+        self.last_dir = ""
         self.reset_board()
-        # Warm-up a few authentic opening moves so the board isn't blank on cold start
+        # Warm-up a few authentic opening moves quietly so the board isn't blank on cold start
         for _ in range(self.rng.randint(8, 22)):
-            if not self.step_once(time.time()):
+            if not self.step_once(time.time(), emit_events=False):
                 break
 
     def _spawn_tile(self):
@@ -286,6 +292,8 @@ class ExhibitionBot:
         self.score = 0
         self.moves = 0
         self.max_tile = max(self.grid[r][c] for r in range(4) for c in range(4))
+        self.best_tile = max(self.best_tile, self.max_tile)
+        self.last_dir = ""
         self.game_over = False
         self.game_over_at = 0.0
         self.announced_milestones = set()
@@ -300,7 +308,7 @@ class ExhibitionBot:
         })
         self.cheers = self.cheers[-12:]
 
-    def step_once(self, now):
+    def step_once(self, now, emit_events=True):
         if self.game_over:
             if now - self.game_over_at >= 8.0:
                 self.reset_board()
@@ -309,25 +317,40 @@ class ExhibitionBot:
         if not pick:
             self.game_over = True
             self.game_over_at = now
+            self.runs_completed += 1
+            if self.strategy == "anti" and self.moves > 0:
+                if self.best_lockout_moves == 0 or self.moves < self.best_lockout_moves:
+                    self.best_lockout_moves = self.moves
             self.updated_at = now
             return False
-        _, _, new_grid, gained = pick
+        _, direction, new_grid, gained = pick
         self.grid = new_grid
         self.score += gained
         self.moves += 1
+        self.last_dir = DIR_ARROWS[direction] if 0 <= direction < 4 else ""
         self._spawn_tile()
         self.max_tile = max(self.grid[r][c] for r in range(4) for c in range(4))
+        if self.score > self.best_score:
+            self.best_score = self.score
+        if self.max_tile > self.best_tile:
+            self.best_tile = self.max_tile
         for m in (128, 256, 512, 1024, 2048):
             if self.max_tile >= m and m not in self.announced_milestones:
                 self.announced_milestones.add(m)
-                self._emit_bot_event(f"🎉 刚刚合成 {m} 方块！（当前得分 {self.score:,}）")
+                if emit_events:
+                    self._emit_bot_event(f"🎉 刚刚合成 {m} 方块！（当前得分 {self.score:,}）")
         self.game_over = not has_any_moves(self.grid)
         if self.game_over:
             self.game_over_at = now
-            if self.strategy == "anti":
-                self._emit_bot_event(f"💀 极速锁盘完成！共走 {self.moves} 步，8 秒后开启新局")
-            else:
-                self._emit_bot_event(f"🏁 本局结束：{self.score:,} 分 · 最大 {self.max_tile}，8 秒后开新局")
+            self.runs_completed += 1
+            if self.strategy == "anti" and self.moves > 0:
+                if self.best_lockout_moves == 0 or self.moves < self.best_lockout_moves:
+                    self.best_lockout_moves = self.moves
+            if emit_events:
+                if self.strategy == "anti":
+                    self._emit_bot_event(f"💀 极速锁盘完成！共走 {self.moves} 步，8 秒后开启新局")
+                else:
+                    self._emit_bot_event(f"🏁 本局结束：{self.score:,} 分 · 最大 {self.max_tile}，8 秒后开新局")
         self.updated_at = now
         return True
 
@@ -346,6 +369,11 @@ class ExhibitionBot:
             "isBot": True,
             "botStyle": self.bot_style,
             "botStyleZh": self.bot_style_zh,
+            "botRuns": self.runs_completed,
+            "botBestScore": self.best_score,
+            "botBestTile": self.best_tile,
+            "botBestLockout": self.best_lockout_moves,
+            "lastDir": self.last_dir,
             "score": self.score,
             "maxTile": self.max_tile,
             "moves": self.moves,
