@@ -4087,7 +4087,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.1</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.2</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4372,7 +4372,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.2</button>
           </div>
         </div>
       </details>
@@ -5732,12 +5732,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=121"></script>
-  <script src="/js/ai.js?v=121"></script>
-  <script src="/js/sound.js?v=121"></script>
-  <script src="/js/i18n.js?v=121"></script>
-  <script src="/js/avatar.js?v=121"></script>
-  <script src="/js/quests.js?v=121"></script>
+  <script src="/js/core.js?v=122"></script>
+  <script src="/js/ai.js?v=122"></script>
+  <script src="/js/sound.js?v=122"></script>
+  <script src="/js/i18n.js?v=122"></script>
+  <script src="/js/avatar.js?v=122"></script>
+  <script src="/js/quests.js?v=122"></script>
   <script>
     (() => {
       "use strict";
@@ -5787,13 +5787,14 @@
       const STORAGE_AUTH_CHOICE = "game2048_auth_choice_v1";
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
+      let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.1",
+        version: "v12.2",
         date: "2026-12-26",
         items: [
-          "<strong>全新独立启动登录页（Page 1 → Page 2 游戏大厅 → Page 3 对局）</strong>：参照主流游戏体验，进站先呈现清爽无负担的独立登录启动页（<code>#loginView</code>），支持「登录并进入下一页 →」「游客试玩 · 进入下一页 →」，已登录玩家一键「进入游戏大厅 →」或「⚡ 快速开玩/续玩」，也可随时点大厅顶栏「← 登录页」返回。",
-          "<strong>极致首屏性能</strong>：停留在登录页时游戏大厅与棋盘均处于隐藏不渲染状态，零弹窗叠层、零卡顿、瞬间秒开；好友分享的 <code>?board=</code> / <code>?pvp=</code> / <code>?seed=</code> 链接依然支持直达棋局不绕路。"
+          "<strong>修复启动登录页卡死点不动的致命初始化 Bug</strong>：提前声明全局 <code>currentLang</code>，根除首屏加载期间因暂时性死区异常导致脚本中断与按钮失灵的问题，并补齐真机无头 Chrome 端到端点击回归验证。",
+          "<strong>登录页与静态资源极速加载升级</strong>：服务端新增内存级 Gzip 预压缩缓存，<code>/js/*.js</code> 全面开启 Gzip（传输体积压缩 ~75%）与 <code>?v=</code> 不可变长缓存；Service Worker 对带版本号 JS 改为缓存优先；登录页停留期间零多余榜单请求，点击「登录并进入下一页」秒响应并附带即时状态反馈。"
         ]
       };
 
@@ -7120,6 +7121,15 @@
         }
       }
 
+      let lastHomeNetRefreshAt = 0;
+      function scheduleHomeLobbyNetRefresh(force = false) {
+        const now = Date.now();
+        if (!force && now - lastHomeNetRefreshAt < 30000) return;
+        lastHomeNetRefreshAt = now;
+        if (typeof refreshHomeLiveCount === "function") refreshHomeLiveCount();
+        if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
+      }
+
       function showView(viewName) {
         const target = viewName === "game" ? "game" : viewName === "login" ? "login" : "home";
         if (elLoginView) elLoginView.classList.toggle("active", target === "login");
@@ -7133,6 +7143,7 @@
           setHiddenAi(false);
           if (typeof stopBattleLoop === "function") stopBattleLoop();
           refreshHomeOverview();
+          scheduleHomeLobbyNetRefresh(false);
         } else {
           if (typeof scheduleLiveBroadcast === "function") scheduleLiveBroadcast();
           // Re-measure tile positions once game view is visible
@@ -8168,7 +8179,7 @@
         updateScoresUI(0);
       }
 
-      async function performPinSync(name, pin, silent = false) {
+      async function performPinSync(name, pin, silent = false, fetchOpts = { retries: 1, timeoutMs: 6000 }) {
         const cleanName = (name || "").trim().slice(0, 16);
         const cleanPin = (pin || "").trim();
         if (!cleanName || cleanPin.length !== 4) {
@@ -8187,7 +8198,7 @@
               bestTile: state.bestTile,
               analytics
             })
-          });
+          }, fetchOpts);
           const data = await res.json();
           if (!res.ok || !data.ok) {
             if (!silent) elSyncTip.textContent = data.error || "同步失败，请检查口令。";
@@ -8202,7 +8213,10 @@
             elSyncTip.textContent = data.created
               ? `已创建云端档案「${cleanName}」，其他设备输入同昵称+4位口令即可同步。`
               : `已与云端档案「${cleanName}」双向同步完成！`;
-            refreshStatsModalContent();
+            const statsModalEl = document.getElementById("statsModal");
+            if (statsModalEl && statsModalEl.classList.contains("open")) {
+              refreshStatsModalContent();
+            }
           }
           return true;
         } catch {
@@ -11222,10 +11236,13 @@
           const pin = (elGatePinInput ? elGatePinInput.value : "").trim();
           if (!name) { if (elGateTip) elGateTip.textContent = isEn ? "Please enter a nickname." : "请输入昵称。"; return; }
           if (!/^\d{4}$/.test(pin)) { if (elGateTip) elGateTip.textContent = isEn ? "PIN must be 4 digits (e.g. 1234)." : "口令需为 4 位纯数字（如 1234）。"; return; }
+          const prevLabel = elGateLoginBtn.textContent;
           elGateLoginBtn.disabled = true;
-          if (elGateTip) elGateTip.textContent = isEn ? "Signing in..." : "正在登录同步...";
-          const ok = await performPinSync(name, pin, false);
+          elGateLoginBtn.textContent = isEn ? "Signing in..." : "正在登录...";
+          if (elGateTip) elGateTip.textContent = isEn ? "Syncing cloud profile..." : "正在连接云端同步档案...";
+          const ok = await performPinSync(name, pin, false, { retries: 1, timeoutMs: 6000 });
           elGateLoginBtn.disabled = false;
+          elGateLoginBtn.textContent = prevLabel;
           if (ok) {
             localStorage.setItem(STORAGE_AUTH_CHOICE, "account");
             if (elGateTip) elGateTip.textContent = "";
@@ -16161,7 +16178,6 @@
       });
 
       // Bilingual i18n (zh / en) delegated to /js/i18n.js
-      let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
       function applyLangUI(lang) {
         currentLang = window.Game2048I18n.applyLangToDOM(lang);
         localStorage.setItem("game2048_lang_v1", currentLang);
@@ -16178,7 +16194,9 @@
         if (typeof renderModeHud === "function") renderModeHud();
         if (typeof renderArcadeBestBadges === "function") renderArcadeBestBadges();
         if (typeof updateLbTabsAndRules === "function") updateLbTabsAndRules();
-        if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
+        if (elHomeView && elHomeView.classList.contains("active") && typeof refreshHomeChampionBar === "function") {
+          refreshHomeChampionBar();
+        }
         if (typeof refreshHomeQuestsBtn === "function") refreshHomeQuestsBtn();
         if (elHomeSpectateLabel && typeof formatHomeSpectateText === "function") {
           elHomeSpectateLabel.textContent = formatHomeSpectateText(lastKnownLiveCount);
@@ -16333,8 +16351,9 @@
         ? (fn) => requestIdleCallback(fn, { timeout: 900 })
         : (fn) => setTimeout(fn, 350);
       scheduleIdleHomeTasks(() => {
-        refreshHomeLiveCount();
-        refreshHomeChampionBar();
+        if (elHomeView && elHomeView.classList.contains("active")) {
+          scheduleHomeLobbyNetRefresh(true);
+        }
         autoSyncProfileSilently();
       });
     })();

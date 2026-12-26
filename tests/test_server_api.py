@@ -464,6 +464,16 @@ def run_tests():
                     d_ws31 = json.loads(txt_ws31)
                     assert c_ws31 == 200 and d_ws31["level"].get("likes") == 0
                     print("[PASS] 31. v11.8 db.py NaN/Inf telemetry guard & workshop create likes=0 parity")
+
+                    # 32. v12.2 Cached Gzip + ETag + Immutable Cache-Control on versioned /js/*.js static assets
+                    c_js1, h_js1, _ = req("/js/ai.js?v=122", headers={"Accept-Encoding": "gzip"})
+                    assert c_js1 == 200 and h_js1.get("Content-Encoding") == "gzip"
+                    assert "immutable" in (h_js1.get("Cache-Control") or "")
+                    js_etag = h_js1.get("ETag")
+                    assert js_etag
+                    c_js304, _, _ = req("/js/ai.js?v=122", headers={"Accept-Encoding": "gzip", "If-None-Match": js_etag})
+                    assert c_js304 == 304
+                    print("[PASS] 32. v12.2 Cached Gzip, ETag 304 & immutable Cache-Control on /js/*.js")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

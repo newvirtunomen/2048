@@ -600,34 +600,48 @@ class GameHandler(SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
             pass
 
-    def send_gzip_html(self, file_path):
+    _STATIC_CACHE = {}
+    _STATIC_CACHE_LOCK = threading.Lock()
+
+    def send_gzip_static(self, file_path, content_type, cache_control="no-cache"):
         try:
             st = os.stat(file_path)
-            etag = f'W/"{st.st_mtime_ns:x}-{st.st_size:x}"'
+            sig = (st.st_mtime_ns, st.st_size)
+            with self._STATIC_CACHE_LOCK:
+                entry = self._STATIC_CACHE.get(file_path)
+                if entry is None or entry[0] != sig:
+                    with open(file_path, "rb") as f:
+                        raw = f.read()
+                    etag = f'W/"{st.st_mtime_ns:x}-{st.st_size:x}"'
+                    gz = gzip.compress(raw, compresslevel=6) if len(raw) > 512 else None
+                    entry = (sig, etag, raw, gz)
+                    self._STATIC_CACHE[file_path] = entry
+            _, etag, raw, gz = entry
             inm = (self.headers.get("If-None-Match") or "").strip()
             if inm == etag:
                 self.send_response(304)
                 self.send_header("ETag", etag)
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", cache_control)
                 self.end_headers()
                 return
-            with open(file_path, "rb") as f:
-                raw = f.read()
             ae = (self.headers.get("Accept-Encoding") or "").lower()
-            use_gz = "gzip" in ae and len(raw) > 1024
-            body = gzip.compress(raw, compresslevel=5) if use_gz else raw
+            use_gz = "gzip" in ae and gz is not None
+            body = gz if use_gz else raw
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("ETag", etag)
             if use_gz:
                 self.send_header("Content-Encoding", "gzip")
                 self.send_header("Vary", "Accept-Encoding")
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", cache_control)
             self.end_headers()
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
             pass
+
+    def send_gzip_html(self, file_path):
+        self.send_gzip_static(file_path, "text/html; charset=utf-8", "no-cache")
 
     def read_json_body(self):
         length = int(self.headers.get("Content-Length", "0"))
@@ -767,6 +781,32 @@ class GameHandler(SimpleHTTPRequestHandler):
             else:
                 self.send_error(404, "Admin dashboard not found")
             return
+
+        if parsed.path.startswith("/js/") and parsed.path.endswith(".js"):
+            js_name = os.path.basename(parsed.path)
+            js_path = os.path.join(BASE_DIR, "js", js_name)
+            if os.path.isfile(js_path) and parsed.path == f"/js/{js_name}":
+                cc = "public, max-age=31536000, immutable" if "v=" in parsed.query else "no-cache"
+                self.send_gzip_static(js_path, "application/javascript; charset=utf-8", cc)
+                return
+
+        if parsed.path == "/sw.js":
+            sw_path = os.path.join(BASE_DIR, "sw.js")
+            if os.path.isfile(sw_path):
+                self.send_gzip_static(sw_path, "application/javascript; charset=utf-8", "no-cache")
+                return
+
+        if parsed.path == "/manifest.json":
+            mf_path = os.path.join(BASE_DIR, "manifest.json")
+            if os.path.isfile(mf_path):
+                self.send_gzip_static(mf_path, "application/manifest+json; charset=utf-8", "public, max-age=3600")
+                return
+
+        if parsed.path == "/icon.svg":
+            ic_path = os.path.join(BASE_DIR, "icon.svg")
+            if os.path.isfile(ic_path):
+                self.send_gzip_static(ic_path, "image/svg+xml", "public, max-age=86400")
+                return
 
         # Block direct download of sensitive server/data/test files
         clean_path = parsed.path.lstrip("/")

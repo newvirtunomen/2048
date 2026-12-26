@@ -1,4 +1,4 @@
-const CACHE_NAME = "game2048-static-v121";
+const CACHE_NAME = "game2048-static-v122";
 const STATIC_ASSETS = [
   "/",
   "/icon.svg",
@@ -32,7 +32,24 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
 
-  // Network-first for HTML & modular JS so updates arrive immediately; fallback to cache offline (ignoring ?v= query)
+  // Versioned modular JS (?v=...) is immutable -> instant Cache-First (0ms repeat load!)
+  if (url.pathname.startsWith("/js/") && url.searchParams.has("v")) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => caches.match(req, { ignoreSearch: true }));
+      })
+    );
+    return;
+  }
+
+  // Network-first for HTML & unversioned JS so updates arrive immediately; fallback to cache offline
   if (
     req.mode === "navigate" ||
     url.pathname === "/" ||
