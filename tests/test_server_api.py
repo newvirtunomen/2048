@@ -594,10 +594,55 @@ def run_tests():
                     for icon_path in ["/icon-192.png", "/icon-512.png"]:
                         c_ic, h_ic, _ = req(icon_path)
                         assert c_ic == 200 and "image/png" in h_ic.get("Content-Type", ""), f"Icon {icon_path} failed: {c_ic} {h_ic}"
-                    for build_path in ["/package.json", "/package-lock.json", "/capacitor.config.json", "/scripts/build_apk.py", "/android/variables.gradle"]:
+                    for build_path in ["/package.json", "/package-lock.json", "/capacitor.config.json", "/scripts/build_apk.py", "/android/variables.gradle", "/android/keystore.properties", "/android/release.keystore", "/downloads/app_release.json"]:
                         c_blk, _, _ = req(build_path)
-                        assert c_blk == 403, f"Mobile build path {build_path} must return 403, got {c_blk}"
-                    print("[PASS] 39. v13.5 Capacitor CORS (OPTIONS/POST), PNG app icons (200) & mobile build file 403 guards")
+                        assert c_blk == 403, f"Mobile build/secret path {build_path} must return 403, got {c_blk}"
+                    print("[PASS] 39. v13.5 Capacitor CORS (OPTIONS/POST), PNG app icons (200) & mobile build/keystore 403 guards")
+
+                    # 40. v13.6 In-App Signed APK Update API (/api/app/version) & /downloads/2048-Arena-latest.apk streaming + ETag 304
+                    orig_apk = srv_mod.APK_LATEST_FILE
+                    orig_meta = srv_mod.APK_RELEASE_META_FILE
+                    orig_cache = dict(srv_mod.APK_HASH_CACHE)
+                    try:
+                        tmp_dl = os.path.join(tmpdir, "downloads")
+                        os.makedirs(tmp_dl, exist_ok=True)
+                        fake_apk_path = os.path.join(tmp_dl, "2048-Arena-latest.apk")
+                        fake_meta_path = os.path.join(tmp_dl, "app_release.json")
+                        fake_bytes = b"PK\x03\x04FAKE_SIGNED_APK_PAYLOAD_V136" * 32
+                        with open(fake_apk_path, "wb") as f:
+                            f.write(fake_bytes)
+                        with open(fake_meta_path, "w", encoding="utf-8") as f:
+                            json.dump({
+                                "appId": "net.terrieradder.game2048",
+                                "version": "v13.6",
+                                "versionName": "13.6.0",
+                                "versionCode": 136,
+                                "releaseNotes": {"zh": "正式签名版", "en": "Signed release"},
+                            }, f)
+                        srv_mod.APK_LATEST_FILE = fake_apk_path
+                        srv_mod.APK_RELEASE_META_FILE = fake_meta_path
+                        srv_mod.APK_HASH_CACHE = {"key": None, "sha256": ""}
+
+                        c_av, h_av, b_av = req("/api/app/version", headers={"Origin": "https://localhost"})
+                        assert c_av == 200 and h_av.get("Access-Control-Allow-Origin") == "https://localhost"
+                        d_av = json.loads(b_av)
+                        assert d_av["ok"] is True and d_av["versionCode"] == 136 and d_av["apkAvailable"] is True
+                        assert d_av["apkSize"] == len(fake_bytes) and len(d_av["apkSha256"]) == 64
+                        assert d_av["downloadUrl"] == "/downloads/2048-Arena-latest.apk"
+
+                        c_hd, h_hd, _ = req("/downloads/2048-Arena-latest.apk", method="HEAD")
+                        assert c_hd == 200 and h_hd.get("Content-Length") == str(len(fake_bytes))
+                        assert "application/vnd.android.package-archive" in h_hd.get("Content-Type", "")
+
+                        c_dl, h_dl, b_dl = req("/downloads/2048-Arena-latest.apk")
+                        assert c_dl == 200 and len(b_dl) == len(fake_bytes) and "ETag" in h_dl
+                        c_304, _, _ = req("/downloads/2048-Arena-latest.apk", headers={"If-None-Match": h_dl["ETag"]})
+                        assert c_304 == 304, f"Expected 304 for cached APK ETag, got {c_304}"
+                        print("[PASS] 40. v13.6 /api/app/version (CORS + SHA-256) & /downloads/2048-Arena-latest.apk (HEAD/GET/ETag 304)")
+                    finally:
+                        srv_mod.APK_LATEST_FILE = orig_apk
+                        srv_mod.APK_RELEASE_META_FILE = orig_meta
+                        srv_mod.APK_HASH_CACHE = orig_cache
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

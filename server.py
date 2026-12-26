@@ -53,8 +53,76 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.5"
+APP_VERSION = "v13.6"
+APP_VERSION_NAME = "13.6.0"
+APP_VERSION_CODE = 136
+DOWNLOADS_DIR = os.path.join(BASE_DIR, "downloads")
+APK_LATEST_FILE = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
+APK_RELEASE_META_FILE = os.path.join(DOWNLOADS_DIR, "app_release.json")
+APK_HASH_CACHE = {"key": None, "sha256": ""}
 STARTED_AT = time.time()
+
+DEFAULT_APP_RELEASE_NOTES = {
+    "zh": "正式签名版发布：支持应用内自动检测更新、一键下载无损覆盖安装，并完整支持 6 国语言。",
+    "zh-TW": "正式簽名版發布：支援應用內自動偵測更新、一鍵下載無損覆蓋安裝，並完整支援 6 國語言。",
+    "en": "Signed release: built-in automatic update check with one-tap in-place APK update, plus full 6-language UI.",
+    "ja": "正式署名版リリース：アプリ内自動アップデート確認とワンタップ上書き更新、6言語完全対応。",
+    "ko": "정식 서명판 출시: 앱 내 자동 업데이트 확인 및 원탭 덮어쓰기 설치, 6개 언어 완전 지원.",
+    "es": "Versión firmada: comprobación automática de actualizaciones con descarga en un toque y soporte completo de 6 idiomas.",
+}
+
+
+def get_app_release_info():
+    """Return signed Android APK release metadata for in-app automatic update checks."""
+    meta = load_json(APK_RELEASE_META_FILE, {})
+    if not isinstance(meta, dict):
+        meta = {}
+    apk_exists = os.path.isfile(APK_LATEST_FILE)
+    apk_size = 0
+    apk_sha256 = str(meta.get("apkSha256") or "")
+    if apk_exists:
+        try:
+            st = os.stat(APK_LATEST_FILE)
+            apk_size = int(st.st_size)
+            cache_key = (st.st_mtime_ns, apk_size)
+            with LOCK:
+                if APK_HASH_CACHE["key"] == cache_key and APK_HASH_CACHE["sha256"]:
+                    apk_sha256 = APK_HASH_CACHE["sha256"]
+                else:
+                    h = hashlib.sha256()
+                    with open(APK_LATEST_FILE, "rb") as f:
+                        for chunk in iter(lambda: f.read(65536), b""):
+                            h.update(chunk)
+                    apk_sha256 = h.hexdigest()
+                    APK_HASH_CACHE["key"] = cache_key
+                    APK_HASH_CACHE["sha256"] = apk_sha256
+        except OSError:
+            apk_exists = False
+            apk_size = 0
+            apk_sha256 = ""
+    else:
+        apk_sha256 = ""
+
+    raw_notes = meta.get("releaseNotes")
+    notes = raw_notes if isinstance(raw_notes, dict) and raw_notes else DEFAULT_APP_RELEASE_NOTES
+    try:
+        ver_code = int(meta.get("versionCode") or APP_VERSION_CODE)
+    except (TypeError, ValueError):
+        ver_code = APP_VERSION_CODE
+    return {
+        "ok": True,
+        "appId": str(meta.get("appId") or "net.terrieradder.game2048"),
+        "version": str(meta.get("version") or APP_VERSION),
+        "versionName": str(meta.get("versionName") or APP_VERSION_NAME),
+        "versionCode": ver_code,
+        "apkAvailable": apk_exists,
+        "apkFile": "2048-Arena-latest.apk",
+        "downloadUrl": "/downloads/2048-Arena-latest.apk",
+        "apkSize": apk_size,
+        "apkSha256": apk_sha256,
+        "builtAt": str(meta.get("builtAt") or ""),
+        "releaseNotes": notes,
+    }
 
 BLOCKED_HTTP_FILES = {
     "server.py", "db.py", "moderation.py", "bots.py", "sensitive_words.txt",
@@ -687,7 +755,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         basename = os.path.basename(parsed_path.rstrip("/"))
         return (
             basename in BLOCKED_HTTP_FILES
-            or basename in ("package.json", "package-lock.json", "capacitor.config.json")
+            or basename in ("package.json", "package-lock.json", "capacitor.config.json", "keystore.properties")
             or basename.startswith(".")
             or basename.endswith(".tmp")
             or basename.endswith(".py")
@@ -700,10 +768,48 @@ class GameHandler(SimpleHTTPRequestHandler):
             or clean_path.startswith("dist/")
             or clean_path.startswith("node_modules/")
             or clean_path.startswith("scripts/")
+            or clean_path.startswith("downloads/")
             or clean_path.startswith("__pycache__/")
         )
 
+    def _serve_apk_download(self, head_only=False):
+        if not os.path.isfile(APK_LATEST_FILE):
+            self.send_error(404, "Android APK release not published yet")
+            return
+        try:
+            st = os.stat(APK_LATEST_FILE)
+            etag = f'W/"{st.st_size:x}-{st.st_mtime_ns:x}"'
+            inm = (self.headers.get("If-None-Match") or "").strip()
+            inm_tags = [t.strip() for t in inm.split(",")] if inm else []
+            etag_strong = etag[2:] if etag.startswith("W/") else etag
+            inm_strong = [(t[2:] if t.startswith("W/") else t) for t in inm_tags]
+            if inm == "*" or etag in inm_tags or etag_strong in inm_strong:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/vnd.android.package-archive")
+            self.send_header("Content-Disposition", 'attachment; filename="2048-Arena-latest.apk"')
+            self.send_header("Content-Length", str(st.st_size))
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            if not head_only:
+                with open(APK_LATEST_FILE, "rb") as f:
+                    while True:
+                        chunk = f.read(65536)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout, OSError):
+            pass
+
     def _serve_static_or_guard(self, parsed, head_only=False):
+        if parsed.path == "/downloads/2048-Arena-latest.apk":
+            self._serve_apk_download(head_only=head_only)
+            return True
         if parsed.path in ("/", "/index.html"):
             self.send_gzip_html(os.path.join(BASE_DIR, "index.html"), head_only=head_only)
             return True
@@ -783,6 +889,10 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "version": APP_VERSION,
                 "uptimeSec": int(time.time() - STARTED_AT),
             })
+            return
+
+        if parsed.path == "/api/app/version":
+            self.send_json(200, get_app_release_info())
             return
 
         if parsed.path == "/api/leaderboard":

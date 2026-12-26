@@ -1,4 +1,4 @@
-# 2048 Platform (v13.5)
+# 2048 Platform (v13.6)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端架构的完整 2048 游戏平台。
 
@@ -14,7 +14,7 @@
   - `js/core.js`：纯规则合并引擎、Fibonacci 规则、Mulberry32 随机种子、`?board=` 棋局编解码
   - `js/ai.js`：Expectimax 16 位查表、MCTS、Greedy/Random、斐波那契 2 层前瞻、全模式百搭 2 层求解、双棋盘双保活、三维 6 向 2 层前瞻、极速死局反 2048 与障碍/对战 2 层求解器
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器（5 套音色包 + 0%–100% 主音量滑块 + 撤销/护盾专属合成音）
-  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，6 × 446 词条 + 345 项 DOM 绑定，自动识别浏览器语言，覆盖独立启动登录页、游戏大厅、18 大玩法、肉鸽 24 遗物、12 大道具与 `1–=` 快捷键、皮肤/特效/音色试听、HUD、编辑器、分享、统计、存档、私聊、客服、观战与回放）
+  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，6 × 453 词条 + 349 项 DOM 绑定，自动识别浏览器语言，覆盖独立启动登录页、游戏大厅、应用内更新横幅、18 大玩法、肉鸽 24 遗物、12 大道具与 `1–=` 快捷键、皮肤/特效/音色试听、HUD、编辑器、分享、统计、存档、私聊、客服、观战与回放）
   - `js/avatar.js`：12 款零外链矢量头像（双语提示）+ 自定义图片裁剪压缩
   - `js/quests.js`：每日确定性悬赏任务池（12 项）+ 12 款可解锁/佩戴荣誉称号
 - **社交、安全与合规**：
@@ -25,12 +25,12 @@
   - SQLite 真实埋点与独立数据分析后台（`/admin`，严格令牌鉴权，含 24/7 AI 机器人实绩看板与一键 90 天日志维护清理）
   - PWA 离线预缓存（`manifest.json`、`sw.js`、`icon-192.png`、`icon-512.png`）与 **原生安卓 App（Capacitor 7）** 打包支持（离线单机畅玩 + 联网自动桥接公网排行榜/工坊/观战/1v1 联机）
 
-## 安卓 App（Capacitor APK）打包
-项目已集成 Capacitor Android 原生工程（`appId: net.terrieradder.game2048`，全套 `mdpi~xxxhdpi` 自适应应用图标）。本机安装 JDK 21 与 Android SDK 35 后，一条命令即可同步前端资源并编译 APK：
+## 安卓 App（Capacitor 正式签名 APK & 应用内自动更新）
+项目已集成 Capacitor Android 原生工程（`appId: net.terrieradder.game2048`，全套 `mdpi~xxxhdpi` 自适应应用图标），支持 **永久 Release 正式签名** 与 **应用内自动检测更新（`GET /api/app/version` + `/downloads/2048-Arena-latest.apk`）**：
 ```bash
 python scripts/build_apk.py
 ```
-生成的可安装安装包位于项目根目录 `2048-Arena-v13.5-debug.apk`（构建产物默认被 `.gitignore` 忽略）。
+首次运行会自动生成本机私密 `android/release.keystore` 与 `android/keystore.properties`（均被 `.gitignore` 严格忽略），自动完成 `assembleRelease` 签名打包与 `apksigner` 验签，输出 `2048-Arena-v13.6-release.apk` 并更新 `downloads/2048-Arena-latest.apk` 与 `downloads/app_release.json`。后续大版本只需递增 `android/app/build.gradle` 的 `versionCode` 重新打包并上传 `downloads/` 到 VPS，已安装手机打开 App 即可一键下载无损覆盖升级。
 
 ## 快速启动
 1. 复制 `.env.example` 为 `.env`，按需填写配置（留空亦可直接本地畅玩）：
@@ -43,7 +43,7 @@ python scripts/build_apk.py
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（62 / 62）
+## 自动化测试（63 / 63）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py

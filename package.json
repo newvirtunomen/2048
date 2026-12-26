@@ -1,12 +1,13 @@
 {
   "name": "game2048-mobile",
-  "version": "13.5.0",
+  "version": "13.6.0",
   "private": true,
   "description": "Capacitor Android native app wrapper for 2048 Platform",
   "scripts": {
     "prepare:web": "node scripts/build_android_assets.mjs",
     "cap:sync": "node scripts/build_android_assets.mjs && npx cap sync android",
-    "android:build": "node scripts/build_android_assets.mjs && npx cap sync android && android\\gradlew.bat -p android assembleDebug"
+    "android:build": "python scripts/build_apk.py",
+    "android:build:debug": "python scripts/build_apk.py --debug"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

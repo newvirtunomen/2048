@@ -4245,6 +4245,43 @@
       font-size: 11.5px;
       color: var(--text-muted);
     }
+    .app-update-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(245, 158, 11, 0.13));
+      border: 1.5px solid rgba(16, 185, 129, 0.52);
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .app-update-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 190px;
+      min-width: 0;
+    }
+    .app-update-copy strong {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .app-update-copy span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .app-update-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .milestone-prog-bar {
       display: flex;
       align-items: center;
@@ -4343,7 +4380,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.5</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.6</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -4452,6 +4489,17 @@
             <span data-i18n="statGames">常规对局</span>
             <strong id="homeGamesCount">0 局</strong>
           </div>
+        </div>
+      </div>
+
+      <div id="appUpdateBanner" class="app-update-banner" style="display:none;" role="status" aria-live="polite">
+        <div class="app-update-copy">
+          <strong id="appUpdateTitle" data-i18n="appUpdateNewTitle">发现安卓新版本</strong>
+          <span id="appUpdateNotes"></span>
+        </div>
+        <div class="app-update-actions">
+          <a class="btn" id="appUpdateDownloadLink" href="/downloads/2048-Arena-latest.apk" style="padding:6px 11px;font-size:12px;text-decoration:none;" data-i18n="appUpdateDownload">一键下载更新</a>
+          <button class="btn-sec" id="appUpdateDismissBtn" type="button" style="padding:6px 9px;font-size:12px;" data-i18n="appUpdateLater">稍后</button>
         </div>
       </div>
 
@@ -4644,7 +4692,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.5</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.6</button>
           </div>
         </div>
       </details>
@@ -4675,6 +4723,7 @@
         <button class="footer-link" id="homeQuestsBtn" type="button">每日任务 ⭐</button>
         <button class="footer-link" id="homeAchBtn" type="button">成就</button>
         <button class="footer-link" id="homeChatBtn" type="button">客服 / 反馈</button>
+        <button class="footer-link" id="homeAppUpdateBtn" type="button" data-i18n="appUpdateBtn">安卓 App / 更新</button>
       </div>
     </section>
 
@@ -6026,12 +6075,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=135"></script>
-  <script src="/js/ai.js?v=135"></script>
-  <script src="/js/sound.js?v=135"></script>
-  <script src="/js/i18n.js?v=135"></script>
-  <script src="/js/avatar.js?v=135"></script>
-  <script src="/js/quests.js?v=135"></script>
+  <script src="/js/core.js?v=136"></script>
+  <script src="/js/ai.js?v=136"></script>
+  <script src="/js/sound.js?v=136"></script>
+  <script src="/js/i18n.js?v=136"></script>
+  <script src="/js/avatar.js?v=136"></script>
+  <script src="/js/quests.js?v=136"></script>
   <script>
     (() => {
       "use strict";
@@ -6082,11 +6131,20 @@
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
       const NATIVE_API_ORIGIN = "https://2048.terrier-adder.ts.net";
+      const NATIVE_APP_VERSION_CODE = 136;
+      const NATIVE_APP_VERSION_NAME = "13.6.0";
+      const STORAGE_DISMISSED_APP_VER = "game2048_dismissed_app_ver_v1";
       const IS_CAPACITOR_APP = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
       function resolveApiUrl(url) {
         if (IS_CAPACITOR_APP && typeof url === "string" && url.startsWith("/api/")) {
           return NATIVE_API_ORIGIN + url;
         }
+        return url;
+      }
+      function resolveDownloadUrl(url) {
+        if (typeof url !== "string" || !url) return NATIVE_API_ORIGIN + "/downloads/2048-Arena-latest.apk";
+        if (/^https?:\/\//i.test(url)) return url;
+        if (IS_CAPACITOR_APP && url.startsWith("/")) return NATIVE_API_ORIGIN + url;
         return url;
       }
       if (IS_CAPACITOR_APP && typeof window.fetch === "function") {
@@ -6106,12 +6164,12 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.5",
+        version: "v13.6",
         date: "2026-12-26",
         items: [
-          "<strong>全面升级 6 国语言国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：登录页与大厅顶栏升级为多语言下拉菜单，首次打开自动匹配系统语言，446 项词条全量原生翻译，非中文语种动态提示优雅回退英文。",
-          "<strong>正式推出 Capacitor Android 原生 App 工程与安装包（APK）</strong>：内置离线 60fps 全模式畅玩 + 原生联机 API 桥接（排行榜、4 位口令跨端同步、1v1 PvP、24/7 实时观战直连公网服务），并适配全面屏安全区与 PWA 192/512 PNG 应用图标。",
-          "<strong>服务端 CORS 信任域与安全加固</strong>：新增 Capacitor 原生壳受信任源站校验与 <code>OPTIONS</code> 预检支持，严格以 HTTP 403 隔离移动端构建配置文件。"
+          "<strong>安卓正式签名版 & 应用内自动检测更新上线</strong>：安卓 App 已切换永久 Release 正式签名，后续每次大版本发布时打开 App 即可自动检测更新并一键下载无损覆盖安装（保留全部本地存档与设置）。",
+          "<strong>网页端新增「安卓 App / 更新」入口</strong>：大厅底部点击即可查看最新正式版版本号、大小与 6 国语言更新日志并一键下载官方签名 APK。",
+          "<strong>6 国语言完整国际化（简中 / 繁中 / English / 日本語 / 한국어 / Español）</strong>：全站 453 词条原生覆盖，自动匹配系统语言并支持登录页与大厅随时切换。"
         ]
       };
 
@@ -7835,12 +7893,17 @@
       }
 
       let lastHomeNetRefreshAt = 0;
+      let hasAutoCheckedAppUpdate = false;
       function scheduleHomeLobbyNetRefresh(force = false) {
         const now = Date.now();
         if (!force && now - lastHomeNetRefreshAt < 30000) return;
         lastHomeNetRefreshAt = now;
         if (typeof refreshHomeLiveCount === "function") refreshHomeLiveCount();
         if (typeof refreshHomeChampionBar === "function") refreshHomeChampionBar();
+        if (IS_CAPACITOR_APP && !hasAutoCheckedAppUpdate && typeof checkForAppUpdate === "function") {
+          hasAutoCheckedAppUpdate = true;
+          setTimeout(() => checkForAppUpdate(false), 1800);
+        }
       }
 
       function showView(viewName) {
@@ -12261,6 +12324,107 @@
 
       document.getElementById("homeSwitchAccountBtn").addEventListener("click", () => openAuthModal("login"));
       document.getElementById("homeNoticeBtn").addEventListener("click", openNoticeModal);
+
+      // v13.6 In-App Signed APK Automatic Update Checker & Web Official APK Download Banner
+      const elAppUpdateBanner = document.getElementById("appUpdateBanner");
+      const elAppUpdateTitle = document.getElementById("appUpdateTitle");
+      const elAppUpdateNotes = document.getElementById("appUpdateNotes");
+      const elAppUpdateDownloadLink = document.getElementById("appUpdateDownloadLink");
+      const elAppUpdateDismissBtn = document.getElementById("appUpdateDismissBtn");
+      const elHomeAppUpdateBtn = document.getElementById("homeAppUpdateBtn");
+      let latestAppReleaseInfo = null;
+
+      function formatApkSizeMb(bytes) {
+        const n = Number(bytes) || 0;
+        if (n <= 0) return "";
+        return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function getLocalizedReleaseNotes(info) {
+        const notesObj = info && info.releaseNotes && typeof info.releaseNotes === "object" ? info.releaseNotes : null;
+        if (!notesObj) return "";
+        return notesObj[currentLang] || notesObj[isEnUi() ? "en" : "zh"] || notesObj.en || notesObj.zh || "";
+      }
+
+      function renderAppUpdateBanner(info, { manual = false, isLatest = false } = {}) {
+        if (!elAppUpdateBanner) return;
+        const tFn = (k, fb) => (window.Game2048I18n && window.Game2048I18n.t ? window.Game2048I18n.t(k, currentLang) : fb) || fb;
+        const sizeStr = formatApkSizeMb(info && info.apkSize);
+        const verLabel = info ? `${info.version || ("v" + info.versionName)} (#${info.versionCode || NATIVE_APP_VERSION_CODE})` : `v${NATIVE_APP_VERSION_NAME}`;
+        if (isLatest) {
+          elAppUpdateTitle.textContent = `✓ ${tFn("appUpdateLatest", "当前已是最新安卓版本")} · ${verLabel}`;
+          elAppUpdateNotes.textContent = getLocalizedReleaseNotes(info);
+          elAppUpdateDownloadLink.style.display = "none";
+          elAppUpdateBanner.style.display = "flex";
+          return;
+        }
+        const dlUrl = resolveDownloadUrl(info && info.downloadUrl ? info.downloadUrl : "/downloads/2048-Arena-latest.apk");
+        elAppUpdateDownloadLink.href = dlUrl;
+        elAppUpdateDownloadLink.style.display = info && info.apkAvailable ? "" : "none";
+        if (IS_CAPACITOR_APP) {
+          elAppUpdateTitle.textContent = `🚀 ${tFn("appUpdateNewTitle", "发现安卓新版本")} ${verLabel}${sizeStr ? " · " + sizeStr : ""}`;
+          elAppUpdateDownloadLink.textContent = tFn("appUpdateDownload", "一键下载更新");
+        } else {
+          elAppUpdateTitle.textContent = `📱 2048 Arena Android ${verLabel}${sizeStr ? " · " + sizeStr : ""}`;
+          elAppUpdateDownloadLink.textContent = tFn("appUpdateGetApp", "下载官方正式版 APK");
+        }
+        const notes = getLocalizedReleaseNotes(info);
+        elAppUpdateNotes.textContent = info && info.apkAvailable
+          ? notes
+          : (isEnUi() ? "APK package is currently building on the server. Please check back shortly." : "安卓正式安装包正在发布中，请稍后再试。");
+        elAppUpdateBanner.style.display = "flex";
+        if (manual && elAppUpdateBanner.scrollIntoView) {
+          elAppUpdateBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      async function checkForAppUpdate(manual = false) {
+        const tFn = (k, fb) => (window.Game2048I18n && window.Game2048I18n.t ? window.Game2048I18n.t(k, currentLang) : fb) || fb;
+        if (manual && elAppUpdateBanner) {
+          elAppUpdateTitle.textContent = `⏳ ${tFn("appUpdateChecking", "正在检查更新...")}`;
+          elAppUpdateNotes.textContent = "";
+          elAppUpdateDownloadLink.style.display = "none";
+          elAppUpdateBanner.style.display = "flex";
+        }
+        try {
+          const res = await apiFetch("/api/app/version", { cache: "no-store" }, { retries: 1, timeoutMs: 6000 });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const info = await res.json();
+          if (!info || !info.ok) throw new Error("Invalid version response");
+          latestAppReleaseInfo = info;
+          const serverCode = Number(info.versionCode) || 0;
+          if (IS_CAPACITOR_APP) {
+            if (info.apkAvailable && serverCode > NATIVE_APP_VERSION_CODE) {
+              const dismissed = Number(localStorage.getItem(STORAGE_DISMISSED_APP_VER) || "0");
+              if (!manual && dismissed >= serverCode) return;
+              renderAppUpdateBanner(info, { manual, isLatest: false });
+            } else if (manual) {
+              renderAppUpdateBanner(info, { manual: true, isLatest: true });
+            }
+          } else if (manual) {
+            renderAppUpdateBanner(info, { manual: true, isLatest: false });
+          }
+        } catch {
+          if (manual && elAppUpdateBanner) {
+            elAppUpdateTitle.textContent = isEnUi() ? "Update check failed (offline or server busy)" : "检查更新失败（当前离线或网络波动）";
+            elAppUpdateNotes.textContent = isEnUi() ? "Offline gameplay still works normally. Retry once online." : "离线单机游玩不受影响，联网后再试即可。";
+            elAppUpdateDownloadLink.style.display = "none";
+            elAppUpdateBanner.style.display = "flex";
+          }
+        }
+      }
+
+      if (elHomeAppUpdateBtn) {
+        elHomeAppUpdateBtn.addEventListener("click", () => checkForAppUpdate(true));
+      }
+      if (elAppUpdateDismissBtn) {
+        elAppUpdateDismissBtn.addEventListener("click", () => {
+          if (elAppUpdateBanner) elAppUpdateBanner.style.display = "none";
+          if (IS_CAPACITOR_APP && latestAppReleaseInfo && latestAppReleaseInfo.versionCode) {
+            localStorage.setItem(STORAGE_DISMISSED_APP_VER, String(latestAppReleaseInfo.versionCode));
+          }
+        });
+      }
 
       elAuthLoginBtn.addEventListener("click", async () => {
         const isEn = isEnUi();

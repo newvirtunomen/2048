@@ -1,4 +1,4 @@
-const CACHE_NAME = "game2048-static-v135";
+const CACHE_NAME = "game2048-static-v136";
 const STATIC_ASSETS = [
   "/",
   "/icon.svg",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/downloads/")) return;
 
   // Versioned modular JS (?v=...) is immutable -> instant Cache-First (0ms repeat load!)
   if (url.pathname.startsWith("/js/") && url.searchParams.has("v")) {
