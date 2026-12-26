@@ -452,6 +452,18 @@ def run_tests():
                     assert isinstance(rm_b30.get("botBestTile"), int) and rm_b30.get("botBestTile") >= rm_b30.get("maxTile", 2)
                     assert rm_b30.get("lastDir") in ("↑", "→", "↓", "←", "")
                     print("[PASS] 30. v11.7 AI Bot real session telemetry (botRuns, botBestScore, botBestTile, lastDir)")
+
+                    # 31. v11.8 db.py NaN/Inf telemetry sanitization & workshop create likes=0 schema parity
+                    c_nan, _, _ = req("/api/telemetry/event", method="POST", body={"eventType": "perf_load", "category": "test", "value": "NaN", "sessionId": "s_nan"})
+                    assert c_nan == 200
+                    c_inf, _, _ = req("/api/telemetry/event", method="POST", body={"eventType": "perf_load", "category": "test", "value": "Infinity", "sessionId": "s_inf"})
+                    assert c_inf == 200
+                    c_an, _, txt_an = req("/api/admin/analytics?days=7", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    assert c_an == 200 and json.loads(txt_an)["ok"] is True
+                    c_ws31, _, txt_ws31 = req("/api/workshop", method="POST", body={"author": "Maker31", "title": "ParityCheck", "boardSize": 4, "goalTile": 512, "matrix": [[128,128,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]})
+                    d_ws31 = json.loads(txt_ws31)
+                    assert c_ws31 == 200 and d_ws31["level"].get("likes") == 0
+                    print("[PASS] 31. v11.8 db.py NaN/Inf telemetry guard & workshop create likes=0 parity")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

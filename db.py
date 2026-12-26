@@ -3,6 +3,7 @@
 
 import contextlib
 import json
+import math
 import os
 import sqlite3
 import threading
@@ -96,6 +97,8 @@ class GameDatabase:
         sid = str(session_id or "").strip()[:40]
         try:
             vnum = float(value_num or 0)
+            if not math.isfinite(vnum):
+                vnum = 0.0
         except (TypeError, ValueError):
             vnum = 0.0
         with DB_LOCK:
@@ -155,6 +158,7 @@ class GameDatabase:
             "matrix": matrix,
             "plays": 0,
             "clears": 0,
+            "likes": 0,
             "createdAt": now,
         }
 

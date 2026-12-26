@@ -6,7 +6,8 @@
 
   const FIB_SEQ = [
     1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610,
-    987, 1597, 2584, 4181, 6765, 10946, 17711, 28657, 46368
+    987, 1597, 2584, 4181, 6765, 10946, 17711, 28657, 46368,
+    75025, 121393, 196418, 317811, 514229
   ];
   const FIB_POW_MAP = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192];
 
@@ -104,12 +105,16 @@
 
   function decodeBoardPayload(raw) {
     if (!raw) return null;
-    if (typeof Buffer !== "undefined") {
-      return JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
+    try {
+      if (typeof Buffer !== "undefined") {
+        return JSON.parse(Buffer.from(String(raw), "base64url").toString("utf8"));
+      }
+      const b64 = String(raw).replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+      return JSON.parse(decodeURIComponent(escape(atob(b64 + pad))));
+    } catch {
+      return null;
     }
-    const b64 = String(raw).replace(/-/g, "+").replace(/_/g, "/");
-    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
-    return JSON.parse(decodeURIComponent(escape(atob(b64 + pad))));
   }
 
   const api = {

@@ -34,7 +34,11 @@
       if (!this.ctx) {
         const Ctx = (typeof window !== "undefined") && (window.AudioContext || window.webkitAudioContext);
         if (!Ctx) return null;
-        this.ctx = new Ctx();
+        try {
+          this.ctx = new Ctx();
+        } catch {
+          return null;
+        }
       }
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       return this.ctx.state === "running" ? this.ctx : null;
@@ -107,6 +111,27 @@
         gain.connect(ctx.destination);
         osc.start(t);
         osc.stop(t + (grand ? 0.39 : 0.27));
+      });
+    }
+
+    playMagnet() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const pk = SOUND_PACKS[this.pack] || SOUND_PACKS.classic;
+      [330, 495, 660].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = pk.mergeWave;
+        const t = now + i * 0.045;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.15, t + 0.14);
+        gain.gain.setValueAtTime(0.042, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
       });
     }
   }
