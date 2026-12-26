@@ -959,19 +959,19 @@
       }
     }
 
-    // 7. DOUBLE (only when creating huge cascade merge >= 128 or boosting >= 256!)
+    // 7. DOUBLE (capped to tiles <= 256 so endgame 1024/2048+ must be forged cleanly!)
     if ((items.double || 0) > 0 && (deadlock || maxV >= 64)) {
-      const cands = tiles.filter(t => t.v >= 32).sort((a, b) => b.v - a.v).slice(0, 5);
+      const cands = tiles.filter(t => t.v >= 32 && t.v <= 256).sort((a, b) => b.v - a.v).slice(0, 5);
       for (const t of cands) {
         const g = cloneMat(mat);
         g[t.r][t.c] = t.v * 2;
         const f = bestFollowMoveEval(g);
         if (f.bestDir === -1) continue;
         const hugeMerge = f.bestMerged >= 128;
-        const boostKing = (t.v === maxV && maxV >= 256 && (items.double || 0) >= 2);
-        if (deadlock || hugeMerge || boostKing) {
-          const bonus = hugeMerge ? (f.bestMerged * 35) : (boostKing ? 8000 : -6000);
-          consider({ kind: "double", r: t.r, c: t.c, reason: hugeMerge ? `翻倍连消 → ${f.bestMerged}` : `王者翻倍 ${t.v * 2}` }, g, bonus);
+        const boostHigh = (t.v >= 128 && (items.double || 0) >= 2);
+        if (deadlock || hugeMerge || boostHigh) {
+          const bonus = hugeMerge ? (f.bestMerged * 35) : (boostHigh ? 7000 : -6000);
+          consider({ kind: "double", r: t.r, c: t.c, reason: hugeMerge ? `翻倍连消 → ${f.bestMerged}` : `高阶翻倍 ${t.v * 2}` }, g, bonus);
         }
       }
     }
@@ -987,10 +987,11 @@
       }
     }
 
-    // 9. WARP_MERGE (instantly merge highest pair of identical tiles anywhere on board!)
+    // 9. WARP_MERGE (instantly merge highest pair <= 512 anywhere on board!)
     if ((items.warp_merge || 0) > 0) {
       const byVal = new Map();
       for (const t of tiles) {
+        if (t.v > 512) continue;
         if (!byVal.has(t.v)) byVal.set(t.v, []);
         byVal.get(t.v).push(t);
       }
@@ -1007,9 +1008,9 @@
       }
     }
 
-    // 10. CLONE (clone high tile into adjacent empty cell for instant big merge!)
+    // 10. CLONE (clone tile <= 256 into adjacent empty cell for tactical merge!)
     if ((items.clone || 0) > 0 && empties >= 1 && (deadlock || maxV >= 64)) {
-      const cands = tiles.filter(t => t.v >= (deadlock ? 16 : 64)).sort((a, b) => b.v - a.v).slice(0, 4);
+      const cands = tiles.filter(t => t.v >= (deadlock ? 16 : 64) && t.v <= 256).sort((a, b) => b.v - a.v).slice(0, 4);
       for (const t of cands) {
         let adjEmpty = null;
         for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
@@ -1040,12 +1041,16 @@
       }
     }
 
-    // 12. WILD_DROP (drop prismatic ★ Wildcard -3 to fuse with top tile or rescue deadlock!)
-    if ((items.wild_drop || 0) > 0 && (deadlock || (maxV >= 128 && empties >= 1))) {
+    // 12. WILD_DROP (drop prismatic ★ Wildcard -3 to fuse with highest eligible tile <=512 or rescue deadlock!)
+    const maxWildEligible = Math.max(0, ...tiles.filter(t => t.v <= 512).map(t => t.v));
+    if ((items.wild_drop || 0) > 0 && (deadlock || (maxWildEligible >= 128 && empties >= 1))) {
       let targetCell = null;
-      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        const nr = maxR + dr, nc = maxC + dc;
-        if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] === 0) { targetCell = [nr, nc]; break; }
+      const bestWildTile = tiles.filter(t => t.v <= 512).sort((a, b) => b.v - a.v)[0];
+      if (bestWildTile) {
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = bestWildTile.r + dr, nc = bestWildTile.c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && mat[nr][nc] === 0) { targetCell = [nr, nc]; break; }
+        }
       }
       if (!targetCell && empties > 0) {
         for (let r = 0; r < N && !targetCell; r++) for (let c = 0; c < N && !targetCell; c++) if (mat[r][c] === 0) targetCell = [r, c];
@@ -1059,10 +1064,10 @@
         }
         const wf = findBestMoveWildcard(g);
         if (wf.bestDir !== -1) {
-          const gain = (wf.score - baseScore) + maxV * 24 + (deadlock ? 24000 : 0);
+          const gain = (wf.score - baseScore) + maxWildEligible * 24 + (deadlock ? 24000 : 0);
           if (gain > bestGain) {
             bestGain = gain;
-            bestAction = { kind: "wild_drop", reason: `百搭降临 ★→${maxV * 2}`, gain };
+            bestAction = { kind: "wild_drop", reason: `百搭降临 ★→${Math.max(4, maxWildEligible * 2)}`, gain };
           }
         }
       }
@@ -1096,8 +1101,8 @@
           const tv = g[xr][xc];
           if (tv > 0 && v > 0 && tv === v) mv = v * 2;
           else if (v === -3 && tv === -3) mv = 64;
-          else if (v === -3 && tv > 0) mv = tv * 2;
-          else if (tv === -3 && v > 0) mv = v * 2;
+          else if (v === -3 && tv > 0 && tv <= 512) mv = tv * 2;
+          else if (tv === -3 && v > 0 && v <= 512) mv = v * 2;
         }
         if (mv > 0) {
           const tvBefore = g[xr][xc];
@@ -1134,7 +1139,7 @@
             r > 0 ? mat[r - 1][c] : 0, r + 1 < N ? mat[r + 1][c] : 0,
             c > 0 ? mat[r][c - 1] : 0, c + 1 < N ? mat[r][c + 1] : 0
           ];
-          for (const av of adj) if (av > wildMaxAdj) wildMaxAdj = av;
+          for (const av of adj) if (av > 0 && av <= 512 && av > wildMaxAdj) wildMaxAdj = av;
         }
       }
     }
@@ -1143,24 +1148,24 @@
 
   function findBestMoveWildcard(mat) {
     const t0 = nowMs();
-    const curMax = Math.max(2, ...mat.flat().filter(v => v > 0));
+    const curMaxEligible = Math.max(2, ...mat.flat().filter(v => v > 0 && v <= 512));
     let bestDir = -1, bestScore = -Infinity;
     for (let dir = 0; dir < 4; dir++) {
       const m1 = simMoveWildcard(mat, dir);
       if (!m1.moved) continue;
-      // Strongly reward fusing Wildcard into the top tile; lightly penalize wasting Wildcard on tiny tiles when big tiles exist
+      // Strongly reward fusing Wildcard into the highest eligible tile (<=512); lightly penalize wasting Wildcard on tiny tiles
       let fuseBonus = 0;
       if (m1.wildFusedVal > 0) {
-        fuseBonus = m1.wildFusedVal >= curMax * 2 ? m1.wildFusedVal * 28
-          : m1.wildFusedVal >= curMax ? m1.wildFusedVal * 12
-          : -curMax * 2.5;
+        fuseBonus = m1.wildFusedVal >= curMaxEligible * 2 ? m1.wildFusedVal * 28
+          : m1.wildFusedVal >= curMaxEligible ? m1.wildFusedVal * 12
+          : -curMaxEligible * 2.5;
       }
       let score = evalWildcardBoard(m1.grid) + m1.gained * 1.4 + fuseBonus;
       let best2 = -Infinity;
       for (let d2 = 0; d2 < 4; d2++) {
         const m2 = simMoveWildcard(m1.grid, d2);
         if (!m2.moved) continue;
-        const f2 = m2.wildFusedVal >= curMax * 2 ? m2.wildFusedVal * 16 : 0;
+        const f2 = m2.wildFusedVal >= curMaxEligible * 2 ? m2.wildFusedVal * 16 : 0;
         const s2 = evalWildcardBoard(m2.grid) + m2.gained * 0.9 + f2;
         if (s2 > best2) best2 = s2;
       }

@@ -15,7 +15,8 @@
     if (a === 0 || b === 0 || a === -1 || b === -1 || a === -2 || b === -2) return 0;
     if (a === -3 || b === -3) {
       if (a === -3 && b === -3) return 64;
-      return a === -3 ? (b > 0 ? b * 2 : 0) : (a > 0 ? a * 2 : 0);
+      // Wildcard ★ fuses with tiles up to 512 (max output 1024); 1024+ must be forged cleanly!
+      return a === -3 ? (b > 0 && b <= 512 ? b * 2 : 0) : (a > 0 && a <= 512 ? a * 2 : 0);
     }
     if (a < 0 || b < 0) return 0;
     if (mode === "fibonacci") {

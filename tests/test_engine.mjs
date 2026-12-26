@@ -403,15 +403,21 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const idxLangDecl = html.indexOf("let currentLang =");
   const idxDailyDesc = html.indexOf("function refreshHomeDailyDesc()");
   assert.ok(idxLangDecl > 0 && idxDailyDesc > idxLangDecl, "v12.2 currentLang must be declared before refreshHomeDailyDesc to prevent startup TDZ crash");
-  // v12.3 Wildcard Prism (-3) core rules & smart AI solver verification
-  assert.equal(core.getMergeResult(-3, 512, "wildcard"), 1024, "Wildcard (-3) must double any positive tile");
-  assert.equal(core.getMergeResult(256, -3, "wildcard"), 512, "Positive tile colliding into Wildcard (-3) must double");
+  // v12.3/v13.1 Wildcard Prism (-3) core rules (capped at <=512 -> 1024) & smart AI solver verification
+  assert.equal(core.getMergeResult(-3, 512, "wildcard"), 1024, "Wildcard (-3) must double positive tiles <= 512");
+  assert.equal(core.getMergeResult(256, -3, "wildcard"), 512, "Positive tile <= 512 colliding into Wildcard (-3) must double");
+  assert.equal(core.getMergeResult(-3, 1024, "wildcard"), 0, "v13.1 Wildcard (-3) must NOT cheat-double 1024+ tiles");
+  assert.equal(core.getMergeResult(2048, -3, "wildcard"), 0, "v13.1 Wildcard (-3) must NOT cheat-double 2048+ tiles");
   assert.equal(core.getMergeResult(-3, -3, "wildcard"), 64, "Twin Wildcards (-3 + -3) must fuse into 64");
   assert.equal(core.getMergeResult(-3, -1, "wildcard"), 0, "Wildcard (-3) must NOT merge with stone obstacle (-1)");
   const wildMat = [[512, -3, 0, 0], [2, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   const wildMove = core.moveMatrixPure(wildMat, 2, "wildcard");
   assert.equal(wildMove.moved, true);
   assert.equal(wildMove.grid[0][0], 1024, "Pure moveMatrixPure must fuse Wildcard (-3) into 512 -> 1024");
+  const wildCapMat = [[1024, -3, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const wildCapMove = core.moveMatrixPure(wildCapMat, 2, "wildcard");
+  assert.equal(wildCapMove.grid[0][0], 1024, "Pure moveMatrixPure must NOT fuse Wildcard (-3) into 1024");
+  assert.equal(wildCapMove.grid[0][1], -3, "Wildcard (-3) must stop beside 1024 without merging");
   const wildAi = ai.findBestMoveWildcard([[512, -3, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
   assert.equal(wildAi.bestDir, 2, "Wildcard AI must slide Left (dir 2) to fuse ★ with 512 instead of 2");
   // v12.0 Zero-Lag GPU guard: ensure no backdrop-filter blur or fixed body background causes compositor jank
@@ -451,23 +457,29 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const w32vs256 = ai.findBestMoveWildcard([[256, -3, 32, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
   assert.equal(w32vs256.bestDir, 2, "v13.0 Wildcard AI must fuse ★ into 256 (Left) instead of falsely valuing ★+32 as twin-star");
   assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 439, "v12.3 i18n dictionary must have 439+ keys");
-  // v12.5-v13.0 24 Roguelike Relics, 12 Items, Master Volume, Universal Wildcard AI & 12 Quests verification
+  // v12.5-v13.1 24 Roguelike Relics, 12 Items, Anti-Snowball Balance Caps, Master Volume, Universal Wildcard AI & 12 Quests verification
   const relicIds = [...html.matchAll(/\{\s*id:\s*"([^"]+)",\s*title:/g)].map(m => m[1]);
   assert.ok(relicIds.length >= 24, `Expected 24+ Roguelike relics, got ${relicIds.length}`);
-  assert.ok(html.includes('id="rogueUseShieldBtn"') && html.includes('id="rogueBagToggleBtn"') && html.includes('id="rogueRerollBtn"') && html.includes('function getSafeNextRogueMinSpawn(') && html.includes('function ascendRogueMinSpawn(') && html.includes('id: "fate_dice"') && html.includes('id: "phoenix_ember"') && html.includes('const ITEM_MAX_STACK = 3') && html.includes('function grantSmartItemSupply(') && html.includes('isProtectedKing') && html.includes('function checkPostMoveLockout(') && html.includes('function hasRescueItemsAvailable(') && html.includes('id="itemsGiveUpBtn"') && html.includes('STORAGE_BATTLE_RECORD') && html.includes('data-i18n="sc_skill"') && html.includes('id="replayBranchPlayBtn"') && html.includes('function branchPlayFromReplayFrame(') && html.includes('const canAbsorb = !(cur.value >= 64 && cur.value >= state.maxTile)') && !html.includes('["Up ↑", "Right →", "Down ↓", "Left ←"]') && html.includes('id: "rogue_lv5"') && html.includes('id: "items_escape"') && html.includes('id: "battle_win"') && html.includes('id: "arcade_explorer"') && html.includes('id="soundVolRange"') && html.includes('mat.flat().includes(-3)'), "v12.7-v13.0 guards must exist");
+  assert.ok(html.includes('id="rogueUseShieldBtn"') && html.includes('id="rogueBagToggleBtn"') && html.includes('id="rogueRerollBtn"') && html.includes('function getSafeNextRogueMinSpawn(') && html.includes('function ascendRogueMinSpawn(') && html.includes('id: "fate_dice"') && html.includes('id: "phoenix_ember"') && html.includes('const ITEM_MAX_STACK = 2') && html.includes('const ITEM_MAX_TOTAL = 6') && html.includes('const ITEM_GLOBAL_COOLDOWN = 3') && html.includes('const ROGUE_MAX_SHIELDS = 3') && html.includes('function grantSmartItemSupply(') && html.includes('isProtectedKing') && html.includes('function checkPostMoveLockout(') && html.includes('function hasRescueItemsAvailable(') && html.includes('id="itemsGiveUpBtn"') && html.includes('STORAGE_BATTLE_RECORD') && html.includes('data-i18n="sc_skill"') && html.includes('id="replayBranchPlayBtn"') && html.includes('function branchPlayFromReplayFrame(') && html.includes('const canAbsorb = !(cur.value >= 64 && cur.value >= state.maxTile)') && !html.includes('["Up ↑", "Right →", "Down ↓", "Left ←"]') && html.includes('id: "rogue_lv5"') && html.includes('id: "items_escape"') && html.includes('id: "battle_win"') && html.includes('id: "arcade_explorer"') && html.includes('id="soundVolRange"') && html.includes('mat.flat().includes(-3)'), "v12.7-v13.1 guards must exist");
   assert.ok(html.includes('ALL_ITEM_KEYS = ["clear", "swap", "freeze", "double", "bomb", "clone", "halve", "shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"]') && html.includes('function pushItemUndoSnapshot()') && html.includes('function syncBestTileAfterItem()') && html.includes('id="cancelArmItemBtn"'), "v12.5 12-item engine, undo support & cancel button must exist");
-  // Verify js/ai.js planBestItemAction plans new items (warp_merge, clone, halve, wild_drop) cleanly
+  // Verify js/ai.js planBestItemAction plans new items (warp_merge, clone, halve, wild_drop) cleanly & respects v13.1 <=256 / <=512 caps
   const warpPlan = ai.planBestItemAction([[128, 2, 4, 8], [16, 32, 64, 16], [8, 4, 2, 128], [2, 8, 16, 4]], { warp_merge: 1 }, { cooldown: 0 });
   assert.equal(warpPlan && warpPlan.kind, "warp_merge", "AI item planner must trigger warp_merge on separated 128 pair");
+  const warpCappedPlan = ai.planBestItemAction([[1024, 2, 4, 8], [16, 32, 64, 128], [256, 512, 2048, 1024], [4096, 8192, 0, 0]], { warp_merge: 1 }, { cooldown: 0 });
+  assert.equal(warpCappedPlan, null, "v13.1 AI item planner must NOT warp_merge a 1024 pair (>512 cap)");
+  const doubleCappedPlan = ai.planBestItemAction([[512, 1024, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], { double: 1 }, { cooldown: 0 });
+  assert.equal(doubleCappedPlan, null, "v13.1 AI item planner must NOT double tiles > 256");
+  const cloneCappedPlan = ai.planBestItemAction([[512, 0, 1024, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], { clone: 1 }, { cooldown: 0 });
+  assert.equal(cloneCappedPlan, null, "v13.1 AI item planner must NOT clone tiles > 256");
   const wildDropPlan = ai.planBestItemAction([[256, 0, 2, 4], [8, 16, 32, 64], [4, 2, 8, 16], [2, 4, 2, 8]], { wild_drop: 1 }, { cooldown: 0 });
-  assert.equal(wildDropPlan && wildDropPlan.kind, "wild_drop", "AI item planner must trigger wild_drop for high King tile");
+  assert.equal(wildDropPlan && wildDropPlan.kind, "wild_drop", "AI item planner must trigger wild_drop for eligible <=512 tile");
   const clonePlan = ai.planBestItemAction([[256, 0, 2, 4], [8, 16, 32, 64], [4, 2, 8, 16], [2, 4, 2, 8]], { clone: 1 }, { cooldown: 0 });
   assert.equal(clonePlan && clonePlan.kind, "clone", "AI item planner must trigger clone next to 256");
   const halvePlan = ai.planBestItemAction([[128, 64, 32, 16], [8, 4, 2, 8], [4, 2, 8, 4], [2, 4, 2, 8]], { halve: 1 }, { cooldown: 0, forceRescue: true });
   assert.equal(halvePlan && halvePlan.kind, "halve", "AI item planner must trigger halve to rescue deadlock");
   assert.ok(html.includes('function spawnEnergyBeam(') && html.includes('function spawnTilePopup(') && html.includes('function spawnTileBurst(') && html.includes('id="fxLevelSelect"') && html.includes('tileLusterSweep') && html.includes('background-color: var(--t2-bg)'), "v12.6 Canvas VFX beams/popups/bursts, FX level selector & 3D tile specular craft must exist");
   assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 445, "v13.0 i18n dictionary must have 445+ keys");
-  console.log(`[PASS] 23. v7.0-v13.0 Bug-Fix Guards (UniversalWildcardAI/Cube3D2Ply/MasterVolume/12Quests/ReplayBranch/24Achievements) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  console.log(`[PASS] 23. v7.0-v13.1 Bug-Fix & Anti-Snowball Balance Guards (Items4Start/3CD/Bag6/TileCaps/Wildcard<=512/RogueCaps) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");
