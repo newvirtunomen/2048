@@ -3536,6 +3536,20 @@
       box-shadow: 0 0 0 2px rgba(237, 194, 46, 0.35);
     }
     .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .item-hk {
+      display: inline-block;
+      margin-right: 3px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(0, 0, 0, 0.08);
+      color: var(--text-muted);
+      vertical-align: 1px;
+    }
+    .item-btn.armed .item-hk { background: rgba(255, 255, 255, 0.22); color: inherit; }
+    @media (max-width: 640px) { .item-hk { display: none; } }
 
     .hud-chip-btn {
       cursor: pointer;
@@ -4310,7 +4324,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.1</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.2</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4597,7 +4611,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.1</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.2</button>
           </div>
         </div>
       </details>
@@ -5366,6 +5380,7 @@
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">P</kbd><span data-i18n="sc_save">一键打开 3 槽位存档管理器</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">V</kbd><span data-i18n="sc_watch">一键打开实时观战与 AI 机器人大厅</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">X</kbd><span data-i18n="sc_skill">肉鸽主动释放凤凰盾 / 迷雾开启透视雷达</span>
+        <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">1–9 / 0 / - / =</kbd><span data-i18n="sc_items">道具模式一键选中 / 释放全部 12 枚战术道具</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">Q / E</kbd><span data-i18n="sc_cube">三维 3×3×3 模式 Z 轴跨层合并</span>
         <kbd style="padding:3px 7px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);font-weight:700;">? / Esc</kbd><span data-i18n="sc_help">打开快捷键指南 / 关闭当前弹窗</span>
       </div>
@@ -5978,12 +5993,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=131"></script>
-  <script src="/js/ai.js?v=131"></script>
-  <script src="/js/sound.js?v=131"></script>
-  <script src="/js/i18n.js?v=131"></script>
-  <script src="/js/avatar.js?v=131"></script>
-  <script src="/js/quests.js?v=131"></script>
+  <script src="/js/core.js?v=132"></script>
+  <script src="/js/ai.js?v=132"></script>
+  <script src="/js/sound.js?v=132"></script>
+  <script src="/js/i18n.js?v=132"></script>
+  <script src="/js/avatar.js?v=132"></script>
+  <script src="/js/quests.js?v=132"></script>
   <script>
     (() => {
       "use strict";
@@ -6036,12 +6051,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v13.1",
+        version: "v13.2",
         date: "2026-12-26",
         items: [
-          "<strong>道具模式硬核重平衡（彻底告别开局碾压与直通上限）</strong>：开局精简为 <strong>4 枚基础战术道具</strong>（消除/交换/冻结/减半各 1），引入 <strong>3 步全局冷却</strong>（绝境救援免冷却）、单局总库存上限 <strong>6 枚</strong>（单项上限 2），并将翻倍/复制限定于 <code>≤256</code>、隔空瞬合限定于 <code>≤512</code>，按阶梯里程碑（<code>2,500 / 6,000 / 11,500…</code>）与首合 <code>1024+</code> 分稀有度掉落！",
-          "<strong>肉鸽 & 百搭防滚雪球封顶调优</strong>：肉鸽「王者觉醒/镜像复制/命运骰子/量子共振」高阶翻倍复制不再直接越过 <code>1024+</code>，凤凰盾上限 <strong>3 层</strong>，最低出块仍保持无限阶梯进阶但安全上限调为 <code>最大块 ÷ 16</code>（防后期过早滚雪球）；万能百搭 <code>★</code> 融合上限设为 <code>≤512</code>（12 步刷 1 块），让你用策略而不是“一键翻倍”征服 2048/4096！",
-          "<strong>全增益模式节奏微调</strong>：量子跃迁（10 步 · 限 ≤512）、磁力聚合（8 步 · 共振上限 +128）、连锁充能（最高 ×3.0 · 4 连合脉冲限 ≤128）、幸运金块（9 步 · 4 回合 ×2.5）、狂热连击（5 步 ×2.0）全面回归更具挑战性的策略节奏。"
+          "<strong>道具模式全键盘战术快捷键（1–9 / 0 / - / =）</strong>：桌面端可不离键盘一键选中或瞬发全部 12 枚道具（按钮同步标注键位角标），配合 Esc 取消与 Z 键撤回操作行云流水！",
+          "<strong>全模式实时破纪录欢呼 & 结算深度分析</strong>：经典与 18 大创意模式局内首次超越个人历史最高分即时弹出「🏆 刷新个人纪录」欢呼横幅；结算面板新增<strong>合块率（%）</strong>与<strong>主滑方向偏好</strong>统计。",
+          "<strong>核心撤销 / 回放 / 绝境救援深层 Bug 修复</strong>：修复撤回道具或凤凰盾时误删回放步数帧的隐患；修复撤回回到死局道具盘面时未自动恢复绝境救援栏的问题；补齐连锁充能与结算时的个人最佳记录同步；管理后台 <code>/admin</code> 新增 24/7 AI 机器人实绩看板与一键清理旧埋点日志。"
         ]
       };
 
@@ -7574,11 +7589,38 @@
         pill.style.color = tight ? "#dc2626" : "";
       }
 
+      function getModeBestBaseline(mode) {
+        if (ARCADE_BEST_MODES.has(mode)) {
+          const rec = loadArcadeBests()[mode];
+          return Number((rec && rec.score) || 0);
+        }
+        if (isStandardRecordMode()) return Number(state.bestScore || 0);
+        return 0;
+      }
+      function initRunBestBaseline() {
+        state.runStartBestScore = getModeBestBaseline(state.gameMode);
+        state.pbCelebratedThisRun = Boolean(state.runStartBestScore > 0 && state.score > state.runStartBestScore);
+      }
+      function checkPersonalBestBreakthrough() {
+        if (state.pbCelebratedThisRun || state.gameOver || state.isCustomEndgame) return;
+        const base = Number(state.runStartBestScore || 0);
+        if (base >= 500 && state.score > base) {
+          state.pbCelebratedThisRun = true;
+          sound.playCelebration(false);
+          showMilestoneBanner(
+            currentLang === "en"
+              ? `🏆 New Personal Best! Surpassed previous record (${base.toLocaleString()} pts)!`
+              : `🏆 刷新个人纪录！已超越历史最高分 ${base.toLocaleString()} 分！`,
+            true
+          );
+        }
+      }
       function updateScoresUI(gained = 0, comboMerges = 0) {
         elScoreVal.textContent = state.score.toLocaleString();
         elBestVal.textContent = state.bestScore.toLocaleString();
         elBestTileVal.textContent = state.bestTile.toLocaleString();
         showScoreFloat(gained, comboMerges);
+        if (gained > 0) checkPersonalBestBreakthrough();
         recordArcadeBestIfNeeded();
         updateMilestoneProgressBar();
       }
@@ -7748,6 +7790,9 @@
 
       function showView(viewName) {
         const target = viewName === "game" ? "game" : viewName === "login" ? "login" : "home";
+        if (target === "game") {
+          document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        }
         if (elLoginView) elLoginView.classList.toggle("active", target === "login");
         elHomeView.classList.toggle("active", target === "home");
         elGameView.classList.toggle("active", target === "game");
@@ -8342,6 +8387,7 @@
         state.itemsLastStand = false;
         state.gameOver = true;
         setHiddenAi(false);
+        recordArcadeBestIfNeeded();
         finalizeRunAnalytics();
 
         const isFun = state.gameMode === "speeddeath";
@@ -8380,9 +8426,17 @@
           const ss = String(sec % 60).padStart(2, "0");
           const ptsPerMove = Math.round(state.score / Math.max(1, state.moves));
           const pace = Math.round((state.moves / sec) * 60);
+          const mergePct = state.moves > 0 ? Math.round((Math.min(state.moves, state.mergeMoves || 0) / state.moves) * 100) : 0;
+          const dc = Array.isArray(state.dirCounts) ? state.dirCounts : [0, 0, 0, 0];
+          const maxDc = Math.max(...dc);
+          const topDirIdx = maxDc > 0 ? dc.indexOf(maxDc) : -1;
+          const dirSyms = ["↑", "↓", "←", "→"];
+          const topDirPill = topDirIdx >= 0
+            ? `<span class="over-insight-pill">🧭 ${isEn ? "Main" : "主向"} ${dirSyms[topDirIdx]} ${Math.round((maxDc / Math.max(1, state.moves)) * 100)}%</span>`
+            : "";
           insightsRow.innerHTML = isEn
-            ? `<span class="over-insight-pill">⚡ ${ptsPerMove} pts/move</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace} moves/m</span>`
-            : `<span class="over-insight-pill">⚡ ${ptsPerMove} 分/步</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace} 步/分</span>`;
+            ? `<span class="over-insight-pill">⚡ ${ptsPerMove} pts/move</span><span class="over-insight-pill">🎯 Merge ${mergePct}%</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace}/min</span>${topDirPill}`
+            : `<span class="over-insight-pill">⚡ ${ptsPerMove} 分/步</span><span class="over-insight-pill">🎯 合块率 ${mergePct}%</span><span class="over-insight-pill">⏱ ${mm}:${ss}</span><span class="over-insight-pill">🔥 ${pace} 步/分</span>${topDirPill}`;
         }
 
         const overSubmitRow = document.getElementById("overSubmitRow");
@@ -8656,6 +8710,7 @@
         if (typeof resetCoachStats === "function") resetCoachStats();
         if (typeof trackEvent === "function") trackEvent("mode_start", state.gameMode, `${state.boardSize}x${state.boardSize}`, 1);
         if (typeof initArcadeModeOnReset === "function") initArcadeModeOnReset();
+        initRunBestBaseline();
         if (typeof isExtraStageMode === "function" && isExtraStageMode()) {
           elBoardStage.style.display = "none";
           elExtraStage.classList.add("show");
@@ -8710,14 +8765,17 @@
         state.dirCounts = prev.dirCounts.slice();
         state.gameOver = false;
         state.itemsLastStand = false;
+        state.armedItem = "";
+        state.swapFirst = null;
+        if (elBoardStage) elBoardStage.classList.remove("item-target-mode");
         if (prev.modeState) restoreModeState(prev.modeState);
-        if (state.replayFrames.length > 1) state.replayFrames.pop();
+        if (!prev.isItemAction && state.replayFrames.length > 1) state.replayFrames.pop();
         elGameOverOverlay.classList.remove("active");
-        if (typeof renderModeHud === "function") renderModeHud();
         renderBoard();
         updateScoresUI(0);
         updateFunModeUI();
         if (typeof renderModeHud === "function") renderModeHud();
+        if (!hasAnyMoves()) checkPostMoveLockout(false);
         if (typeof sound.playUndo === "function") sound.playUndo();
         saveAutoSnapshot();
       }
@@ -11322,6 +11380,20 @@
           }
         }
         if (key === "z" && !e.altKey) { e.preventDefault(); sound.unlock(); performUndo(); return; }
+        if (state.gameMode === "items" && !state.gameOver && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          const itemHotkeyMap = {
+            "1": "clear", "2": "swap", "3": "freeze", "4": "double",
+            "5": "bomb", "6": "clone", "7": "halve", "8": "shuffle",
+            "9": "purge", "0": "upgrade_all", "-": "wild_drop", "=": "warp_merge"
+          };
+          const hkItem = itemHotkeyMap[e.key];
+          if (hkItem) {
+            e.preventDefault();
+            sound.unlock();
+            armItem(hkItem);
+            return;
+          }
+        }
 
         const keyMap = {
           arrowup: 0, w: 0, arrowdown: 1, s: 1,
@@ -11526,6 +11598,7 @@
         state.fxScoreMilestones = new Set(FX_SCORE_STEPS.filter(s => state.score >= s));
         state.runStartedAt = Date.now();
         state.runRecorded = state.gameOver;
+        initRunBestBaseline();
         state.replayFrames = [];
         recordReplayFrame(-1);
 
@@ -15109,7 +15182,8 @@
           maxTile: state.maxTile,
           moves: state.moves,
           mergeMoves: state.mergeMoves,
-          dirCounts: state.dirCounts.slice()
+          dirCounts: state.dirCounts.slice(),
+          isItemAction: true
         });
         if (state.undoStack.length > 20) state.undoStack.shift();
         elUndoBtn.disabled = false;
@@ -15750,6 +15824,7 @@
               smallest.value = oldV * 2;
               smallest.justMerged = true;
               if (smallest.value > state.maxTile) state.maxTile = smallest.value;
+              recordArcadeBestIfNeeded();
               updateMilestoneProgressBar();
               sound.playCelebration(false);
               showMilestoneBanner(
@@ -16038,23 +16113,23 @@
               : state.armedItem === "swap" ? (state.swapFirst ? "请点击第 2 个方块完成交换" : "请依次点击 2 个方块交换位置")
               : `背包 ${bagNow}/${ITEM_MAX_TOTAL}（单项限 ${ITEM_MAX_STACK}）· 下次补给：${nextSup} 分或首合 ${nextMile}${cdSuffixZh}`);
           const itemDefs = [
-            ["clear", isEn ? "Clear" : "消除", isEn ? "Remove 1 tile" : "点击消除单个方块"],
-            ["swap", isEn ? "Swap" : "交换", isEn ? "Swap 2 tiles" : "点击交换 2 个方块位置"],
-            ["freeze", isEn ? "Freeze" : "冻结", isEn ? "Lock 1 tile 3 turns" : "锁定/解锁方块 3 回合"],
-            ["double", isEn ? "Double" : "翻倍", isEn ? "Double 1 tile ≤ 256" : "点击将 ≤256 方块翻倍"],
-            ["bomb", isEn ? "Bomb" : "爆破", isEn ? "5-cell cross clear" : "点击引爆十字范围"],
-            ["clone", isEn ? "Clone" : "复制", isEn ? "Clone 1 tile ≤ 256 nearby" : "点击镜像复制 ≤256 方块至相邻空位"],
-            ["halve", isEn ? "Halve" : "减半", isEn ? "Halve tile ≥ 4" : "点击将 ≥4 方块精准减半"],
-            ["shuffle", isEn ? "Sort" : "整理", isEn ? "Instant snake sort" : "瞬发：全盘降序蛇形重排"],
-            ["purge", isEn ? "Purge" : "清小块", isEn ? "Instant clear ≤ 4" : "瞬发：清除所有 ≤4 小方块"],
-            ["upgrade_all", isEn ? "Boost" : "跃升", isEn ? "Instant ×2 all ≤ 8" : "瞬发：所有 ≤8 方块翻倍"],
-            ["wild_drop", isEn ? "Wild★" : "百搭★", isEn ? "Drop ★ wildcard (≤512)" : "瞬发：随机掉落 ★ 百搭块（限合 ≤512）"],
-            ["warp_merge", isEn ? "Warp" : "瞬合", isEn ? "Merge highest pair ≤512" : "瞬发：隔空合并 ≤512 最高相同数字对"]
+            ["clear", isEn ? "Clear" : "消除", isEn ? "Remove 1 tile [1]" : "点击消除单个方块 [快捷键 1]", "1"],
+            ["swap", isEn ? "Swap" : "交换", isEn ? "Swap 2 tiles [2]" : "点击交换 2 个方块位置 [快捷键 2]", "2"],
+            ["freeze", isEn ? "Freeze" : "冻结", isEn ? "Lock 1 tile 3 turns [3]" : "锁定/解锁方块 3 回合 [快捷键 3]", "3"],
+            ["double", isEn ? "Double" : "翻倍", isEn ? "Double 1 tile ≤ 256 [4]" : "点击将 ≤256 方块翻倍 [快捷键 4]", "4"],
+            ["bomb", isEn ? "Bomb" : "爆破", isEn ? "5-cell cross clear [5]" : "点击引爆十字范围 [快捷键 5]", "5"],
+            ["clone", isEn ? "Clone" : "复制", isEn ? "Clone 1 tile ≤ 256 nearby [6]" : "点击镜像复制 ≤256 方块至相邻空位 [快捷键 6]", "6"],
+            ["halve", isEn ? "Halve" : "减半", isEn ? "Halve tile ≥ 4 [7]" : "点击将 ≥4 方块精准减半 [快捷键 7]", "7"],
+            ["shuffle", isEn ? "Sort" : "整理", isEn ? "Instant snake sort [8]" : "瞬发：全盘降序蛇形重排 [快捷键 8]", "8"],
+            ["purge", isEn ? "Purge" : "清小块", isEn ? "Instant clear ≤ 4 [9]" : "瞬发：清除所有 ≤4 小方块 [快捷键 9]", "9"],
+            ["upgrade_all", isEn ? "Boost" : "跃升", isEn ? "Instant ×2 all ≤ 8 [0]" : "瞬发：所有 ≤8 方块翻倍 [快捷键 0]", "0"],
+            ["wild_drop", isEn ? "Wild★" : "百搭★", isEn ? "Drop ★ wildcard (≤512) [-]" : "瞬发：随机掉落 ★ 百搭块（限合 ≤512）[快捷键 -]", "-"],
+            ["warp_merge", isEn ? "Warp" : "瞬合", isEn ? "Merge highest pair ≤512 [=]" : "瞬发：隔空合并 ≤512 最高相同数字对 [快捷键 =]", "="]
           ];
-          const btnsHtml = itemDefs.map(([k, lbl, ttl]) => {
+          const btnsHtml = itemDefs.map(([k, lbl, ttl, hk]) => {
             const cnt = state.items[k] || 0;
             const dis = cnt <= 0 || cdNow > 0;
-            return `<button class="item-btn${state.armedItem === k ? " armed" : ""}" type="button" data-arm="${k}" title="${ttl}" ${dis ? "disabled" : ""}>${lbl} ×${cnt}</button>`;
+            return `<button class="item-btn${state.armedItem === k ? " armed" : ""}" type="button" data-arm="${k}" title="${ttl}" ${dis ? "disabled" : ""}><kbd class="item-hk">${hk}</kbd>${lbl} ×${cnt}</button>`;
           }).join("");
           const cancelHtml = state.armedItem
             ? ` <button class="footer-link" id="cancelArmItemBtn" type="button" style="font-size:11.5px;margin-left:4px;">${isEn ? "✕ Cancel" : "✕ 取消选中"}</button>`

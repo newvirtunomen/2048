@@ -53,7 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v13.1"
+APP_VERSION = "v13.2"
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
@@ -970,6 +970,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_pvp_sync_post()
         elif path == "/api/admin/moderation":
             self.handle_admin_moderation_post()
+        elif path == "/api/admin/prune":
+            self.handle_admin_prune_post()
         else:
             self.send_json(404, {"ok": False, "error": "Not found"})
 
@@ -2666,7 +2668,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
             return
         now = time.time()
-        db_path = os.path.join(BASE_DIR, "game2048.db")
+        db_path = getattr(DB, "db_path", os.path.join(BASE_DIR, "game2048.db"))
         db_size_kb = round(os.path.getsize(db_path) / 1024.0, 1) if os.path.exists(db_path) else 0.0
         with LOCK:
             profiles = load_json(PROFILE_FILE, {})
@@ -2690,6 +2692,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             "liveRoomsCount": live_cnt,
             "pvpRoomsCount": pvp_cnt,
             "activeSensitiveWords": len(moderation.get_words()),
+            "botRooms": BOT_ARENA.get_room_summaries(now),
             "leaderboardCounts": {
                 "normal": len(lb_n) if isinstance(lb_n, list) else 0,
                 "speeddeath": len(lb_s) if isinstance(lb_s, list) else 0,
@@ -2698,6 +2701,26 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "blitz": len(lb_b) if isinstance(lb_b, list) else 0,
             },
         })
+
+    def handle_admin_prune_post(self):
+        if not self._is_admin_authed():
+            self.send_json(401, {"ok": False, "error": "Unauthorized: invalid admin token"})
+            return
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                payload = {}
+        except Exception:
+            payload = {}
+        try:
+            days = int(payload.get("days", 90))
+        except Exception:
+            days = 90
+        days = max(7, min(365, days))
+        deleted = DB.prune_old_records(retention_days=days)
+        db_path = getattr(DB, "db_path", os.path.join(BASE_DIR, "game2048.db"))
+        db_size_kb = round(os.path.getsize(db_path) / 1024.0, 1) if os.path.exists(db_path) else 0.0
+        self.send_json(200, {"ok": True, "retentionDays": days, "deleted": int(deleted), "dbSizeKb": db_size_kb})
 
     def handle_admin_moderation_post(self):
         if not self._is_admin_authed():

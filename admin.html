@@ -133,6 +133,10 @@
           <h2>前端性能指标与错误日志</h2>
           <div id="perfErrBox"></div>
         </div>
+        <div class="panel" style="grid-column:1 / -1;">
+          <h2>24/7 AI 展示机器人实时看板</h2>
+          <div id="botArenaBox"><div class="empty">加载中...</div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -256,8 +260,40 @@
           const upMin = Math.floor((d.uptimeSec || 0) / 60);
           const upTxt = upMin >= 60 ? `${Math.floor(upMin / 60)}h ${upMin % 60}m` : `${upMin}m`;
           const lb = d.leaderboardCounts || {};
-          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v12.4")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
-            `<span>账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/周${lb.weekly || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords}</span>`;
+          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v13.2")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
+            `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/周${lb.weekly || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords} <button id="pruneDbBtn" type="button" style="padding:3px 9px;font-size:11.5px;background:#57534e;">清理 90 天旧日志</button></span>`;
+          const pruneBtn = document.getElementById("pruneDbBtn");
+          if (pruneBtn) {
+            pruneBtn.addEventListener("click", async () => {
+              pruneBtn.disabled = true;
+              pruneBtn.textContent = "清理中...";
+              try {
+                const pr = await fetch("/api/admin/prune", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
+                  body: JSON.stringify({ days: 90 })
+                });
+                const pd = await pr.json();
+                if (pr.ok && pd.ok) {
+                  statusBox.textContent = `已完成数据库维护：清理 ${pd.deleted} 条超过 ${pd.retentionDays} 天的旧埋点/错误日志（当前 SQLite ${pd.dbSizeKb} KB）`;
+                  loadHealthInfo();
+                } else {
+                  statusBox.innerHTML = `<span class="err-msg">清理失败：${esc((pd && pd.error) || ("HTTP " + pr.status))}</span>`;
+                }
+              } catch (err) {
+                statusBox.innerHTML = `<span class="err-msg">清理异常：${esc(err && err.message)}</span>`;
+              }
+            });
+          }
+          const botBox = document.getElementById("botArenaBox");
+          const bots = Array.isArray(d.botRooms) ? d.botRooms : [];
+          if (botBox) {
+            botBox.innerHTML = bots.length
+              ? `<table><thead><tr><th>机器人</th><th>模式 / 风格</th><th>当前对局</th><th>累计完局</th><th>历史最高分 / 最大块</th><th>观众</th></tr></thead><tbody>${bots.map(b =>
+                  `<tr><td><strong>🤖 ${esc(b.name)}</strong></td><td>${esc(b.mode)} · ${esc(b.botStyleZh || b.botStyle)}</td><td>${Number(b.score || 0).toLocaleString()} 分 · ${b.maxTile || 2} · ${b.moves || 0} 步 ${esc(b.lastDir || "")}</td><td>${b.botRuns || 0} 局</td><td>${Number(b.botBestScore || 0).toLocaleString()} / ${b.botBestTile || 2}${b.botBestLockout ? ` (最快 ${b.botBestLockout} 步死局)` : ""}</td><td>${b.viewersCount || 0}</td></tr>`
+                ).join("")}</tbody></table>`
+              : '<div class="empty">暂无运行中的 AI 展示机器人</div>';
+          }
         } catch {}
       }
 

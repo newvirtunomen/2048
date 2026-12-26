@@ -529,6 +529,23 @@ def run_tests():
                         left_fresh = conn.execute("SELECT COUNT(*) AS c FROM telemetry_events").fetchone()["c"]
                     assert left_old == 0 and left_fresh >= 1
                     print("[PASS] 36. v12.9 db.py 90-day retention pruning removes stale rows while keeping fresh data")
+
+                    # 37. v13.2 POST /api/admin/prune (401 guard + valid prune) & /api/admin/health botRooms live telemetry
+                    c_p401, _, _ = req("/api/admin/prune", method="POST", body={"days": 90})
+                    assert c_p401 == 401, f"Expected 401 without admin token on /api/admin/prune, got {c_p401}"
+                    with srv_mod.DB._connect() as conn:
+                        conn.execute(
+                            "INSERT INTO telemetry_events (event_type, category, label, value_num, session_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                            ("mode_start", "prune_api_old", "old", 1, "s_pold", int(time.time()) - 100 * 86400),
+                        )
+                    c_pok, _, b_pok = req("/api/admin/prune", method="POST", body={"days": 90}, headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    assert c_pok == 200
+                    d_pok = json.loads(b_pok)
+                    assert d_pok.get("ok") is True and d_pok.get("deleted", 0) >= 1 and d_pok.get("retentionDays") == 90
+                    c_hb, _, b_hb = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    d_hb = json.loads(b_hb)
+                    assert c_hb == 200 and isinstance(d_hb.get("botRooms"), list) and len(d_hb["botRooms"]) == 4
+                    print("[PASS] 37. v13.2 /api/admin/prune (401 guard + live DB maintenance) & /api/admin/health botRooms telemetry")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb
