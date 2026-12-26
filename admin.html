@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <title>2048 产品数据分析与管理后台</title>
   <style>
     :root {
@@ -255,8 +256,8 @@
           const upMin = Math.floor((d.uptimeSec || 0) / 60);
           const upTxt = upMin >= 60 ? `${Math.floor(upMin / 60)}h ${upMin % 60}m` : `${upMin}m`;
           const lb = d.leaderboardCounts || {};
-          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v6.0")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB</span>` +
-            `<span>账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords}</span>`;
+          bar.innerHTML = `<span><strong>服务状态：</strong>在线 (${esc(d.version || "v12.4")}) · 运行时长 ${esc(upTxt)} · SQLite ${esc(d.dbSizeKb)} KB · 静态缓存 ${esc(d.staticCacheEntries ?? 0)} 项</span>` +
+            `<span>账号 ${d.accountsCount} · 实时观战 ${d.liveRoomsCount} · 1v1 房 ${d.pvpRoomsCount} · 榜单(常${lb.normal || 0}/死${lb.speeddeath || 0}/日${lb.daily || 0}/周${lb.weekly || 0}/限${lb.blitz || 0}) · 敏感词 ${d.activeSensitiveWords}</span>`;
         } catch {}
       }
 
@@ -290,6 +291,7 @@
       document.getElementById("modAddBtn").addEventListener("click", async () => {
         const tok = tokenEl.value.trim();
         const inp = document.getElementById("modWordInput");
+        const line = document.getElementById("modStatusLine");
         const w = (inp.value || "").trim();
         if (!tok || !w) return;
         const res = await fetch("/api/admin/moderation", {
@@ -297,7 +299,9 @@
           headers: { "Content-Type": "application/json", "X-Admin-Token": tok },
           body: JSON.stringify({ action: "add", word: w })
         });
-        if (res.ok) { inp.value = ""; loadModerationInfo(); }
+        const d = await res.json().catch(() => ({}));
+        if (res.ok && d.ok) { inp.value = ""; loadModerationInfo(); }
+        else if (line) line.innerHTML = `<span class="err-msg">添加失败：${esc((d && d.error) || ("HTTP " + res.status))}</span>`;
       });
 
       document.getElementById("modTestBtn").addEventListener("click", async () => {
@@ -330,6 +334,7 @@
       });
 
       document.getElementById("loadBtn").addEventListener("click", loadAnalytics);
+      daysEl.addEventListener("change", () => { if (tokenEl.value.trim() && root.style.display !== "none") loadAnalytics(); });
       tokenEl.addEventListener("keydown", (e) => { if (e.key === "Enter") loadAnalytics(); });
       if (tokenEl.value) loadAnalytics();
     })();

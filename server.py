@@ -53,6 +53,7 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
+APP_VERSION = "v12.4"
 STARTED_AT = time.time()
 
 BLOCKED_HTTP_FILES = {
@@ -705,6 +706,12 @@ class GameHandler(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/api/health":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if parsed.path.startswith("/api/"):
             self.send_response(405)
             self.send_header("Allow", "GET, POST")
@@ -722,6 +729,7 @@ class GameHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/health":
             self.send_json(200, {
                 "ok": True,
+                "version": APP_VERSION,
                 "uptimeSec": int(time.time() - STARTED_AT),
             })
             return
@@ -2669,9 +2677,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             weekly_cnt = sum(len(v) for v in lb_w.values() if isinstance(v, list)) if isinstance(lb_w, dict) else 0
         self.send_json(200, {
             "ok": True,
-            "version": "v7.0",
+            "version": APP_VERSION,
             "uptimeSec": int(max(0, now - STARTED_AT)),
             "dbSizeKb": db_size_kb,
+            "staticCacheEntries": len(self._STATIC_CACHE),
             "accountsCount": acc_cnt,
             "liveRoomsCount": live_cnt,
             "pvpRoomsCount": pvp_cnt,

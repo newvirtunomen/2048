@@ -4124,7 +4124,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.3</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.4</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4411,7 +4411,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.3</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.4</button>
           </div>
         </div>
       </details>
@@ -5775,12 +5775,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=123"></script>
-  <script src="/js/ai.js?v=123"></script>
-  <script src="/js/sound.js?v=123"></script>
-  <script src="/js/i18n.js?v=123"></script>
-  <script src="/js/avatar.js?v=123"></script>
-  <script src="/js/quests.js?v=123"></script>
+  <script src="/js/core.js?v=124"></script>
+  <script src="/js/ai.js?v=124"></script>
+  <script src="/js/sound.js?v=124"></script>
+  <script src="/js/i18n.js?v=124"></script>
+  <script src="/js/avatar.js?v=124"></script>
+  <script src="/js/quests.js?v=124"></script>
   <script>
     (() => {
       "use strict";
@@ -5833,12 +5833,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.3",
+        version: "v12.4",
         date: "2026-12-26",
         items: [
-          "<strong>创意工坊第 18 大扩展玩法：🃏 万能百搭模式（Wildcard Prism）</strong>：每走 6 步刷新一块炫彩「★」万能方块，滑向任意数字即可瞬间将其翻倍升级；双「★」相撞还可触发星爆合 64 与 +256 额外奖分！并配套专属 2 层前瞻 AI 求解器、观战/回放/分享海报全渲染与个人最佳记录。",
-          "<strong>启动登录页体验增强</strong>：老玩家欢迎卡新增「今日挑战打卡/连胜」与「今日悬赏进度」实时状态条，支持直接按 <code>Enter</code> 键秒进大厅；所有 4 位数字口令框自动过滤空格与非数字字符；屏蔽登录页误触全局快捷键。",
-          "<strong>核心与服务端 4 项安全/Bug 修复</strong>：补齐 <code>HEAD</code> 请求与 <code>GET</code> 同级敏感文件 403 安全拦截；扩容头像/同步/榜单/广场 JSON 接收上限至 96 KB 修复 64 KB 自定义头像上传被拒问题；统一主页面斐波那契数列至 <code>js/core.js</code> 单一真源（支持至 514229）。"
+          "<strong>全模式状态级撤回（Undo）与存档还原彻底修复</strong>：新增统一 <code>captureTileMetaMatrix / captureModeState / restoreModeState</code> 引擎，修复撤回或刷新/读档时丢失冰霜冰封回合、幸运金块金光、迷雾视野、肉鸽遗物与免死盾、道具背包以及黑洞/百搭/磁力/量子/充能/镜像/狂热/重力倒计时与 HUD 状态的重大 Bug！",
+          "<strong>自定义编辑器新增黑洞（🕳）与万能百搭（★）画笔 + 结算回车秒开</strong>：现在可在自定义沙盒中自由摆放黑洞与炫彩百搭块并分享 <code>?board=</code> 续玩链接；任意单盘对局结算时直接按 <code>Enter</code> 即可一键再来一局。",
+          "<strong>服务端与管理后台健壮性升级</strong>：支持 <code>HEAD /api/health</code> 200 探活；同步 <code>/api/health</code> 与 <code>/api/admin/health</code> 版本号至 <code>v12.4</code> 并暴露静态 Gzip 缓存数；<code>admin.html</code> 支持切换天数自动刷新与敏感词操作错误提示。"
         ]
       };
 
@@ -6902,6 +6902,107 @@
         return tile;
       }
 
+      function captureTileMetaMatrix() {
+        const N = state.boardSize || 4;
+        let hasAny = false;
+        const meta = Array.from({ length: N }, (_, r) =>
+          Array.from({ length: N }, (_, c) => {
+            const t = state.grid[r] && state.grid[r][c];
+            if (!t) return null;
+            const f = Number(t.frozenTurns || 0);
+            const g = Number(t.goldenTurns || 0);
+            const rv = t.fogRevealTurns === undefined ? 2 : Number(t.fogRevealTurns);
+            if (f > 0 || g > 0 || (state.gameMode === "fog" && rv !== 2)) {
+              hasAny = true;
+              return { f, g, r: rv };
+            }
+            return null;
+          })
+        );
+        return hasAny ? meta : null;
+      }
+
+      function captureModeState() {
+        return {
+          rogueLevel: state.rogueLevel || 0,
+          rogueNextScore: state.rogueNextScore || 300,
+          rogueScoreMult: state.rogueScoreMult || 1,
+          rogueMinSpawn: state.rogueMinSpawn || 2,
+          rogueBurstLeft: state.rogueBurstLeft || 0,
+          rogueShields: state.rogueShields || 0,
+          rogueComboFrenzy: Boolean(state.rogueComboFrenzy),
+          rogueBuffNames: Array.isArray(state.rogueBuffNames) ? state.rogueBuffNames.slice() : [],
+          items: state.items ? Object.assign({}, state.items) : null,
+          itemNextBonusScore: state.itemNextBonusScore || 1000,
+          gravityDir: state.gravityDir ?? 1,
+          gravityCountdown: state.gravityCountdown ?? 5,
+          goalStageIdx: state.goalStageIdx || 0,
+          fogRadarCharges: state.fogRadarCharges ?? 2,
+          feverCharge: state.feverCharge || 0,
+          feverLeft: state.feverLeft || 0,
+          mirrorInverted: Boolean(state.mirrorInverted),
+          mirrorCountdown: state.mirrorCountdown ?? 6,
+          iceCountdown: state.iceCountdown ?? 7,
+          bhCountdown: state.bhCountdown ?? 7,
+          bhTurnsLeft: state.bhTurnsLeft || 0,
+          bhAbsorbed: state.bhAbsorbed || 0,
+          surgeTier: state.surgeTier || 0,
+          surgePulseCharge: state.surgePulseCharge || 0,
+          goldCountdown: state.goldCountdown ?? 6,
+          goldenHits: state.goldenHits || 0,
+          quantumCountdown: state.quantumCountdown ?? 6,
+          quantumLeaps: state.quantumLeaps || 0,
+          magnetCountdown: state.magnetCountdown ?? 4,
+          magnetPulls: state.magnetPulls || 0,
+          wildCountdown: state.wildCountdown ?? 6,
+          wildMerges: state.wildMerges || 0
+        };
+      }
+
+      function restoreModeState(ms) {
+        if (!ms || typeof ms !== "object") return;
+        state.rogueLevel = Number(ms.rogueLevel || 0);
+        state.rogueNextScore = Number(ms.rogueNextScore || 300);
+        state.rogueScoreMult = Number(ms.rogueScoreMult || 1);
+        state.rogueMinSpawn = Number(ms.rogueMinSpawn || 2);
+        state.rogueBurstLeft = Number(ms.rogueBurstLeft || 0);
+        state.rogueShields = Number(ms.rogueShields || 0);
+        state.rogueComboFrenzy = Boolean(ms.rogueComboFrenzy);
+        state.rogueBuffNames = Array.isArray(ms.rogueBuffNames) ? ms.rogueBuffNames.slice(0, 40) : [];
+        if (ms.items && typeof ms.items === "object") state.items = Object.assign({}, ms.items);
+        state.itemNextBonusScore = Number(ms.itemNextBonusScore || 1000);
+        state.armedItem = "";
+        state.swapFirst = null;
+        if (elBoardStage) elBoardStage.classList.remove("item-target-mode");
+        state.gravityDir = Number(ms.gravityDir ?? 1);
+        state.gravityCountdown = Number(ms.gravityCountdown ?? 5);
+        state.goalStageIdx = Number(ms.goalStageIdx || 0);
+        state.fogRadarCharges = Number(ms.fogRadarCharges ?? 2);
+        state.fogRadarActive = false;
+        state.feverCharge = Number(ms.feverCharge || 0);
+        state.feverLeft = Number(ms.feverLeft || 0);
+        state.mirrorInverted = Boolean(ms.mirrorInverted);
+        state.mirrorCountdown = Number(ms.mirrorCountdown ?? 6);
+        state.iceCountdown = Number(ms.iceCountdown ?? 7);
+        state.bhCountdown = Number(ms.bhCountdown ?? 7);
+        state.bhTurnsLeft = Number(ms.bhTurnsLeft || 0);
+        state.bhAbsorbed = Number(ms.bhAbsorbed || 0);
+        state.surgeTier = Number(ms.surgeTier || 0);
+        state.surgePulseCharge = Number(ms.surgePulseCharge || 0);
+        state.goldCountdown = Number(ms.goldCountdown ?? 6);
+        state.goldenHits = Number(ms.goldenHits || 0);
+        state.quantumCountdown = Number(ms.quantumCountdown ?? 6);
+        state.quantumLeaps = Number(ms.quantumLeaps || 0);
+        state.magnetCountdown = Number(ms.magnetCountdown ?? 4);
+        state.magnetPulls = Number(ms.magnetPulls || 0);
+        state.wildCountdown = Number(ms.wildCountdown ?? 6);
+        state.wildMerges = Number(ms.wildMerges || 0);
+        if (elBoardStage) {
+          elBoardStage.classList.toggle("mirror-active", state.gameMode === "mirror" && state.mirrorInverted);
+          elBoardStage.classList.toggle("fever-active", state.gameMode === "fever" && state.feverLeft > 0);
+        }
+      }
+
       function getValueMatrix() {
         const N = state.boardSize || 4;
         const m = Array.from({ length: N }, () => Array(N).fill(0));
@@ -7462,6 +7563,8 @@
         // Snapshot before move for Undo (only when assist features are allowed)
         const preMoveSnap = isAssistFeaturesAllowed() ? {
           matrix: getValueMatrix(),
+          tileMeta: captureTileMetaMatrix(),
+          modeState: captureModeState(),
           score: state.score,
           maxTile: state.maxTile,
           moves: state.moves,
@@ -8076,11 +8179,14 @@
           for (let c = 0; c < N; c++) {
             const v = prev.matrix[r][c];
             if (v !== 0) {
+              const tm = prev.tileMeta && prev.tileMeta[r] && prev.tileMeta[r][c];
               state.grid[r][c] = {
                 id: state.nextTileId++,
                 value: v, r, c,
                 isNew: false, justMerged: false,
-                frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0
+                frozenTurns: tm ? Number(tm.f || 0) : 0,
+                fogRevealTurns: tm && tm.r !== undefined ? Number(tm.r) : 2,
+                goldenTurns: tm ? Number(tm.g || 0) : 0
               };
             }
           }
@@ -8091,8 +8197,10 @@
         state.mergeMoves = prev.mergeMoves;
         state.dirCounts = prev.dirCounts.slice();
         state.gameOver = false;
+        if (prev.modeState) restoreModeState(prev.modeState);
         if (state.replayFrames.length > 1) state.replayFrames.pop();
         elGameOverOverlay.classList.remove("active");
+        if (typeof renderModeHud === "function") renderModeHud();
         renderBoard();
         updateScoresUI(0);
         updateFunModeUI();
@@ -8623,7 +8731,7 @@
       /* =========================================================
        * 8. CUSTOM MODE EDITOR MODAL (Size 3~6, Spawn-4 Prob, Obstacles)
        * ========================================================= */
-      const PALETTE_VALS = [0, -1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384];
+      const PALETTE_VALS = [0, -1, -2, -3, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384];
       const PRESETS = {
         near2048: [
           [1024, 1024, 256, 128],
@@ -8712,7 +8820,7 @@
         for (const v of PALETTE_VALS) {
           const btn = document.createElement("button");
           btn.className = `palette-chip${editorBrush === v ? " active" : ""}`;
-          btn.textContent = v === 0 ? (isEn ? "Empty" : "空") : v === -1 ? (isEn ? "Wall■" : "障碍■") : String(v);
+          btn.textContent = v === 0 ? (isEn ? "Empty" : "空") : v === -1 ? (isEn ? "Wall■" : "障碍■") : v === -2 ? (isEn ? "Hole🕳" : "黑洞🕳") : v === -3 ? (isEn ? "Wild★" : "百搭★") : String(v);
           btn.addEventListener("click", () => {
             editorBrush = v;
             renderEditorPalette();
@@ -8733,15 +8841,15 @@
             const v = Number((editorMatrix[r] && editorMatrix[r][c]) || 0);
             if (v === 0) emptyCount++;
             else if (v === -1) obsCount++;
-            else if (v > 0) {
-              posCount++;
+            else if (v > 0 || v === -3) {
+              if (v > 0) posCount++;
               if (v > maxV) maxV = v;
               if (!hasMove) {
                 for (const [dr, dc] of dirs) {
                   const nr = r + dr, nc = c + dc;
                   if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
                     const nb = Number((editorMatrix[nr] && editorMatrix[nr][nc]) || 0);
-                    if (nb === 0 || nb === v || nb === -2) { hasMove = true; break; }
+                    if (nb === 0 || nb === v || nb === -2 || nb === -3 || (v === -3 && nb > 0)) { hasMove = true; break; }
                   }
                 }
               }
@@ -8786,6 +8894,9 @@
             } else if (val === -2) {
               cell.style.fontSize = N >= 5 ? "14px" : "18px";
               cell.textContent = "🕳";
+            } else if (val === -3) {
+              cell.style.fontSize = N >= 5 ? "14px" : "18px";
+              cell.textContent = "★";
             } else if (val > 0) {
               const s = String(val);
               const baseSz = N >= 6 ? 12 : N === 5 ? 14 : 18;
@@ -10665,6 +10776,13 @@
         }
         if (openModal || isTyping || !elGameView.classList.contains("active")) return;
 
+        if (e.key === "Enter" && state.gameOver && elGameOverOverlay && elGameOverOverlay.classList.contains("active")) {
+          e.preventDefault();
+          sound.unlock();
+          if (elOverlayRestartBtn) elOverlayRestartBtn.click();
+          return;
+        }
+
         if (key === "f" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleZenMode(); return; }
         if (key === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleMuteAll(); return; }
         if (key === "p" && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.getElementById("saveBtn").click(); return; }
@@ -10803,6 +10921,8 @@
           puzzleGoal: state.puzzleGoal || 0,
           puzzleTitle: state.puzzleTitle || "",
           matrix: getValueMatrix(),
+          tileMeta: captureTileMetaMatrix(),
+          modeState: captureModeState(),
           score: state.score,
           maxTile: state.maxTile,
           moves: state.moves,
@@ -10845,11 +10965,14 @@
           for (let c = 0; c < N; c++) {
             const val = Number((snap.matrix[r] && snap.matrix[r][c]) || 0);
             if (val !== 0) {
+              const tm = snap.tileMeta && snap.tileMeta[r] && snap.tileMeta[r][c];
               state.grid[r][c] = {
                 id: state.nextTileId++,
                 value: val, r, c,
                 isNew: false, justMerged: false,
-                frozenTurns: 0, fogRevealTurns: 2, goldenTurns: 0
+                frozenTurns: tm ? Number(tm.f || 0) : 0,
+                fogRevealTurns: tm && tm.r !== undefined ? Number(tm.r) : 2,
+                goldenTurns: tm ? Number(tm.g || 0) : 0
               };
               if (val === -1) obs++;
               else if (val > curMax) curMax = val;
@@ -10872,6 +10995,7 @@
           "roguelike", "items", "gravity", "goal", "fibonacci", "fog", "fever", "mirror", "icemelt", "blackhole", "chainsurge", "goldenrush", "quantum", "magnet", "wildcard"
         ]);
         state.gameMode = validRestoreModes.has(snap.gameMode) ? snap.gameMode : "normal";
+        if (snap.modeState) restoreModeState(snap.modeState);
         state.seededRng = null;
         state.duelSeed = "";
         state.duelTarget = 0;

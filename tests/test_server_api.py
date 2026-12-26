@@ -360,7 +360,7 @@ def run_tests():
                     assert c == 401
                     c, _, txt = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
                     d_h = json.loads(txt)
-                    assert c == 200 and d_h["ok"] is True and d_h["version"] == "v7.0" and "accountsCount" in d_h
+                    assert c == 200 and d_h["ok"] is True and d_h["version"] == srv_mod.APP_VERSION and "accountsCount" in d_h
                     print("[PASS] 24. Global player search (zero PIN leak) & Admin health API (401 guard + metrics)")
 
                     # 25. v6.2 Weekly Season Leaderboard (auto-sync from normal + GET weekly + 403 file block)
@@ -488,6 +488,17 @@ def run_tests():
                     c_avbig, _, txt_avbig = req("/api/profile/avatar", method="POST", body={"name": "BigAvHero", "pin": "4321", "avatar": big_av})
                     assert c_avbig == 200 and json.loads(txt_avbig)["ok"] is True
                     print("[PASS] 33. v12.3 HEAD 403 security parity, HEAD gzip headers & 96KB avatar JSON body support")
+
+                    # 34. v12.4 HEAD /api/health 200 probe & consistent version/staticCacheEntries in health APIs
+                    c_hh, _, _ = req("/api/health", method="HEAD")
+                    assert c_hh == 200, f"Expected HEAD /api/health 200, got {c_hh}"
+                    c_gh, _, txt_gh = req("/api/health")
+                    d_gh = json.loads(txt_gh)
+                    assert c_gh == 200 and d_gh.get("version") == srv_mod.APP_VERSION
+                    c_ah, _, txt_ah = req("/api/admin/health", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    d_ah = json.loads(txt_ah)
+                    assert c_ah == 200 and d_ah.get("version") == srv_mod.APP_VERSION and isinstance(d_ah.get("staticCacheEntries"), int)
+                    print("[PASS] 34. v12.4 HEAD /api/health 200 probe & version/staticCacheEntries parity")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb
