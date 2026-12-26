@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>2048 Arena</title>
-  <link rel="stylesheet" href="/css/app.css?v=140" />
+  <link rel="stylesheet" href="/css/app.css?v=141" />
 </head>
 <body>
   <div id="a11yLiveRegion" aria-live="polite" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;"></div>
@@ -23,7 +23,7 @@
     <section class="view-section" id="loginView" aria-label="游戏账号登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v14.0</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 Arena · v14.1</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <select class="btn-sec" id="gateLangBtn" aria-label="Language" style="padding:4px 7px;font-size:11.5px;cursor:pointer;">
@@ -115,7 +115,7 @@
         <div class="home-hero-top">
           <div class="home-badge logo-grid" aria-label="2048 Arena"><span>2</span><span>0</span><span>4</span><span>8</span></div>
           <div class="home-title-group">
-            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v14.0</span></h1>
+            <h1 class="home-title">2048 Arena <span class="lb-mode-tag" style="font-size:11px;vertical-align:middle;">v14.1</span></h1>
             <p class="home-sub">合并相同数字，合成不设上限</p>
           </div>
         </div>
@@ -443,7 +443,7 @@
               <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
               <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
               <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v14.0</button>
+              <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v14.1</button>
             </div>
           </div>
         </details>
@@ -1155,6 +1155,16 @@
             <button class="btn" id="renameSubmitBtn" type="button" style="flex-shrink:0;padding:6px 12px;font-size:12px;">确认改名</button>
           </div>
           <div class="share-tip" id="renameTip" style="text-align:left;margin:0;min-height:12px;"></div>
+        </div>
+
+        <div class="profile-edit-box" id="profileChangePinBox" style="display:none;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text-dark);" data-i18n="authChangePinHead">升级 / 修改登录口令（4~16位，改密自动吊销旧会话）</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input class="lb-input" id="changePinOldInput" type="password" maxlength="16" placeholder="当前口令" data-i18n-placeholder="changePinOldPh" style="flex:1;min-width:100px;" />
+            <input class="lb-input" id="changePinNewInput" type="password" maxlength="16" placeholder="新口令（4~16位）" data-i18n-placeholder="changePinNewPh" style="flex:1;min-width:110px;" />
+            <button class="btn" id="changePinSubmitBtn" type="button" data-i18n="changePinBtn" style="flex-shrink:0;padding:6px 12px;font-size:12px;">更新口令</button>
+          </div>
+          <div class="share-tip" id="changePinTip" style="text-align:left;margin:0;min-height:12px;"></div>
         </div>
 
         <div class="profile-edit-box" id="profileBackupBox">
@@ -1921,6 +1931,10 @@
       <p style="font-size:12.5px;color:var(--text-muted);line-height:1.5;" data-i18n="pvpModalDesc">
         与好友或在线玩家实时同屏对决：合成 64 / 128 向对手投放 6 回合临时障碍，合成 256+ 投放永久石块障碍！
       </p>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-main);cursor:pointer;">
+        <input type="checkbox" id="pvpRankedToggle" checked />
+        <span data-i18n="pvpRankedLabel">排位竞技模式（计入 1v1 Elo 等级分；取消则为休闲友谊赛）</span>
+      </label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn" id="pvpCreateBtn" data-i18n="pvpCreateBtn" type="button">创建好友房间</button>
         <button class="btn-sec" id="pvpQuickBtn" data-i18n="pvpQuickBtn" type="button">一键快速匹配</button>
@@ -1931,15 +1945,22 @@
       </div>
       <button class="btn-sec" id="pvpPlayBotBtn" data-i18n="pvpPlayBotBtn" type="button" style="width:100%;margin-top:2px;">🤖 无人在线？一键匹配 AI 陪练机器人</button>
       <div class="share-tip" id="pvpLobbyTip" style="text-align:left;min-height:16px;">创建房间后可复制专属邀请链接发给好友，点开链接直接进房开战！</div>
+      <div style="border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-direction:column;gap:5px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--text-strong);">
+          <span data-i18n="pvpEloRankTitle">🏆 1v1 真人 Elo 排位榜</span>
+          <button class="btn-sec" id="pvpEloRefreshBtn" type="button" style="padding:2px 8px;font-size:11px;">刷新</button>
+        </div>
+        <div id="pvpEloRankList" style="max-height:130px;overflow-y:auto;font-size:12px;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
     </div>
   </div>
 
-  <script src="/js/core.js?v=140"></script>
-  <script src="/js/ai.js?v=140"></script>
-  <script src="/js/sound.js?v=140"></script>
-  <script src="/js/i18n.js?v=140"></script>
-  <script src="/js/avatar.js?v=140"></script>
-  <script src="/js/quests.js?v=140"></script>
+  <script src="/js/core.js?v=141"></script>
+  <script src="/js/ai.js?v=141"></script>
+  <script src="/js/sound.js?v=141"></script>
+  <script src="/js/i18n.js?v=141"></script>
+  <script src="/js/avatar.js?v=141"></script>
+  <script src="/js/quests.js?v=141"></script>
   <script>
     (() => {
       "use strict";
@@ -1991,8 +2012,8 @@
       const STORAGE_SEEN_NOTICE = "game2048_seen_notice_v1";
       const STORAGE_FRIENDS_LOCAL = "game2048_friends_local_v1";
       const NATIVE_API_ORIGIN = "https://2048.terrier-adder.ts.net";
-      const NATIVE_APP_VERSION_CODE = 140;
-      const NATIVE_APP_VERSION_NAME = "14.0.0";
+      const NATIVE_APP_VERSION_CODE = 141;
+      const NATIVE_APP_VERSION_NAME = "14.1.0";
       const IS_PLAY_STORE_BUILD = Boolean(window.__PLAY_STORE_BUILD__);
       const STORAGE_DISMISSED_APP_VER = "game2048_dismissed_app_ver_v1";
       const IS_CAPACITOR_APP = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
@@ -2045,12 +2066,12 @@
       }
 
       const APP_ANNOUNCEMENT = {
-        version: "v14.0",
+        version: "v14.1",
         date: "2026-12-26",
         items: [
-          "<strong>2048 Arena 正式发行架构升级</strong>：首页升级为游客优先 5 大模块导航（游戏 / 竞技 / AI 实验室 / 社区 / 个人中心），零登录墙、秒开游玩，移动端适配底部单手导航与物理返回键拦截。",
-          "<strong>Web Worker 独立运算 AI 实验室</strong>：Expectimax、真 UCB1-MCTS、Greedy 与 Random 均支持固定随机种子复现、均值/中位数/达成率对比图与 JSON/CSV 导出；残局概率求解器新增 95% Wilson 置信区间与确定性标签。",
-          "<strong>安全合规、反作弊与无障碍全面加固</strong>：口令升级 PBKDF2-SHA256 与 4~16 位支持（无缝兼容旧 4 位口令）、服务端会话 Token、防爆破锁定、榜单防篡改校验、1v1 同种子与断线判负、广场/工坊一键举报屏蔽，以及色觉障碍配色与 0ms 无动画模式。"
+          "<strong>Web Worker 深度复盘 & 可解释 AI 走法提示</strong>：局内提示自动解释空格变化、角落最大块保护与单调性收益；回放 AI 逐帧复盘迁入独立 Web Worker，新增盘面健康度走势 SVG 图与 Top-5 关键失误一键跳转/分叉续玩。",
+          "<strong>1v1 真人 Elo 排位榜 & 休闲/排位模式分离</strong>：联机大厅支持自由切换排位赛（计入 Elo 等级分与胜负纪录）或休闲友谊赛，内置实时真人 Elo 排位榜与名片段位展示。",
+          "<strong>账号强口令在线升级 & 后台真实数据隔离</strong>：支持在账号管理页随时将旧 4 位口令无损升级为 4~16 位强口令（改密自动吊销旧会话）；管理后台支持按线上真实流量（prod）与开发测试（dev）分流查看统计。"
         ]
       };
 
@@ -4939,29 +4960,38 @@
         const isEn = isEnUi();
         const dirEnMap = ["↑ Up", "↓ Down", "← Left", "→ Right", "⇪ Layer Up", "⇩ Layer Down"];
         const dirTxt = isEn ? (dirEnMap[res.bestDir] || "") : (ALL_DIR_LABELS[res.bestDir] || DIR_LABELS[res.bestDir] || "");
-        const reason = isEn
-          ? (state.gameMode === "speeddeath"
-            ? "minimize merges & empty spaces to finish faster"
-            : state.gameMode === "fibonacci"
-              ? "best Fibonacci lookahead merge"
-              : state.gameMode === "dual"
-                ? "keeps both boards balanced & alive"
-                : state.gameMode === "cube3d"
-                  ? "6-way 3D lookahead (including Z-axis merges)"
-                  : state.gameMode === "battle"
-                    ? "prioritizes 64+/256+ obstacle attacks"
-                    : "keeps structure smooth with more open tiles")
-          : (state.gameMode === "speeddeath"
-            ? "尽量减少合并与空格，加速达成死局"
-            : state.gameMode === "fibonacci"
-              ? "按斐波那契相邻序列前瞻合成"
-              : state.gameMode === "dual"
-                ? "兼顾左右双棋盘同步存活与高分"
-                : state.gameMode === "cube3d"
-                  ? "六方向立体前瞻（含 Z 轴跨层合并）"
-                  : state.gameMode === "battle"
-                    ? "优先冲击 64+/256+ 发射障碍压制对手"
-                    : "有利于保持结构稳定并腾出更多空格");
+        const stratExp = (
+          state.boardSize === 4 &&
+          state.gameMode !== "speeddeath" &&
+          state.gameMode !== "fibonacci" &&
+          !(typeof isExtraStageMode === "function" && isExtraStageMode()) &&
+          window.Game2048AI && window.Game2048AI.explainMoveStrategy
+        ) ? window.Game2048AI.explainMoveStrategy(getValueMatrix(), res.bestDir) : null;
+        const reason = stratExp
+          ? (isEn ? stratExp.summaryEn : stratExp.summaryZh)
+          : (isEn
+            ? (state.gameMode === "speeddeath"
+              ? "minimize merges & empty spaces to finish faster"
+              : state.gameMode === "fibonacci"
+                ? "best Fibonacci lookahead merge"
+                : state.gameMode === "dual"
+                  ? "keeps both boards balanced & alive"
+                  : state.gameMode === "cube3d"
+                    ? "6-way 3D lookahead (including Z-axis merges)"
+                    : state.gameMode === "battle"
+                      ? "prioritizes 64+/256+ obstacle attacks"
+                      : "keeps structure smooth with more open tiles")
+            : (state.gameMode === "speeddeath"
+              ? "尽量减少合并与空格，加速达成死局"
+              : state.gameMode === "fibonacci"
+                ? "按斐波那契相邻序列前瞻合成"
+                : state.gameMode === "dual"
+                  ? "兼顾左右双棋盘同步存活与高分"
+                  : state.gameMode === "cube3d"
+                    ? "六方向立体前瞻（含 Z 轴跨层合并）"
+                    : state.gameMode === "battle"
+                      ? "优先冲击 64+/256+ 发射障碍压制对手"
+                      : "有利于保持结构稳定并腾出更多空格"));
         elHintText.textContent = isEn ? `Suggested: ${dirTxt} (${reason})` : `推荐走法：${dirTxt}（${reason}）`;
         elHintBar.classList.add("show");
       }
@@ -6930,6 +6960,7 @@
               <div class="home-stat-pill"><span>${isEn ? "Max Tile" : "历史最高块"}</span><strong>${Number(p.bestTile || 2).toLocaleString()}</strong></div>
               <div class="home-stat-pill"><span>${isEn ? "Games / Daily" : "常规对局 / 打卡"}</span><strong>${isEn ? `${Number(p.games || 0)} · ${Number(p.dailyDays || 0)}d` : `${Number(p.games || 0)} 局 · ${Number(p.dailyDays || 0)} 天`}</strong></div>
               <div class="home-stat-pill"><span>${isEn ? "Speed-Death Best" : "极速死局纪录"}</span><strong>${p.bestSpeedMoves ? (isEn ? p.bestSpeedMoves + " moves" : p.bestSpeedMoves + " 步") : (isEn ? "None" : "暂无")}</strong></div>
+              ${(Number(p.pvpWins || 0) + Number(p.pvpLosses || 0) + Number(p.pvpDraws || 0) > 0 || Number(p.elo || 1200) !== 1200) ? `<div class="home-stat-pill" style="grid-column:1 / -1;"><span>${isEn ? "1v1 Ranked PvP Elo" : "1v1 排位 Elo 等级分"}</span><strong>⚔️ ${Number(p.elo || 1200)} Elo · ${Number(p.pvpWins || 0)}W / ${Number(p.pvpLosses || 0)}L${Number(p.pvpDraws || 0) ? ` / ${Number(p.pvpDraws)}D` : ""}</strong></div>` : ""}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${isMe ? "" : `<button class="btn" id="profileCardAddFriendBtn" type="button" style="flex:1;">${isFriend ? (isEn ? "Friends (Remove)" : "已是好友（点击移除）") : (isEn ? "+ Add Friend" : "+ 加为好友")}</button>`}
@@ -7970,6 +8001,49 @@
         });
       }
 
+      const elChangePinSubmitBtn = document.getElementById("changePinSubmitBtn");
+      if (elChangePinSubmitBtn) {
+        elChangePinSubmitBtn.addEventListener("click", async () => {
+          const isEnCp = isEnUi();
+          const creds = loadSyncCreds();
+          const oldIn = document.getElementById("changePinOldInput");
+          const newIn = document.getElementById("changePinNewInput");
+          const tip = document.getElementById("changePinTip");
+          if (!creds) {
+            if (tip) tip.textContent = isEnCp ? "Please sign in first." : "请先登录账号。";
+            return;
+          }
+          const oldPin = (oldIn ? oldIn.value : "").trim();
+          const newPin = (newIn ? newIn.value : "").trim();
+          if (!oldPin) { if (tip) tip.textContent = isEnCp ? "Enter your current passphrase." : "请输入当前口令。"; return; }
+          if (!isValidPassphrase(newPin)) { if (tip) tip.textContent = isEnCp ? "New passphrase must be 4-16 non-space chars." : "新口令需为 4~16 位不含空格的字符。"; return; }
+          if (oldPin === newPin) { if (tip) tip.textContent = isEnCp ? "New passphrase must differ from current." : "新口令不能与当前口令相同。"; return; }
+          elChangePinSubmitBtn.disabled = true;
+          if (tip) tip.textContent = isEnCp ? "Updating passphrase & rotating session..." : "正在更新口令并刷新安全会话...";
+          try {
+            const res = await apiFetch("/api/profile/change_pin", {
+              method: "POST",
+              headers: getAuthHeaders(),
+              body: JSON.stringify({ name: creds.name, oldPin, newPin })
+            }, { retries: 0 });
+            const d = await res.json();
+            if (res.ok && d && d.ok) {
+              localStorage.setItem(STORAGE_SYNC_CREDS, JSON.stringify({ name: creds.name, pin: newPin }));
+              if (d.sessionToken) setSessionToken(d.sessionToken);
+              if (oldIn) oldIn.value = "";
+              if (newIn) newIn.value = "";
+              if (tip) tip.textContent = isEnCp ? "Passphrase updated! Previous sessions revoked." : "口令已升级为 PBKDF2 强哈希，旧设备会话已自动吊销！";
+            } else {
+              if (tip) tip.textContent = (d && d.error) || (isEnCp ? "Failed to update passphrase." : "修改口令失败。");
+            }
+          } catch {
+            if (tip) tip.textContent = isEnCp ? "Network error." : "网络异常，修改失败。";
+          } finally {
+            elChangePinSubmitBtn.disabled = false;
+          }
+        });
+      }
+
       const elRenameSubmitBtn = document.getElementById("renameSubmitBtn");
       if (elRenameSubmitBtn) {
         elRenameSubmitBtn.addEventListener("click", async () => {
@@ -8140,6 +8214,10 @@
 
         const renameBox = document.getElementById("profileRenameBox");
         if (renameBox) renameBox.style.display = creds ? "flex" : "none";
+        const changePinBox = document.getElementById("profileChangePinBox");
+        if (changePinBox) changePinBox.style.display = creds ? "flex" : "none";
+        const cpTip = document.getElementById("changePinTip");
+        if (cpTip) cpTip.textContent = "";
         const delBox = document.getElementById("profileDeleteBox");
         if (delBox) {
           delBox.style.display = creds ? "block" : "none";
@@ -10428,6 +10506,58 @@
 
       const elReplayAnalyzeBtn = document.getElementById("replayAnalyzeBtn");
       const elReplayAnalysisBox = document.getElementById("replayAnalysisBox");
+      let replayAnalyzeWorker = null;
+      function renderReplayAnalysisResult(rep) {
+        if (!elReplayAnalysisBox) return;
+        const isEn = isEnUi();
+        const dirNames = isEn ? ["Up ↑", "Down ↓", "Left ←", "Right →"] : DIR_LABELS;
+        const topList = rep.topMistakes || [];
+        const curve = rep.curve || [];
+        let sparkSvg = "";
+        if (curve.length >= 2) {
+          const pts = curve.map((c, idx) => {
+            const x = Math.round((idx / (curve.length - 1)) * 300);
+            const y = Math.round(38 - (Math.max(0, Math.min(100, c.health)) / 100) * 34);
+            return `${x},${y}`;
+          }).join(" ");
+          sparkSvg = `<div style="display:flex;flex-direction:column;gap:2px;margin:2px 0;">
+            <span style="font-size:10.5px;color:var(--text-muted);">${isEn ? "Board Structure Health Trend (Expectimax Heuristic)" : "整局盘面健康度走势（单调/平滑/空格综合）"}</span>
+            <svg viewBox="0 0 300 42" width="100%" height="42" role="img" aria-label="Replay Health Trend" style="background:var(--score-bg);border-radius:6px;">
+              <polyline fill="none" stroke="var(--btn-bg)" stroke-width="2" points="${pts}" />
+            </svg>
+          </div>`;
+        }
+        elReplayAnalysisBox.style.display = "flex";
+        elReplayAnalysisBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;flex-wrap:wrap;gap:4px;">
+            <span>${isEn ? `AI Accuracy: <strong style="color:var(--btn-bg);">${rep.accuracy}%</strong> (${rep.checked} moves · ${rep.elapsedMs || 0}ms)` : `AI 复盘准确度：<strong style="color:var(--btn-bg);">${rep.accuracy}%</strong>（抽样 ${rep.checked} 步 · ${rep.elapsedMs || 0}ms）`}</span>
+            <span class="ai-badge ai-badge-heuristic">${isEn ? `⭐${rep.excellent} · ✓${rep.good} · ?${rep.inaccuracies} · ✗${rep.blunders}` : `极佳 ${rep.excellent} · 良好 ${rep.good} · 缓手 ${rep.inaccuracies} · 失误 ${rep.blunders}`}</span>
+          </div>
+          ${sparkSvg}
+          ${topList.length ? topList.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-top:1px dashed var(--border-subtle);">
+            <div style="min-width:0;flex:1;">
+              <div>${isEn ? `Move ${m.step}: played ${dirNames[m.chosen]}, AI prefers <strong>${dirNames[m.best]}</strong> (-${m.lossPct}%)` : `第 ${m.step} 步：走了 ${dirNames[m.chosen]}，AI 推荐 <strong>${dirNames[m.best]}</strong>（损失 ${m.lossPct}%）`}</div>
+              ${(isEn ? m.reasonEn : m.reasonZh) ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(isEn ? m.reasonEn : m.reasonZh)}</div>` : ""}
+            </div>
+            <span style="display:inline-flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Jump" : "定位"}</button>
+              <button type="button" class="btn-sec" data-branch-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Play" : "续玩"}</button>
+            </span>
+          </div>`).join("") : `<div style="color:#059669;font-weight:600;">${isEn ? "Super solid play — no major blunders found!" : "本局走法极其稳健，未发现明显失误！"}</div>`}
+        `;
+        elReplayAnalysisBox.querySelectorAll("[data-jump-step]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            renderReplayFrameAt(Number(btn.getAttribute("data-jump-step")), false);
+          });
+        });
+        elReplayAnalysisBox.querySelectorAll("[data-branch-step]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            sound.unlock();
+            branchPlayFromReplayFrame(Number(btn.getAttribute("data-branch-step")));
+          });
+        });
+      }
+
       if (elReplayAnalyzeBtn && elReplayAnalysisBox) {
         elReplayAnalyzeBtn.addEventListener("click", () => {
           const isEn = isEnUi();
@@ -10443,55 +10573,60 @@
             return;
           }
           stopReplayPlayback();
+          if (replayAnalyzeWorker) { try { replayAnalyzeWorker.terminate(); } catch {} replayAnalyzeWorker = null; }
+          if (typeof Worker !== "undefined") {
+            try {
+              elReplayAnalyzeBtn.disabled = true;
+              elReplayAnalysisBox.style.display = "flex";
+              elReplayAnalysisBox.innerHTML = `<div style="color:var(--text-muted);">${isEn ? "Analyzing replay in Web Worker..." : "正在 Web Worker 后台逐帧复盘诊断..."}</div>`;
+              replayAnalyzeWorker = new Worker("/js/ai_worker.js?v=141");
+              replayAnalyzeWorker.onmessage = (ev) => {
+                const m = ev.data || {};
+                if (m.type === "done" && m.kind === "replay_analyze") {
+                  renderReplayAnalysisResult(m);
+                  elReplayAnalyzeBtn.disabled = false;
+                  try { replayAnalyzeWorker.terminate(); } catch {}
+                  replayAnalyzeWorker = null;
+                }
+              };
+              replayAnalyzeWorker.onerror = () => {
+                elReplayAnalyzeBtn.disabled = false;
+                try { replayAnalyzeWorker.terminate(); } catch {}
+                replayAnalyzeWorker = null;
+              };
+              replayAnalyzeWorker.postMessage({ type: "replay_analyze", jobId: Date.now(), frames, timeoutMs: 15000 });
+              return;
+            } catch {
+              elReplayAnalyzeBtn.disabled = false;
+            }
+          }
+          // Synchronous fallback when Worker unavailable
           const totalMoves = frames.length - 1;
           const stride = Math.max(1, Math.ceil(totalMoves / 120));
-          let checked = 0, goodOrBest = 0;
+          let checked = 0, excellent = 0, good = 0, inaccuracies = 0, blunders = 0;
           const mistakes = [];
           for (let i = 1; i < frames.length; i += stride) {
-            const prevMat = frames[i - 1].m;
-            const chosenDir = frames[i].d;
+            const prevMat = frames[i - 1].m, chosenDir = frames[i].d;
             if (chosenDir < 0 || chosenDir > 3) continue;
             const ev = evaluateDirectionsExpectimax(prevMat, 1);
             if (ev.bestDir === -1 || ev.scores[chosenDir] === null) continue;
             checked++;
             const valid = ev.scores.filter(s => s !== null);
             const mn = Math.min(...valid), mx = Math.max(...valid);
-            const span = Math.max(1, mx - mn);
-            const lossRatio = (mx - ev.scores[chosenDir]) / span;
-            if (chosenDir === ev.bestDir || lossRatio <= 0.14) {
-              goodOrBest++;
-            } else if (lossRatio > 0.35) {
-              mistakes.push({ step: i, chosen: chosenDir, best: ev.bestDir, lossPct: Math.round(lossRatio * 100) });
+            const lossRatio = (mx - ev.scores[chosenDir]) / Math.max(1, mx - mn);
+            if (chosenDir === ev.bestDir || lossRatio <= 0.05) excellent++;
+            else if (lossRatio <= 0.16) good++;
+            else if (lossRatio <= 0.35) inaccuracies++;
+            else {
+              blunders++;
+              const exp = window.Game2048AI && window.Game2048AI.explainMoveStrategy ? window.Game2048AI.explainMoveStrategy(prevMat, ev.bestDir) : null;
+              mistakes.push({ step: i, chosen: chosenDir, best: ev.bestDir, lossPct: Math.round(lossRatio * 100), reasonZh: exp ? exp.summaryZh : "", reasonEn: exp ? exp.summaryEn : "" });
             }
           }
           mistakes.sort((a, b) => b.lossPct - a.lossPct);
-          const acc = checked > 0 ? Math.round((goodOrBest / checked) * 100) : 100;
-          const top3 = mistakes.slice(0, 3);
-          const dirNames = isEn ? ["Up ↑", "Down ↓", "Left ←", "Right →"] : DIR_LABELS;
-          elReplayAnalysisBox.style.display = "flex";
-          elReplayAnalysisBox.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">
-              <span>${isEn ? `AI Accuracy: <strong style="color:var(--btn-bg);">${acc}%</strong> (${checked} sampled)` : `AI 复盘准确度：<strong style="color:var(--btn-bg);">${acc}%</strong>（抽样 ${checked} 步）`}</span>
-              <span>${isEn ? `Blunders: ${mistakes.length}` : `明显失误：${mistakes.length} 步`}</span>
-            </div>
-            ${top3.length ? top3.map(m => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span>${isEn ? `Move ${m.step}: played ${dirNames[m.chosen]}, AI prefers <strong>${dirNames[m.best]}</strong> (-${m.lossPct}%)` : `第 ${m.step} 步：走了 ${dirNames[m.chosen]}，AI 推荐 <strong>${dirNames[m.best]}</strong>（损失 ${m.lossPct}%）`}</span>
-              <span style="display:inline-flex;gap:4px;flex-shrink:0;">
-                <button type="button" class="btn-sec" data-jump-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Jump" : "定位"}</button>
-                <button type="button" class="btn-sec" data-branch-step="${m.step - 1}" style="padding:2px 7px;font-size:11px;">${isEn ? "Play" : "续玩"}</button>
-              </span>
-            </div>`).join("") : `<div style="color:#059669;font-weight:600;">${isEn ? "Super solid play — no major blunders found!" : "本局走法极其稳健，未发现明显失误！"}</div>`}
-          `;
-          elReplayAnalysisBox.querySelectorAll("[data-jump-step]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              renderReplayFrameAt(Number(btn.getAttribute("data-jump-step")), false);
-            });
-          });
-          elReplayAnalysisBox.querySelectorAll("[data-branch-step]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              sound.unlock();
-              branchPlayFromReplayFrame(Number(btn.getAttribute("data-branch-step")));
-            });
+          renderReplayAnalysisResult({
+            checked, accuracy: checked > 0 ? Math.round(((excellent + good) / checked) * 100) : 100,
+            excellent, good, inaccuracies, blunders, topMistakes: mistakes.slice(0, 5), curve: [], elapsedMs: 0
           });
         });
       }
@@ -13470,14 +13605,20 @@
             stopBattleLoop();
             state.gameOver = true;
             finalizeRunAnalytics();
+            let eloSuffix = "";
+            if (rm.eloResult) {
+              const myElo = rm.mySlot === "p1" ? rm.eloResult.p1 : rm.eloResult.p2;
+              const myDelta = rm.mySlot === "p1" ? rm.eloResult.delta1 : rm.eloResult.delta2;
+              eloSuffix = ` · Elo ${myElo} (${myDelta >= 0 ? "+" : ""}${myDelta})`;
+            }
             if (rm.winner === "draw") {
-              p.statusText = isEn ? "Draw!" : "平局！";
+              p.statusText = (isEn ? "Draw!" : "平局！") + eloSuffix;
             } else if (rm.winner === rm.mySlot) {
-              p.statusText = isEn ? "You Win!" : "我方胜利！";
+              p.statusText = (isEn ? "You Win!" : "我方胜利！") + eloSuffix;
               sound.playCelebration(true);
               launchGrandCelebration("VICTORY!");
             } else {
-              p.statusText = isEn ? "Opponent Wins" : "对手获胜";
+              p.statusText = (isEn ? "Opponent Wins" : "对手获胜") + eloSuffix;
             }
           }
           renderExtraStage();
@@ -13571,11 +13712,12 @@
         tip.textContent = quickMatch
           ? (isEn ? "Searching for an online opponent..." : "正在寻找在线匹配对手...")
           : (isEn ? "Creating PvP room..." : "正在创建对战房间...");
+        const ranked = Boolean(!document.getElementById("pvpRankedToggle") || document.getElementById("pvpRankedToggle").checked);
         try {
           const res = await apiFetch("/api/pvp/create", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ playerId: PVP_PLAYER_ID, name: getCurrentPlayerDisplayName(), quickMatch })
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ playerId: PVP_PLAYER_ID, name: getCurrentPlayerDisplayName(), quickMatch, ranked })
           }, { retries: 1 });
           const data = await res.json();
           if (res.ok && data && data.ok && data.room) {
@@ -13620,6 +13762,33 @@
           pvpLobbyBusy = false;
         }
       }
+
+      async function loadPvpEloRankings() {
+        const wrap = document.getElementById("pvpEloRankList");
+        if (!wrap) return;
+        const isEn = isEnUi();
+        wrap.innerHTML = `<div style="color:var(--text-muted);font-size:11.5px;">${isEn ? "Loading Elo leaderboard..." : "正在加载真人 Elo 排位榜..."}</div>`;
+        try {
+          const res = await apiFetch("/api/pvp/rankings", { cache: "no-store" }, { retries: 0 });
+          const d = await res.json();
+          const list = (res.ok && d && d.ok && Array.isArray(d.entries)) ? d.entries : [];
+          if (!list.length) {
+            wrap.innerHTML = `<div style="color:var(--text-muted);font-size:11.5px;">${isEn ? "No ranked 1v1 matches recorded yet — be the first champion!" : "暂无真人排位赛纪录，快开启首场 1v1 排位赛抢占榜首！"}</div>`;
+            return;
+          }
+          wrap.innerHTML = list.slice(0, 10).map((e, i) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-radius:6px;background:var(--score-bg);">
+            <button type="button" class="player-name-btn" data-elo-profile="${escapeHtml(e.name)}" style="font-weight:700;font-size:12px;">#${i + 1} ${escapeHtml(e.name)}</button>
+            <span style="font-variant-numeric:tabular-nums;color:var(--text-strong);font-weight:800;">${e.elo} Elo <span style="font-weight:500;color:var(--text-muted);font-size:11px;">(${e.wins}W/${e.losses}L)</span></span>
+          </div>`).join("");
+          wrap.querySelectorAll("[data-elo-profile]").forEach(btn => {
+            btn.addEventListener("click", () => openPlayerProfileCard(btn.getAttribute("data-elo-profile")));
+          });
+        } catch {
+          wrap.innerHTML = `<div style="color:var(--text-muted);font-size:11.5px;">${isEn ? "Offline — Elo board unavailable." : "当前离线，暂无法加载 Elo 榜。"}</div>`;
+        }
+      }
+      const elPvpEloRefreshBtn = document.getElementById("pvpEloRefreshBtn");
+      if (elPvpEloRefreshBtn) elPvpEloRefreshBtn.addEventListener("click", loadPvpEloRankings);
 
       document.getElementById("pvpCreateBtn").addEventListener("click", () => pvpCreateOrMatch(false));
       document.getElementById("pvpQuickBtn").addEventListener("click", () => pvpCreateOrMatch(true));
@@ -14062,7 +14231,7 @@
         // Prefer dedicated Web Worker for zero main-thread jank
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=140");
+            labWorker = new Worker("/js/ai_worker.js?v=141");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeArenaJobId) return;
@@ -14228,7 +14397,7 @@
 
         if (typeof Worker !== "undefined") {
           try {
-            labWorker = new Worker("/js/ai_worker.js?v=140");
+            labWorker = new Worker("/js/ai_worker.js?v=141");
             labWorker.onmessage = (ev) => {
               const m = ev.data || {};
               if (m.jobId !== activeSolverJobId) return;
@@ -14895,7 +15064,7 @@
         elModPvpEntryBtn.addEventListener("click", () => {
           sound.unlock();
           const pm = document.getElementById("pvpModal");
-          if (pm) pm.classList.add("open");
+          if (pm) { pm.classList.add("open"); loadPvpEloRankings(); }
         });
       }
       const openHomeAiLabTab = (tabName) => {

@@ -789,6 +789,39 @@ def run_tests():
                     c_bk403, _, _ = req("/backups/anything.zip")
                     assert c_bk403 == 403, f"/backups/ must return 403, got {c_bk403}"
                     print("[PASS] 46. v14.0 UGC report/delete resolution, user block (Plaza+DM 403), legal pages (200) & /backups 403")
+
+                    # 47. v14.1 Passphrase upgrade (/api/profile/change_pin), PvP Casual vs Ranked Elo + /api/pvp/rankings, admin env filter & /store_assets 403
+                    c_cp_bad, _, _ = req("/api/profile/change_pin", method="POST", body={"name": "LegacyHero", "oldPin": "9999", "newPin": "HeroNew!2026"})
+                    assert c_cp_bad == 403, f"Wrong oldPin must return 403, got {c_cp_bad}"
+                    c_cp_ok, _, b_cp_ok = req("/api/profile/change_pin", method="POST", body={"name": "LegacyHero", "oldPin": "4321", "newPin": "HeroNew!2026"})
+                    d_cp_ok = json.loads(b_cp_ok)
+                    assert c_cp_ok == 200 and d_cp_ok.get("ok") and d_cp_ok.get("sessionToken"), f"change_pin failed: {c_cp_ok} {b_cp_ok}"
+                    # Previous session token must be revoked immediately!
+                    c_old_tok, _, _ = req("/api/profile/export", method="POST", body={}, headers={"X-Session-Token": tok_lh})
+                    assert c_old_tok == 401, f"Old session token must be revoked after change_pin, got {c_old_tok}"
+                    # Fresh token works!
+                    c_new_tok, _, _ = req("/api/profile/export", method="POST", body={}, headers={"X-Session-Token": d_cp_ok["sessionToken"]})
+                    assert c_new_tok == 200, f"Fresh session token must work after change_pin, got {c_new_tok}"
+                    # PvP Elo rankings endpoint returns ranked players (from Test 45!) & public profile includes elo
+                    c_er, _, b_er = req("/api/pvp/rankings")
+                    d_er = json.loads(b_er)
+                    assert c_er == 200 and d_er.get("ok") and isinstance(d_er.get("entries"), list) and len(d_er["entries"]) >= 2, f"Expected >=2 Elo ranked players, got {b_er}"
+                    c_pub, _, b_pub = req("/api/profile/public?name=LegacyHero")
+                    assert c_pub == 200 and "elo" in json.loads(b_pub)["profile"]
+                    # Casual PvP room does NOT touch Elo (eloResult remains None)
+                    c_cas1, _, b_cas1 = req("/api/pvp/create", method="POST", body={"playerId": "c1", "name": "LegacyHero", "ranked": False})
+                    cas_code = json.loads(b_cas1)["room"]["code"]
+                    req("/api/pvp/join", method="POST", body={"code": cas_code, "playerId": "c2", "name": "StrongPass"})
+                    _, _, b_cas_end = req("/api/pvp/sync", method="POST", body={"code": cas_code, "playerId": "c1", "score": 500, "gameOver": True})
+                    assert json.loads(b_cas_end)["room"]["eloResult"] is None, "Casual PvP must not modify Elo"
+                    # Admin analytics env filter (prod / dev)
+                    c_env, _, b_env = req("/api/admin/analytics?days=7&env=dev", headers={"X-Admin-Token": "test_secret_admin_tok_12345"})
+                    d_env = json.loads(b_env)
+                    assert c_env == 200 and d_env["analytics"]["envFilter"] == "dev" and "envBreakdown" in d_env["analytics"]
+                    # store_assets blocked over HTTP
+                    c_sa, _, _ = req("/store_assets/feature-graphic-1024x500.png")
+                    assert c_sa == 403, f"/store_assets/ must return 403, got {c_sa}"
+                    print("[PASS] 47. v14.1 change_pin (revokes old sessions), PvP Casual/Ranked Elo rankings, admin env filter & /store_assets 403")
                 finally:
                     srv_mod.PROFILE_FILE = orig_prof
                     srv_mod.LB_FILE = orig_lb

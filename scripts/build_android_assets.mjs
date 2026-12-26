@@ -113,7 +113,9 @@ async function main() {
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST_DIR, "js"), { recursive: true });
   fs.mkdirSync(path.join(DIST_DIR, "css"), { recursive: true });
-  for (const f of ["index.html", "privacy.html", "terms.html", "LICENSE", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "wechat-tip.jpg"]) {
+  const baseFiles = ["index.html", "privacy.html", "terms.html", "LICENSE", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png"];
+  if (flavor !== "playStore") baseFiles.push("wechat-tip.jpg");
+  for (const f of baseFiles) {
     const src = path.join(APP_DIR, f);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIST_DIR, f));
   }

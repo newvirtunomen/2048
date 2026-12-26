@@ -510,6 +510,12 @@
       labSeedLabel: "Fixed Seed",
       labExportJson: "Export JSON",
       labExportCsv: "Export CSV",
+      authChangePinHead: "Upgrade / Change Passphrase (4–16 chars; revokes old sessions)",
+      changePinOldPh: "Current passphrase",
+      changePinNewPh: "New passphrase (4–16)",
+      changePinBtn: "Update",
+      pvpRankedLabel: "Ranked 1v1 Match (updates Elo rating; uncheck for Casual)",
+      pvpEloRankTitle: "🏆 1v1 Human Elo Rankings",
       mode_wildcard: "Wildcard Prism"
     },
     zh: {
@@ -1017,6 +1023,12 @@
       labSeedLabel: "固定种子",
       labExportJson: "导出 JSON",
       labExportCsv: "导出 CSV",
+      authChangePinHead: "升级 / 修改登录口令（4~16位，改密自动吊销旧会话）",
+      changePinOldPh: "当前口令",
+      changePinNewPh: "新口令（4~16位）",
+      changePinBtn: "更新口令",
+      pvpRankedLabel: "排位竞技模式（计入 1v1 Elo 等级分；取消则为休闲友谊赛）",
+      pvpEloRankTitle: "🏆 1v1 真人 Elo 排位榜",
       mode_wildcard: "万能百搭"
     },
     "zh-TW": {
@@ -1524,6 +1536,12 @@
       labSeedLabel: "固定種子",
       labExportJson: "匯出 JSON",
       labExportCsv: "匯出 CSV",
+      authChangePinHead: "升級 / 修改登入密碼（4~16位，改密自動註銷舊會話）",
+      changePinOldPh: "目前密碼",
+      changePinNewPh: "新密碼（4~16位）",
+      changePinBtn: "更新密碼",
+      pvpRankedLabel: "排位競技模式（計入 1v1 Elo 積分；取消則為休閒友誼賽）",
+      pvpEloRankTitle: "🏆 1v1 真人 Elo 排位榜",
       mode_wildcard: "萬能百搭"
     },
     ja: {
@@ -2031,6 +2049,12 @@
       labSeedLabel: "固定シード",
       labExportJson: "JSON 出力",
       labExportCsv: "CSV 出力",
+      authChangePinHead: "パスワード強化・変更（4〜16文字・旧セッション自動無効化）",
+      changePinOldPh: "現在のパスワード",
+      changePinNewPh: "新しいパスワード",
+      changePinBtn: "更新",
+      pvpRankedLabel: "ランクマッチ（Elo レート対象・外すとカジュアル戦）",
+      pvpEloRankTitle: "🏆 1v1 Elo ランキング",
       mode_wildcard: "ワイルドプリズム"
     },
     ko: {
@@ -2538,6 +2562,12 @@
       labSeedLabel: "고정 시드",
       labExportJson: "JSON 내보내기",
       labExportCsv: "CSV 내보내기",
+      authChangePinHead: "암호 업그레이드/변경 (4~16자 · 기존 세션 자동 만료)",
+      changePinOldPh: "현재 암호",
+      changePinNewPh: "새 암호 (4~16자)",
+      changePinBtn: "변경",
+      pvpRankedLabel: "랭크 1v1 대전 (Elo 점수 반영 · 해제 시 캐주얼)",
+      pvpEloRankTitle: "🏆 1v1 Elo 랭킹",
       mode_wildcard: "와일드 프리즘"
     },
     es: {
@@ -3045,6 +3075,12 @@
       labSeedLabel: "Semilla fija",
       labExportJson: "Exportar JSON",
       labExportCsv: "Exportar CSV",
+      authChangePinHead: "Cambiar / reforzar contraseña (4–16 caracteres; revoca sesiones)",
+      changePinOldPh: "Contraseña actual",
+      changePinNewPh: "Nueva contraseña",
+      changePinBtn: "Actualizar",
+      pvpRankedLabel: "Partida clasificatoria 1v1 (Elo; desmarca para amistosa)",
+      pvpEloRankTitle: "🏆 Clasificación Elo 1v1",
       mode_wildcard: "Comodín ★"
     }
   };

@@ -40,7 +40,9 @@ android/keystore.properties
 android/app/src/main/assets/public/
 downloads/
 backups/
+store_assets/
 *.keystore
 *.jks
 *.apk
 *.aab
+*-itch-web.zip

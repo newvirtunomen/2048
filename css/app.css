@@ -3006,8 +3006,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
+      place-items: stretch;
       gap: 4px;
       padding: 0;
+      border: none;
     }
 
     .home-badge.logo-grid span {
@@ -4447,6 +4449,14 @@
     }
 
 /* ==================== v14.0 DESIGN SYSTEM, 5-MODULE IA, A11Y & AI LAB ==================== */
+.home-badge {
+  flex-shrink: 0;
+}
+.home-account-bar button,
+.home-account-bar select {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .home-module-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -4547,8 +4557,9 @@
     border-left: none;
     border-right: none;
     border-bottom: none;
-    background: var(--card-bg);
-    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-page);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.14);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   }
 }

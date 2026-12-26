@@ -1214,6 +1214,50 @@
     return { bestDir, score: bestScore, depth: 2, nodes: 16, elapsedMs: nowMs() - t0 };
   }
 
+  function explainMoveStrategy(matrix, dir) {
+    if (!Array.isArray(matrix) || matrix.length !== 4 || dir < 0 || dir > 3) return null;
+    if (matrix.flat().some(v => v < 0)) return null;
+    const mv = simMove4(matrix, dir);
+    if (!mv.moved) return null;
+    const before = analyzeBoardMetrics(matrix);
+    const after = analyzeBoardMetrics(mv.grid);
+    const monoDelta = after.monotonicity - before.monotonicity;
+    const smoothDelta = after.smoothness - before.smoothness;
+    const emptyDelta = after.empties - before.empties;
+    const zhParts = [];
+    const enParts = [];
+    if (mv.gained > 0) {
+      zhParts.push(`合并 +${mv.gained}`);
+      enParts.push(`merge +${mv.gained}`);
+    }
+    zhParts.push(`保留 ${after.empties} 空格${emptyDelta > 0 ? ` (+${emptyDelta})` : ""}`);
+    enParts.push(`${after.empties} open${emptyDelta > 0 ? ` (+${emptyDelta})` : ""}`);
+    if (after.inCorner) {
+      zhParts.push("守住角落最大块");
+      enParts.push("keeps corner anchor");
+    } else if (before.inCorner && !after.inCorner) {
+      zhParts.push("注意：最大块离角");
+      enParts.push("caution: leaves corner");
+    }
+    if (Math.abs(monoDelta) >= 3) {
+      zhParts.push(`单调性 ${monoDelta > 0 ? "+" : ""}${monoDelta}%`);
+      enParts.push(`monotonicity ${monoDelta > 0 ? "+" : ""}${monoDelta}%`);
+    } else if (Math.abs(smoothDelta) >= 4) {
+      zhParts.push(`平滑度 ${smoothDelta > 0 ? "+" : ""}${smoothDelta}%`);
+      enParts.push(`smoothness ${smoothDelta > 0 ? "+" : ""}${smoothDelta}%`);
+    }
+    return {
+      emptiesBefore: before.empties,
+      emptiesAfter: after.empties,
+      gained: mv.gained,
+      monoDelta,
+      smoothDelta,
+      keepsCorner: after.inCorner,
+      summaryZh: zhParts.join(" · "),
+      summaryEn: enParts.join(" · ")
+    };
+  }
+
   // Upgrade SolverEngine's general fallback to use the smarter 2-ply lookahead solver
   SolverEngine.prototype.findBestMoveGeneral = function (gridMatrix, opts) {
     return findBestMoveSmartGeneral(gridMatrix, opts || {});
@@ -1243,6 +1287,7 @@
     runRandomMove,
     runSelectedAlgo,
     computeWilsonCI,
+    explainMoveStrategy,
     analyzeBoardMetrics
   };
 

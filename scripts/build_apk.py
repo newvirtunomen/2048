@@ -32,12 +32,12 @@ LATEST_APK_DEST = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 RELEASE_META_DEST = os.path.join(DOWNLOADS_DIR, "app_release.json")
 
 DEFAULT_RELEASE_NOTES = {
-    "zh": "v14.0 正式发行版：游客优先 5 大模块全新界面、Web Worker AI 实验室与 UCB1-MCTS、色盲/无动画无障碍模式、统一暂停遮罩、物理返回键适配，以及 PBKDF2 口令与反作弊安全全面升级。",
-    "zh-TW": "v14.0 正式發行版：遊客優先 5 大模組全新介面、Web Worker AI 實驗室與 UCB1-MCTS、色盲/無動畫無障礙模式、統一暫停遮罩、實體返回鍵適配，以及 PBKDF2 口令與反作弊安全全面升級。",
-    "en": "v14.0 Global Release: Guest-first 5-module lobby, Web Worker AI Lab with UCB1-MCTS & Wilson CI, Colorblind & 0ms No-Animation accessibility, unified Pause overlay, hardware Back navigation, PBKDF2 auth & anti-cheat hardening.",
-    "ja": "v14.0 正式版：ゲスト優先の5モジュールロビー、Web Worker AIラボ（UCB1-MCTS対応）、色覚バリアフリー・アニメーションOFF、一時停止画面、PBKDF2認証・不正対策を全面強化。",
-    "ko": "v14.0 정식 출시: 게스트 우선 5모듈 로비, Web Worker AI 연구실(UCB1-MCTS), 색각 보조 및 무애니메이션 모드, 일시정지 화면, PBKDF2 인증 및 치트 방지 전면 강화.",
-    "es": "v14.0 Lanzamiento global: lobby de 5 módulos sin registro obligatorio, Laboratorio IA en Web Worker (UCB1-MCTS), modo daltónico y sin animaciones, pausa unificada y seguridad PBKDF2 reforzada.",
+    "zh": "v14.1 升级版：Web Worker 回放逐帧诊断与走势图、局内 AI 走法策略解释、1v1 真人 Elo 排位榜与休闲/排位分离、账号强口令在线升级，以及移动端窄屏视觉打磨。",
+    "zh-TW": "v14.1 升級版：Web Worker 回放逐幀診斷與走勢圖、局內 AI 走法策略解釋、1v1 真人 Elo 排位榜與休閒/排位分離、帳號強密碼線上升級，以及行動端窄屏視覺打磨。",
+    "en": "v14.1 Update: Web Worker replay post-mortem with health sparkline, explainable AI move hints, 1v1 human Elo rankings & Casual/Ranked split, in-app passphrase upgrade, and mobile layout polish.",
+    "ja": "v14.1 更新：Web Worker リプレイ診断＆推移グラフ、戦略説明付きAIヒント、1v1 Eloランキング＆カジュアル/ランク分離、パスワード強化機能。",
+    "ko": "v14.1 업데이트: Web Worker 리플레이 진단 및 추이 그래프, 전략 설명 AI 힌트, 1v1 Elo 랭킹 및 캐주얼/랭크 분리, 암호 업그레이드.",
+    "es": "v14.1: Análisis de repeticiones en Web Worker con gráfico de salud, pistas IA explicadas, ranking Elo 1v1 (amistoso/clasificatorio) y mejora de contraseña.",
 }
 
 

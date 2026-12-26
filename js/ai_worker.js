@@ -1,10 +1,10 @@
-/* 2048 Arena v14.0 — Dedicated Web Worker for Off-Main-Thread AI Lab Execution.
+/* 2048 Arena v14.1 — Dedicated Web Worker for Off-Main-Thread AI Lab & Replay Post-Mortem.
  * Runs seeded Arena Benchmarks, Endgame Monte Carlo Probability Solver (with 95% Wilson CI),
  * and Replay Frame Diagnostics with zero UI jank, hard timeout guards, and instant termination.
  */
 "use strict";
 
-importScripts("/js/core.js?v=140", "/js/ai.js?v=140");
+importScripts("/js/core.js?v=141", "/js/ai.js?v=141");
 
 const Core = self.Game2048Core;
 const AI = self.Game2048AI;
@@ -241,11 +241,78 @@ function runSolverTask(msg) {
   });
 }
 
+function runReplayAnalyzeTask(msg) {
+  const { jobId, frames = [], timeoutMs = 15000 } = msg;
+  const tStart = performance.now();
+  const solverInst = new AI.SolverEngine();
+  const totalMoves = Math.max(0, frames.length - 1);
+  const stride = Math.max(1, Math.ceil(totalMoves / 140));
+  let checked = 0, excellent = 0, good = 0, inaccuracies = 0, blunders = 0;
+  const mistakes = [];
+  const curve = [];
+
+  for (let i = 1; i < frames.length; i += stride) {
+    if (performance.now() - tStart > timeoutMs) break;
+    const prevMat = frames[i - 1] && frames[i - 1].m;
+    const chosenDir = frames[i] && frames[i].d;
+    if (!Array.isArray(prevMat) || prevMat.length !== 4 || chosenDir < 0 || chosenDir > 3) continue;
+    const ev = AI.evaluateDirectionsExpectimax(prevMat, 1, solverInst);
+    if (ev.bestDir === -1 || ev.scores[chosenDir] === null) continue;
+    checked++;
+    const valid = ev.scores.filter(s => s !== null);
+    const mn = Math.min(...valid), mx = Math.max(...valid);
+    const span = Math.max(1, mx - mn);
+    const lossRatio = (mx - ev.scores[chosenDir]) / span;
+    const mAfter = AI.analyzeBoardMetrics(frames[i].m || prevMat);
+    curve.push({
+      step: i,
+      score: Number(frames[i].s || 0),
+      health: Math.round((mAfter.monotonicity * 0.45) + (mAfter.smoothness * 0.25) + (Math.min(10, mAfter.empties) * 3))
+    });
+    if (chosenDir === ev.bestDir || lossRatio <= 0.05) {
+      excellent++;
+    } else if (lossRatio <= 0.16) {
+      good++;
+    } else if (lossRatio <= 0.35) {
+      inaccuracies++;
+    } else {
+      blunders++;
+      const bestExp = AI.explainMoveStrategy ? AI.explainMoveStrategy(prevMat, ev.bestDir) : null;
+      mistakes.push({
+        step: i,
+        chosen: chosenDir,
+        best: ev.bestDir,
+        lossPct: Math.round(lossRatio * 100),
+        reasonZh: bestExp ? bestExp.summaryZh : "",
+        reasonEn: bestExp ? bestExp.summaryEn : ""
+      });
+    }
+  }
+
+  mistakes.sort((a, b) => b.lossPct - a.lossPct);
+  const acc = checked > 0 ? Math.round(((excellent + good) / checked) * 100) : 100;
+  self.postMessage({
+    type: "done",
+    jobId,
+    kind: "replay_analyze",
+    checked,
+    accuracy: acc,
+    excellent,
+    good,
+    inaccuracies,
+    blunders,
+    topMistakes: mistakes.slice(0, 5),
+    curve,
+    elapsedMs: Math.round(performance.now() - tStart)
+  });
+}
+
 self.onmessage = (ev) => {
   const msg = ev.data || {};
   try {
     if (msg.type === "arena") runArenaTask(msg);
     else if (msg.type === "solver") runSolverTask(msg);
+    else if (msg.type === "replay_analyze") runReplayAnalyzeTask(msg);
   } catch (err) {
     self.postMessage({ type: "error", jobId: msg.jobId, error: String(err && err.message || err) });
   }

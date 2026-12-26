@@ -457,23 +457,37 @@ class GameDatabase:
                     cur = conn.execute("UPDATE workshop_levels SET plays = plays + 1 WHERE id = ?", (lid,))
                 return cur.rowcount > 0
 
-    def get_admin_analytics_summary(self, days=30):
+    def get_admin_analytics_summary(self, days=30, env_filter="all"):
         since = int(time.time()) - max(1, int(days or 30)) * 86400
+        ef = str(env_filter or "all").strip().lower()
+        if ef not in ("all", "prod", "dev"):
+            ef = "all"
+        env_clause = "" if ef == "all" else " AND env = ?"
+        base_params = (since,) if ef == "all" else (since, ef)
         with DB_LOCK:
             with self._connect() as conn:
+                env_rows = conn.execute(
+                    "SELECT env, COUNT(*) AS c FROM telemetry_events WHERE created_at >= ? GROUP BY env",
+                    (since,),
+                ).fetchall()
+                env_breakdown = {"prod": 0, "dev": 0}
+                for er in env_rows:
+                    ek = str(er["env"] or "prod").lower()
+                    env_breakdown[ek] = env_breakdown.get(ek, 0) + int(er["c"] or 0)
+
                 total_events = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE created_at >= ?", (since,)
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE created_at >= ?{env_clause}", base_params
                 ).fetchone()["c"]
                 unique_sessions = conn.execute(
-                    "SELECT COUNT(DISTINCT session_id) AS c FROM telemetry_events WHERE created_at >= ? AND session_id != ''",
-                    (since,),
+                    f"SELECT COUNT(DISTINCT session_id) AS c FROM telemetry_events WHERE created_at >= ?{env_clause} AND session_id != ''",
+                    base_params,
                 ).fetchone()["c"]
 
                 # 1. Mode usage
                 mode_rows = conn.execute(
-                    "SELECT category, COUNT(*) AS cnt FROM telemetry_events "
-                    "WHERE event_type = 'mode_start' AND created_at >= ? GROUP BY category ORDER BY cnt DESC",
-                    (since,),
+                    f"SELECT category, COUNT(*) AS cnt FROM telemetry_events "
+                    f"WHERE event_type = 'mode_start' AND created_at >= ?{env_clause} GROUP BY category ORDER BY cnt DESC",
+                    base_params,
                 ).fetchall()
                 total_modes = sum(r["cnt"] for r in mode_rows)
                 mode_usage = [
@@ -487,29 +501,29 @@ class GameDatabase:
 
                 # 2. Challenge completion rate
                 ch_starts = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'challenge_start' AND created_at >= ?",
-                    (since,),
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'challenge_start' AND created_at >= ?{env_clause}",
+                    base_params,
                 ).fetchone()["c"]
                 ch_done = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'challenge_complete' AND created_at >= ?",
-                    (since,),
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'challenge_complete' AND created_at >= ?{env_clause}",
+                    base_params,
                 ).fetchone()["c"]
                 challenge_rate = round((ch_done / ch_starts) * 100, 1) if ch_starts else 0.0
 
                 # 3. Share rate & channel conversion
                 share_opens = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'share_open' AND created_at >= ?",
-                    (since,),
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'share_open' AND created_at >= ?{env_clause}",
+                    base_params,
                 ).fetchone()["c"]
                 share_actions = conn.execute(
-                    "SELECT category, COUNT(*) AS cnt FROM telemetry_events "
-                    "WHERE event_type = 'share_action' AND created_at >= ? GROUP BY category ORDER BY cnt DESC",
-                    (since,),
+                    f"SELECT category, COUNT(*) AS cnt FROM telemetry_events "
+                    f"WHERE event_type = 'share_action' AND created_at >= ?{env_clause} GROUP BY category ORDER BY cnt DESC",
+                    base_params,
                 ).fetchall()
                 share_visits = conn.execute(
-                    "SELECT category, COUNT(*) AS cnt FROM telemetry_events "
-                    "WHERE event_type = 'share_visit' AND created_at >= ? GROUP BY category ORDER BY cnt DESC",
-                    (since,),
+                    f"SELECT category, COUNT(*) AS cnt FROM telemetry_events "
+                    f"WHERE event_type = 'share_visit' AND created_at >= ?{env_clause} GROUP BY category ORDER BY cnt DESC",
+                    base_params,
                 ).fetchall()
                 total_share_actions = sum(r["cnt"] for r in share_actions)
                 share_visit_map = {r["category"]: r["cnt"] for r in share_visits}
@@ -526,20 +540,20 @@ class GameDatabase:
 
                 # 4. Friend invite conversion
                 invite_sent = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'friend_invite_sent' AND created_at >= ?",
-                    (since,),
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'friend_invite_sent' AND created_at >= ?{env_clause}",
+                    base_params,
                 ).fetchone()["c"]
                 invite_conv = conn.execute(
-                    "SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'friend_invite_visit' AND created_at >= ?",
-                    (since,),
+                    f"SELECT COUNT(*) AS c FROM telemetry_events WHERE event_type = 'friend_invite_visit' AND created_at >= ?{env_clause}",
+                    base_params,
                 ).fetchone()["c"]
                 invite_rate = round((invite_conv / invite_sent) * 100, 1) if invite_sent else 0.0
 
                 # 5. User exit locations
                 exit_rows = conn.execute(
-                    "SELECT category, label, COUNT(*) AS cnt FROM telemetry_events "
-                    "WHERE event_type = 'page_exit' AND created_at >= ? GROUP BY category, label ORDER BY cnt DESC LIMIT 15",
-                    (since,),
+                    f"SELECT category, label, COUNT(*) AS cnt FROM telemetry_events "
+                    f"WHERE event_type = 'page_exit' AND created_at >= ?{env_clause} GROUP BY category, label ORDER BY cnt DESC LIMIT 15",
+                    base_params,
                 ).fetchall()
                 total_exits = sum(r["cnt"] for r in exit_rows)
                 exit_locations = [
@@ -553,9 +567,9 @@ class GameDatabase:
 
                 # 6. Feature usage
                 feat_rows = conn.execute(
-                    "SELECT category, COUNT(*) AS cnt, COUNT(DISTINCT session_id) AS u_sess FROM telemetry_events "
-                    "WHERE event_type = 'feature_use' AND created_at >= ? GROUP BY category ORDER BY cnt DESC",
-                    (since,),
+                    f"SELECT category, COUNT(*) AS cnt, COUNT(DISTINCT session_id) AS u_sess FROM telemetry_events "
+                    f"WHERE event_type = 'feature_use' AND created_at >= ?{env_clause} GROUP BY category ORDER BY cnt DESC",
+                    base_params,
                 ).fetchall()
                 feature_usage = [
                     {
@@ -568,9 +582,9 @@ class GameDatabase:
 
                 # 7. Performance metrics
                 perf_rows = conn.execute(
-                    "SELECT category, AVG(value_num) AS avg_v, MAX(value_num) AS max_v, COUNT(*) AS cnt "
-                    "FROM telemetry_events WHERE event_type = 'perf_metric' AND created_at >= ? GROUP BY category",
-                    (since,),
+                    f"SELECT category, AVG(value_num) AS avg_v, MAX(value_num) AS max_v, COUNT(*) AS cnt "
+                    f"FROM telemetry_events WHERE event_type = 'perf_metric' AND created_at >= ?{env_clause} GROUP BY category",
+                    base_params,
                 ).fetchall()
                 performance = [
                     {
@@ -606,6 +620,8 @@ class GameDatabase:
 
         return {
             "windowDays": days,
+            "envFilter": ef,
+            "envBreakdown": env_breakdown,
             "totalEvents": total_events,
             "uniqueSessions": unique_sessions,
             "modeUsage": mode_usage,

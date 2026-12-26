@@ -509,7 +509,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.equal(i18nMod.isEnglishLike("zh-TW"), false);
   assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "ja"), "2048 Eternal");
   assert.ok(avatarMod.renderAvatarHtml("panda", 28, "ko").includes('title="Panda"'), "Non-ZH avatar tooltip must fall back to EN");
-  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 140') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('id="tipTabWechat"') && html.includes('id="tipTabKofi"') && html.includes('id="tipTabPaypal"') && html.includes('/wechat-tip.jpg') && html.includes('https://ko-fi.com/newvirtunom') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v14.0 Capacitor bridge, in-app update checker, WeChat+Ko-fi+PayPal tip modal & 6-lang isEnUi() guards must exist");
+  assert.ok(html.includes('IS_CAPACITOR_APP') && html.includes('NATIVE_APP_VERSION_CODE = 141') && html.includes('function resolveApiUrl(') && html.includes('function resolveDownloadUrl(') && html.includes('async function checkForAppUpdate(') && html.includes('id="appUpdateBanner"') && html.includes('id="homeAppUpdateBtn"') && html.includes('id="homeTipBtn"') && html.includes('id="tipModal"') && html.includes('id="tipTabWechat"') && html.includes('id="tipTabKofi"') && html.includes('id="tipTabPaypal"') && html.includes('/wechat-tip.jpg') && html.includes('https://ko-fi.com/newvirtunom') && html.includes('https://paypal.me/newvirtunom') && html.includes('resolveApiUrl("/api/live/push")') && html.includes('resolveApiUrl("/api/telemetry/event")') && html.includes('function isEnUi()') && !html.includes('currentLang === "en"'), "v13.5-v14.1 Capacitor bridge, in-app update checker, WeChat+Ko-fi+PayPal tip modal & 6-lang isEnUi() guards must exist");
   const projDir = path.dirname(htmlPath);
   assert.ok(fs.existsSync(path.join(projDir, "icon-192.png")) && fs.existsSync(path.join(projDir, "icon-512.png")) && fs.existsSync(path.join(projDir, "wechat-tip.jpg")) && fs.existsSync(path.join(projDir, "capacitor.config.json")), "v13.9 PNG app icons, WeChat tip QR & capacitor.config.json must exist");
   console.log(`[PASS] 23. v7.0-v13.9 Bug-Fix & Feature Guards + 6-Language i18n (${expectedLangs.join("/")} × ${baseKeys.length} keys, ${i18nAttrs.length} DOM bindings, 0 missing) + In-App Update & WeChat/Ko-fi/PayPal Tip`);
@@ -519,7 +519,7 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   assert.ok(html.includes('<title>2048 Arena</title>'), "v14.0 brand title must be 2048 Arena");
   assert.ok(html.includes('<section class="view-section active" id="homeView">'), "v14.0 homeView must be guest-first default active view");
   assert.ok(html.includes('id="homeModuleNav"') && html.includes('id="modPanePlay"') && html.includes('id="modPaneCompete"') && html.includes('id="modPaneLab"') && html.includes('id="modPaneCommunity"') && html.includes('id="modPaneMe"'), "v14.0 5-module Home Lobby IA must exist");
-  assert.ok(html.includes('id="pauseOverlay"') && html.includes('id="pauseGameBtn"') && html.includes('id="cbModeToggle"') && html.includes('value="0" data-i18n="animNone"') && html.includes('window.__handleAndroidBack') && html.includes('IS_PLAY_STORE_BUILD') && html.includes('STORAGE_SESSION_TOKEN') && html.includes('id="exportCloudDataBtn"') && html.includes('submitUgcReport') && html.includes('blockUserByName') && html.includes('new Worker("/js/ai_worker.js?v=140")') && html.includes('id="arenaChartWrap"') && html.includes('id="arenaExportCsvBtn"'), "v14.0 UI, a11y, pause, auth, UGC & Web Worker AI Lab hooks must exist");
+  assert.ok(html.includes('id="pauseOverlay"') && html.includes('id="pauseGameBtn"') && html.includes('id="cbModeToggle"') && html.includes('value="0" data-i18n="animNone"') && html.includes('window.__handleAndroidBack') && html.includes('IS_PLAY_STORE_BUILD') && html.includes('STORAGE_SESSION_TOKEN') && html.includes('id="exportCloudDataBtn"') && html.includes('submitUgcReport') && html.includes('blockUserByName') && html.includes('new Worker("/js/ai_worker.js?v=141")') && html.includes('id="arenaChartWrap"') && html.includes('id="arenaExportCsvBtn"'), "v14.0-v14.1 UI, a11y, pause, auth, UGC & Web Worker AI Lab hooks must exist");
   // Seeded UCB1-MCTS reproducibility + Wilson CI correctness
   const sampleBoard = [[512, 256, 128, 64], [8, 16, 32, 64], [4, 2, 0, 0], [0, 0, 0, 0]];
   const m1 = ai.runMctsMove(sampleBoard, 10, 12, core.createSeededRng("ucb1-seed-42"));
@@ -534,6 +534,19 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
     assert.ok(fs.existsSync(path.join(projDir, rel)), `Missing v14.0 deliverable file: ${rel}`);
   }
   console.log("[PASS] 24. v14.0 5-Module IA, External CSS, Seeded UCB1-MCTS, Wilson CI, Web Worker, A11y, Pause, UGC & Legal verified");
+
+  // 25. v14.1 Explainable AI Move Strategy, Worker Replay Analysis, Change Passphrase UI, PvP Casual/Ranked Elo & Multi-Platform Scripts
+  assert.ok(baseKeys.length >= 511, `Expected 511+ v14.1 i18n keys, got ${baseKeys.length}`);
+  const expMove = ai.explainMoveStrategy([[512, 256, 128, 64], [16, 16, 32, 64], [4, 2, 0, 0], [0, 0, 0, 0]], 2);
+  assert.ok(expMove && expMove.keepsCorner === true && expMove.gained >= 32 && expMove.summaryZh.includes("角落") && expMove.summaryEn.includes("corner"), "explainMoveStrategy must articulate corner anchor & merge gain");
+  assert.ok(workerSrc.includes("runReplayAnalyzeTask") && workerSrc.includes('msg.type === "replay_analyze"'), "js/ai_worker.js must handle off-main-thread replay_analyze");
+  assert.ok(html.includes('id="profileChangePinBox"') && html.includes('id="changePinSubmitBtn"') && html.includes('id="pvpRankedToggle"') && html.includes('id="pvpEloRankList"') && html.includes('function renderReplayAnalysisResult(') && html.includes('explainMoveStrategy('), "v14.1 change-pin UI, PvP Elo board, replay sparkline & explainable hints must exist");
+  const adminHtml = fs.readFileSync(path.join(projDir, "admin.html"), "utf8");
+  assert.ok(adminHtml.includes('id="envSelect"') && adminHtml.includes("envBreakdown"), "admin.html must expose prod/dev telemetry filter");
+  for (const rel of ["scripts/build_itch_bundle.mjs", "scripts/generate_store_assets.mjs"]) {
+    assert.ok(fs.existsSync(path.join(projDir, rel)), `Missing v14.1 build/store script: ${rel}`);
+  }
+  console.log("[PASS] 25. v14.1 Explainable AI Hints, Worker Replay Post-Mortem, Change Passphrase, PvP Elo, Admin Env Filter & Store/itch.io Scripts verified");
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

@@ -36,10 +36,10 @@
 - **App Name**: `2048 Arena`
 - **Short Description (EN, ≤80 chars)**: `Classic 2048 + 18 creative modes, 1v1 duels, Community Workshop & AI Lab.`
 - **Short Description (ZH, ≤80 chars)**: `经典 2048 与 18 大创意玩法、1v1 同种子联机、社区残局工坊与算法实验室。`
-- **Store Graphics Needed Before Console Submission** (manual creator step):
-  - App Icon: `512×512 PNG` (ready at `icon-512.png`)
-  - Feature Graphic: `1024×500 PNG` (to be exported from brand template)
-  - Phone Screenshots: 4–8 captures (`1080×1920` or `9:16`) covering Home Lobby, Classic Gameplay, Creative 18 Modes, AI Lab Charts, and Colorblind Mode.
+- **Store Graphics Ready** (auto-generated via `node scripts/generate_store_assets.mjs` into `store_assets/`):
+  - App Icon: `512×512 PNG` (`icon-512.png`)
+  - Feature Graphic: `1024×500 PNG` (`store_assets/feature-graphic-1024x500.png`)
+  - Phone Screenshots (`1080×1920 PNG` × 5): `phone-1-home`, `phone-2-gameplay`, `phone-3-ailab`, `phone-4-colorblind`, `phone-5-creative18`
 
 ## 6. Release Track Workflow
 1. **Internal Testing Track**: Upload `2048-Arena-v14.0-playStore-release.aab` → verify install, hardware Back key, offline resume, guest play, account delete, and Web Worker AI Lab on 2+ physical Android devices (Android 11–15).

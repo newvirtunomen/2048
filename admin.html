@@ -85,6 +85,11 @@
           <option value="30" selected>最近 30 天</option>
           <option value="90">最近 90 天</option>
         </select>
+        <select id="envSelect" title="环境数据隔离筛选">
+          <option value="all" selected>全部环境 (prod+dev)</option>
+          <option value="prod">仅线上真实用户 (prod)</option>
+          <option value="dev">仅开发测试数据 (dev)</option>
+        </select>
         <button id="loadBtn" type="button">查询真实数据</button>
         <button id="exportJsonBtn" type="button" style="background:#57534e;">导出 JSON</button>
         <a href="/" style="font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700;">← 返回游戏</a>
@@ -152,6 +157,7 @@
       "use strict";
       const tokenEl = document.getElementById("tokenInput");
       const daysEl = document.getElementById("daysSelect");
+      const envEl = document.getElementById("envSelect");
       const statusBox = document.getElementById("statusBox");
       const root = document.getElementById("dashboardRoot");
 
@@ -185,7 +191,8 @@
         sessionStorage.setItem("game2048_admin_tok", tok);
         statusBox.textContent = "正在拉取真实统计数据...";
         try {
-          const res = await fetch(`/api/admin/analytics?days=${encodeURIComponent(daysEl.value)}`, {
+          const envVal = envEl ? envEl.value : "all";
+          const res = await fetch(`/api/admin/analytics?days=${encodeURIComponent(daysEl.value)}&env=${encodeURIComponent(envVal)}`, {
             headers: { "X-Admin-Token": tok },
             cache: "no-store"
           });
@@ -198,7 +205,8 @@
           const a = data.analytics;
           window.__lastAnalyticsData = a;
           const pt = a.platformTotals || {};
-          statusBox.textContent = `已加载最近 ${a.windowDays} 天真实数据 · 服务端运行 ${pt.uptimeSec || 0} 秒 · 累计埋点事件 ${a.totalEvents} 条`;
+          const eb = a.envBreakdown || { prod: 0, dev: 0 };
+          statusBox.textContent = `已加载最近 ${a.windowDays} 天真实数据（筛选：${a.envFilter || "all"} · prod ${eb.prod || 0} 条 / dev ${eb.dev || 0} 条）· 服务端运行 ${pt.uptimeSec || 0} 秒 · 累计埋点 ${a.totalEvents} 条`;
           root.style.display = "flex";
           loadHealthInfo();
           loadModerationInfo();

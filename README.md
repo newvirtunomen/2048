@@ -1,4 +1,4 @@
-# 2048 Arena (v14.0)
+# 2048 Arena (v14.1)
 
 一款零第三方前端构建依赖、纯 Python 标准库后端 + 模块化前端（独立 CSS / Web Worker / 6 国语言）与双渠道 Android 原生封装（Direct APK + Google Play AAB）的完整 2048 游戏产品。
 
@@ -16,7 +16,7 @@
   - `js/core.js`：纯规则合并引擎、Fibonacci 规则、Mulberry32 随机种子、`?board=` 棋局编解码
   - `js/ai.js` & `js/ai_worker.js`：独立 **Web Worker AI 实验室** — Expectimax 16 位查表、**真 UCB1-MCTS**、Greedy/Random 固定种子批量评测（均值/中位数/达成率 SVG 对比图 + JSON/CSV 导出），以及带 **95% Wilson 置信区间**与确定性标签的残局蒙特卡洛概率求解器
   - `js/sound.js`：零外链 Web Audio API 实时音效合成器（5 套音色包 + 0%–100% 主音量滑块 + 撤销/护盾专属合成音）
-  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，**6 × 505 词条 + 400 项 DOM 绑定，0 缺失**）
+  - `js/i18n.js`：全站 **6 国语言**原生词典（简体中文 `zh` / 繁體中文 `zh-TW` / English `en` / 日本語 `ja` / 한국어 `ko` / Español `es`，**6 × 511 词条 + 406 项 DOM 绑定，0 缺失**）
   - `js/avatar.js`：12 款零外链矢量头像（双语提示）+ 自定义图片裁剪压缩
   - `js/quests.js`：每日确定性悬赏任务池（12 项）+ 12 款可解锁/佩戴荣誉称号
 - **社交、安全与发行合规**：
@@ -29,11 +29,15 @@
 ## 安卓 App（双渠道构建：官网直装 APK & Google Play AAB）
 项目已集成 Capacitor 7 Android 原生工程（`appId: net.terrieradder.game2048`，Target SDK 35，仅请求 `INTERNET` 最小权限，原生拦截物理返回键），支持双渠道永久正式签名打包：
 ```bash
-# 1. 官网直装版（含应用内自动更新与社区全功能）-> 2048-Arena-v14.0-direct-release.apk
+# 1. 官网直装版（含应用内自动更新与社区全功能）-> 2048-Arena-v14.1-direct-release.apk
 python scripts/build_apk.py --flavor direct
 
-# 2. Google Play 商店合规版（移除外部打赏与自更新，输出签名 AAB）-> 2048-Arena-v14.0-playStore-release.aab
+# 2. Google Play 商店合规版（移除外部打赏、自更新与打赏图，输出签名 AAB）-> 2048-Arena-v14.1-playStore-release.aab
 python scripts/build_apk.py --flavor playStore --aab
+
+# 3. itch.io 静态网页游戏包 & Google Play 商店宣传图/1080×1920 截图自动生成
+node scripts/build_itch_bundle.mjs
+node scripts/generate_store_assets.mjs
 ```
 上架检查清单与数据安全申报参考详见 `docs/GOOGLE_PLAY_CHECKLIST.md`。
 
@@ -48,7 +52,7 @@ python scripts/build_apk.py --flavor playStore --aab
    ```
    浏览器打开 `http://127.0.0.1:8248/` 即可游玩（后台守护进程可使用 `pythonw watchdog.pyw`）。
 
-## 自动化测试（70 / 70 单元与接口 + 29 / 29 真实 Chrome E2E）
+## 自动化测试（72 / 72 单元与接口 + 29 / 29 真实 Chrome E2E）
 ```bash
 node tests/test_engine.mjs
 python tests/test_server_api.py

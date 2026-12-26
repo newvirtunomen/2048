@@ -53,9 +53,9 @@ MAX_LIVE_ROOMS = 120
 PVP_ROOMS = {}
 PVP_ROOM_TTL = 120.0
 MAX_PVP_ROOMS = 80
-APP_VERSION = "v14.0"
-APP_VERSION_NAME = "14.0.0"
-APP_VERSION_CODE = 140
+APP_VERSION = "v14.1"
+APP_VERSION_NAME = "14.1.0"
+APP_VERSION_CODE = 141
 DOWNLOADS_DIR = os.path.join(BASE_DIR, "downloads")
 APK_LATEST_FILE = os.path.join(DOWNLOADS_DIR, "2048-Arena-latest.apk")
 APK_RELEASE_META_FILE = os.path.join(DOWNLOADS_DIR, "app_release.json")
@@ -746,10 +746,22 @@ def update_pvp_elo_locked(p1_name, p2_name, winner_slot):
     changed = False
     if isinstance(prof1, dict):
         prof1["elo"] = n1
+        if winner_slot == "p1":
+            prof1["pvpWins"] = int(prof1.get("pvpWins", 0)) + 1
+        elif winner_slot == "p2":
+            prof1["pvpLosses"] = int(prof1.get("pvpLosses", 0)) + 1
+        else:
+            prof1["pvpDraws"] = int(prof1.get("pvpDraws", 0)) + 1
         profiles[k1] = prof1
         changed = True
     if isinstance(prof2, dict):
         prof2["elo"] = n2
+        if winner_slot == "p2":
+            prof2["pvpWins"] = int(prof2.get("pvpWins", 0)) + 1
+        elif winner_slot == "p1":
+            prof2["pvpLosses"] = int(prof2.get("pvpLosses", 0)) + 1
+        else:
+            prof2["pvpDraws"] = int(prof2.get("pvpDraws", 0)) + 1
         profiles[k2] = prof2
         changed = True
     if changed:
@@ -971,6 +983,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             or clean_path.startswith("downloads/")
             or clean_path.startswith("backups/")
             or clean_path.startswith("docs/")
+            or clean_path.startswith("store_assets/")
             or clean_path.startswith("__pycache__/")
         )
 
@@ -1272,6 +1285,10 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.handle_plaza_get(parsed)
             return
 
+        if parsed.path == "/api/pvp/rankings":
+            self.handle_pvp_rankings_get()
+            return
+
         if parsed.path == "/api/admin/analytics":
             self.handle_admin_analytics_get(parsed)
             return
@@ -1335,6 +1352,11 @@ class GameHandler(SimpleHTTPRequestHandler):
                 self.send_json(429, {"ok": False, "error": "导出过于频繁，请稍后再试"})
                 return
             self.handle_profile_export_post()
+        elif path == "/api/profile/change_pin":
+            if not self.check_rate_limit("change_pin", 8):
+                self.send_json(429, {"ok": False, "error": "修改口令过于频繁，请稍后再试"})
+                return
+            self.handle_profile_change_pin_post()
         elif path == "/api/auth/logout":
             self.handle_auth_logout_post()
         elif path == "/api/ugc/report":
@@ -1777,12 +1799,20 @@ class GameHandler(SimpleHTTPRequestHandler):
             title_id = ""
             display_name = req_name
             has_account = False
+            elo = 1200
+            pvp_wins = 0
+            pvp_losses = 0
+            pvp_draws = 0
 
             if isinstance(prof, dict):
                 has_account = True
                 display_name = prof.get("name") or req_name
                 avatar = prof.get("avatar") or "tile2048"
                 title_id = prof.get("title") or ""
+                elo = int(prof.get("elo", 1200))
+                pvp_wins = int(prof.get("pvpWins", 0))
+                pvp_losses = int(prof.get("pvpLosses", 0))
+                pvp_draws = int(prof.get("pvpDraws", 0))
                 pdata = prof.get("data") or {}
                 best_score = max(best_score, int(pdata.get("bestScore", 0)))
                 best_tile = max(best_tile, int(pdata.get("bestTile", 2)))
@@ -1830,6 +1860,10 @@ class GameHandler(SimpleHTTPRequestHandler):
                 "totalMoves": total_moves,
                 "bestSpeedMoves": best_speed_moves,
                 "dailyDays": daily_days,
+                "elo": elo,
+                "pvpWins": pvp_wins,
+                "pvpLosses": pvp_losses,
+                "pvpDraws": pvp_draws,
                 "hasAccount": has_account,
             },
         })
@@ -2070,6 +2104,91 @@ class GameHandler(SimpleHTTPRequestHandler):
             "leaderboards": my_lbs,
             "directMessages": my_dms,
         })
+
+    def handle_profile_change_pin_post(self):
+        """Upgrade/change passphrase with current-passphrase verification, full session revocation & fresh token."""
+        try:
+            payload = self.read_json_body()
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid body")
+        except Exception:
+            self.send_json(400, {"ok": False, "error": "请求格式无效"})
+            return
+
+        name = str(payload.get("name", "")).strip()[:16]
+        old_pin = str(payload.get("oldPin", "")).strip()
+        new_pin = str(payload.get("newPin", "")).strip()
+        if not name or not old_pin:
+            self.send_json(400, {"ok": False, "error": "请提供当前昵称与原口令"})
+            return
+        if not is_valid_passphrase(new_pin):
+            self.send_json(400, {"ok": False, "error": "新口令需为 4~16 位不含空格的字符"})
+            return
+        if old_pin == new_pin:
+            self.send_json(400, {"ok": False, "error": "新口令不能与原口令相同"})
+            return
+
+        key = name.lower()
+        with LOCK:
+            locked, retry_after = check_account_lockout_locked(key)
+            if locked:
+                self.send_json(429, {"ok": False, "error": f"密码尝试过多，请在 {max(1, retry_after // 60)} 分钟后重试"})
+                return
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict) or key not in profiles or not isinstance(profiles.get(key), dict):
+                self.send_json(404, {"ok": False, "error": "账号不存在"})
+                return
+            prof = profiles[key]
+            ok_v, _ = verify_profile_pin(prof, old_pin)
+            if not ok_v:
+                record_auth_failure_locked(key, self.get_client_ip())
+                self.send_json(403, {"ok": False, "error": "原口令校验失败"})
+                return
+            clear_auth_failures_locked(key)
+            new_salt = secrets.token_hex(12)
+            prof["salt"] = new_salt
+            prof["pinHash"] = hash_pin(new_pin, new_salt)
+            profiles[key] = prof
+            save_json(PROFILE_FILE, profiles)
+            DB.revoke_session(user_key=key)
+            fresh_tok = secrets.token_urlsafe(32)
+            DB.create_session(hash_session_token(fresh_tok), key)
+            DB.record_security_event("passphrase_changed", actor=prof.get("name", name), ip=self.get_client_ip(), detail=f"len={len(new_pin)}")
+
+        self.send_json(200, {"ok": True, "name": prof.get("name", name), "sessionToken": fresh_tok})
+
+    def handle_pvp_rankings_get(self):
+        """Return top 30 human registered accounts ranked by 1v1 PvP Elo (strictly excluding bots)."""
+        with LOCK:
+            profiles = load_json(PROFILE_FILE, {})
+            if not isinstance(profiles, dict):
+                profiles = {}
+            rows = []
+            for p in profiles.values():
+                if not isinstance(p, dict):
+                    continue
+                nm = str(p.get("name", "")).strip()
+                if not nm:
+                    continue
+                wins = int(p.get("pvpWins", 0))
+                losses = int(p.get("pvpLosses", 0))
+                draws = int(p.get("pvpDraws", 0))
+                elo = int(p.get("elo", 1200))
+                played = wins + losses + draws
+                if played <= 0 and elo == 1200:
+                    continue
+                rows.append({
+                    "name": nm,
+                    "avatar": p.get("avatar") or "tile2048",
+                    "title": p.get("title") or "",
+                    "elo": elo,
+                    "wins": wins,
+                    "losses": losses,
+                    "draws": draws,
+                    "played": played,
+                })
+        rows.sort(key=lambda r: (-r["elo"], -r["wins"], r["losses"]))
+        self.send_json(200, {"ok": True, "entries": rows[:30]})
 
     def handle_auth_logout_post(self):
         try:
@@ -2895,6 +3014,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"ok": False, "error": err_pn})
             return
         quick = bool(payload.get("quickMatch", False))
+        ranked = bool(payload.get("ranked", True))
         grid = payload.get("grid")
         now = time.time()
 
@@ -2902,11 +3022,11 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.prune_pvp_rooms_locked(now)
             if quick:
                 for rm in PVP_ROOMS.values():
-                    if rm["status"] == "waiting" and rm.get("quickMatch") and rm["p1"]["playerId"] != pid:
+                    if rm["status"] == "waiting" and rm.get("quickMatch") and bool(rm.get("ranked", True)) == ranked and rm["p1"]["playerId"] != pid:
                         rm["p2"] = self._make_pvp_player(pid, name, grid)
                         rm["status"] = "playing"
                         rm["updatedAt"] = now
-                        rm["events"].append(f"{name} 加入了快速匹配，对战开始！")
+                        rm["events"].append(f"{name} 加入了{'排位' if ranked else '休闲'}快速匹配，对战开始！")
                         self.send_json(200, {"ok": True, "room": self._pvp_public_view(rm, "p2")})
                         return
 
@@ -2924,7 +3044,7 @@ class GameHandler(SimpleHTTPRequestHandler):
             rm = {
                 "code": code,
                 "seed": "pvp-" + secrets.token_hex(4),
-                "ranked": bool(payload.get("ranked", False)),
+                "ranked": ranked,
                 "status": "waiting",
                 "winner": "",
                 "eloResult": None,
@@ -3059,7 +3179,7 @@ class GameHandler(SimpleHTTPRequestHandler):
                     else:
                         rm["winner"] = "draw"
                         rm["events"].append("双方同回合死局且分数相同，本局平局！")
-                if rm["status"] == "finished" and rm.get("eloResult") is None:
+                if rm["status"] == "finished" and rm.get("eloResult") is None and rm.get("ranked", True):
                     rm["eloResult"] = update_pvp_elo_locked(rm["p1"]["name"], rm["p2"]["name"], rm["winner"])
 
             # Atomically drain incoming obstacles for this player
@@ -3080,7 +3200,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             days = max(1, min(365, int((qs.get("days", ["30"])[0] or "30"))))
         except (TypeError, ValueError):
             days = 30
-        summary = DB.get_admin_analytics_summary(days)
+        env_filter = (qs.get("env", ["all"])[0] or "all").strip().lower()
+        summary = DB.get_admin_analytics_summary(days, env_filter=env_filter)
         with LOCK:
             lb_n = load_json(LB_FILE, [])
             lb_s = load_json(LB_SPEEDDEATH_FILE, [])
