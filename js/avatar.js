@@ -31,14 +31,15 @@
     return s.length <= 65536 && SAFE_IMG_RE.test(s);
   }
 
-  function renderAvatarHtml(val, size = 28) {
+  function renderAvatarHtml(val, size = 28, lang = "zh") {
     const px = Math.max(18, Math.min(96, Number(size) || 28));
     const s = (typeof val === "string" ? val.trim() : "") || "tile2048";
     if (s.length <= 65536 && SAFE_IMG_RE.test(s)) {
       return `<span class="user-avatar-badge" style="width:${px}px;height:${px}px;"><img src="${s}" alt="avatar" loading="lazy" /></span>`;
     }
     const preset = PRESET_MAP[s] || PRESET_MAP.tile2048;
-    return `<span class="user-avatar-badge" style="width:${px}px;height:${px}px;background:${preset.bg};" title="${preset.label}"><svg viewBox="0 0 32 32" width="${px}" height="${px}" aria-hidden="true">${preset.svg}</svg></span>`;
+    const ttl = lang === "en" ? (preset.labelEn || preset.label) : preset.label;
+    return `<span class="user-avatar-badge" style="width:${px}px;height:${px}px;background:${preset.bg};" title="${ttl}"><svg viewBox="0 0 32 32" width="${px}" height="${px}" aria-hidden="true">${preset.svg}</svg></span>`;
   }
 
   function compressImageFileToAvatar(file, maxSize = 128) {

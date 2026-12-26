@@ -728,32 +728,53 @@
     return { cube: g, moved, gained, merges };
   }
 
+  function evalCube3D(g) {
+    let empties = 0, maxV = 0, adjPairs = 0, cornerBonus = 0, gradScore = 0;
+    for (let z = 0; z < 3; z++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const v = g[z][r][c];
+      if (v === 0) empties++;
+      else {
+        if (v > maxV) maxV = v;
+        const rk = Math.log2(v);
+        gradScore += rk * rk * (10 - (z * 2 + r + c));
+        if (z < 2 && g[z + 1][r][c] === v) adjPairs += rk * 140;
+        if (r < 2 && g[z][r + 1][c] === v) adjPairs += rk * 140;
+        if (c < 2 && g[z][r][c + 1] === v) adjPairs += rk * 140;
+      }
+    }
+    if (g[0][0][0] === maxV || g[2][0][0] === maxV) cornerBonus = maxV * 6;
+    return empties * 520 + adjPairs + gradScore * 22 + cornerBonus;
+  }
+
   function findBestMoveCube3D(cube) {
     const t0 = nowMs();
     let bestDir = -1, bestScore = -Infinity, nodes = 0;
+    const firstMoves = [];
     for (let d = 0; d < 6; d++) {
       const res = simMoveCube3D(cube, d);
       nodes++;
       if (!res.moved) continue;
-      const g = res.cube;
-      let empties = 0, maxV = 0, adjPairs = 0, cornerBonus = 0, gradScore = 0;
-      for (let z = 0; z < 3; z++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        const v = g[z][r][c];
-        if (v === 0) empties++;
-        else {
-          if (v > maxV) maxV = v;
-          const rk = Math.log2(v);
-          gradScore += rk * rk * (10 - (z * 2 + r + c));
-          if (z < 2 && g[z + 1][r][c] === v) adjPairs += rk * 140;
-          if (r < 2 && g[z][r + 1][c] === v) adjPairs += rk * 140;
-          if (c < 2 && g[z][r][c + 1] === v) adjPairs += rk * 140;
-        }
-      }
-      if (g[0][0][0] === maxV || g[2][0][0] === maxV) cornerBonus = maxV * 6;
-      const sc = empties * 520 + res.gained * 2.4 + adjPairs + gradScore * 22 + cornerBonus;
-      if (sc > bestScore) { bestScore = sc; bestDir = d; }
+      firstMoves.push({ d, res, base: evalCube3D(res.cube) + res.gained * 2.4 });
     }
-    return { bestDir, depth: 1, nodes, elapsedMs: nowMs() - t0 };
+    firstMoves.sort((a, b) => b.base - a.base);
+    for (let i = 0; i < firstMoves.length; i++) {
+      const item = firstMoves[i];
+      let total = item.base;
+      if (i < 4) {
+        let best2 = -Infinity, hasFollow = false;
+        for (let d2 = 0; d2 < 6; d2++) {
+          const r2 = simMoveCube3D(item.res.cube, d2);
+          nodes++;
+          if (!r2.moved) continue;
+          hasFollow = true;
+          const s2 = evalCube3D(r2.cube) + r2.gained * 1.4;
+          if (s2 > best2) best2 = s2;
+        }
+        total = hasFollow ? (item.base * 0.55 + best2 * 0.45) : (item.base - 80000);
+      }
+      if (total > bestScore) { bestScore = total; bestDir = item.d; }
+    }
+    return { bestDir, depth: 2, nodes, elapsedMs: nowMs() - t0 };
   }
 
   function findBestMoveSpeedDeath(gridMatrix) {
@@ -1079,11 +1100,13 @@
           else if (tv === -3 && v > 0) mv = v * 2;
         }
         if (mv > 0) {
-          const hitWild = (v === -3 || g[xr][xc] === -3);
+          const tvBefore = g[xr][xc];
+          const hitWild = (v === -3 || tvBefore === -3);
+          const twinWild = (v === -3 && tvBefore === -3);
           g[r][c] = 0;
           g[xr][xc] = mv;
           merged[xr][xc] = true;
-          gained += mv + (v === -3 && mv === 64 ? 256 : 0);
+          gained += mv + (twinWild ? 256 : 0);
           if (hitWild && mv > wildFusedVal) wildFusedVal = mv;
           moved = true;
         } else if (nr !== r || nc !== c) {

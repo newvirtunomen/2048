@@ -14,7 +14,9 @@
     { id: "q_score8k", title: "八千分冲刺", titleEn: "8,000-Pt Sprint", desc: "今日单局得分达到 8,000 分", descEn: "Score 8,000+ in a single run today", metric: "bestScore", target: 8000, reward: 70 },
     { id: "q_daily_play", title: "每日同种子打卡", titleEn: "Daily Seed Check-In", desc: "今日体验 1 局「每日挑战」模式", descEn: "Play 1 Daily Challenge game today", metric: "dailyPlays", target: 1, reward: 45 },
     { id: "q_arcade_play", title: "创意工坊探索", titleEn: "Arcade Explorer", desc: "今日体验 1 局创意工坊扩展玩法", descEn: "Play 1 Arcade Hub mode today", metric: "arcadePlays", target: 1, reward: 40 },
-    { id: "q_merges40", title: "连环合成手", titleEn: "Chain Merger", desc: "今日累计完成 40 次合并操作", descEn: "Complete 40 merges today", metric: "merges", target: 40, reward: 35 }
+    { id: "q_merges40", title: "连环合成手", titleEn: "Chain Merger", desc: "今日累计完成 40 次合并操作", descEn: "Complete 40 merges today", metric: "merges", target: 40, reward: 35 },
+    { id: "q_tile2048", title: "王者铸造", titleEn: "2048 Legend", desc: "今日任意对局合成 2048 方块", descEn: "Reach a 2048 tile in any game today", metric: "maxTile", target: 2048, reward: 120 },
+    { id: "q_arcade2", title: "工坊双料达人", titleEn: "Arcade Double", desc: "今日体验 2 局创意工坊扩展玩法", descEn: "Play 2 Arcade Hub games today", metric: "arcadePlays", target: 2, reward: 55 }
   ];
 
   const TITLE_CATALOG = [

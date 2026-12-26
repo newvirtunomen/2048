@@ -432,14 +432,29 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const staticIdSet = new Set(htmlIds);
   const brokenClose = [...htmlMarkupOnly.matchAll(/data-close="([^"]+)"/g)].map(m => m[1]).filter(id => !staticIdSet.has(id));
   assert.equal(brokenClose.length, 0, `Broken data-close targets: ${brokenClose.join(",")}`);
-  assert.ok(questsMod.QUEST_POOL.every(q => q.titleEn && q.descEn), "All 10 quests must have EN titleEn & descEn");
+  assert.ok(questsMod.QUEST_POOL.length >= 12 && questsMod.QUEST_POOL.every(q => q.titleEn && q.descEn), "All 12 quests must have EN titleEn & descEn");
   assert.ok(questsMod.TITLE_CATALOG.every(t => t.nameEn), "All 12 titles must have EN nameEn");
   assert.equal(questsMod.getTitleName(questsMod.TITLE_MAP.legend_2048, "en"), "2048 Eternal");
+  assert.ok(avatarMod.renderAvatarHtml("panda", 28, "en").includes('title="Panda"'), "v13.0 avatar tooltip must support EN");
+  // v13.0 SoundEngine master volume & new synths + 3D Cube 2-ply + Wildcard twin-bonus bugfix verification
+  const seV13 = new soundMod.SoundEngine();
+  assert.equal(seV13.setVolume(0.4), 0.4);
+  assert.equal(seV13.getVolume(), 0.4);
+  seV13.playUndo();
+  seV13.playShield();
+  const c3Res = ai.findBestMoveCube3D([
+    [[2, 4, 8], [16, 32, 64], [128, 256, 512]],
+    [[2, 8, 16], [32, 64, 128], [256, 512, 1024]],
+    [[4, 16, 32], [64, 128, 256], [512, 1024, 2048]]
+  ]);
+  assert.equal(c3Res.depth, 2, "v13.0 3D Cube AI must use 2-ply lookahead");
+  const w32vs256 = ai.findBestMoveWildcard([[256, -3, 32, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  assert.equal(w32vs256.bestDir, 2, "v13.0 Wildcard AI must fuse ★ into 256 (Left) instead of falsely valuing ★+32 as twin-star");
   assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 439, "v12.3 i18n dictionary must have 439+ keys");
-  // v12.5-v12.7 24 Roguelike Relics (Active Phoenix Shield + Infinite Min-Spawn + Draft Rerolls) & 12 Items verification
+  // v12.5-v13.0 24 Roguelike Relics, 12 Items, Master Volume, Universal Wildcard AI & 12 Quests verification
   const relicIds = [...html.matchAll(/\{\s*id:\s*"([^"]+)",\s*title:/g)].map(m => m[1]);
   assert.ok(relicIds.length >= 24, `Expected 24+ Roguelike relics, got ${relicIds.length}`);
-  assert.ok(html.includes('id="rogueUseShieldBtn"') && html.includes('id="rogueBagToggleBtn"') && html.includes('id="rogueRerollBtn"') && html.includes('function getSafeNextRogueMinSpawn(') && html.includes('function ascendRogueMinSpawn(') && html.includes('id: "fate_dice"') && html.includes('id: "phoenix_ember"') && html.includes('const ITEM_MAX_STACK = 3') && html.includes('function grantSmartItemSupply(') && html.includes('isProtectedKing') && html.includes('function checkPostMoveLockout(') && html.includes('function hasRescueItemsAvailable(') && html.includes('id="itemsGiveUpBtn"') && html.includes('STORAGE_BATTLE_RECORD') && html.includes('data-i18n="sc_skill"') && html.includes('id="replayBranchPlayBtn"') && html.includes('function branchPlayFromReplayFrame(') && html.includes('const canAbsorb = !(cur.value >= 64 && cur.value >= state.maxTile)') && !html.includes('["Up ↑", "Right →", "Down ↓", "Left ←"]') && html.includes('id: "rogue_lv5"') && html.includes('id: "items_escape"') && html.includes('id: "battle_win"') && html.includes('id: "arcade_explorer"'), "v12.7-v12.9 guards (Replay Branch-Play, Black Hole soft-lock fix, EN dir fix, 24 achievements, Last-Stand Rescue & Battle W/L) must exist");
+  assert.ok(html.includes('id="rogueUseShieldBtn"') && html.includes('id="rogueBagToggleBtn"') && html.includes('id="rogueRerollBtn"') && html.includes('function getSafeNextRogueMinSpawn(') && html.includes('function ascendRogueMinSpawn(') && html.includes('id: "fate_dice"') && html.includes('id: "phoenix_ember"') && html.includes('const ITEM_MAX_STACK = 3') && html.includes('function grantSmartItemSupply(') && html.includes('isProtectedKing') && html.includes('function checkPostMoveLockout(') && html.includes('function hasRescueItemsAvailable(') && html.includes('id="itemsGiveUpBtn"') && html.includes('STORAGE_BATTLE_RECORD') && html.includes('data-i18n="sc_skill"') && html.includes('id="replayBranchPlayBtn"') && html.includes('function branchPlayFromReplayFrame(') && html.includes('const canAbsorb = !(cur.value >= 64 && cur.value >= state.maxTile)') && !html.includes('["Up ↑", "Right →", "Down ↓", "Left ←"]') && html.includes('id: "rogue_lv5"') && html.includes('id: "items_escape"') && html.includes('id: "battle_win"') && html.includes('id: "arcade_explorer"') && html.includes('id="soundVolRange"') && html.includes('mat.flat().includes(-3)'), "v12.7-v13.0 guards must exist");
   assert.ok(html.includes('ALL_ITEM_KEYS = ["clear", "swap", "freeze", "double", "bomb", "clone", "halve", "shuffle", "purge", "upgrade_all", "wild_drop", "warp_merge"]') && html.includes('function pushItemUndoSnapshot()') && html.includes('function syncBestTileAfterItem()') && html.includes('id="cancelArmItemBtn"'), "v12.5 12-item engine, undo support & cancel button must exist");
   // Verify js/ai.js planBestItemAction plans new items (warp_merge, clone, halve, wild_drop) cleanly
   const warpPlan = ai.planBestItemAction([[128, 2, 4, 8], [16, 32, 64, 16], [8, 4, 2, 128], [2, 8, 16, 4]], { warp_merge: 1 }, { cooldown: 0 });
@@ -451,8 +466,8 @@ console.log("[PASS] 8. PWA, SEO, Accessibility & Secret-Leak static checks");
   const halvePlan = ai.planBestItemAction([[128, 64, 32, 16], [8, 4, 2, 8], [4, 2, 8, 4], [2, 4, 2, 8]], { halve: 1 }, { cooldown: 0, forceRescue: true });
   assert.equal(halvePlan && halvePlan.kind, "halve", "AI item planner must trigger halve to rescue deadlock");
   assert.ok(html.includes('function spawnEnergyBeam(') && html.includes('function spawnTilePopup(') && html.includes('function spawnTileBurst(') && html.includes('id="fxLevelSelect"') && html.includes('tileLusterSweep') && html.includes('background-color: var(--t2-bg)'), "v12.6 Canvas VFX beams/popups/bursts, FX level selector & 3D tile specular craft must exist");
-  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 444, "v12.9 i18n dictionary must have 444+ keys");
-  console.log(`[PASS] 23. v7.0-v12.9 Bug-Fix Guards (ReplayBranch/BlackHoleLockoutFix/EnDirFix/24Achievements/LastStandRescue/NoBlur) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
+  assert.ok(Object.keys(i18nMod.I18N_MAP.en).length >= 445, "v13.0 i18n dictionary must have 445+ keys");
+  console.log(`[PASS] 23. v7.0-v13.0 Bug-Fix Guards (UniversalWildcardAI/Cube3D2Ply/MasterVolume/12Quests/ReplayBranch/24Achievements) & Full EN/ZH (${Object.keys(i18nMod.I18N_MAP.en).length} keys, ${i18nAttrs.length} DOM bindings, 0 missing)`);
 }
 
 console.log("ALL_ENGINE_TESTS_PASSED");

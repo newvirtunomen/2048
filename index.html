@@ -4310,7 +4310,7 @@
     <section class="view-section active" id="loginView" aria-label="游戏启动与登录页">
       <div class="login-gate-wrap">
         <div class="login-gate-topbar">
-          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v12.9</span>
+          <span class="lb-mode-tag" style="font-size:11.5px;">2048 · v13.0</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn-sec" id="gateNoticeBtn" type="button" style="padding:4px 9px;font-size:11.5px;" data-i18n="noticeTitle">更新公告</button>
             <button class="btn-sec" id="gateLangBtn" type="button" style="padding:4px 9px;font-size:11.5px;" aria-label="切换语言">EN</button>
@@ -4597,7 +4597,7 @@
             <button class="footer-link" id="homeHapticBtn" type="button">震动：开</button>
             <button class="footer-link" id="homeShortcutsBtn" type="button">快捷键</button>
             <button class="footer-link" id="homeReplayBtn" type="button">回放库</button>
-            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v12.9</button>
+            <button class="footer-link" id="homeNoticeBtn" type="button">更新日志 v13.0</button>
           </div>
         </div>
       </details>
@@ -5043,6 +5043,13 @@
               <option value="lofi" data-i18n="packLofi">柔和 Lo-Fi</option>
             </select>
             <button class="btn-sec" id="previewSoundPackBtn" data-i18n="soundPreviewBtn" type="button" style="padding:4px 8px;font-size:11.5px;flex-shrink:0;">🔊 试听</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <span data-i18n="skinSoundVolLabel">主音量调节</span>
+          <div style="display:inline-flex;align-items:center;gap:8px;">
+            <input id="soundVolRange" type="range" min="0" max="100" step="5" value="75" style="width:110px;accent-color:var(--btn-bg);cursor:pointer;" />
+            <span id="soundVolLabel" style="min-width:34px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">75%</span>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
@@ -5971,12 +5978,12 @@
     </div>
   </div>
 
-  <script src="/js/core.js?v=129"></script>
-  <script src="/js/ai.js?v=129"></script>
-  <script src="/js/sound.js?v=129"></script>
-  <script src="/js/i18n.js?v=129"></script>
-  <script src="/js/avatar.js?v=129"></script>
-  <script src="/js/quests.js?v=129"></script>
+  <script src="/js/core.js?v=130"></script>
+  <script src="/js/ai.js?v=130"></script>
+  <script src="/js/sound.js?v=130"></script>
+  <script src="/js/i18n.js?v=130"></script>
+  <script src="/js/avatar.js?v=130"></script>
+  <script src="/js/quests.js?v=130"></script>
   <script>
     (() => {
       "use strict";
@@ -6029,12 +6036,12 @@
       let currentLang = localStorage.getItem("game2048_lang_v1") || "zh";
 
       const APP_ANNOUNCEMENT = {
-        version: "v12.9",
+        version: "v13.0",
         date: "2026-12-26",
         items: [
-          "<strong>回放工作室新增「🎮 从此步续玩」时空分叉功能</strong>：在回放进度条任意一帧或 AI 逐帧复盘定位到失误步后，点击 <code>🎮 从此步续玩</code> 即可直接从该步盘面无缝接管重打，验证更优走法！同时修复回放 JSON 导入数值清洗、斐波那契模式复盘校验与英文回放控件文本。",
-          "<strong>修复 3 项关键逻辑隐患</strong>：修复黑洞模式满盘且仅最大核心块（≥64）紧邻黑洞时 <code>hasAnyMoves()</code> 误判有路可走导致软卡死的 Bug；修复英文模式下重力切换与 AI 复盘分析器中 <code>Down/Left/Right</code> 方向提示错位的 Bug；后端 SQLite 新增 90 天过期日志自动清理防磁盘膨胀。",
-          "<strong>成就图鉴扩充至 24 项（全双语）</strong>：新增「🎲 肉鸽大师（单局 Lv.5）」「🛟 绝境求生（道具模式锁盘翻盘）」「⚔️ 破阵战神（人机对战取胜）」「🧭 全能探险家（体验 8+ 创意玩法）」4 项荣誉成就。"
+          "<strong>全模式万能百搭 AI 升级 & 3D 立体 2 层前瞻求解器</strong>：修复道具模式（百搭降临★）与肉鸽模式（百搭赐福）出现炫彩 <code>★</code> 后 AI 将其误判为静止石块的 Bug，同时修复 <code>simMoveWildcard</code> 将 <code>★+32</code> 误计双星 <code>+256</code> 奖分的算法偏差；三维 3×3×3 求解器升级为 2 层前瞻防死角！",
+          "<strong>音频工作室新增主音量滑块（0%–100%）& 专属合成音效</strong>：皮肤/外观弹窗新增实时持久化 <code>主音量调节</code> 滑块，并新增撤销滑落音（<code>playUndo</code>）与凤凰盾释放专属和弦（<code>playShield</code>）。",
+          "<strong>每日悬赏任务池扩充至 12 项 + PvP 完赛统计与双语修复</strong>：新增「王者铸造 2048」与「工坊双料达人」两项每日任务；修复 1v1 联机进入房间时的英文硬编码提示并补齐完赛统计结算，头像悬停提示同步支持英文双语。"
         ]
       };
 
@@ -8690,6 +8697,7 @@
         updateScoresUI(0);
         updateFunModeUI();
         if (typeof renderModeHud === "function") renderModeHud();
+        if (typeof sound.playUndo === "function") sound.playUndo();
         saveAutoSnapshot();
       }
 
@@ -8730,7 +8738,7 @@
         if (state.gameMode === "fibonacci" && aiMod && aiMod.findBestMoveFibonacci) {
           return Object.assign({ tag: "FIB-2PLY" }, aiMod.findBestMoveFibonacci(mat));
         }
-        if (state.gameMode === "wildcard" && aiMod && aiMod.findBestMoveWildcard) {
+        if ((state.gameMode === "wildcard" || mat.flat().includes(-3)) && aiMod && aiMod.findBestMoveWildcard) {
           return Object.assign({ tag: "WILD-2PLY" }, aiMod.findBestMoveWildcard(mat));
         }
         if (state.gameMode === "speeddeath" && aiMod && aiMod.findBestMoveSpeedDeath) {
@@ -14864,7 +14872,8 @@
         if (typeof spawnTilePopup === "function") {
           spawnTilePopup(0, 0, isManual ? "🔥 PHOENIX!" : "🔥 REVIVE!", "#fde047", 1.22);
         }
-        sound.playCelebration(true);
+        if (typeof sound.playShield === "function") sound.playShield();
+        else sound.playCelebration(true);
         const left = state.rogueShields || 0;
         showMilestoneBanner(
           isManual
@@ -16738,6 +16747,7 @@
           } else if (rm.status === "finished") {
             stopBattleLoop();
             state.gameOver = true;
+            finalizeRunAnalytics();
             if (rm.winner === "draw") {
               p.statusText = isEn ? "Draw!" : "平局！";
             } else if (rm.winner === rm.mySlot) {
@@ -16761,6 +16771,7 @@
 
       function enterPvpRoom(roomView) {
         stopBattleLoop();
+        const isEn = currentLang === "en";
         state.gameMode = "pvp";
         state.boardSize = 4;
         state.score = 0;
@@ -16773,13 +16784,16 @@
           code: roomView.code,
           status: roomView.status,
           mySlot: roomView.mySlot,
-          statusText: roomView.status === "playing" ? "1v1 激战中" : "等待对手加入...",
+          statusText: roomView.status === "playing"
+            ? (isEn ? "1v1 Live Battle" : "1v1 激战中")
+            : (isEn ? "Waiting for opponent..." : "等待对手加入..."),
           matMe, prevMe: null, obsMe: {}, scoreMe: 0,
-          oppName: roomView.opponent ? roomView.opponent.name : "等待对手加入...",
+          oppName: roomView.opponent ? roomView.opponent.name : (isEn ? "Waiting for opponent..." : "等待对手加入..."),
           oppGrid: roomView.opponent ? roomView.opponent.grid : makeEmptyMat(4),
           prevOpp: null,
           scoreOpp: roomView.opponent ? roomView.opponent.score : 0,
-          lastLog: (roomView.events && roomView.events[roomView.events.length - 1]) || `已进入房间 ${roomView.code}`
+          lastLog: (roomView.events && roomView.events[roomView.events.length - 1])
+            || (isEn ? `Joined room ${roomView.code}` : `已进入房间 ${roomView.code}`)
         };
         elBoardStage.style.display = "none";
         elExtraStage.classList.add("show");
@@ -17748,6 +17762,25 @@
       }
       const elSoundPackSelect = document.getElementById("soundPackSelect");
       const elPreviewSoundPackBtn = document.getElementById("previewSoundPackBtn");
+      const elSoundVolRange = document.getElementById("soundVolRange");
+      const elSoundVolLabel = document.getElementById("soundVolLabel");
+      if (elSoundVolRange && typeof sound.setVolume === "function") {
+        const savedVol = Number(localStorage.getItem("game2048_sound_vol_v1") ?? 75);
+        const volPct = Number.isFinite(savedVol) ? Math.max(0, Math.min(100, Math.round(savedVol))) : 75;
+        sound.setVolume(volPct / 100);
+        elSoundVolRange.value = String(volPct);
+        if (elSoundVolLabel) elSoundVolLabel.textContent = `${volPct}%`;
+        elSoundVolRange.addEventListener("input", () => {
+          const pct = Math.max(0, Math.min(100, Math.round(Number(elSoundVolRange.value || 75))));
+          sound.setVolume(pct / 100);
+          localStorage.setItem("game2048_sound_vol_v1", String(pct));
+          if (elSoundVolLabel) elSoundVolLabel.textContent = `${pct}%`;
+        });
+        elSoundVolRange.addEventListener("change", () => {
+          sound.unlock();
+          sound.playMerge(64);
+        });
+      }
       if (elSoundPackSelect && typeof sound.setPack === "function") {
         const savedPack = localStorage.getItem("game2048_soundpack_v1") || "classic";
         sound.setPack(savedPack);
